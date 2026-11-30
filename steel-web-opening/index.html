@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>鋼梁腹板開孔與水平補強｜工程計算工具中心</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --danger: #f87171;
+      --success: #4ade80;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", "Microsoft JhengHei", sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px;
+    }
+    header {
+      max-width: 1280px;
+      margin: 0 auto 20px auto;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .header-title h1 { margin: 0 0 4px 0; font-size: 1.4rem; color: var(--accent); }
+    .header-title span { font-size: 0.86rem; color: var(--muted); }
+    .top-export-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 375px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      border-left: 4px solid var(--accent);
+      padding-left: 8px;
+    }
+    .form-group {
+      margin-bottom: 10px;
+      display: grid;
+      grid-template-columns: 1fr 165px;
+      align-items: center;
+      gap: 8px;
+    }
+    .form-group.full-select {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    .form-group label { font-size: 0.88rem; color: #cbd5e1; }
+    input, select {
+      width: 100%;
+      padding: 6px 8px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 0.9rem;
+      text-align: right;
+    }
+    input[type="text"], select { text-align: left; }
+    optgroup { background: #1e293b; color: #38bdf8; font-weight: bold; }
+    option { background: #0f172a; color: #f1f5f9; }
+    input:focus, select:focus { outline: none; border-color: var(--accent); }
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin: -4px 0 10px 0;
+    }
+    .section-divider {
+      border-top: 1px dashed var(--border);
+      margin: 14px 0;
+      padding-top: 10px;
+      font-size: 0.82rem;
+      color: var(--accent);
+      font-weight: bold;
+    }
+    .btn-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .export-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button {
+      flex: 1;
+      padding: 9px 12px;
+      border: none;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+    button:hover { background: var(--accent-hover); color: #fff; }
+    button.secondary {
+      background: #334155;
+      color: var(--text);
+      flex: initial;
+      padding: 7px 12px;
+      font-size: 0.84rem;
+    }
+    button.secondary:hover { background: #475569; }
+    button.export-pdf {
+      background: #10b981;
+      color: #064e3b;
+      flex: initial;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+    }
+    button.export-pdf:hover { background: #059669; color: #fff; }
+    button.export-doc {
+      background: #3b82f6;
+      color: #fff;
+      flex: initial;
+      padding: 7px 14px;
+      font-size: 0.84rem;
+    }
+    button.export-doc:hover { background: #2563eb; }
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    @media (max-width: 720px) {
+      .canvas-grid { grid-template-columns: 1fr; }
+    }
+    .canvas-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .canvas-box h3 {
+      margin: 0 0 8px 0;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+    canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .print-only-img {
+      display: none;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 8px 9px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.5); }
+    .pos { color: var(--success); font-weight: bold; }
+    .neg { color: var(--danger); font-weight: bold; }
+    .sub-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .mini-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-size: 0.84rem;
+    }
+    .mini-box strong { color: var(--accent); display: block; margin-bottom: 4px; }
+    .warn-banner {
+      display: none;
+      background: rgba(248, 113, 113, 0.15);
+      border: 1px solid var(--danger);
+      color: #fecaca;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+    .calc-sheet {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-family: "Consolas", "Courier New", "Microsoft JhengHei", monospace;
+      font-size: 0.88rem;
+      line-height: 1.65;
+      color: #e2e8f0;
+      white-space: pre-wrap;
+    }
+    .calc-step-title {
+      color: var(--accent);
+      font-weight: bold;
+      margin-top: 14px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 3px;
+      font-size: 0.94rem;
+    }
+    .calc-step-title:first-child { margin-top: 0; }
+    .calc-sub-title {
+      color: #7dd3fc;
+      font-weight: bold;
+      margin-top: 8px;
+    }
+    .calc-formula { color: #94a3b8; }
+    .calc-highlight { color: #facc15; font-weight: bold; }
+    .calc-ok { color: var(--success); font-weight: bold; }
+    .calc-ng { color: var(--danger); font-weight: bold; }
+
+    .print-report-header { display: none; }
+
+    /* A4 正式報告書列印 / PDF 樣式 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 14mm 14mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        padding: 0 !important;
+        font-size: 10pt;
+      }
+      header, .left-input-panel, .btn-row, .export-toolbar, button, canvas {
+        display: none !important;
+      }
+      .print-only-img {
+        display: block !important;
+      }
+      .print-report-header {
+        display: block !important;
+        border-bottom: 2px solid #111827;
+        padding-bottom: 8px;
+        margin-bottom: 14px;
+      }
+      .print-report-header h1 {
+        margin: 0 0 8px 0;
+        font-size: 15.5pt;
+        text-align: center;
+        color: #000;
+      }
+      .print-meta-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 9.5pt;
+      }
+      .print-meta-table td {
+        border: 1px solid #64748b;
+        padding: 5px 8px;
+        text-align: left !important;
+        color: #000 !important;
+      }
+      .container {
+        display: block !important;
+        max-width: 100% !important;
+      }
+      .right-col {
+        gap: 12px !important;
+      }
+      .card {
+        background: #ffffff !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 4px !important;
+        padding: 10px 12px !important;
+        page-break-inside: avoid;
+      }
+      .card h2 {
+        color: #0f172a !important;
+        border-left: 4px solid #0284c7 !important;
+        font-size: 11pt !important;
+      }
+      .canvas-grid {
+        grid-template-columns: 1fr 1fr !important;
+        gap: 10px !important;
+      }
+      .canvas-box {
+        background: #0f172a !important;
+        border: 1px solid #475569 !important;
+        padding: 6px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .canvas-box h3 { color: #f8fafc !important; font-size: 9pt !important; }
+      table th {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border: 1px solid #94a3b8 !important;
+        padding: 5px 7px !important;
+        font-size: 8.8pt !important;
+      }
+      table td {
+        color: #111827 !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 5px 7px !important;
+        font-size: 8.8pt !important;
+      }
+      .pos { color: #15803d !important; }
+      .neg { color: #b91c1c !important; }
+      .mini-box {
+        background: #f8fafc !important;
+        border: 1px solid #94a3b8 !important;
+        color: #111827 !important;
+        padding: 7px 10px !important;
+        font-size: 8.8pt !important;
+      }
+      .mini-box strong { color: #0369a1 !important; }
+      .calc-sheet-card {
+        page-break-inside: auto !important;
+      }
+      .calc-sheet {
+        background: #ffffff !important;
+        border: none !important;
+        color: #111827 !important;
+        padding: 2px 0 !important;
+        font-size: 9.2pt !important;
+        line-height: 1.5 !important;
+      }
+      .calc-step-title {
+        color: #0369a1 !important;
+        border-bottom: 1px solid #94a3b8 !important;
+        page-break-after: avoid;
+        margin-top: 10px !important;
+      }
+      .calc-sub-title { color: #0f172a !important; }
+      .calc-formula { color: #475569 !important; }
+      .calc-highlight { color: #000000 !important; text-decoration: underline; }
+      .calc-ok { color: #15803d !important; }
+      .calc-ng { color: #b91c1c !important; }
+      .warn-banner {
+        background: #fef2f2 !important;
+        color: #991b1b !important;
+        border: 1px solid #ef4444 !important;
+      }
+    }
+
+    .input-feedback { margin: .65rem 0; color: #a52722; font-weight: 700; }
+    .input-feedback:empty { display: none; }
+    [aria-invalid="true"] { outline: 2px solid #d44035; outline-offset: 1px; }
+    button:disabled { opacity: .48; cursor: not-allowed; }
+    body[data-results="invalid"] .canvas-grid,
+    body[data-results="invalid"] .sub-grid { display: none; }
+    @media print {
+      .canvas-box canvas { display: block !important; width: 100%; height: auto; }
+      .canvas-box .print-only-img { display: none !important; }
+    }
+  </style>
+
+<style id="beam-workspace-style">
+@media screen {
+  :root {
+    color-scheme: light;
+    --bg: #eef2f5;
+    --panel: #ffffff;
+    --border: #d3dce2;
+    --text: #152b3b;
+    --muted: #536676;
+    --accent: #075970;
+    --accent-hover: #064157;
+    --danger: #a3342a;
+    --success: #146041;
+  }
+  * { font-family: "Segoe UI", "Microsoft JhengHei", system-ui, sans-serif; }
+  html { scroll-padding-top: 76px; }
+  body {
+    padding: 0 clamp(12px, 2.4vw, 38px) 48px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.55;
+  }
+  body > header, .section-links, .container { max-width: 1440px; }
+  body > header {
+    margin: 0 auto;
+    padding: 24px clamp(18px, 3vw, 42px);
+    background: #162f43;
+    color: #fff;
+    border: 0;
+    border-bottom: 4px solid #e0ac5c;
+  }
+  .header-title h1 {
+    font-size: clamp(1.32rem, 2.2vw, 2rem);
+    line-height: 1.35;
+    letter-spacing: .015em;
+    color: #fff;
+  }
+  .header-title span { display: block; color: #c8d9e2; line-height: 1.55; }
+  .section-links {
+    position: sticky;
+    z-index: 5;
+    top: 0;
+    display: flex;
+    align-items: stretch;
+    gap: 2px;
+    padding: 4px clamp(8px, 2.5vw, 34px);
+    margin: 0 auto 18px;
+    background: #fff;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 5px rgb(24 49 62 / .06);
+  }
+  .section-links a {
+    display: grid;
+    place-content: center;
+    min-height: 40px;
+    padding: 4px 16px;
+    color: #334d5c;
+    font-size: .88rem;
+    font-weight: 650;
+    text-decoration: none;
+    border-radius: 4px;
+  }
+  .section-links a:hover { color: var(--accent); background: #eaf3f5; }
+  :where(a, input, select, button, [tabindex]):focus-visible {
+    outline: 3px solid #1b79b3;
+    outline-offset: 2px;
+  }
+  .container {
+    grid-template-columns: minmax(275px, 336px) minmax(0, 1fr);
+    gap: clamp(14px, 1.5vw, 24px);
+    align-items: start;
+  }
+  .right-col { min-width: 0; gap: 18px; }
+  .card {
+    min-width: 0;
+    padding: clamp(14px, 1.7vw, 26px);
+    border-radius: 8px;
+  }
+  .card h2 {
+    color: #15394c;
+    font-size: 1.13rem;
+    line-height: 1.4;
+    border-left: 3px solid #c58e3e;
+    padding-left: 10px;
+  }
+  .card-header { margin-bottom: 16px; }
+  .form-group {
+    grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr);
+    gap: 9px;
+    margin-bottom: 9px;
+  }
+  .form-group:has(#projName), .form-group:has(#memberId),
+  .form-group:has(#plateSide), .form-group:has(#platePos), .form-group:has(#steelGrade) {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .form-group label { color: #324c5e; font-size: .87rem; }
+  .form-group input, .form-group select {
+    min-width: 0;
+    min-height: 39px;
+    background: #fbfcfd;
+    color: #102c40;
+    border-color: #a3b4c0;
+    border-radius: 4px;
+    padding: 6px 8px;
+  }
+  .form-group input:focus-visible, .form-group select:focus-visible {
+    outline: 2px solid #1570a7;
+    outline-offset: 1px;
+  }
+  optgroup, option { color: #213e52; background: #fff; }
+  .hint-text { margin: 0 0 12px; line-height: 1.6; }
+  .section-divider {
+    margin: 18px 0 10px;
+    padding-top: 13px;
+    border-top: 1px solid #c9d6de;
+    color: #184a61;
+    font-size: .93rem;
+    line-height: 1.45;
+  }
+  button {
+    min-height: 40px;
+    border-radius: 4px;
+    color: #fff;
+    font-weight: 650;
+  }
+  button.secondary, button.export-doc, button.export-pdf {
+    background: #f7fafb;
+    border: 1px solid #adc0cc;
+    color: #194861;
+    padding: 7px 11px;
+  }
+  button.secondary:hover, button.export-doc:hover, button.export-pdf:hover {
+    background: #e4eff2;
+    color: #0d3a50;
+  }
+  .top-export-bar button {
+    color: #f4f9fa;
+    background: #24455b;
+    border: 1px solid #638090;
+  }
+  .top-export-bar button:hover { background: #30576c; color: #fff; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .canvas-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .canvas-box {
+    overflow: hidden;
+    min-width: 0;
+    background: #0b1120;
+    border-color: #263d51;
+    border-radius: 5px;
+    padding: 0 0 6px;
+  }
+  .canvas-box h3 {
+    margin: 0;
+    padding: 8px 12px;
+    color: #ecf3f6;
+    background: #1c3547;
+    font-weight: 600;
+    text-align: left;
+  }
+  .canvas-box canvas { width: min(100%, 430px); }
+  .stage-table-wrap { max-width: 100%; overflow-x: auto; }
+  #beam-comparison { container-type: inline-size; }
+  .stage-table-wrap table { min-width: 570px; }
+  .stage-table-wrap :is(th, td) { padding: 10px 8px; vertical-align: middle; }
+  .stage-table-wrap th {
+    color: #2c485b;
+    background: #eaf1f4;
+    line-height: 1.4;
+  }
+  .stage-table-wrap th small { font-weight: 450; }
+  .stage-table-wrap tbody tr:nth-child(even) { background: #f6f9fa; }
+  .stage-table-wrap td:not(:first-child) { white-space: nowrap; }
+  .stage-table-wrap tbody tr:hover { background: #eff5f5; }
+  .stage-table-wrap td:where(:nth-child(4)) { color: #16465d; }
+  .sub-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mini-box {
+    padding: 12px;
+    background: #f2f6f8;
+    color: #2c4659;
+    line-height: 1.65;
+  }
+  .mini-box strong { color: #16465d; display: inline; }
+  .warn-banner { background: #fff2eb; color: #8a3022; }
+  .calc-sheet {
+    overflow-wrap: anywhere;
+    padding: clamp(12px, 2vw, 24px);
+    background: #fcfcfa;
+    color: #1b3443;
+    font-family: Consolas, "Microsoft JhengHei", monospace;
+    line-height: 1.75;
+  }
+  .calc-step-title { border-color: #bacbd4; color: #124b65; font-size: 1rem; }
+  .calc-sub-title { color: #214b62; }
+  .calc-formula { color: #4b5e6a; }
+  .calc-highlight { color: #6a491d; }
+  .table-hint { display: none; }
+  @container (max-width: 569px) {
+    .table-hint { display: block; margin: 0 0 4px; font-size: .8rem; color: var(--muted); }
+    .stage-table-wrap :is(th, td):first-child {
+      position: sticky;
+      left: 0;
+      z-index: 1;
+      background: #f1f5f7;
+      box-shadow: inset -1px 0 #bfced7;
+      max-width: 128px;
+    }
+  }
+  @media (min-width: 840px) and (max-width: 1100px) {
+    .container { grid-template-columns: minmax(246px, 29%) minmax(0, 1fr); }
+    .card { padding: 14px; }
+    .canvas-grid, .sub-grid { gap: 7px; }
+  }
+  @media (max-width: 839px) {
+    .container { grid-template-columns: minmax(0, 1fr); }
+    .form-group { grid-template-columns: minmax(0,1fr) minmax(150px,42%); }
+    .form-group:has(#plateSide), .form-group:has(#platePos), .form-group:has(#steelGrade) {
+      grid-template-columns: minmax(0,1fr) minmax(180px,57%);
+    }
+  }
+  @media (max-width: 620px) {
+    body { padding: 0 9px 26px; }
+    body > header { padding: 17px 14px 14px; }
+    .section-links { padding: 1px 2px; gap: 0; margin-bottom: 10px; }
+    .section-links a { flex: 1; padding: 5px 1px; font-size: .83rem; }
+    .card { padding: 13px; }
+    .card h2 { font-size: 1.02rem; }
+    .right-col, .container { gap: 12px; }
+    .canvas-grid, .sub-grid { grid-template-columns: minmax(0,1fr); }
+    .form-group { grid-template-columns: minmax(0,1fr) minmax(96px,39%); }
+    .form-group:has(#plateSide), .form-group:has(#platePos), .form-group:has(#steelGrade) {
+      grid-template-columns: 1fr;
+    }
+    .form-group input, .form-group select { font-size: 1rem; min-height: 43px; }
+    .export-toolbar { gap: 5px; }
+  }
+}
+@media print {
+  .section-links, .table-hint { display: none !important; }
+  .print-report-header *, .right-col * {
+    font-family: "Times New Roman", DFKai-SB, "BiauKai", "Microsoft JhengHei", serif;
+  }
+  .print-meta-table { table-layout: fixed; }
+  .print-meta-table td { overflow-wrap: anywhere; }
+  .right-col { display: block; }
+  .right-col > .card { margin-bottom: 3mm; }
+  .canvas-grid { display: grid; }
+  .stage-table-wrap { overflow: visible; }
+  .stage-table-wrap thead { display: table-header-group; }
+  .stage-table-wrap tr, .canvas-box, .mini-box { break-inside: avoid; }
+  .sub-grid { grid-template-columns: 1fr 1fr; }
+  .calc-sheet { overflow-wrap: anywhere; widows: 2; orphans: 2; }
+  .calc-step-title, .calc-sub-title, .card-header { break-after: avoid; }
+}
+</style>
+
+<style>
+.header-title .hub-link {display:inline-block; margin:0 0 7px; color:#c5d9e5; font-size:.8rem; text-decoration:none;}
+.header-title .hub-link:hover {color:#fff; text-decoration:underline;}
+.stress-summary {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:0; border:1px solid #cbd9df; border-radius:8px; overflow:hidden;}
+.stress-summary div {padding:9px clamp(7px,1.4vw,21px); background:#f3f7f9; color:#264555;}
+.stress-summary div + div {border-left:1px solid #cbd9df;}
+.stress-summary div:last-child {background:#e1eff1; color:#09495b;}
+.stress-summary dt {font-size:.8rem; margin-bottom:2px;}
+.stress-summary dd {margin:0; font-size:.72rem; overflow-wrap:anywhere;}
+.stress-summary strong {font-size:clamp(.98rem,1.75vw,1.62rem); font-weight:700; font-variant-numeric:tabular-nums;}
+.stress-caption {margin:8px 0 14px; color:#475c68; font-size:.8rem;}
+body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;}
+@media print {.hub-link {display:none;} .stress-summary div {padding:3px 8px;}}
+</style>
+
+<style>
+.moment-helper {
+  margin: 5px 0 14px;
+  border: 1px solid #bfd1da;
+  border-radius: 5px;
+  background: #f3f7f9;
+  color: #26495d;
+}
+.moment-helper summary { padding: 8px; cursor: pointer; font-size: .85rem; font-weight: 650; }
+.moment-helper summary:focus-visible { outline: 2px solid #1570a7; outline-offset: 1px; }
+.moment-helper-fields {
+  display: grid;
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 10px;
+  font-size: .82rem;
+}
+.moment-helper .force-with-unit { display: grid; grid-template-columns: minmax(0,1fr) 4em; gap: 4px; }
+.moment-helper :is(input, select) {
+  min-width: 0;
+  min-height: 39px;
+  padding: 4px;
+  border: 1px solid #a3b4c0;
+  color: #102c40;
+  background: #fff;
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+}
+.moment-helper output { text-align: right; font-weight: 700; overflow-wrap: anywhere; }
+.moment-helper [aria-invalid="true"] { border-color: #a33329; }
+.moment-helper button { grid-column: 1/-1; }
+@media (max-width:620px) {
+  .moment-helper :is(input,select) { min-height: 42px; font-size: 1rem; }
+}
+@media print { .moment-helper { display: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-title">
+    <a class="hub-link" href="https://jerry597640-droid.github.io/engineering-calculator-hub/">← 工程計算工具中心</a>
+    <h1>鋼梁腹板開孔與水平補強計算分析器</h1>
+    <span>原始斷面、純開孔與水平補強的斷面性質及彎曲正應力</span>
+  </div>
+  <div class="top-export-bar">
+    <button class="export-doc" data-result-action onclick="exportWordReport()">匯出 Word (.docx)</button>
+    <button class="export-pdf" data-result-action onclick="exportPdfReport()">列印 / 存成 PDF</button>
+  </div>
+</header>
+<nav class="section-links" aria-label="頁內導覽">
+  <a href="#beam-inputs">參數輸入</a>
+  <a href="#beam-figures">斷面圖</a>
+  <a href="#beam-comparison">三階段比較</a>
+  <a href="#beam-report">計算書</a>
+</nav>
+
+<!-- 列印/PDF 專用報告書表頭 -->
+<div class="print-report-header">
+  <h1>鋼結構梁腹板開孔與水平補強檢核計算報告書</h1>
+  <table class="print-meta-table">
+    <tr>
+      <td style="width:16%; font-weight:bold; background:#f1f5f9;">工程名稱</td>
+      <td style="width:34%;" id="printProjName">—</td>
+      <td style="width:16%; font-weight:bold; background:#f1f5f9;">構件編號</td>
+      <td style="width:34%;" id="printMemberId">—</td>
+    </tr>
+    <tr>
+      <td style="font-weight:bold; background:#f1f5f9;">計算日期</td>
+      <td id="printDate">—</td>
+      <td style="font-weight:bold; background:#f1f5f9;">分析依據</td>
+      <td>輸入斷面幾何、斷面性質及指定彎矩下的彈性正應力</td>
+    </tr>
+  </table>
+</div>
+
+<div class="container">
+  <!-- 左側輸入面板 -->
+  <div class="card left-input-panel" id="beam-inputs">
+    <div class="card-header">
+      <h2>1. 工程資訊與型鋼選用</h2>
+    </div>
+
+    <div class="form-group">
+      <label for="unitSystem">尺寸與應力單位</label>
+      <select id="unitSystem" onchange="applyUnitSelection(true)">
+        <option value="metric" selected>工程公制（cm、kgf/cm²）</option>
+        <option value="si">SI 國際單位（mm、MPa）</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="momentUnit">彎矩單位</label>
+      <select id="momentUnit" onchange="applyUnitSelection()">
+        <option value="tfm" selected>tf·m（公噸力·公尺）</option>
+        <option value="tfcm">tf·cm（公噸力·公分）</option>
+        <option value="kgfcm">kgf·cm（公斤力·公分）</option>
+        <option value="knm">kN·m（千牛頓·公尺）</option>
+      </select>
+    </div>
+    <div class="hint-text">kgf 表示公斤力，tf 表示公噸力。1 tf＝1,000 kgf＝9.80665 kN。切換單位會換算目前數值。</div>
+    <div class="form-group"><label for="projName">工程名稱</label><input type="text" id="projName" placeholder="選填工程名稱" oninput="calculate()"></div>
+    <div class="form-group"><label for="memberId">構件編號</label><input type="text" id="memberId" placeholder="例如 3F-G12" oninput="calculate()"></div>
+
+    <div class="section-divider">2. H 型鋼型錄尺寸或自訂斷面</div>
+    <div class="form-group full-select">
+      <label for="presetSelect">選擇標準型鋼 (或直接修改下方尺寸轉為自訂 BH 梁)</label>
+      <select id="presetSelect" onchange="applyPreset()">
+        <option value="custom">【自訂 / BH 焊接組合斷面】(手動輸入下方尺寸)</option>
+        <optgroup label="一、台灣常用細幅型鋼 (RH 梁用主力)">
+          <option value="150,75,5,7,8">RH 150 × 75 × 5 × 7 (r=8)</option>
+          <option value="200,100,5.5,8,8">RH 200 × 100 × 5.5 × 8 (r=8)</option>
+          <option value="250,125,6,9,8">RH 250 × 125 × 6 × 9 (r=8)</option>
+          <option value="300,150,6.5,9,13">RH 300 × 150 × 6.5 × 9 (r=13)</option>
+          <option value="350,175,7,11,13">RH 350 × 175 × 7 × 11 (r=13)</option>
+          <option value="400,200,8,13,13" selected>RH 400 × 200 × 8 × 13 (r=13)</option>
+          <option value="450,200,9,14,13">RH 450 × 200 × 9 × 14 (r=13)</option>
+          <option value="500,200,10,16,13">RH 500 × 200 × 10 × 16 (r=13)</option>
+          <option value="506,201,11,19,13">RH 506 × 201 × 11 × 19 (r=13)</option>
+          <option value="600,200,11,17,13">RH 600 × 200 × 11 × 17 (r=13)</option>
+          <option value="606,201,12,20,13">RH 606 × 201 × 12 × 20 (r=13)</option>
+        </optgroup>
+        <optgroup label="二、台灣常用中幅型鋼 (RH 大跨度主梁)">
+          <option value="294,200,8,12,13">RH 294 × 200 × 8 × 12 (r=13)</option>
+          <option value="340,250,9,14,13">RH 340 × 250 × 9 × 14 (r=13)</option>
+          <option value="390,300,10,16,13">RH 390 × 300 × 10 × 16 (r=13)</option>
+          <option value="440,300,11,18,13">RH 440 × 300 × 11 × 18 (r=13)</option>
+          <option value="488,300,11,18,13">RH 488 × 300 × 11 × 18 (r=13)</option>
+          <option value="588,300,12,20,13">RH 588 × 300 × 12 × 20 (r=13)</option>
+          <option value="594,302,14,23,13">RH 594 × 302 × 14 × 23 (r=13)</option>
+          <option value="700,300,13,24,18">RH 700 × 300 × 13 × 24 (r=18)</option>
+          <option value="800,300,14,26,18">RH 800 × 300 × 14 × 26 (r=18)</option>
+          <option value="900,300,16,28,18">RH 900 × 300 × 16 × 28 (r=18)</option>
+        </optgroup>
+        <optgroup label="三、台灣常用廣幅型鋼 (RH 柱/重載梁)">
+          <option value="200,200,8,12,13">RH 200 × 200 × 8 × 12 (r=13)</option>
+          <option value="250,250,9,14,13">RH 250 × 250 × 9 × 14 (r=13)</option>
+          <option value="300,300,10,15,13">RH 300 × 300 × 10 × 15 (r=13)</option>
+          <option value="350,350,12,19,13">RH 350 × 350 × 12 × 19 (r=13)</option>
+          <option value="400,400,13,21,22">RH 400 × 400 × 13 × 21 (r=22)</option>
+        </optgroup>
+      </select>
+    </div>
+    <div class="hint-text">BH 焊接斷面可設 r＝0，再輸入設計板厚。尺寸參考 <a href="https://www.tunghosteel.com/product/detail/2" target="_blank" rel="noopener">東和 H 型鋼型錄</a>、<a href="https://www.jfe-steel.co.jp/products/katakou/catalog/d1j-101.pdf#page=15" target="_blank" rel="noopener">JFE 型錄</a>。</div>
+
+    <div class="form-group"><label for="d">梁深 d (<span data-input-unit="length">cm</span>)</label><input type="number" id="d" value="400" step="any" oninput="onManualDimChange()"></div>
+    <div class="form-group"><label for="b">翼板寬 b (<span data-input-unit="length">cm</span>)</label><input type="number" id="b" value="200" step="any" oninput="onManualDimChange()"></div>
+    <div class="form-group"><label for="tw">腹板厚 t<sub>w</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="tw" value="8" step="any" oninput="onManualDimChange()"></div>
+    <div class="form-group"><label for="tf">翼板厚 t<sub>f</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="tf" value="13" step="any" oninput="onManualDimChange()"></div>
+    <div class="form-group"><label for="r">圓角半徑 r (<span data-input-unit="length">cm</span>, BH=0)</label><input type="number" id="r" value="13" step="any" oninput="onManualDimChange()"></div>
+
+    <div class="section-divider">3. 腹板開孔設定</div>
+    <div class="form-group">
+      <label for="holeType">開孔形狀</label>
+      <select id="holeType" onchange="toggleHoleInputs(); calculate();">
+        <option value="circle">圓形開孔 (Circular)</option>
+        <option value="rect">矩形開孔 (Rectangular)</option>
+      </select>
+    </div>
+    <div class="form-group" id="rowHoleD"><label for="holeD">開孔直徑 D<sub>0</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="holeD" value="160" step="any" oninput="calculate()"></div>
+    <div class="form-group" id="rowHoleH" style="display:none;"><label for="holeH">開孔高度 h<sub>0</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="holeH" value="160" step="any" oninput="calculate()"></div>
+    <div class="form-group"><label for="ey">垂直偏心 e<sub>y</sub> (<span data-input-unit="length">cm</span>, 向上為正)</label><input type="number" id="ey" value="0" step="any" oninput="calculate()"></div>
+
+    <div class="section-divider">4. 開孔水平補強鋼板設定 (選用)</div>
+    <div class="form-group">
+      <label for="platePos">補強位置選擇</label>
+      <select id="platePos" onchange="calculate()">
+        <option value="both" selected>3. 上下緣水平補強鋼板</option>
+        <option value="top">1. 僅上緣水平補強鋼板</option>
+        <option value="bottom">2. 僅下緣水平補強鋼板</option>
+      </select>
+    </div>
+    <div class="form-group"><label for="bp">補強板寬度 b<sub>p</sub> (<span data-input-unit="length">cm</span>, 0=無)</label><input type="number" id="bp" value="50" step="any" oninput="calculate()"></div>
+    <div class="form-group"><label for="tp">補強板厚度 t<sub>p</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="tp" value="12" step="any" oninput="calculate()"></div>
+    <div class="form-group">
+      <label for="plateSide">補強配置方式</label>
+      <select id="plateSide" onchange="calculate()">
+        <option value="2">雙側焊接 (腹板兩側對稱)</option>
+        <option value="1">單側焊接 (腹板單側)</option>
+      </select>
+    </div>
+
+    <div class="section-divider">5. 彎矩與材料降伏強度</div>
+    <div class="form-group"><label for="mx">設計彎矩 M<sub>x</sub> (<span data-input-unit="moment">tf·m</span>)</label><input type="number" id="mx" value="150" step="any" oninput="calculate()"></div>
+    <details id="momentHelper" class="moment-helper">
+      <summary>用作用力與垂直力臂換算彎矩</summary>
+      <div class="moment-helper-fields">
+        <label for="momentForce">作用力（含正負號）</label>
+        <div class="force-with-unit">
+          <input id="momentForce" type="number" step="any" inputmode="text">
+          <select id="momentForceUnit" aria-label="作用力單位">
+            <option value="tf">tf</option>
+            <option value="kgf">kgf</option>
+            <option value="kN">kN</option>
+          </select>
+        </div>
+        <label for="momentArm">垂直力臂（<span id="momentArmUnit"></span>）</label>
+        <input id="momentArm" type="number" min="0" step="any" inputmode="decimal">
+        <span id="momentProductLabel">換算彎矩</span>
+        <output id="momentProduct" for="momentForce momentForceUnit momentArm"
+                aria-labelledby="momentProductLabel" aria-live="polite">—</output>
+        <button id="applyForceMoment" type="button" disabled>套用到設計彎矩</button>
+      </div>
+    </details>
+    <div class="form-group">
+      <label for="steelGrade">常用降伏強度（<span data-input-unit="stress">kgf/cm²</span>）</label>
+      <select id="steelGrade" onchange="applySteelGrade()">
+        <option value="235">235 MPa</option>
+        <option value="245">245 MPa</option>
+        <option value="250">250 MPa</option>
+        <option value="295">295 MPa</option>
+        <option value="315">315 MPa</option>
+        <option value="325">325 MPa</option>
+        <option value="345" selected>345 MPa</option>
+        <option value="custom">自行輸入</option>
+      </select>
+    </div>
+    <div class="form-group"><label for="fy">降伏強度 F<sub>y</sub> (<span data-input-unit="stress">kgf/cm²</span>)</label><input type="number" id="fy" aria-describedby="fyHint" value="345" step="any" oninput="document.getElementById('steelGrade').value='custom'; calculate();"></div>
+    <div class="hint-text" id="fyHint">梁材與補強板共用同一 F<sub>y</sub>。請依設計圖說、鋼種與板厚選用。 <a href="https://www.csc.com.tw/csc/pd/doc/spec_hr_2025.pdf#page=17" target="_blank" rel="noopener">中鋼產品手冊</a></div>
+
+    <p class="input-feedback" id="inputFeedback" role="status" aria-live="polite"></p>
+    <div class="btn-row">
+      <button onclick="calculate()">重新計算</button>
+      <button class="secondary" data-result-action onclick="exportImage()">下載圖表 PNG</button>
+    </div>
+  </div>
+
+  <!-- 右側結果與視覺化面板 -->
+  <div class="right-col">
+    <div class="card" id="beam-figures">
+      <div class="card-header">
+        <h2>最終配置 · 斷面與彎曲應力</h2>
+      </div>
+      <div id="warnBanner" class="warn-banner"></div>
+      <dl class="stress-summary" aria-label="各階段最大絕對彎曲應力">
+        <div><dt>完整斷面</dt><dd><strong id="baseStress">—</strong> <span class="result-stress-unit">—</span></dd></div>
+        <div><dt>純開孔</dt><dd><strong id="openStress">—</strong> <span class="result-stress-unit">—</span></dd></div>
+        <div><dt>最終配置</dt><dd><strong id="finalStressValue">—</strong> <span class="result-stress-unit">—</span></dd></div>
+      </dl>
+      <p class="stress-caption">以上為孔中心截面的最大絕對彎曲應力。孔邊次彎矩、剪力、挫屈與焊道強度需另行檢核。</p>
+      <div class="canvas-grid">
+        <div class="canvas-box">
+          <h3>孔中心橫斷面幾何</h3>
+          <canvas role="img" aria-label="最終配置的鋼梁斷面幾何圖" id="meshCanvas" width="380" height="420"></canvas>
+          <img id="meshPrintImg" class="print-only-img" alt="孔中心橫斷面" />
+        </div>
+        <div class="canvas-box">
+          <h3>彎矩正應力分布 σ<sub>z</sub> (<span class="result-stress-unit">—</span>)</h3>
+          <canvas role="img" aria-label="最終配置的鋼梁彎曲正應力分布" id="stressCanvas" width="380" height="420"></canvas>
+          <img id="stressPrintImg" class="print-only-img" alt="彎矩正應力分布雲圖" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card" id="beam-comparison">
+      <div class="card-header">
+        <h2>三階段斷面性質比較</h2>
+      </div>
+      <p class="table-hint">左右滑動可查看各階段數值。</p>
+      <div class="stage-table-wrap" tabindex="0" role="region" aria-label="三階段斷面性質比較表">
+      <table>
+        <thead>
+          <tr>
+            <th>斷面性質項目</th>
+            <th>原始完整斷面</th>
+            <th>純開孔斷面<br><small>(未加補強板)</small></th>
+            <th>開孔＋補強斷面<br><small>(加設水平補強板)</small></th>
+            <th>最終變化率<br><small>(相對原始斷面)</small></th>
+          </tr>
+        </thead>
+        <tbody id="resultTableBody"></tbody>
+      </table></div>
+
+      <div class="sub-grid">
+        <div class="mini-box" id="topTeeBox"></div>
+        <div class="mini-box" id="botTeeBox"></div>
+      </div>
+    </div>
+
+    <!-- 詳細計算書與報告書匯出區塊 -->
+    <div class="card calc-sheet-card" id="beam-report">
+      <div class="card-header">
+        <h2>分階段計算書</h2>
+        <div class="export-toolbar">
+          <button class="secondary" id="copyBtn" data-result-action onclick="copyCalcSheet()">複製文字</button>
+          <button class="export-doc" data-result-action onclick="exportWordReport()">匯出 Word (.docx)</button>
+          <button class="export-pdf" data-result-action onclick="exportPdfReport()">列印 / 存成 PDF</button>
+        </div>
+      </div>
+      <div class="calc-sheet" id="calcSheetContent"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let plainCalcText = "";
+  let lastTableRowsHtml = "";
+  let lastTopTeeHtml = "";
+  let lastBotTeeHtml = "";
+
+  const momentUnits = {
+    tfm: {moment: "tf·m", momentFactor: 9.80665},
+    tfcm: {moment: "tf·cm", momentFactor: 0.0980665},
+    kgfcm: {moment: "kgf·cm", momentFactor: 0.0000980665},
+    knm: {moment: "kN·m", momentFactor: 1}
+  };
+  const fieldTypes = {
+    d:"lenFactor", b:"lenFactor", tw:"lenFactor", tf:"lenFactor", r:"lenFactor",
+    holeD:"lenFactor", holeH:"lenFactor", ey:"lenFactor", bp:"lenFactor", tp:"lenFactor",
+    mx:"momentFactor", fy:"stressFactor"
+  };
+  const shapeFields = ["d", "b", "tw", "tf", "r"];
+  const canonicalFields = new Map();
+  function unitsFor(system, momentChoice) {
+    const isMetric = system === "metric";
+    return {
+      length: isMetric ? "cm" : "mm", stress: isMetric ? "kgf/cm²" : "MPa",
+      lenFactor: isMetric ? 10 : 1, stressFactor: isMetric ? 0.0980665 : 1,
+      ...momentUnits[momentChoice]
+    };
+  }
+  // Input markup carries SI source defaults. Unit changes take one snapshot before redrawing.
+  let displayedUnits = unitsFor("si", "knm");
+  function currentUnits() { return displayedUnits; }
+  function displayNumber(value) {
+    return Number(value.toPrecision(10)).toString();
+  }
+  function readBaseValue(id) {
+    const input = document.getElementById(id);
+    const cached = canonicalFields.get(id);
+    if (cached && cached.shown === input.value) return cached.base;
+    const base = input.valueAsNumber * displayedUnits[fieldTypes[id]];
+    canonicalFields.set(id, {shown:input.value, base});
+    return base;
+  }
+  function writeBaseValue(id, base) {
+    const input = document.getElementById(id);
+    const converted = base / displayedUnits[fieldTypes[id]];
+    const shown = Number.isFinite(converted) ? displayNumber(converted) : "";
+    input.value = shown;
+    canonicalFields.set(id, {shown:input.value, base:shown === "" ? NaN : base});
+  }
+  function updateUnitControls() {
+    for (const span of document.querySelectorAll("[data-input-unit]")) {
+      span.textContent = displayedUnits[span.dataset.inputUnit];
+    }
+    for (const option of document.getElementById("presetSelect").options) {
+      if (option.value === "custom") continue;
+      const dims = option.value.split(",").map(n => displayNumber(Number(n) / displayedUnits.lenFactor));
+      const radius = dims.pop();
+      option.textContent = `RH ${dims.join(" × ")} ${displayedUnits.length} (r=${radius} ${displayedUnits.length})`;
+    }
+    for (const option of document.getElementById("steelGrade").options) {
+      if (option.value !== "custom") {
+        const rounded = Number((Number(option.value) / displayedUnits.stressFactor).toFixed(2));
+        option.textContent = `${rounded} ${displayedUnits.stress}`;
+      }
+    }
+  }
+  function applyUnitSelection(systemChanged = false) {
+    const values = Object.keys(fieldTypes).map(id => [id, readBaseValue(id)]);
+    const system = document.getElementById("unitSystem").value;
+    const moment = document.getElementById("momentUnit");
+    if (systemChanged) moment.value = system === "metric" ? "tfm" : "knm";
+    const previous = displayedUnits;
+    displayedUnits = unitsFor(system, moment.value);
+    for (const [id, base] of values) {
+      const unit = fieldTypes[id];
+      if (previous[unit] !== displayedUnits[unit]) writeBaseValue(id, base);
+    }
+    updateUnitControls();
+    document.dispatchEvent(new Event("beam-units-change"));
+    calculate();
+  }
+  function applyPreset() {
+    const option = document.getElementById("presetSelect").value;
+    if (option !== "custom") {
+      const dims = option.split(",").map(Number);
+      shapeFields.forEach((id, index) => writeBaseValue(id, dims[index]));
+    }
+    calculate();
+  }
+  function onManualDimChange() {
+    const values = shapeFields.map(readBaseValue);
+    const select = document.getElementById("presetSelect");
+    const option = [...select.options].find(opt => opt.value !== "custom" &&
+      opt.value.split(",").every((n,i) => Math.abs(Number(n)-values[i]) <= 1e-10 * Math.max(1,Math.abs(Number(n)))));
+    select.value = option ? option.value : "custom";
+    calculate();
+  }
+  function applySteelGrade() {
+    const choice = document.getElementById("steelGrade").value;
+    if (choice !== "custom") writeBaseValue("fy", Number(choice));
+    calculate();
+  }
+
+  function toggleHoleInputs() {
+    const type = document.getElementById("holeType").value;
+    document.getElementById("rowHoleD").style.display = type === "circle" ? "grid" : "none";
+    document.getElementById("rowHoleH").style.display = type === "rect" ? "grid" : "none";
+  }
+
+  // 支援三種狀態分析：1. 原始斷面 (withHole=false, withPlates=false)
+  //                  2. 純開孔斷面 (withHole=true, withPlates=false)
+  //                  3. 開孔＋水平補強板斷面 (withHole=true, withPlates=true)
+  // x = 0 at web centre, y = 0 at the underside of the beam.
+  function analyzeSection(params, withHole, withPlates) {
+    const { d, b, tw, tf, r, h0, ey, bp, tp, plateSide, platePos } = params;
+    const mid = d / 2;
+    const holeBot = mid + ey - h0 / 2;
+    const holeTop = mid + ey + h0 / 2;
+    const hasOpening = withHole && h0 > 0;
+    const platesActive = hasOpening && withPlates && bp > 0 && tp > 0;
+    const hasTopPlate = platesActive && (platePos === "both" || platePos === "top");
+    const hasBotPlate = platesActive && (platePos === "both" || platePos === "bottom");
+    const topPlateBot = holeTop + 5, topPlateTop = topPlateBot + tp;
+    const botPlateTop = holeBot - 5, botPlateBot = botPlateTop - tp;
+
+    const rectangles = [];
+    function rectangle(x1, x2, y1, y2) {
+      if (y2 > y1) rectangles.push({ x1, x2, y1, y2 });
+    }
+    rectangle(-b / 2, b / 2, 0, tf);
+    rectangle(-b / 2, b / 2, d - tf, d);
+    if (hasOpening) {
+      rectangle(-tw / 2, tw / 2, tf, holeBot);
+      rectangle(-tw / 2, tw / 2, holeTop, d - tf);
+    } else {
+      rectangle(-tw / 2, tw / 2, tf, d - tf);
+    }
+    function plates(y1, y2) {
+      rectangle(tw / 2, tw / 2 + bp, y1, y2);
+      if (plateSide === 2) rectangle(-tw / 2 - bp, -tw / 2, y1, y2);
+    }
+    if (hasTopPlate) plates(topPlateBot, topPlateTop);
+    if (hasBotPlate) plates(botPlateBot, botPlateTop);
+
+    // Rectangles are exact. The rounded roots use Gaussian quadrature in the
+    // angle of the quarter-circle, removing the square-root endpoint singularity.
+    const nodes = [0.1834346424956498, 0.5255324099163290, 0.7966664774136267, 0.9602898564975363];
+    const weights = [0.3626837833783620, 0.3137066458778873, 0.2223810344533745, 0.1012285362903763];
+    function moments(low, high) {
+      let A = 0, Ax = 0, Ay = 0, Ix0 = 0, Iy0 = 0, Ixy0 = 0;
+      for (const { x1, x2, y1, y2 } of rectangles) {
+        const lo = Math.max(y1, low), hi = Math.min(y2, high);
+        if (hi <= lo) continue;
+        const w = x2 - x1, h = hi - lo, area = w * h;
+        const x = (x2 + x1) / 2, y = (hi + lo) / 2 - mid;
+        A += area; Ax += area * x; Ay += area * y;
+        Ix0 += area * (h * h / 12 + y * y);
+        Iy0 += area * (w * w / 12 + x * x);
+        Ixy0 += area * x * y;
+      }
+      if (r > 0) {
+        for (const sign of [1, -1]) {
+          const base = sign === 1 ? tf : d - tf;
+          const lo = Math.max(0, sign === 1 ? low - base : base - high);
+          const hi = Math.min(r, sign === 1 ? high - base : base - low);
+          if (hi <= lo) continue;
+          const t1 = Math.acos(1 - lo / r), t2 = Math.acos(1 - hi / r);
+          const half = (t2 - t1) / 2, center = (t1 + t2) / 2;
+          for (let i = 0; i < nodes.length; i++) {
+            for (const side of [-1, 1]) {
+              const theta = center + side * half * nodes[i];
+              const width = r * (1 - Math.sin(theta));
+              const x = (tw + width) / 2;
+              const y = base - mid + sign * r * (1 - Math.cos(theta));
+              const area = 2 * width * r * Math.sin(theta) * half * weights[i];
+              A += area; Ay += area * y; Ix0 += area * y * y;
+              Iy0 += area * (width * width / 12 + x * x);
+            }
+          }
+        }
+      }
+      return { A, Ax, Ay, Ix0, Iy0, Ixy0 };
+    }
+    const total = moments(0, d);
+    const { A, Ax, Ay } = total;
+    const xBar = Ax / A, yBar = mid + Ay / A;
+    const Ix = total.Ix0 - Ay * Ay / A;
+    const Iy = total.Iy0 - Ax * Ax / A;
+    const Ixy = total.Ixy0 - Ax * Ay / A;
+    const yTopDist = d - yBar, yBotDist = yBar;
+    const Sx = Ix / Math.max(yTopDist, yBotDist);
+    function tee(low, high) {
+      const m = moments(low, high);
+      if (m.A <= 0) return { A: 0, yc: 0, I: 0, Smin: 0 };
+      const yc = mid + m.Ay / m.A;
+      const I = m.Ix0 - m.Ay * m.Ay / m.A;
+      return { A: m.A, yc, I, Smin: I / Math.max(high - yc, yc - low) };
+    }
+    const botTee = tee(0, holeBot), topTee = tee(holeTop, d);
+    let yPNA;
+    if (hasOpening && Math.abs(botTee.A - A / 2) < A * 1e-12) {
+      yPNA = (holeBot + holeTop) / 2;
+    } else {
+      let lo = 0, hi = d;
+      for (let i = 0; i < 48; i++) {
+        const y = (lo + hi) / 2;
+        if (moments(0, y).A < A / 2) lo = y;
+        else hi = y;
+      }
+      yPNA = (lo + hi) / 2;
+    }
+    const lower = moments(0, yPNA);
+    const Zx = Ay - 2 * lower.Ay + (yPNA - mid) * (2 * lower.A - A);
+    return { A, xBar, yBar, Ix, Iy, Ixy, Sx, Zx, yPNA, yTopDist, yBotDist, rectangles,
+      topTee, botTee, holeBot, holeTop, hasTopPlate, hasBotPlate,
+      topPlateBot, topPlateTop, botPlateBot, botPlateTop };
+  }
+
+  // Pure Mx, with tension positive and positive Mx compressing the upper flange
+  // of a symmetric section. The coordinate product is integral(x' * y' dA).
+  function bendingStress(section, mx) {
+    const { Ix, Iy, Ixy, xBar, yBar, rectangles } = section;
+    const coefficient = mx * 1e6 / (Ix * Iy - Ixy * Ixy);
+    const at = (x, y) => coefficient * (Ixy * (x - xBar) - Iy * (y - yBar));
+    // The web and root fillets lie inside the flange-corner envelope. Check
+    // every plate corner as a wide plate may extend outside that envelope.
+    const corners = rectangles.flatMap(({ x1, x2, y1, y2 }) =>
+      [at(x1, y1), at(x1, y2), at(x2, y1), at(x2, y2)]);
+    return { at, maxAbs: Math.max(...corners.map(Math.abs)) };
+  }
+
+
+
+  function setOutputAvailability(available) {
+    document.body.dataset.results = available ? "ready" : "invalid";
+    for (const button of document.querySelectorAll("[data-result-action]")) {
+      button.disabled = !available;
+    }
+  }
+
+  function rejectInputs(message, fields = []) {
+    setOutputAvailability(false);
+    const feedback = document.getElementById("inputFeedback");
+    feedback.textContent = message;
+    for (const id of fields) {
+      const input = document.getElementById(id);
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", "inputFeedback");
+    }
+    const warn = document.getElementById("warnBanner");
+    warn.style.display = "block";
+    warn.textContent = message;
+    plainCalcText = lastTableRowsHtml = lastTopTeeHtml = lastBotTeeHtml = "";
+    for (const id of ["resultTableBody", "calcSheetContent", "topTeeBox", "botTeeBox"]) {
+      document.getElementById(id).replaceChildren();
+    }
+    for (const id of ["meshCanvas", "stressCanvas"]) {
+      const canvas = document.getElementById(id);
+      canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+    }
+    return false;
+  }
+
+  function readSectionInputs() {
+    const read = id => document.getElementById(id);
+    const holeType = read("holeType").value;
+    const holeField = holeType === "circle" ? "holeD" : "holeH";
+    const labels = {
+      d: "梁深 d", b: "翼板寬 b", tw: "腹板厚 tw", tf: "翼板厚 tf", r: "圓角半徑 r",
+      [holeField]: holeType === "circle" ? "開孔直徑" : "開孔高度",
+      ey: "垂直偏心 ey", bp: "補強板寬度 bp", tp: "補強板厚度 tp",
+      mx: "設計彎矩 Mx", fy: "降伏強度 Fy"
+    };
+    for (const field of document.querySelectorAll('[aria-describedby="inputFeedback"]')) {
+      field.removeAttribute("aria-invalid");
+      field.removeAttribute("aria-describedby");
+    }
+    read("inputFeedback").textContent = "";
+    const values = {};
+    for (const [id, label] of Object.entries(labels)) {
+      if (id === "tp" && values.bp === 0) {
+        values.tp = 0;
+        continue;
+      }
+      const number = readBaseValue(id);
+      if (!Number.isFinite(number)) return rejectInputs(`請輸入有效的${label}。`, [id]);
+      values[id] = number;
+    }
+    for (const id of ["d", "b", "tw", "tf", holeField, "fy"]) {
+      if (values[id] <= 0) return rejectInputs(`${labels[id]}必須大於 0。`, [id]);
+    }
+    const {d, b, tw, tf, r, bp, tp, ey} = values;
+    if (r < 0) return rejectInputs("圓角半徑 r 必須大於或等於 0。", ["r"]);
+    if (2 * tf >= d) return rejectInputs("上下翼板總厚必須小於梁深，請核對 d 與 tf。", ["d", "tf"]);
+    if (tw >= b) return rejectInputs("腹板厚度必須小於翼板寬度。", ["tw", "b"]);
+    if (2 * r > Math.min(d - 2 * tf, b - tw)) return rejectInputs("圓角超出翼板或腹板可用空間，請核對半徑 r。", ["r"]);
+    if (bp < 0) return rejectInputs("補強板寬度不能小於 0；無補強請填 0。", ["bp"]);
+    if (bp > 0 && tp <= 0) return rejectInputs("採用補強板時，板厚 tp 必須大於 0。", ["tp"]);
+    const h0 = values[holeField];
+    const lower = d / 2 + ey - h0 / 2;
+    const upper = d / 2 + ey + h0 / 2;
+    const minY = tf + r;
+    const maxY = d - tf - r;
+    if (lower < minY || upper > maxY) return rejectInputs("孔緣超出直腹板範圍，請調整開孔尺寸或垂直偏心。", [holeField, "ey"]);
+    const platePos = read("platePos").value;
+    const plateSide = Number(read("plateSide").value);
+    const needsTop = platePos === "both" || platePos === "top";
+    const needsBottom = platePos === "both" || platePos === "bottom";
+    if (bp > 0 && ((needsTop && upper + 5 + tp > maxY) || (needsBottom && lower - 5 - tp < minY))) {
+      return rejectInputs(`補強板侵入圓角或翼板範圍。請預留孔緣至板面 ${5 / currentUnits().lenFactor} ${currentUnits().length} 淨距及補強板厚度。`, ["tp", holeField, "ey"]);
+    }
+    return {...values, h0, holeType, platePos, plateSide};
+  }
+
+  function sectionCanBeReported(section, mx, fy) {
+    const { A, Ix, Iy, Ixy, Sx, Zx, xBar, yBar, yPNA, yTopDist, yBotDist, topTee, botTee } = section;
+    const positive = value => Number.isFinite(value) && value > 0;
+    const determinant = Ix * Iy - Ixy * Ixy;
+    if (![A, Ix, Iy, Sx, Zx, yTopDist, yBotDist, determinant].every(positive)) return false;
+    if (![xBar, yBar, yPNA, Ixy].every(Number.isFinite)) return false;
+    if (![topTee, botTee].every(t => Number.isFinite(t.yc) && [t.A, t.I, t.Smin].every(positive))) return false;
+    const demand = bendingStress(section, mx).maxAbs;
+    return Number.isFinite(demand) && Number.isFinite(demand / fy * 100);
+  }
+
+  function calculate() {
+    const projName = document.getElementById("projName").value || "未命名工程";
+    const memberId = document.getElementById("memberId").value || "未編號構件";
+    document.getElementById("printProjName").textContent = projName;
+    document.getElementById("printMemberId").textContent = memberId;
+    document.getElementById("printDate").textContent = new Date().toLocaleDateString("zh-TW", {timeZone:"Asia/Taipei"});
+
+    const inputs = readSectionInputs();
+    if (!inputs) return false;
+    const {d, b, tw, tf, r, h0, ey, bp, tp, plateSide, platePos, mx, fy, holeType} = inputs;
+    document.getElementById("warnBanner").style.display = "none";
+    document.getElementById("warnBanner").textContent = "";
+
+    const isCustom = document.getElementById("presetSelect").value === "custom";
+    const sectionPrefix = isCustom ? "自訂 H" : "RH";
+    const units = currentUnits();
+    const sectionDimensions = [d, b, tw, tf].map(v => Number((v / units.lenFactor).toPrecision(10)));
+    const sectionLabel = `${sectionPrefix} ${sectionDimensions.join(" × ")} ${units.length}`;
+
+    const params = { d, b, tw, tf, r, h0, ey, bp, tp, plateSide, platePos, sectionLabel };
+    const solid = analyzeSection(params, false, false);
+    const holedOnly = analyzeSection(params, true, false);
+    const reinforced = analyzeSection(params, true, true);
+    const sections = [solid, holedOnly, reinforced];
+    if (!sections.every(s => sectionCanBeReported(s, mx, fy))) {
+      return rejectInputs("數值超出可計算範圍，請核對尺寸、內力及單位。");
+    }
+
+
+    const [baseView, netView, finalView] = sections.map(s => reportSection(s, units));
+    const viewRow = (name, key, fmt) => ({
+      name, v0:baseView[key], v1:netView[key], v2:finalView[key], fmt
+    });
+    const fixed = value => value.toFixed(2), significant = value => value.toExponential(3);
+    const L = units.length;
+    const rows = [
+      viewRow(`斷面積 A (${L}²)`, "A", fixed),
+      viewRow(`形心高度 ȳ（自梁底，${L}）`, "yBar", fixed),
+      viewRow(`水平形心軸慣性矩 Ix (${L}⁴)`, "Ix", significant),
+      viewRow(`彈性斷面模數 Sx（水平軸，${L}³）`, "Sx", significant),
+      viewRow(`塑性斷面模數 Zx (${L}³)`, "Zx", significant)
+    ];
+    const tbody = document.getElementById("resultTableBody");
+    lastTableRowsHtml = rows.map(row => {
+      const diffPct = ((row.v2 - row.v0) / row.v0) * 100;
+      const cls = diffPct >= 0 ? "pos" : "neg";
+      const sign = diffPct > 0 ? "+" : "";
+      return `
+        <tr>
+          <td>${row.name}</td>
+          <td>${row.fmt(row.v0)}</td>
+          <td>${row.fmt(row.v1)}</td>
+          <td><strong>${row.fmt(row.v2)}</strong></td>
+          <td class="${cls}">${sign}${diffPct.toFixed(2)}%</td>
+        </tr>
+      `;
+    }).join("");
+    tbody.innerHTML = lastTableRowsHtml;
+
+    lastTopTeeHtml = reportTeeBox("top", d / units.lenFactor - finalView.holeTop, finalView.topTee, units);
+    lastBotTeeHtml = reportTeeBox("bot", finalView.holeBot, finalView.botTee, units);
+    document.querySelectorAll(".result-stress-unit").forEach(node => {node.textContent = units.stress;});
+    document.getElementById("topTeeBox").innerHTML = lastTopTeeHtml;
+    document.getElementById("botTeeBox").innerHTML = lastBotTeeHtml;
+
+    updateCalculationSheet(params, solid, holedOnly, reinforced, mx, fy, holeType);
+    for (const [id, section] of [["baseStress", solid], ["openStress", holedOnly], ["finalStressValue", reinforced]]) {
+      document.getElementById(id).textContent = (bendingStress(section, mx).maxAbs / units.stressFactor).toFixed(2);
+    }
+    drawVisuals(params, reinforced, mx, fy);
+    setOutputAvailability(true);
+    return true;
+  }
+
+  // Presentation values only. The analysis, section validation, and diagram geometry
+  // continue to use mm, MPa and kN·m, independent of the selected display units.
+  function reportSection(s, units) {
+    const L = units.lenFactor, L2 = L * L, L3 = L2 * L, L4 = L3 * L;
+    const tee = t => ({A:t.A/L2, yc:t.yc/L, I:t.I/L4, Smin:t.Smin/L3});
+    return {
+      A:s.A/L2, xBar:s.xBar/L, yBar:s.yBar/L, yPNA:s.yPNA/L,
+      yTopDist:s.yTopDist/L, yBotDist:s.yBotDist/L,
+      holeTop:s.holeTop/L, holeBot:s.holeBot/L,
+      Ix:s.Ix/L4, Iy:s.Iy/L4, Ixy:s.Ixy/L4, Sx:s.Sx/L3, Zx:s.Zx/L3,
+      topTee:tee(s.topTee), botTee:tee(s.botTee)
+    };
+  }
+  function reportBendingStress(s, moment, units) {
+    const field = bendingStress(s, moment);
+    return {
+      at:(x, y) => field.at(x * units.lenFactor, y * units.lenFactor) / units.stressFactor,
+      maxAbs:field.maxAbs / units.stressFactor
+    };
+  }
+  function reportTeeBox(side, height, tee, units) {
+    const top = side === "top", L = units.length;
+    return `<strong>${top ? "上" : "下"}方剩餘 T 型斷面（最終配置）</strong><br>
+      淨高：${height.toFixed(2)} ${L} ｜ 面積：${tee.A.toFixed(2)} ${L}²<br>
+      局部慣性矩 I<sub>${side}</sub>：${tee.I.toExponential(3)} ${L}⁴<br>
+      局部最小模數 S<sub>${side}</sub>：${tee.Smin.toExponential(3)} ${L}³`;
+  }
+
+
+  function updateCalculationSheet(params, solid, holedOnly, reinforced, mx, fy, holeType) {
+    const units = currentUnits();
+    const L = units.length, stressUnit = units.stress, momentUnit = units.moment;
+    const {plateSide, platePos, sectionLabel} = params;
+    const [d,b,tw,tf,r,h0,ey,bp,tp] = ["d","b","tw","tf","r","h0","ey","bp","tp"]
+      .map(key => params[key] / units.lenFactor);
+    const holeStress = reportBendingStress(holedOnly, mx, units);
+    const finalStress = reportBendingStress(reinforced, mx, units);
+    // Keep the substituted M*c/I in stress·length³: N·mm for MPa/mm, kgf·cm for kgf/cm²/cm.
+    const workingMoment = mx * 1e6 / (units.stressFactor * units.lenFactor ** 3);
+    const workingMomentUnit = units.stress === "MPa" ? "N·mm" : "kgf·cm";
+    const shownMoment = Number((mx / units.momentFactor).toPrecision(10));
+    const selectedFy = Number((fy / units.stressFactor).toPrecision(10));
+    fy /= units.stressFactor;
+    [solid, holedOnly, reinforced] = [solid, holedOnly, reinforced].map(s => reportSection(s, units));
+
+    // 幾何淨距
+    const clearTop = (d - tf - r) - holedOnly.holeTop;
+    const clearBot = holedOnly.holeBot - (tf + r);
+    const holeDesc = holeType === "circle" ? `圓形開孔 D0 = ${h0} ${L}` : `矩形開孔 h0 = ${h0} ${L}`;
+
+    // ==========================================
+    // 第一階段：純開孔斷面（未補強）數據計算
+    // ==========================================
+    const aHole = h0 * tw;
+    const ixHolePct = ((holedOnly.Ix - solid.Ix) / solid.Ix) * 100;
+    const sxHolePct = ((holedOnly.Sx - solid.Sx) / solid.Sx) * 100;
+    const zxHolePct = ((holedOnly.Zx - solid.Zx) / solid.Zx) * 100;
+
+    const sigTopHole = holeStress.at(0, d);
+    const sigBotHole = holeStress.at(0, 0);
+    const sigMaxHole = holeStress.maxAbs;
+    const ratioHole = sigMaxHole / fy;
+    const isHoleOk = ratioHole <= 1.0;
+
+    // ==========================================
+    // 第二階段：加設開孔水平補強鋼板後數據計算
+    // ==========================================
+    const hasReinforcement = (bp > 0 && tp > 0);
+    const edgeMultiplier = platePos === "both" ? 2 : 1;
+    const totalPlatesCount = hasReinforcement ? (edgeMultiplier * plateSide) : 0;
+    const aPlates = totalPlatesCount * bp * tp;
+
+    const posLabelMap = {
+      both: "上下緣水平補強鋼板",
+      top: "僅上緣水平補強鋼板",
+      bottom: "僅下緣水平補強鋼板"
+    };
+    const plateDesc = hasReinforcement
+      ? `${posLabelMap[platePos]}，${plateSide === 2 ? "腹板雙側焊接" : "腹板單側焊接"} PL-${tp} × ${bp} ${L} (共 ${totalPlatesCount} 片)`
+      : `未配置水平補強鋼板 (bp = 0 ${L})`;
+
+    const ixReinfVsSolidPct = ((reinforced.Ix - solid.Ix) / solid.Ix) * 100;
+    const sxReinfVsSolidPct = ((reinforced.Sx - solid.Sx) / solid.Sx) * 100;
+    const zxReinfVsSolidPct = ((reinforced.Zx - solid.Zx) / solid.Zx) * 100;
+    const sxGainFromHolePct = ((reinforced.Sx - holedOnly.Sx) / holedOnly.Sx) * 100;
+
+    const sigMaxReinf = finalStress.maxAbs;
+    function faceRange(y) {
+      const a = finalStress.at(-b / 2, y);
+      const bSide = finalStress.at(b / 2, y);
+      if (a.toFixed(2) === bSide.toFixed(2)) return a.toFixed(2);
+      return Math.min(a, bSide).toFixed(2) + " 至 " + Math.max(a, bSide).toFixed(2);
+    }
+    const ratioReinf = sigMaxReinf / fy;
+    const isReinfOk = ratioReinf <= 1.0;
+
+    let stage2Html = "";
+    if (!hasReinforcement) {
+      stage2Html = `
+<div class="calc-step-title">【三、第二階段計算：加設開孔水平補強鋼板後檢核】</div>
+• 目前設定為「無水平補強鋼板 (bp = 0 ${L})」，故斷面性質與應力檢核結果同上述【第二部分：純開孔斷面計算結果】。
+• 若純開孔後應力比過高或需補償開孔折減，請於左側輸入補強板寬度 bp 與厚度 tp，系統將自動展開補強後計算。
+`;
+    } else {
+      stage2Html = `
+<div class="calc-step-title">【三、第二階段計算：加設開孔水平補強鋼板後（補強斷面）】</div>
+<div class="calc-sub-title">3.1 水平補強鋼板配置參數</div>
+• 補強配置形式：${plateDesc}
+• 補強板位置：距所選孔緣淨距 ${5 / units.lenFactor} ${L} 處配置（幾何假設）；分析採完全共同作用
+
+<div class="calc-sub-title">3.2 補強後淨斷面積與形心位置計算 (A_reinf, ȳ_reinf)</div>
+<span class="calc-formula">公式：A_reinf = A_hole_net + A_plates ； ȳ_reinf = Σ(A_i · y_i) / A_reinf</span>
+• 純開孔淨斷面積 A_hole_net = ${holedOnly.A.toFixed(3)} ${L}²
+• 水平補強板增加面積 A_plates = ${totalPlatesCount} 片 × (${bp} × ${tp}) = ${aPlates.toFixed(3)} ${L}²
+• 補強後總淨斷面積 A_reinf = ${holedOnly.A.toFixed(3)} + ${aPlates.toFixed(3)} = <span class="calc-highlight">${reinforced.A.toFixed(3)} ${L}²</span>
+• 補強後彈性形心高度 ȳ_reinf = <span class="calc-highlight">${reinforced.yBar.toFixed(2)} ${L}</span> (距上緣 c_top = ${reinforced.yTopDist.toFixed(2)} ${L}，距下緣 c_bot = ${reinforced.yBotDist.toFixed(2)} ${L})
+
+<div class="calc-sub-title">3.3 補強後慣性矩、彈性模數與塑性模數 (Ix_reinf, Sx_reinf, Zx_reinf)</div>
+• 補強後水平形心軸慣性矩 Ix_reinf = <span class="calc-highlight">${reinforced.Ix.toExponential(3)} ${L}⁴</span> (較原始斷面變化：${ixReinfVsSolidPct >= 0 ? "+" : ""}${ixReinfVsSolidPct.toFixed(2)}%)
+• 補強後彈性斷面模數 Sx_reinf = ${reinforced.Ix.toExponential(3)} / ${Math.max(reinforced.yTopDist, reinforced.yBotDist).toFixed(2)} = <span class="calc-highlight">${reinforced.Sx.toExponential(3)} ${L}³</span>
+  (較純開孔斷面變化 ${sxGainFromHolePct.toFixed(2)}%，較原始完整斷面變化：${sxReinfVsSolidPct >= 0 ? "+" : ""}${sxReinfVsSolidPct.toFixed(2)}%)
+• 補強後塑性中性軸 y_PNA = ${reinforced.yPNA.toFixed(2)} ${L} ； 塑性斷面模數 Zx_reinf = <span class="calc-highlight">${reinforced.Zx.toExponential(3)} ${L}³</span> (較原始斷面變化：${zxReinfVsSolidPct >= 0 ? "+" : ""}${zxReinfVsSolidPct.toFixed(2)}%)
+
+<div class="calc-sub-title">3.4 補強後設計彎矩正應力檢核 (Final Bending Stress Check)</div>
+<span class="calc-formula">公式：σ = Mx [Ixy (x − x̄) − Iy (y − ȳ)] / (Ix Iy − Ixy²)。Mx = ${shownMoment} ${momentUnit}，純 Mx，拉為正、壓為負。</span>
+• 以腹板中心為 x = 0，向右為正；自梁底向上量測 y。形心 x̄ = ${reinforced.xBar.toFixed(2)} ${L}，ȳ = ${reinforced.yBar.toFixed(2)} ${L}
+• Iy = ${reinforced.Iy.toExponential(4)} ${L}⁴，Ixy = ∫(x − x̄)(y − ȳ) dA = ${reinforced.Ixy.toExponential(4)} ${L}⁴
+• 上翼板頂面應力 = ${faceRange(d)} ${stressUnit}；下翼板底面應力 = ${faceRange(0)} ${stressUnit}
+• 全斷面最大絕對應力 |σ|max = <span class="calc-highlight">${sigMaxReinf.toFixed(2)} ${stressUnit}</span>。較純開孔斷面變化 ${(sigMaxReinf - sigMaxHole).toFixed(2)} ${stressUnit}。
+• 初降伏比較 |σ|max / Fy = ${sigMaxReinf.toFixed(2)} / ${selectedFy} = ${(ratioReinf * 100).toFixed(1)}% <span class="${isReinfOk ? "calc-ok" : "calc-ng"}">[${isReinfOk ? "計算應力 ≤ Fy" : "計算應力 > Fy"}]</span>
+
+<div class="calc-sub-title">3.5 補強後上下剩餘 T 型斷面局部性質 (供 Vierendeel 次彎矩檢核)</div>
+• 上方補強後 T 型肢：淨高 = ${(d - reinforced.holeTop).toFixed(3)} ${L}，面積 A_top = ${reinforced.topTee.A.toFixed(3)} ${L}²，I_top = ${reinforced.topTee.I.toExponential(3)} ${L}⁴，S_top = ${reinforced.topTee.Smin.toExponential(3)} ${L}³
+• 下方補強後 T 型肢：淨高 = ${reinforced.holeBot.toFixed(3)} ${L}，面積 A_bot = ${reinforced.botTee.A.toFixed(3)} ${L}²，I_bot = ${reinforced.botTee.I.toExponential(3)} ${L}⁴，S_bot = ${reinforced.botTee.Smin.toExponential(3)} ${L}³
+`;
+    }
+
+    const html = `
+<div class="calc-step-title">【一、基本設計條件與開孔幾何】</div>
+分析範圍：取開孔中心橫斷面，以線彈性純彎矩比較初降伏。圓孔與矩形孔的截面扣除量皆為孔高 × 腹板厚。開孔承載設計另需考慮剪力與彎矩交互作用、孔邊次彎矩、挫屈與補強焊道。
+1. 鋼梁斷面規格：${sectionLabel} (圓角 r = ${r} ${L})，梁材與補強板共用的降伏強度 Fy = ${selectedFy} ${stressUnit}
+   • 原始完整斷面積 A_0 = ${solid.A.toFixed(3)} ${L}² ； 原始慣性矩 Ix_0 = ${solid.Ix.toExponential(3)} ${L}⁴
+   • 原始彈性模數 Sx_0 = ${solid.Sx.toExponential(3)} ${L}³ ； 原始塑性模數 Zx_0 = ${solid.Zx.toExponential(3)} ${L}³
+2. 腹板開孔條件：${holeDesc}，垂直偏心距 ey = ${ey} ${L}
+   • 開孔下緣高度 y_bot = d/2 + ey - h0/2 = ${d}/2 + (${ey}) - ${h0}/2 = ${holedOnly.holeBot.toFixed(3)} ${L}
+   • 開孔上緣高度 y_top = d/2 + ey + h0/2 = ${d}/2 + (${ey}) + ${h0}/2 = ${holedOnly.holeTop.toFixed(3)} ${L}
+   • 上翼板圓角至孔緣淨距 = ${clearTop.toFixed(3)} ${L} ； 下翼板圓角至孔緣淨距 = ${clearBot.toFixed(3)} ${L}
+
+<div class="calc-step-title">【二、第一階段計算：純開孔斷面（未加設水平補強鋼板）】</div>
+<div class="calc-sub-title">2.1 純開孔淨斷面積與形心位置計算 (A_hole_net, ȳ_hole)</div>
+<span class="calc-formula">公式：A_hole_net = A_0 - (h0 × tw) ； ȳ_hole = Σ(A_i · y_i) / A_hole_net</span>
+• 腹板開孔扣除面積 A_hole = ${h0} × ${tw} = ${aHole.toFixed(3)} ${L}²
+• 純開孔淨斷面積 A_hole_net = ${solid.A.toFixed(3)} - ${aHole.toFixed(3)} = <span class="calc-highlight">${holedOnly.A.toFixed(3)} ${L}²</span> (折減 ${((1 - holedOnly.A / solid.A) * 100).toFixed(2)}%)
+• 純開孔形心高度 ȳ_hole = <span class="calc-highlight">${holedOnly.yBar.toFixed(2)} ${L}</span> (距上緣 c_top = ${holedOnly.yTopDist.toFixed(2)} ${L}，距下緣 c_bot = ${holedOnly.yBotDist.toFixed(2)} ${L})
+
+<div class="calc-sub-title">2.2 純開孔慣性矩、彈性模數與塑性模數 (Ix_hole, Sx_hole, Zx_hole)</div>
+• 純開孔水平形心軸慣性矩 Ix_hole = <span class="calc-highlight">${holedOnly.Ix.toExponential(3)} ${L}⁴</span> (較原始斷面變化：${ixHolePct.toFixed(2)}%)
+• 純開孔彈性斷面模數 Sx_hole = ${holedOnly.Ix.toExponential(3)} / ${Math.max(holedOnly.yTopDist, holedOnly.yBotDist).toFixed(2)} = <span class="calc-highlight">${holedOnly.Sx.toExponential(3)} ${L}³</span> (較原始斷面變化：${sxHolePct.toFixed(2)}%)
+• 純開孔塑性中性軸 y_PNA = ${holedOnly.yPNA.toFixed(2)} ${L} ； 塑性斷面模數 Zx_hole = <span class="calc-highlight">${holedOnly.Zx.toExponential(3)} ${L}³</span> (較原始斷面變化：${zxHolePct.toFixed(2)}%)
+
+<div class="calc-sub-title">2.3 純開孔設計彎矩正應力檢核 (Unreinforced Bending Stress Check)</div>
+<span class="calc-formula">公式：σ_hole = −Mx (y − ȳ) / Ix_hole，拉為正、壓為負  (設計彎矩 Mx = ${shownMoment} ${momentUnit} = ${workingMoment.toPrecision(7)} ${workingMomentUnit})</span>
+• 純開孔上翼板頂面應力 σ_top = −(${workingMoment.toPrecision(7)} × ${holedOnly.yTopDist.toFixed(2)}) / ${holedOnly.Ix.toExponential(3)} = ${sigTopHole.toFixed(2)} ${stressUnit}
+• 純開孔下翼板底面應力 σ_bot = (${workingMoment.toPrecision(7)} × ${holedOnly.yBotDist.toFixed(2)}) / ${holedOnly.Ix.toExponential(3)} = ${sigBotHole.toFixed(2)} ${stressUnit}
+• 純開孔最大絕對彎曲應力 |σ|max = <span class="calc-highlight">${sigMaxHole.toFixed(2)} ${stressUnit}</span> ${isHoleOk ? "≤" : ">"} Fy (${selectedFy} ${stressUnit}) → 應力比 = ${(ratioHole * 100).toFixed(1)}% <span class="${isHoleOk ? "calc-ok" : "calc-ng"}">[${isHoleOk ? "計算應力 ≤ Fy" : "計算應力 > Fy"}]</span>
+
+<div class="calc-sub-title">2.4 純開孔上下剩餘 T 型斷面局部性質 (未補強狀態)</div>
+• 上方純開孔 T 型肢：淨高 = ${(d - holedOnly.holeTop).toFixed(3)} ${L}，面積 A_top = ${holedOnly.topTee.A.toFixed(3)} ${L}²，I_top = ${holedOnly.topTee.I.toExponential(3)} ${L}⁴，S_top = ${holedOnly.topTee.Smin.toExponential(3)} ${L}³
+• 下方純開孔 T 型肢：淨高 = ${holedOnly.holeBot.toFixed(3)} ${L}，面積 A_bot = ${holedOnly.botTee.A.toFixed(3)} ${L}²，I_bot = ${holedOnly.botTee.I.toExponential(3)} ${L}⁴，S_bot = ${holedOnly.botTee.Smin.toExponential(3)} ${L}³
+
+${stage2Html.trim()}
+`.trim();
+
+    const container = document.getElementById("calcSheetContent");
+    container.innerHTML = html;
+    plainCalcText = container.innerText;
+  }
+
+
+  let copyFeedbackTimer;
+  async function copyCalcSheet() {
+    if (!calculate()) return;
+    const text = plainCalcText;
+    const button = document.getElementById("copyBtn");
+    try {
+      await navigator.clipboard.writeText(text);
+      button.textContent = "已複製";
+    } catch {
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents(document.getElementById("calcSheetContent"));
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = "已選取，請手動複製";
+    }
+    clearTimeout(copyFeedbackTimer);
+    copyFeedbackTimer = setTimeout(() => { button.textContent = "複製文字"; }, 2800);
+  }
+
+  function exportPdfReport() {
+    if (calculate()) window.print();
+  }
+
+  window.addEventListener("beforeprint", calculate);
+
+
+
+function exportWordReport() {
+  if (!calculate()) return;
+  const byId = id => document.getElementById(id);
+  const project = byId("projName").value.trim() || "未填工程名稱";
+  const member = byId("memberId").value.trim() || "未填構件編號";
+  const canvasIds = ["meshCanvas", "stressCanvas"];
+  const pictures = canvasIds.map((id, i) => {
+    const canvas = byId(id);
+    const encoded = canvas.toDataURL("image/png").split(",")[1];
+    return {
+      id: i + 1, name: id === "meshCanvas" ? "section.png" : "stress.png",
+      label: canvas.closest(".canvas-box").querySelector("h3").textContent.trim(),
+      data: Uint8Array.from(atob(encoded), ch => ch.charCodeAt(0)),
+      width: canvas.width, height: canvas.height
+    };
+  });
+  const textRows = element => [...element.rows].map(row => [...row.cells].map(cell => cell.innerText.trim()));
+  const body = byId("resultTableBody");
+  const teeText = ["topTeeBox", "botTeeBox"].map(id => byId(id).innerText.trim());
+  const material = byId("steelGrade").selectedOptions[0]?.textContent || "";
+  const units = currentUnits();
+  const warn = byId("warnBanner");
+  const meta = {
+    project, member, date: new Intl.DateTimeFormat("zh-TW", {timeZone:"Asia/Taipei"}).format(new Date()),
+    material, fy: byId("fy").value, mx: byId("mx").value, units,
+    warning: warn && getComputedStyle(warn).display !== "none" ? warn.textContent.trim() : "",
+    stresses: [...document.querySelectorAll(".stress-summary > div")].map(group => [
+      group.querySelector("dt").textContent.trim(), group.querySelector("dd strong").textContent.trim() + " " + units.stress
+    ])
+  };
+  const parts = beamWordParts(meta, textRows(body.closest("table").tHead)[0], textRows(body), teeText, plainCalcText, pictures);
+  const link = document.createElement("a");
+  const url = URL.createObjectURL(beamWordZip(parts));
+  const fileMember = member.replace(/[\u0000-\u001f\\/:*?"<>|]/g, "_").slice(0,65);
+  link.href = url;
+  link.download = `腹板開孔與水平補強計算書_${fileMember}.docx`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function beamWordZip(entries) {
+  // ZIP method 0 stores the already-compressed PNGs directly and works offline.
+  const utf8 = new TextEncoder(), local = [], directory = [];
+  const crcTable = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let v = n;
+    for (let k = 0; k < 8; k++) v = (v >>> 1) ^ (v & 1 ? 0xedb88320 : 0);
+    crcTable[n] = v;
+  }
+  let offset = 0, centralLength = 0;
+  for (const [path, value] of entries) {
+    const filename = utf8.encode(path), data = typeof value === "string" ? utf8.encode(value) : value;
+    let crc = 0xffffffff;
+    for (const byte of data) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 255];
+    crc = (crc ^ 0xffffffff) >>> 0;
+    const header = new Uint8Array(30), h = new DataView(header.buffer);
+    h.setUint32(0, 0x04034b50, true);
+    h.setUint16(4, 20, true);
+    h.setUint16(6, 0x0800, true);
+    h.setUint16(12, 33, true); // January 1, 1980, the first representable DOS date.
+    h.setUint32(14, crc, true);
+    h.setUint32(18, data.length, true);
+    h.setUint32(22, data.length, true);
+    h.setUint16(26, filename.length, true);
+    local.push(header, filename, data);
+    const record = new Uint8Array(46), c = new DataView(record.buffer);
+    c.setUint32(0, 0x02014b50, true);
+    c.setUint16(4, 20, true);
+    record.set(header.subarray(4, 30), 6);
+    c.setUint32(42, offset, true);
+    directory.push(record, filename);
+    offset += header.length + filename.length + data.length;
+    centralLength += record.length + filename.length;
+  }
+  const end = new Uint8Array(22), e = new DataView(end.buffer);
+  e.setUint32(0, 0x06054b50, true);
+  e.setUint16(8, entries.length, true);
+  e.setUint16(10, entries.length, true);
+  e.setUint32(12, centralLength, true);
+  e.setUint32(16, offset, true);
+  return new Blob([...local, ...directory, end], {type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+
+function beamWordParts(meta, headings, rows, tees, detail, pictures) {
+  const xmlHeader = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const office = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const word = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const drawing = "http://schemas.openxmlformats.org/drawingml/2006";
+  // XML 1.0 excludes control characters, unpaired surrogates and U+FFFE/U+FFFF.
+  function safe(value) {
+    return String(value ?? "").replace(/[^\u0009\u000a\u000d\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+  }
+  function paragraph(text, options = {}) {
+    const props = [
+      options.style ? `<w:pStyle w:val="${options.style}"/>` : "",
+      options.keep ? "<w:keepNext/>" : "",
+      options.after != null ? `<w:spacing w:after="${options.after}"/>` : "",
+      options.align ? `<w:jc w:val="${options.align}"/>` : ""
+    ].join("");
+    const runs = String(text ?? "").split(/\r\n?|\n/).map((line,i) =>
+      `<w:r>${options.bold ? "<w:rPr><w:b/></w:rPr>" : ""}${i ? "<w:br/>" : ""}<w:t xml:space="preserve">${safe(line)}</w:t></w:r>`).join("");
+    return `<w:p><w:pPr>${props}</w:pPr>${runs}</w:p>`;
+  }
+  function table(widths, rowContent, hasHeader = false) {
+    const total = widths.reduce((sum, w) => sum + w, 0);
+    const borders = ["top","left","bottom","right","insideH","insideV"].map(s => `<w:${s} w:val="single" w:sz="4" w:color="D2DAE2"/>`).join("");
+    const padding = ["top","left","bottom","right"].map(s => `<w:${s} w:w="65" w:type="dxa"/>`).join("");
+    const grid = widths.map(w => `<w:gridCol w:w="${w}"/>`).join("");
+    const body = rowContent.map((cells,r) => {
+      const tr = `<w:trPr><w:cantSplit/>${hasHeader && !r ? "<w:tblHeader/>" : ""}</w:trPr>`;
+      return `<w:tr>${tr}${cells.map((value,c) => `<w:tc><w:tcPr><w:tcW w:w="${widths[c]}" w:type="dxa"/>${hasHeader && !r ? '<w:shd w:fill="E8EFF3"/>' : ""}<w:vAlign w:val="center"/></w:tcPr>${value}</w:tc>`).join("")}</w:tr>`;
+    }).join("");
+    return `<w:tbl><w:tblPr><w:tblW w:w="${total}" w:type="dxa"/><w:tblBorders>${borders}</w:tblBorders><w:tblLayout w:type="fixed"/><w:tblCellMar>${padding}</w:tblCellMar></w:tblPr><w:tblGrid>${grid}</w:tblGrid>${body}</w:tbl>`;
+  }
+  function picture(p) {
+    const cx = Math.min(2780000, Math.round(3200000 * p.width / p.height)), cy = Math.round(cx * p.height / p.width);
+    return `<w:p><w:pPr><w:spacing w:after="0"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0">
+<wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${p.id}" name="${p.name}" descr="${safe(p.label)}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr>
+<a:graphic><a:graphicData uri="${drawing}/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${p.id}" name="${p.name}"/><pic:cNvPicPr/></pic:nvPicPr>
+<pic:blipFill><a:blip r:embed="rImg${p.id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic>
+</wp:inline></w:drawing></w:r></w:p>`;
+  }
+  const heading = text => paragraph(text, {style:"Heading1"});
+  const report = [
+    paragraph("鋼梁腹板開孔與水平補強斷面計算書", {style:"Title"}),
+    table([1430,3370,1430,3370], [
+      ["工程名稱",meta.project,"構件編號",meta.member],
+      ["計算日期",meta.date,"降伏強度",`${meta.fy} ${meta.units.stress}`],
+      ["長度單位",meta.units.length,"設計彎矩",`${meta.mx} ${meta.units.moment}`]
+    ].map(line => line.map((value,i) => paragraph(value,{bold:i % 2 === 0,after:20})))),
+    paragraph(`材料設定　${meta.material}`,{after:45}),
+    paragraph("計算範圍為斷面性質與彈性彎曲正應力。開孔梁承載力、局部穩定與接合設計須另行檢核。",{after:45})
+  ];
+  if (meta.warning) report.push(paragraph(meta.warning,{bold:true}));
+  report.push(heading("最終配置的斷面與彎曲應力"));
+  if (meta.stresses.length) {
+    report.push(paragraph("各階段最大絕對彎曲應力　" + meta.stresses.map(([name,value]) => name + " " + value).join("，")));
+  }
+  report.push(table([4800,4800],[pictures.map(p => paragraph(p.label,{align:"center",bold:true,after:0})), pictures.map(picture)],true));
+  report.push(heading("三階段斷面性質比較"));
+  report.push(table([2530,1660,1920,1920,1570],
+    [headings,...rows].map((row,i) => row.map((v,j) => paragraph(v,{align:j ? "right" : "left",bold:i === 0,after:15}))),true));
+  report.push(heading("開孔上、下方 T 型斷面"));
+  report.push(table([4800,4800],[tees.map(t => paragraph(t,{after:10}))]));
+  report.push(heading("分階段計算與檢核"));
+  for (const raw of String(detail).split(/\r\n?|\n/)) {
+    const line = raw.trim();
+    if (line) report.push(paragraph(line, line.startsWith("【") ? {style:"Heading2"} :
+      /^\d+\.\d+\s/.test(line) ? {bold:true,keep:true} : {}));
+  }
+  report.push('<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="900" w:right="1100" w:bottom="900" w:left="1100" w:header="450" w:footer="450" w:gutter="0"/></w:sectPr>');
+  const documentXml = `${xmlHeader}<w:document xmlns:w="${word}" xmlns:r="${office}" xmlns:a="${drawing}/main" xmlns:wp="${drawing}/wordprocessingDrawing" xmlns:pic="${drawing}/picture"><w:body>${report.join("")}</w:body></w:document>`;
+  const fonts = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="標楷體"/>';
+  const styles = [
+    '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:pPr><w:spacing w:after="50" w:line="265" w:lineRule="auto"/></w:pPr><w:rPr>'+fonts+'<w:sz w:val="21"/><w:lang w:val="en-US" w:eastAsia="zh-TW"/></w:rPr></w:style>',
+    ...[["Title","Title",35],["Heading1","heading 1",28],["Heading2","heading 2",24]].map(([id,name,size],i) =>
+      `<w:style w:type="paragraph" w:styleId="${id}"><w:name w:val="${name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:keepLines/><w:spacing w:before="${i ? 130 : 0}" w:after="65"/>${i ? `<w:outlineLvl w:val="${i-1}"/>` : ""}</w:pPr><w:rPr><w:b/><w:sz w:val="${size}"/></w:rPr></w:style>`)
+  ].join("");
+  const relations = links => `${xmlHeader}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${links.map(([id,type,target]) => `<Relationship Id="${id}" Type="${office}/${type}" Target="${target}"/>`).join("")}</Relationships>`;
+  return [
+    ["[Content_Types].xml",xmlHeader+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>'],
+    ["_rels/.rels",relations([["rDocument","officeDocument","word/document.xml"]])],
+    ["word/document.xml",documentXml],
+    ["word/styles.xml",`${xmlHeader}<w:styles xmlns:w="${word}">${styles}</w:styles>`],
+    ["word/_rels/document.xml.rels",relations([["rStyles","styles","styles.xml"],...pictures.map(p=>[`rImg${p.id}`,"image","media/"+p.name])])],
+    ...pictures.map(p=>["word/media/"+p.name,p.data])
+  ];
+}
+
+  function drawSectionShape(ctx, params, section, mode, mx, fy, offsetX, offsetY, scale) {
+    const { b, d, tw, tf, r } = params;
+    const px = x => offsetX + (x + b / 2) * scale;
+    const py = y => offsetY + (d - y) * scale;
+    const field = bendingStress(section, mx);
+    const maxStress = field.maxAbs;
+    let stressPaint = "#f1f5f9";
+    if (mode === "stress" && maxStress > 0) {
+      // Transform the linear stress gradient into screen coordinates.
+      const sign = Math.sign(mx), len = Math.hypot(section.Ixy, section.Iy);
+      const gx = sign * section.Ixy / len, gy = sign * section.Iy / len;
+      const gradientMagnitude = Math.abs(mx * 1e6) * len /
+        (section.Ix * section.Iy - section.Ixy * section.Ixy);
+      const span = maxStress * scale / gradientMagnitude;
+      const xc = px(section.xBar), yc = py(section.yBar);
+      stressPaint = ctx.createLinearGradient(xc - gx * span, yc - gy * span, xc + gx * span, yc + gy * span);
+      stressPaint.addColorStop(0, "#2684ff");
+      stressPaint.addColorStop(0.5, "#f1f5f9");
+      stressPaint.addColorStop(1, "#fc5656");
+    }
+
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#94a3b8";
+    for (const { x1, x2, y1, y2 } of section.rectangles) {
+      const isPlate = x1 >= tw / 2 || x2 <= -tw / 2;
+      ctx.fillStyle = mode === "stress" ? stressPaint : isPlate ? "#0284c7" : "#475569";
+      ctx.fillRect(px(x1), py(y2), (x2 - x1) * scale, (y2 - y1) * scale);
+      ctx.strokeRect(px(x1), py(y2), (x2 - x1) * scale, (y2 - y1) * scale);
+    }
+    if (r > 0) {
+      ctx.fillStyle = mode === "stress" ? stressPaint : "#475569";
+      for (const side of [-1, 1]) {
+        for (const sign of [-1, 1]) {
+          const base = sign === 1 ? tf : d - tf;
+          ctx.beginPath();
+          ctx.moveTo(px(side * tw / 2), py(base));
+          for (let i = 0; i <= 24; i++) {
+            const t = i * Math.PI / 48;
+            ctx.lineTo(px(side * (tw / 2 + r * (1 - Math.sin(t)))), py(base + sign * r * (1 - Math.cos(t))));
+          }
+          ctx.closePath();
+          ctx.fill();
+        }
+      }
+    }
+    if (mode === "mesh") {
+      const left = Math.min(...section.rectangles.map(rect => rect.x1));
+      const right = Math.max(...section.rectangles.map(rect => rect.x2));
+      const neutralY = x => section.yBar + (x - section.xBar) * section.Ixy / section.Iy;
+      ctx.strokeStyle = "#facc15";
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath(); ctx.moveTo(px(left) - 5, py(neutralY(left - 5 / scale)));
+      ctx.lineTo(px(right) + 5, py(neutralY(right + 5 / scale))); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#facc15"; ctx.font = "11px sans-serif";
+      ctx.fillText("彎曲中性軸", px(left), py(neutralY(left)) - 5);
+    }
+    return { maxStress };
+  }
+
+
+  function drawVisuals(params, holed, mx, fy) {
+    const units = currentUnits();
+    const meshCanvas = document.getElementById("meshCanvas");
+    const stressCanvas = document.getElementById("stressCanvas");
+    const mCtx = meshCanvas.getContext("2d");
+    const sCtx = stressCanvas.getContext("2d");
+
+    mCtx.fillStyle = "#0b1120";
+    mCtx.fillRect(0, 0, meshCanvas.width, meshCanvas.height);
+    sCtx.fillStyle = "#0b1120";
+    sCtx.fillRect(0, 0, stressCanvas.width, stressCanvas.height);
+
+    const maxDrawH = 340;
+    const maxDrawW = 220;
+    const totalW = Math.max(params.b, params.tw + params.bp * 2);
+    const scale = Math.min(maxDrawH / params.d, maxDrawW / totalW);
+
+    const offsetX = (meshCanvas.width - params.b * scale) / 2 - 25;
+    const offsetY = (meshCanvas.height - params.d * scale) / 2;
+
+    drawSectionShape(mCtx, params, holed, "mesh", mx, fy, offsetX, offsetY, scale);
+    mCtx.fillStyle = "#38bdf8";
+    mCtx.font = "bold 12px sans-serif";
+    mCtx.fillText(params.sectionLabel, 12, 22);
+    mCtx.fillStyle = "#94a3b8";
+    mCtx.font = "11px sans-serif";
+    if (params.h0 > 0) {
+      mCtx.fillText(`開孔高度 = ${Number((params.h0 / units.lenFactor).toPrecision(10))} ${units.length}`, 12, 38);
+    }
+
+    const { maxStress } = drawSectionShape(sCtx, params, holed, "stress", mx, fy, offsetX, offsetY, scale);
+
+    const displayMax = maxStress / units.stressFactor;
+    const barX = stressCanvas.width - 68;
+    const barY = 50;
+    const barW = 16;
+    const barH = 300;
+    const grad = sCtx.createLinearGradient(0, barY, 0, barY + barH);
+    grad.addColorStop(0, "#fc5656");
+    grad.addColorStop(0.5, "#f1f5f9");
+    grad.addColorStop(1, "#2684ff");
+    sCtx.fillStyle = maxStress > 0 ? grad : "#f1f5f9";
+    sCtx.fillRect(barX, barY, barW, barH);
+    sCtx.strokeStyle = "#cbd5e1";
+    sCtx.strokeRect(barX, barY, barW, barH);
+
+    sCtx.fillStyle = "#f1f5f9";
+    sCtx.font = "11px sans-serif";
+    sCtx.fillText(`+${displayMax.toFixed(1)}`, barX + 20, barY + 8);
+    sCtx.fillText(`0.0`, barX + 20, barY + barH / 2 + 4);
+    sCtx.fillText(`-${displayMax.toFixed(1)}`, barX + 20, barY + barH);
+
+    sCtx.fillText("拉 (+)", barX, barY - 8);
+    sCtx.fillText("壓 (−)", barX, barY + barH + 17);
+    const ratio = maxStress / fy;
+    sCtx.fillStyle = ratio > 1.0 ? "#f87171" : "#4ade80";
+    sCtx.font = "bold 12px sans-serif";
+    sCtx.fillText(`最大 |σ| = ${displayMax.toFixed(1)} ${units.stress}`, 12, 22);
+    sCtx.fillStyle = "#94a3b8";
+    sCtx.font = "11px sans-serif";
+    sCtx.fillText(`初降伏比 |σ|max / Fy = ${(ratio * 100).toFixed(1)}% (Fy=${Number((fy / units.stressFactor).toPrecision(6))} ${units.stress})`, 12, 38);
+  }
+
+  function getCombinedCanvasDataUrl() {
+    const temp = document.createElement("canvas");
+    temp.width = 780;
+    temp.height = 440;
+    const tCtx = temp.getContext("2d");
+    tCtx.fillStyle = "#0b1120";
+    tCtx.fillRect(0, 0, temp.width, temp.height);
+    tCtx.drawImage(document.getElementById("meshCanvas"), 10, 10);
+    tCtx.drawImage(document.getElementById("stressCanvas"), 390, 10);
+    return temp.toDataURL("image/png");
+  }
+
+  function exportImage() {
+    if (!calculate()) return;
+    const link = document.createElement("a");
+    link.download = "steel_beam_web_opening_analysis.png";
+    link.href = getCombinedCanvasDataUrl();
+    link.click();
+  }
+
+  applyUnitSelection();
+</script>
+
+<script>
+(() => {
+  const byId = id => document.getElementById(id);
+  const forceInput = byId('momentForce');
+  const forceUnit = byId('momentForceUnit');
+  const armInput = byId('momentArm');
+  const output = byId('momentProduct');
+  const applyButton = byId('applyForceMoment');
+  const forceToKN = {kgf: 0.00980665, tf: 9.80665, kN: 1};
+  const force = {text: '', base: NaN};
+  const arm = {text: '', base: NaN};
+  let units = currentUnits();
+  let forceKey = units.length === 'mm' ? 'kN' : 'tf';
+  forceUnit.value = forceKey;
+
+  // Retain the unrounded physical value across display-unit changes.
+  function readBase(input, state, factor) {
+    if (state.text !== input.value) {
+      state.text = input.value;
+      state.base = input.valueAsNumber * factor;
+    }
+    return state.base;
+  }
+
+  function showBase(input, state, factor) {
+    if (!Number.isFinite(state.base)) return;
+    const display = state.base / factor;
+    input.value = Number.isFinite(display) ? String(Number(display.toPrecision(14))) : '';
+    state.text = input.value;
+    if (input.value === '') state.base = NaN;
+  }
+
+  function preview() {
+    const kN = readBase(forceInput, force, forceToKN[forceKey]);
+    const mm = readBase(armInput, arm, units.lenFactor);
+    const momentKNm = kN * (mm / 1000);
+    const result = momentKNm / units.momentFactor;
+    const badForce = forceInput.validity.badInput || (forceInput.value !== '' && !Number.isFinite(kN));
+    const badArm = armInput.validity.badInput || (armInput.value !== '' && (!Number.isFinite(mm) || mm < 0));
+    forceInput.setAttribute('aria-invalid', String(badForce));
+    armInput.setAttribute('aria-invalid', String(badArm));
+    const complete = forceInput.value !== '' && armInput.value !== '';
+    applyButton.disabled = !complete || badForce || badArm || !Number.isFinite(result);
+    if (badArm) output.textContent = '力臂請輸入 0 或正數';
+    else if (badForce) output.textContent = '請輸入有效的作用力';
+    else if (!complete) output.textContent = '—';
+    else if (!Number.isFinite(result)) output.textContent = '數值超出換算範圍';
+    else output.textContent = Number(result.toPrecision(12)) + ' ' + units.moment;
+    return momentKNm;
+  }
+
+  function syncUnits() {
+    const next = currentUnits();
+    readBase(forceInput, force, forceToKN[forceKey]);
+    readBase(armInput, arm, units.lenFactor);
+    if (units.lenFactor !== next.lenFactor) {
+      forceUnit.value = next.length === 'mm' ? 'kN' : 'tf';
+      showBase(armInput, arm, next.lenFactor);
+    }
+    if (forceUnit.value !== forceKey) {
+      forceKey = forceUnit.value;
+      showBase(forceInput, force, forceToKN[forceKey]);
+    }
+    units = next;
+    byId('momentArmUnit').textContent = units.length;
+    preview();
+  }
+
+  forceInput.addEventListener('input', preview);
+  armInput.addEventListener('input', preview);
+  forceUnit.addEventListener('change', syncUnits);
+  document.addEventListener('beam-units-change', syncUnits);
+  for (const id of ['unitSystem', 'momentUnit']) {
+    byId(id).addEventListener('change', () => queueMicrotask(syncUnits));
+  }
+  applyButton.addEventListener('click', () => {
+    syncUnits();
+    if (applyButton.disabled) return;
+    const mx = byId('mx');
+    writeBaseValue('mx', preview());
+    mx.dispatchEvent(new Event('input', {bubbles: true}));
+  });
+  syncUnits();
+})();
+</script>
+</body>
+</html>
