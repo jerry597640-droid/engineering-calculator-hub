@@ -807,6 +807,77 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
   .left-input-panel { position: static !important; max-height: none !important; overflow: visible !important; }
 }
 </style>
+<style id="interactive-diagram-style">
+/* Controls stay outside the raster diagrams used by Word, PDF and PNG. */
+.diagram-help { color: #c6d8e3; text-align: left; margin: 0; padding: 8px 12px 0; font-size: .8rem; }
+#interactiveSection {
+  width: min(100%, 460px);
+  margin: 0 auto;
+  position: relative;
+}
+#interactiveSection #meshCanvas { width: 100%; height: auto; }
+#sectionOverlay { display: block; position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+#sectionOverlay .shape-hit { fill: transparent; pointer-events: all; cursor: pointer; touch-action: manipulation; }
+#sectionOverlay .shape-hit.line-hit { fill: none; stroke: transparent; stroke-width: 13; pointer-events: stroke; }
+#sectionOverlay .guide-line { fill: none; stroke: #668698; stroke-width: .85; pointer-events: none; }
+#sectionOverlay .opening-guide { fill: #8bcbcf; fill-opacity: .045; stroke-dasharray: 3 4; }
+#sectionOverlay .dim-label { cursor: pointer; touch-action: manipulation; outline: none; }
+#sectionOverlay .chip-surface { fill: #182d3b; stroke: #406071; stroke-width: 1; }
+#sectionOverlay .chip-value { fill: #f2f8fb; font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+#sectionOverlay .chip-name { fill: #b4d1df; font-size: 10px; }
+#sectionOverlay .unit-hint { fill: #d2e5ec; font-size: 12px; font-weight: 600; }
+#sectionOverlay .dim-label:focus-visible .chip-surface,
+#sectionOverlay .dim-label.is-active .chip-surface { stroke: #f8bb67; stroke-width: 2; fill: #374348; }
+#sectionOverlay .dim-label:focus-visible .chip-value,
+#sectionOverlay .dim-label.is-active .chip-value { fill: #ffdc95; }
+#diagram-outline { pointer-events: none; }
+#diagram-outline path { fill: none; stroke: #f8bb67; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.5; }
+#diagram-outline circle { stroke: #f8bb67; fill: #172735; stroke-width: 1.7; }
+@media screen {
+  #beam-figures { container-type: inline-size; }
+  @container (max-width: 658px) {
+    #beam-figures .canvas-grid { grid-template-columns: minmax(0,1fr); }
+  }
+}
+@media print {
+  #sectionOverlay, .diagram-help { display: none !important; }
+  #interactiveSection { position: static; width: 100%; }
+}
+</style>
+<style id="section-editor-style">
+#diagramEditor {
+  box-sizing: border-box;
+  width: min(27rem, calc(100vw - 28px)); max-height: calc(100dvh - 28px);
+  margin: auto; padding: 0; overflow: auto; overscroll-behavior: contain;
+  border: 1px solid #b7cbd3; border-radius: 12px; background: #fff;
+  color: #183749; box-shadow: 0 18px 80px #0c2a3d40;
+}
+#diagramEditor::backdrop { background: rgb(10 28 42 / 52%); }
+#diagramEditor .diagram-edit-head, #diagramEditor .diagram-edit-actions {
+  display: flex; align-items: center; gap: .65rem; padding: 12px 18px;
+  margin: 0; background: #f1f6f7; color: #183749;
+}
+#diagramEditor .diagram-edit-head { justify-content: space-between; border-bottom: 1px solid #cfdee3; }
+#diagramEditTitle { margin: 0; font-size: 1.13rem; line-height: 1.4; color: #183749; }
+#diagramEditor #diagramEditClose {
+  background: transparent; border: 0; color: #34586a; width: 42px; min-height: 42px;
+  padding: 0; font: 1.65rem/1 sans-serif;
+}
+#diagramEditor .diagram-edit-body { padding: 16px 18px; }
+#diagramEditFields { display: grid; gap: 12px; }
+#diagramEditFields label { display: grid; align-items: center; gap: .35rem; font-size: .91rem; font-weight: 650; }
+#diagramEditFields label[hidden], #diagramEditor button[hidden], #diagramEditError[hidden] { display: none; }
+#diagramEditFields input, #diagramEditFields select { box-sizing: border-box; min-width: 0; width: 100%; min-height: 42px; font-size: 1rem; }
+#diagramEditFields input:disabled { background: #edf1f3; color: #62747e; }
+#diagramEditError { margin: .9rem 0 0; color: #9c2d23; font-size: .88rem; }
+#diagramEditRelated, #diagramEditSource { margin: .55rem 0 0; background: #eef4f6; color: #164c65; border: 1px solid #a9c1cb; }
+#diagramEditor .diagram-edit-actions { justify-content: flex-end; border-top: 1px solid #cfdee3; }
+#diagramEditor .diagram-edit-actions button { min-height: 44px; padding: .5rem 1rem; }
+@media screen and (max-height: 600px) {
+  #diagramEditFields { gap: 8px; }
+}
+@media print { #diagramEditor { display: none !important; } }
+</style>
 </head>
 <body>
 
@@ -1014,7 +1085,10 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
       <div class="canvas-grid">
         <div class="canvas-box">
           <h3>孔中心橫斷面幾何</h3>
-          <canvas role="img" aria-label="最終配置的鋼梁斷面幾何圖" id="meshCanvas" width="380" height="420"></canvas>
+          <p class="diagram-help" id="sectionEditHint">點選構件或尺寸可修改斷面。</p>
+          <div id="interactiveSection">
+<canvas role="img" aria-label="最終配置的鋼梁斷面幾何圖" id="meshCanvas" width="380" height="420"></canvas>
+<svg id="sectionOverlay" viewBox="0 0 380 420" role="group" aria-label="編輯斷面尺寸" aria-describedby="sectionEditHint"></svg></div>
           <img id="meshPrintImg" class="print-only-img" alt="孔中心橫斷面" />
         </div>
         <div class="canvas-box">
@@ -1336,9 +1410,8 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
     return false;
   }
 
-  function readSectionInputs() {
-    const read = id => document.getElementById(id);
-    const holeType = read("holeType").value;
+  function validateSectionValues(readNumber, readChoice, reject) {
+    const holeType = readChoice("holeType");
     const holeField = holeType === "circle" ? "holeD" : "holeH";
     const labels = {
       d: "梁深 d", b: "翼板寬 b", tw: "腹板厚 tw", tf: "翼板厚 tf", r: "圓角半徑 r",
@@ -1346,45 +1419,50 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
       ey: "垂直偏心 ey", bp: "補強板寬度 bp", tp: "補強板厚度 tp",
       mx: "設計彎矩 Mx", fy: "降伏強度 Fy"
     };
-    for (const field of document.querySelectorAll('[aria-describedby="inputFeedback"]')) {
-      field.removeAttribute("aria-invalid");
-      field.removeAttribute("aria-describedby");
-    }
-    read("inputFeedback").textContent = "";
     const values = {};
     for (const [id, label] of Object.entries(labels)) {
       if (id === "tp" && values.bp === 0) {
         values.tp = 0;
         continue;
       }
-      const number = readBaseValue(id);
-      if (!Number.isFinite(number)) return rejectInputs(`請輸入有效的${label}。`, [id]);
+      const number = readNumber(id);
+      if (!Number.isFinite(number)) return reject(`請輸入有效的${label}。`, [id]);
       values[id] = number;
     }
     for (const id of ["d", "b", "tw", "tf", holeField, "fy"]) {
-      if (values[id] <= 0) return rejectInputs(`${labels[id]}必須大於 0。`, [id]);
+      if (values[id] <= 0) return reject(`${labels[id]}必須大於 0。`, [id]);
     }
     const {d, b, tw, tf, r, bp, tp, ey} = values;
-    if (r < 0) return rejectInputs("圓角半徑 r 必須大於或等於 0。", ["r"]);
-    if (2 * tf >= d) return rejectInputs("上下翼板總厚必須小於梁深，請核對 d 與 tf。", ["d", "tf"]);
-    if (tw >= b) return rejectInputs("腹板厚度必須小於翼板寬度。", ["tw", "b"]);
-    if (2 * r > Math.min(d - 2 * tf, b - tw)) return rejectInputs("圓角超出翼板或腹板可用空間，請核對半徑 r。", ["r"]);
-    if (bp < 0) return rejectInputs("補強板寬度不能小於 0；無補強請填 0。", ["bp"]);
-    if (bp > 0 && tp <= 0) return rejectInputs("採用補強板時，板厚 tp 必須大於 0。", ["tp"]);
+    if (r < 0) return reject("圓角半徑 r 必須大於或等於 0。", ["r"]);
+    if (2 * tf >= d) return reject("上下翼板總厚必須小於梁深，請核對 d 與 tf。", ["d", "tf"]);
+    if (tw >= b) return reject("腹板厚度必須小於翼板寬度。", ["tw", "b"]);
+    if (2 * r > Math.min(d - 2 * tf, b - tw)) return reject("圓角超出翼板或腹板可用空間，請核對半徑 r。", ["r"]);
+    if (bp < 0) return reject("補強板寬度不能小於 0；無補強請填 0。", ["bp"]);
+    if (bp > 0 && tp <= 0) return reject("採用補強板時，板厚 tp 必須大於 0。", ["tp"]);
     const h0 = values[holeField];
     const lower = d / 2 + ey - h0 / 2;
     const upper = d / 2 + ey + h0 / 2;
     const minY = tf + r;
     const maxY = d - tf - r;
-    if (lower < minY || upper > maxY) return rejectInputs("孔緣超出直腹板範圍，請調整開孔尺寸或垂直偏心。", [holeField, "ey"]);
-    const platePos = read("platePos").value;
-    const plateSide = Number(read("plateSide").value);
+    if (lower < minY || upper > maxY) return reject("孔緣超出直腹板範圍，請調整開孔尺寸或垂直偏心。", [holeField, "ey"]);
+    const platePos = readChoice("platePos");
+    const plateSide = Number(readChoice("plateSide"));
     const needsTop = platePos === "both" || platePos === "top";
     const needsBottom = platePos === "both" || platePos === "bottom";
     if (bp > 0 && ((needsTop && upper + 5 + tp > maxY) || (needsBottom && lower - 5 - tp < minY))) {
-      return rejectInputs(`補強板侵入圓角或翼板範圍。請預留孔緣至板面 ${5 / currentUnits().lenFactor} ${currentUnits().length} 淨距及補強板厚度。`, ["tp", holeField, "ey"]);
+      return reject(`補強板侵入圓角或翼板範圍。請預留孔緣至板面 ${5 / currentUnits().lenFactor} ${currentUnits().length} 淨距及補強板厚度。`, ["tp", holeField, "ey"]);
     }
     return {...values, h0, holeType, platePos, plateSide};
+  }
+
+  function readSectionInputs() {
+    const read = id => document.getElementById(id);
+    for (const field of document.querySelectorAll('[aria-describedby="inputFeedback"]')) {
+      field.removeAttribute("aria-invalid");
+      field.removeAttribute("aria-describedby");
+    }
+    read("inputFeedback").textContent = "";
+    return validateSectionValues(readBaseValue, id => read(id).value, rejectInputs);
   }
 
   function sectionCanBeReported(section, mx, fy) {
@@ -1914,6 +1992,197 @@ function beamWordParts(meta, headings, rows, tees, detail, pictures) {
   }
 
 
+  // SVG hit areas share drawSectionShape's physical-to-canvas transform. The
+  // visible structural drawing remains the original high-resolution canvas.
+  const updateEditableDiagram = (() => {
+    const svg = document.getElementById("sectionOverlay");
+    const NS = "http://www.w3.org/2000/svg";
+    function node(tag, attributes, parent, text) {
+      const element = document.createElementNS(NS, tag);
+      for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+      if (text != null) element.textContent = text;
+      parent.append(element);
+      return element;
+    }
+
+    const guides = node("g", {"aria-hidden":"true"}, svg);
+    const hits = node("g", {"aria-hidden":"true"}, svg);
+    const outline = node("g", {id:"diagram-outline","aria-hidden":"true"}, svg);
+    const leader = node("path", {}, outline);
+    const dot = node("circle", {r:3}, outline);
+    const labels = node("g", {}, svg);
+    const unitLabel = node("text", {x:281, y:30, class:"unit-hint", "aria-hidden":"true"}, labels);
+
+    const chips = new Map();
+    let records = new Map();
+    let pointerField = null;
+    let focusField = null;
+    let lastGeometry = "";
+    function highlight() {
+      const active = pointerField || focusField;
+      const rec = records.get(active);
+      for (const [field, obj] of chips) obj.group.classList.toggle("is-active", field === active);
+      outline.style.display = rec ? "" : "none";
+      if (!rec) return;
+      const [x, y] = rec.point;
+      const labelY = rec.labelY + 17;
+      // The leader is drawn only for the pointed or focused dimension, keeping
+      // a small phone display legible without a bundle of crossing leaders.
+      leader.setAttribute("d", "M281," + labelY + " H273 L" + (x+8) + "," + y + " H" + x);
+      dot.setAttribute("cx", x);
+      dot.setAttribute("cy", y);
+    }
+
+    function fieldAt(target) {
+      return target?.closest?.("[data-edit-field]")?.dataset.editField || null;
+    }
+    function open(field) {
+      if (document.body.dataset.results !== "ready") return;
+      const rec = records.get(field);
+      const trigger = chips.get(field)?.group;
+      if (!rec || !trigger) return;
+      document.dispatchEvent(new CustomEvent("diagram-edit", {
+        detail: {group:rec.group, field, trigger}
+      }));
+    }
+    svg.addEventListener("click", ev => open(fieldAt(ev.target)));
+    svg.addEventListener("keydown", ev => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        const field = fieldAt(ev.target);
+        if (field) { ev.preventDefault(); open(field); }
+      }
+    });
+    svg.addEventListener("pointerover", ev => {
+      pointerField = fieldAt(ev.target); highlight();
+    });
+    svg.addEventListener("pointerout", ev => {
+      pointerField = fieldAt(ev.relatedTarget); highlight();
+    });
+    svg.addEventListener("focusin", ev => {
+      focusField = fieldAt(ev.target); highlight();
+    });
+    svg.addEventListener("focusout", ev => {
+      focusField = fieldAt(ev.relatedTarget); highlight();
+    });
+
+    return function render(p, section, units, offsetX, offsetY, scale) {
+      const holeType = document.getElementById("holeType").value;
+      // The solver intentionally ignores tp when bp is zero; keep its draft
+      // input value visible in the editor, ready for adding a plate later.
+      const plateThickness = p.bp === 0 ? readBaseValue("tp") : p.tp;
+      const signature = JSON.stringify([p, units.length, holeType, plateThickness, offsetX, offsetY, scale]);
+      if (signature === lastGeometry) return;
+      lastGeometry = signature;
+      const {b,d,tw,tf,r,h0,ey,bp} = p;
+      const {holeTop,holeBot} = section;
+      const X = x => offsetX + (x + b / 2) * scale;
+      const Y = y => offsetY + (d - y) * scale;
+      const left = X(-b/2), right = X(b/2), cx = X(0), top = Y(d), bottom = Y(0);
+      const holeField = holeType === "circle" ? "holeD" : "holeH";
+      const plateY = section.hasTopPlate ? (section.topPlateTop + section.topPlateBot) / 2 :
+        section.hasBotPlate ? (section.botPlateTop + section.botPlateBot) / 2 : holeTop + 5;
+      const activePlate = section.hasTopPlate || section.hasBotPlate;
+      const webY = d - tf - holeTop >= holeBot - tf ? (d - tf + holeTop) / 2 : (tf + holeBot) / 2;
+      const plateX = X(tw / 2 + (activePlate ? bp : 0));
+      const depthLine = Math.max(10, Math.min(...section.rectangles.map(rect => X(rect.x1))) - 15);
+      const widthLine = Math.min(408, bottom + 14);
+      const recs = [
+        ["b","flange","翼板寬 b",b,[right,widthLine]],
+        ["tf","flange","翼板厚 tf",tf,[X(b*.3),Y(d-tf/2)]],
+        ["r","fillet","圓角 r",r,[X(tw/2+r*.25),Y(d-tf-r*.25)]],
+        ["tw","web","腹板厚 tw",tw,[X(tw/2),Y(webY)]],
+        [holeField,"hole",holeType === "circle" ? "孔徑 D₀" : "孔高 h₀",h0,[cx+10,Y(holeTop)]],
+        ["ey","hole","孔心偏心 ey",ey,[cx,Y(d/2+ey)]],
+        ["bp","plate",activePlate ? "補強板寬 bp" : "新增補強 bp",bp,[plateX,Y(plateY)]],
+        ["tp","plate","補強板厚 tp",plateThickness,[X(tw/2+(activePlate ? bp/2 : 0)),Y(plateY)]],
+        ["d","beam","梁深 d",d,[depthLine,(top+bottom)/2]]
+      ];
+      records = new Map();
+      unitLabel.textContent = "尺寸（" + units.length + "）";
+      for (const [index, [field,group,name,value,point]] of recs.entries()) {
+        const labelY = 44 + index*40;
+        const valueText = Number.isFinite(value) ? displayNumber(value / units.lenFactor) : "—";
+        const spoken = name + " " + valueText + " " + units.length + "，點選編輯";
+        records.set(field, {group, point, labelY});
+        let chip = chips.get(field);
+        if (!chip) {
+          const g = node("g", {id:"diagram-label-"+field, class:"dim-label",
+            role:"button",tabindex:0,"data-edit-field":field,"data-edit-group":group}, labels);
+          if (field === holeField && chips.has("ey")) labels.insertBefore(g, chips.get("ey").group);
+          const title = node("title",{},g);
+          node("rect",{x:281,y:0,width:95,height:36,rx:5,class:"chip-surface"},g);
+          const text1 = node("text",{x:287,y:13,class:"chip-name"},g);
+          const text2 = node("text",{x:287,y:29,class:"chip-value"},g);
+          chip = {group:g,title,name:text1,value:text2};
+          chips.set(field, chip);
+        }
+        chip.group.setAttribute("transform","translate(0 "+labelY+")");
+        chip.group.setAttribute("aria-label",spoken);
+        chip.title.textContent = spoken;
+        chip.name.textContent = name;
+        chip.value.textContent = valueText;
+        if (valueText.length > 9) {
+          chip.value.setAttribute("textLength","80");
+          chip.value.setAttribute("lengthAdjust","spacingAndGlyphs");
+        } else {
+          chip.value.removeAttribute("textLength");
+        }
+      }
+      for (const [field,chip] of chips) {
+        if (!records.has(field)) { chip.group.remove(); chips.delete(field); }
+      }
+
+      guides.replaceChildren(); hits.replaceChildren();
+      function pathLine(path) {node("path",{d:path,class:"guide-line"},guides);}
+      const depthPath = "M"+depthLine+" "+top+" V"+bottom;
+      const widthPath = "M"+left+" "+widthLine+" H"+right;
+      pathLine(depthPath+" M"+(depthLine-4)+" "+top+" H"+left+" M"+(depthLine-4)+" "+bottom+" H"+left);
+      pathLine(widthPath+" M"+left+" "+bottom+" V"+(widthLine+4)+" M"+right+" "+bottom+" V"+(widthLine+4));
+      const openingW = Math.max(18, Math.min(32, tw * scale + 12));
+      node("rect",{x:cx-openingW/2,y:Y(holeTop),width:openingW,height:h0*scale,
+        class:"guide-line opening-guide"},guides);
+      function shape(type, props, feature, field) {
+        const hit = node(type,{...props,class:"shape-hit"+(type === "path" ? " line-hit" : ""),
+          "data-feature":feature,"data-edit-field":field},hits);
+        node("title",{},hit,chips.get(field).title.textContent);
+      }
+      function rect(x,y,w,h,feature,field) {
+        shape("rect",{x,y,width:w,height:h},feature,field);
+      }
+      shape("path",{d:depthPath},"beam","d");
+      shape("path",{d:widthPath},"flange","b");
+      // Both canvas header annotations are hot as well as the labeled pills.
+      rect(8,7, Math.min(255, p.sectionLabel.length * 8.3),19,"beam","d");
+      rect(8,26,Math.min(147, 70 + String(h0/units.lenFactor).length*7),13,"hole",holeField);
+      // The empty gap is easier to tap on a phone than its thin section trace.
+      // Keep the visible dashed trace unchanged; actual steel hits go on top.
+      const holeHitWidth = Math.max(52, Math.min(100, (right - left) * .6));
+      rect(cx-holeHitWidth/2,Y(holeTop),holeHitWidth,h0*scale,"hole",holeField);
+      const parts = section.rectangles.map(({x1,x2,y1,y2}) => {
+        const feature = x1 >= tw/2 || x2 <= -tw/2 ? "plate" : (y1 === 0 || y2 === d) ? "flange" : "web";
+        const field = {plate:"bp",flange:"tf",web:"tw"}[feature];
+        return {x:X(x1), y:Y(y2), w:(x2-x1)*scale, h:(y2-y1)*scale, feature, field};
+      });
+      // Draw enlarged targets first, then exact silhouettes above them so an
+      // adjoining plate cannot steal a click that lands on the drawn web.
+      for (const {x,y,w,h,feature,field} of parts) {
+        const dx = Math.max(0,(16-w)/2), dy = Math.max(0,(16-h)/2);
+        rect(x-dx,y-dy,w+2*dx,h+2*dy,feature,field);
+      }
+      for (const {x,y,w,h,feature,field} of parts) rect(x,y,w,h,feature,field);
+      if (r>0) {
+        for (const side of [-1,1]) for (const end of [-1,1]) {
+          const px = X(side*(tw/2 + r*.23));
+          const py = Y(end === 1 ? d-tf-r*.23 : tf+r*.23);
+          // Keep the root hit area on the inside of the flanges, off the web.
+          const radius = Math.max(2.5,Math.min(6,r*scale*.48));
+          shape("circle",{cx:px,cy:py,r:radius},"fillet","r");
+        }
+      }
+      highlight();
+    };
+  })();
+
   function drawVisuals(params, holed, mx, fy) {
     const units = currentUnits();
     const meshCanvas = document.getElementById("meshCanvas");
@@ -1939,6 +2208,7 @@ function beamWordParts(meta, headings, rows, tees, detail, pictures) {
     const offsetY = (H - params.d * scale) / 2;
 
     drawSectionShape(mCtx, params, holed, "mesh", mx, fy, offsetX, offsetY, scale);
+    updateEditableDiagram(params, holed, units, offsetX, offsetY, scale);
     mCtx.fillStyle = "#38bdf8";
     mCtx.font = "bold 12px sans-serif";
     mCtx.fillText(params.sectionLabel, 12, 22);
@@ -2180,6 +2450,197 @@ function beamWordParts(meta, headings, rows, tees, detail, pictures) {
 
   // 5. 防止滑鼠滾輪在數值欄上意外改值（電腦）。
   panel.addEventListener('wheel', e => { if (e.target.matches('input[type=number]') && document.activeElement === e.target) e.target.blur(); }, {passive: true});
+})();
+</script>
+<dialog id="diagramEditor" aria-labelledby="diagramEditTitle">
+  <form id="diagramEditForm" novalidate>
+    <header class="diagram-edit-head">
+      <h2 id="diagramEditTitle">編輯斷面</h2>
+      <button type="button" id="diagramEditClose" aria-label="關閉編輯視窗">×</button>
+    </header>
+    <div class="diagram-edit-body">
+      <div id="diagramEditFields"></div>
+      <p id="diagramEditError" role="alert" hidden></p>
+      <button type="button" id="diagramEditRelated" hidden>調整相關尺寸</button>
+      <button type="button" id="diagramEditSource" hidden>取消並前往表單欄位</button>
+    </div>
+    <footer class="diagram-edit-actions">
+      <button type="button" class="secondary" id="diagramEditCancel">取消</button>
+      <button type="submit">套用並重算</button>
+    </footer>
+  </form>
+</dialog>
+
+<script id="section-editor-script">
+(() => {
+  const byId = id => document.getElementById(id);
+  const dialog = byId("diagramEditor");
+  const fields = byId("diagramEditFields");
+  const error = byId("diagramEditError");
+  const related = byId("diagramEditRelated");
+  const source = byId("diagramEditSource");
+  const groups = {
+    beam: ["梁斷面", ["d", "b"]],
+    flange: ["翼板", ["b", "tf"]],
+    web: ["腹板", ["tw"]],
+    fillet: ["翼板圓角", ["r"]],
+    hole: ["腹板開孔", ["holeType", "holeD", "holeH", "ey"]],
+    plate: ["水平補強板", ["platePos", "plateSide", "bp", "tp"]]
+  };
+  const geometryIds = new Set(Object.values(groups).flatMap(group => group[1]));
+  const controls = new Map();
+  let opener, returnTo, errorIds;
+
+  function addField(id) {
+    if (controls.has(id)) return;
+    const original = byId(id);
+    const row = document.createElement("label");
+    row.htmlFor = "diagramEdit-" + id;
+    const caption = document.createElement("span");
+    caption.textContent = original.labels[0].textContent;
+    const control = document.createElement(original.localName);
+    if (original.tagName === "SELECT") {
+      for (const option of original.options) control.add(option.cloneNode(true));
+    } else {
+      control.type = "number";
+      control.step = "any";
+      if (original.inputMode) control.inputMode = original.inputMode;
+    }
+    control.id = row.htmlFor;
+    control.value = original.value;
+    row.append(caption, control);
+    fields.append(row);
+    controls.set(id, control);
+  }
+
+  function setFieldVisibility() {
+    const type = controls.get("holeType")?.value || byId("holeType").value;
+    for (const [id, visible] of [["holeD", type === "circle"], ["holeH", type === "rect"]]) {
+      const field = controls.get(id);
+      if (field) { field.disabled = !visible; field.parentElement.hidden = !visible; }
+    }
+    if (controls.has("tp")) {
+      const width = controls.get("bp") || byId("bp");
+      controls.get("tp").disabled = width.valueAsNumber === 0;
+    }
+  }
+
+  function clearError() {
+    error.textContent = "";
+    error.hidden = related.hidden = source.hidden = true;
+    for (const control of controls.values()) {
+      control.removeAttribute("aria-invalid");
+      control.removeAttribute("aria-describedby");
+    }
+    errorIds = [];
+  }
+
+  function showError(message, ids = []) {
+    clearError();
+    errorIds = ids;
+    error.textContent = message;
+    error.hidden = false;
+    for (const id of ids) {
+      const control = controls.get(id);
+      if (control && !control.disabled) {
+        control.setAttribute("aria-invalid", "true");
+        control.setAttribute("aria-describedby", error.id);
+      }
+    }
+    related.hidden = !ids.some(id => !controls.has(id) && geometryIds.has(id));
+    const external = ids.find(id => !geometryIds.has(id));
+    if (external) {
+      source.textContent = "取消並前往「" + byId(external).labels[0].textContent + "」";
+      source.hidden = false;
+    }
+    return false;
+  }
+
+  function changed(id, control) {
+    const original = byId(id);
+    if (control.disabled || control.value === original.value) return false;
+    return control.type !== "number" || !Object.is(control.valueAsNumber, original.valueAsNumber);
+  }
+
+  function draftNumber(id) {
+    const control = controls.get(id);
+    // The main form caches exact physical values behind its rounded unit conversions.
+    if (!control || !changed(id, control)) return readBaseValue(id);
+    return control.valueAsNumber * currentUnits().lenFactor;
+  }
+
+  function finish() {
+    dialog.close();
+    let focusTarget = returnTo || (opener?.id && byId(opener.id)) || opener;
+    if (!focusTarget?.isConnected && ["diagram-label-holeD", "diagram-label-holeH"].includes(opener?.id)) {
+      const activeSize = byId("holeType").value === "circle" ? "holeD" : "holeH";
+      focusTarget = byId("diagram-label-" + activeSize);
+    }
+    if (focusTarget?.isConnected) focusTarget.focus({preventScroll: !returnTo});
+    returnTo = null;
+  }
+
+  document.addEventListener("diagram-edit", event => {
+    const {group, field, trigger} = event.detail || {};
+    const entry = groups[group];
+    if (!entry || dialog.open) return;
+    opener = trigger || document.activeElement;
+    returnTo = null;
+    controls.clear();
+    fields.replaceChildren();
+    clearError();
+    byId("diagramEditTitle").textContent = "編輯" + entry[0];
+    entry[1].forEach(addField);
+    if (field && geometryIds.has(field)) addField(field);
+    setFieldVisibility();
+    dialog.showModal();
+    const focused = controls.get(field);
+    const initial = focused && !focused.disabled ? focused : [...controls.values()].find(el => !el.disabled);
+    initial?.focus();
+    if (initial?.type === "number") initial.select();
+  });
+  fields.addEventListener("input", () => { clearError(); setFieldVisibility(); });
+  related.addEventListener("click", () => {
+    const extra = errorIds.filter(id => geometryIds.has(id) && !controls.has(id));
+    extra.forEach(addField);
+    setFieldVisibility();
+    related.hidden = true;
+    controls.get(extra[0])?.focus();
+  });
+  source.addEventListener("click", () => {
+    returnTo = byId(errorIds.find(id => !geometryIds.has(id)));
+    finish();
+  });
+  byId("diagramEditClose").addEventListener("click", finish);
+  byId("diagramEditCancel").addEventListener("click", finish);
+  dialog.addEventListener("cancel", event => { event.preventDefault(); finish(); });
+  document.addEventListener("beam-units-change", () => { if (dialog.open) finish(); });
+
+  byId("diagramEditForm").addEventListener("submit", event => {
+    event.preventDefault();
+    clearError();
+    const candidate = validateSectionValues(draftNumber,
+      id => (controls.get(id) || byId(id)).value, showError);
+    if (!candidate) {
+      const invalid = fields.querySelector('[aria-invalid="true"]');
+      const target = invalid || (!related.hidden ? related : !source.hidden ? source : null);
+      target?.focus();
+      return;
+    }
+    const {mx, fy} = candidate;
+    const configurations = [[false, false], [true, false], [true, true]];
+    if (!configurations.every(([opening, plates]) =>
+      sectionCanBeReported(analyzeSection(candidate, opening, plates), mx, fy))) {
+      showError("數值超出可計算範圍，請核對尺寸、內力及單位。");
+      return;
+    }
+    const edits = [...controls].filter(([id, control]) => changed(id, control));
+    for (const [id, control] of edits) byId(id).value = control.value;
+    if (edits.some(([id]) => id === "holeType")) toggleHoleInputs();
+    if (edits.some(([id]) => shapeFields.includes(id))) onManualDimChange();
+    else calculate();
+    finish();
+  });
 })();
 </script>
 </body>
