@@ -867,7 +867,12 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
 #diagramEditFields { display: grid; gap: 12px; }
 #diagramEditFields label { display: grid; align-items: center; gap: .35rem; font-size: .91rem; font-weight: 650; }
 #diagramEditFields label[hidden], #diagramEditor button[hidden], #diagramEditError[hidden] { display: none; }
-#diagramEditFields input, #diagramEditFields select { box-sizing: border-box; min-width: 0; width: 100%; min-height: 42px; font-size: 1rem; }
+#diagramEditFields input, #diagramEditFields select {
+  box-sizing: border-box; min-width: 0; width: 100%; min-height: 44px; font-size: 1rem;
+  color: #102c40; background: #fbfcfd; border: 1px solid #a3b4c0;
+}
+#diagramEditFields :is(input, select):focus-visible { outline: 2px solid #1570a7; outline-offset: 1px; }
+#diagramEditFields [aria-invalid="true"] { border-color: #9c2d23; }
 #diagramEditFields input:disabled { background: #edf1f3; color: #62747e; }
 #diagramEditError { margin: .9rem 0 0; color: #9c2d23; font-size: .88rem; }
 #diagramEditRelated, #diagramEditSource { margin: .55rem 0 0; background: #eef4f6; color: #164c65; border: 1px solid #a9c1cb; }
