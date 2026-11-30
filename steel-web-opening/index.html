@@ -710,6 +710,103 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
 }
 @media print { .moment-helper { display: none !important; } }
 </style>
+<style id="ux-responsive-2026-12">
+/* ===== UI/UX 優化（電腦／平板／手機）2026-12-01 ===== */
+@media screen {
+  html { -webkit-text-size-adjust: 100%; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  /* 單位選單改為整列，避免文字被截斷 */
+  .form-group:has(#unitSystem), .form-group:has(#momentUnit) { grid-template-columns: 1fr !important; gap: 4px; }
+  .hint-text a, .stress-caption a { color: #0b5f86; }
+  /* 頁內導覽：目前位置 */
+  .section-links a { position: relative; }
+  .section-links a[aria-current="true"] { color: var(--accent); background: #eaf3f5; }
+  .section-links a[aria-current="true"]::after {
+    content: ""; position: absolute; left: 14%; right: 14%; bottom: 2px; height: 3px; border-radius: 2px; background: #c58e3e;
+  }
+  /* 初降伏比標籤 */
+  .ratio-pill {
+    display: inline-flex; align-items: center; min-height: 30px; padding: 3px 12px; border-radius: 999px;
+    font-size: .86rem; font-weight: 700; font-variant-numeric: tabular-nums;
+    background: #e3f1ea; color: #145a3c; border: 1px solid #a9d3bd;
+  }
+  .ratio-pill[data-state="warn"] { background: #fff4e0; color: #7a4a08; border-color: #e5c07a; }
+  .ratio-pill[data-state="ng"] { background: #fde8e6; color: #9a2a20; border-color: #eba8a1; }
+  .ratio-pill[data-state="invalid"] { background: #eef2f5; color: #536676; border-color: #cfd9e0; }
+  .canvas-box canvas { width: min(100%, 460px); }
+  /* 底部結果列（手機／平板直式） */
+  .result-dock { display: none; }
+  @media (max-width: 839px) {
+    body { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .result-dock {
+      position: fixed; z-index: 20; left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 10px;
+      max-width: 640px; margin: 0 auto; padding: 8px 8px 8px 14px;
+      background: #162f43; color: #fff; border-radius: 12px; border-top: 3px solid #e0ac5c;
+      box-shadow: 0 6px 22px rgb(10 30 45 / .32);
+      transition: transform .2s ease, opacity .2s ease;
+    }
+    .result-dock[hidden-by-view] { transform: translateY(130%); opacity: 0; pointer-events: none; }
+    .dock-metric { display: grid; min-width: 0; line-height: 1.25; }
+    .dock-metric span { font-size: .72rem; color: #b9ccd8; }
+    .dock-metric strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dock-metric small { font-size: .7rem; font-weight: 500; color: #c8d9e2; }
+    .result-dock[data-state="ok"] #dockRatio { color: #7fe0a8; }
+    .result-dock[data-state="warn"] #dockRatio { color: #ffd27a; }
+    .result-dock[data-state="ng"] #dockRatio { color: #ff9b91; }
+    .result-dock[data-state="invalid"] { grid-template-columns: 1fr auto; background: #6e241c; border-top-color: #ff9b91; }
+    .result-dock[data-state="invalid"] .dock-metric:nth-child(2) { display: none; }
+    .dock-go {
+      display: grid; place-content: center; min-height: 44px; padding: 0 16px; border-radius: 8px;
+      background: #e0ac5c; color: #162f43; font-weight: 700; text-decoration: none; font-size: .9rem; white-space: nowrap;
+    }
+  }
+  /* 電腦／平板橫式：輸入面板固定，可邊改邊看圖 */
+  @media (min-width: 840px) and (min-height: 560px) {
+    .left-input-panel {
+      position: sticky; top: 62px; max-height: calc(100vh - 74px); overflow-y: auto; overscroll-behavior: contain;
+      scrollbar-width: thin; scrollbar-color: #b7c7d1 transparent;
+    }
+    .left-input-panel .btn-row {
+      position: sticky; bottom: calc(-1 * clamp(14px, 1.7vw, 26px)); margin: 14px calc(-1 * clamp(14px, 1.7vw, 26px)) calc(-1 * clamp(14px, 1.7vw, 26px));
+      padding: 10px clamp(14px, 1.7vw, 26px) clamp(14px, 1.7vw, 26px); background: linear-gradient(#fff0, #fff 22%);
+    }
+    .left-input-panel .input-feedback:not(:empty) { position: sticky; bottom: 70px; background: #fff2eb; padding: 8px 10px; border: 1px solid #e3a59c; border-radius: 6px; }
+  }
+  /* 平板直式：輸入欄位雙欄 */
+  @media (min-width: 680px) and (max-width: 839px) {
+    .left-input-panel { columns: 2; column-gap: 28px; }
+    .left-input-panel > :is(.card-header, .btn-row, .input-feedback) { column-span: all; }
+    .left-input-panel > * { break-inside: avoid; }
+    .left-input-panel .section-divider { break-after: avoid; margin-top: 0; }
+    .left-input-panel .form-group:not(.full-select) { grid-template-columns: minmax(0, 1fr) minmax(120px, 46%); }
+    .form-group:has(#plateSide), .form-group:has(#platePos), .form-group:has(#steelGrade) { grid-template-columns: 1fr !important; }
+    .left-input-panel .btn-row { max-width: 520px; }
+  }
+  /* 手機 */
+  @media (max-width: 620px) {
+    body > header { display: block; }
+    .header-title h1 { font-size: 1.22rem; }
+    .header-title span { font-size: .8rem; }
+    .top-export-bar { display: grid; grid-template-columns: 1fr 1fr; margin-top: 12px; }
+    .section-links a { min-height: 44px; }
+    .card-header { align-items: flex-start; }
+    #beam-report .card-header .export-toolbar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
+    .export-toolbar button { padding: 6px 4px; font-size: .8rem; line-height: 1.3; }
+    .stress-summary div { padding: 8px 8px; }
+    .stress-summary strong { font-size: 1.12rem; }
+    .moment-helper-fields { grid-template-columns: 1fr; }
+    .moment-helper output { text-align: left; }
+    .calc-sheet { font-size: .82rem; line-height: 1.65; }
+    .btn-row button { min-height: 46px; }
+  }
+}
+@media print {
+  .result-dock { display: none !important; }
+  .ratio-pill { border: 1px solid #94a3b8; padding: 1px 8px; border-radius: 10px; font-size: 9pt; color: #111 !important; background: #fff !important; }
+  .left-input-panel { position: static !important; max-height: none !important; overflow: visible !important; }
+}
+</style>
 </head>
 <body>
 
@@ -774,8 +871,8 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
       </select>
     </div>
     <div class="hint-text">kgf 表示公斤力，tf 表示公噸力。1 tf＝1,000 kgf＝9.80665 kN。切換單位會換算目前數值。</div>
-    <div class="form-group"><label for="projName">工程名稱</label><input type="text" id="projName" placeholder="選填工程名稱" oninput="calculate()"></div>
-    <div class="form-group"><label for="memberId">構件編號</label><input type="text" id="memberId" placeholder="例如 3F-G12" oninput="calculate()"></div>
+    <div class="form-group"><label for="projName">工程名稱</label><input type="text" id="projName" enterkeyhint="next" autocomplete="off" placeholder="選填工程名稱" oninput="calculate()"></div>
+    <div class="form-group"><label for="memberId">構件編號</label><input type="text" id="memberId" enterkeyhint="next" autocomplete="off" placeholder="例如 3F-G12" oninput="calculate()"></div>
 
     <div class="section-divider">2. H 型鋼型錄尺寸或自訂斷面</div>
     <div class="form-group full-select">
@@ -818,11 +915,11 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
     </div>
     <div class="hint-text">BH 焊接斷面可設 r＝0，再輸入設計板厚。尺寸參考 <a href="https://www.tunghosteel.com/product/detail/2" target="_blank" rel="noopener">東和 H 型鋼型錄</a>、<a href="https://www.jfe-steel.co.jp/products/katakou/catalog/d1j-101.pdf#page=15" target="_blank" rel="noopener">JFE 型錄</a>。</div>
 
-    <div class="form-group"><label for="d">梁深 d (<span data-input-unit="length">cm</span>)</label><input type="number" id="d" value="400" step="any" oninput="onManualDimChange()"></div>
-    <div class="form-group"><label for="b">翼板寬 b (<span data-input-unit="length">cm</span>)</label><input type="number" id="b" value="200" step="any" oninput="onManualDimChange()"></div>
-    <div class="form-group"><label for="tw">腹板厚 t<sub>w</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="tw" value="8" step="any" oninput="onManualDimChange()"></div>
-    <div class="form-group"><label for="tf">翼板厚 t<sub>f</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="tf" value="13" step="any" oninput="onManualDimChange()"></div>
-    <div class="form-group"><label for="r">圓角半徑 r (<span data-input-unit="length">cm</span>, BH=0)</label><input type="number" id="r" value="13" step="any" oninput="onManualDimChange()"></div>
+    <div class="form-group"><label for="d">梁深 d (<span data-input-unit="length">cm</span>)</label><input type="number" id="d" inputmode="decimal" enterkeyhint="next" value="400" step="any" oninput="onManualDimChange()"></div>
+    <div class="form-group"><label for="b">翼板寬 b (<span data-input-unit="length">cm</span>)</label><input type="number" id="b" inputmode="decimal" enterkeyhint="next" value="200" step="any" oninput="onManualDimChange()"></div>
+    <div class="form-group"><label for="tw">腹板厚 t<sub>w</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="tw" inputmode="decimal" enterkeyhint="next" value="8" step="any" oninput="onManualDimChange()"></div>
+    <div class="form-group"><label for="tf">翼板厚 t<sub>f</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="tf" inputmode="decimal" enterkeyhint="next" value="13" step="any" oninput="onManualDimChange()"></div>
+    <div class="form-group"><label for="r">圓角半徑 r (<span data-input-unit="length">cm</span>, BH=0)</label><input type="number" id="r" inputmode="decimal" enterkeyhint="next" value="13" step="any" oninput="onManualDimChange()"></div>
 
     <div class="section-divider">3. 腹板開孔設定</div>
     <div class="form-group">
@@ -832,9 +929,9 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
         <option value="rect">矩形開孔 (Rectangular)</option>
       </select>
     </div>
-    <div class="form-group" id="rowHoleD"><label for="holeD">開孔直徑 D<sub>0</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="holeD" value="160" step="any" oninput="calculate()"></div>
-    <div class="form-group" id="rowHoleH" style="display:none;"><label for="holeH">開孔高度 h<sub>0</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="holeH" value="160" step="any" oninput="calculate()"></div>
-    <div class="form-group"><label for="ey">垂直偏心 e<sub>y</sub> (<span data-input-unit="length">cm</span>, 向上為正)</label><input type="number" id="ey" value="0" step="any" oninput="calculate()"></div>
+    <div class="form-group" id="rowHoleD"><label for="holeD">開孔直徑 D<sub>0</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="holeD" inputmode="decimal" enterkeyhint="next" value="160" step="any" oninput="calculate()"></div>
+    <div class="form-group" id="rowHoleH" style="display:none;"><label for="holeH">開孔高度 h<sub>0</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="holeH" inputmode="decimal" enterkeyhint="next" value="160" step="any" oninput="calculate()"></div>
+    <div class="form-group"><label for="ey">垂直偏心 e<sub>y</sub> (<span data-input-unit="length">cm</span>, 向上為正)</label><input type="number" id="ey" enterkeyhint="next" value="0" step="any" oninput="calculate()"></div>
 
     <div class="section-divider">4. 開孔水平補強鋼板設定 (選用)</div>
     <div class="form-group">
@@ -845,8 +942,8 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
         <option value="bottom">2. 僅下緣水平補強鋼板</option>
       </select>
     </div>
-    <div class="form-group"><label for="bp">補強板寬度 b<sub>p</sub> (<span data-input-unit="length">cm</span>, 0=無)</label><input type="number" id="bp" value="50" step="any" oninput="calculate()"></div>
-    <div class="form-group"><label for="tp">補強板厚度 t<sub>p</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="tp" value="12" step="any" oninput="calculate()"></div>
+    <div class="form-group"><label for="bp">補強板寬度 b<sub>p</sub> (<span data-input-unit="length">cm</span>, 0=無)</label><input type="number" id="bp" inputmode="decimal" enterkeyhint="next" value="50" step="any" oninput="calculate()"></div>
+    <div class="form-group"><label for="tp">補強板厚度 t<sub>p</sub> (<span data-input-unit="length">cm</span>)</label><input type="number" id="tp" inputmode="decimal" enterkeyhint="next" value="12" step="any" oninput="calculate()"></div>
     <div class="form-group">
       <label for="plateSide">補強配置方式</label>
       <select id="plateSide" onchange="calculate()">
@@ -856,7 +953,7 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
     </div>
 
     <div class="section-divider">5. 彎矩與材料降伏強度</div>
-    <div class="form-group"><label for="mx">設計彎矩 M<sub>x</sub> (<span data-input-unit="moment">tf·m</span>)</label><input type="number" id="mx" value="150" step="any" oninput="calculate()"></div>
+    <div class="form-group"><label for="mx">設計彎矩 M<sub>x</sub> (<span data-input-unit="moment">tf·m</span>)</label><input type="number" id="mx" enterkeyhint="next" value="150" step="any" oninput="calculate()"></div>
     <details id="momentHelper" class="moment-helper">
       <summary>用作用力與垂直力臂換算彎矩</summary>
       <div class="moment-helper-fields">
@@ -890,10 +987,10 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
         <option value="custom">自行輸入</option>
       </select>
     </div>
-    <div class="form-group"><label for="fy">降伏強度 F<sub>y</sub> (<span data-input-unit="stress">kgf/cm²</span>)</label><input type="number" id="fy" aria-describedby="fyHint" value="345" step="any" oninput="document.getElementById('steelGrade').value='custom'; calculate();"></div>
+    <div class="form-group"><label for="fy">降伏強度 F<sub>y</sub> (<span data-input-unit="stress">kgf/cm²</span>)</label><input type="number" id="fy" inputmode="decimal" enterkeyhint="next" aria-describedby="fyHint" value="345" step="any" oninput="document.getElementById('steelGrade').value='custom'; calculate();"></div>
     <div class="hint-text" id="fyHint">梁材與補強板共用同一 F<sub>y</sub>。請依設計圖說、鋼種與板厚選用。 <a href="https://www.csc.com.tw/csc/pd/doc/spec_hr_2025.pdf#page=17" target="_blank" rel="noopener">中鋼產品手冊</a></div>
 
-    <p class="input-feedback" id="inputFeedback" role="status" aria-live="polite"></p>
+    <p class="input-feedback" id="inputFeedback" role="status" aria-live="polite" tabindex="-1"></p>
     <div class="btn-row">
       <button onclick="calculate()">重新計算</button>
       <button class="secondary" data-result-action onclick="exportImage()">下載圖表 PNG</button>
@@ -905,6 +1002,7 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
     <div class="card" id="beam-figures">
       <div class="card-header">
         <h2>最終配置 · 斷面與彎曲應力</h2>
+        <span class="ratio-pill" id="ratioPill" aria-live="polite">—</span>
       </div>
       <div id="warnBanner" class="warn-banner"></div>
       <dl class="stress-summary" aria-label="各階段最大絕對彎曲應力">
@@ -967,6 +1065,12 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
   </div>
 </div>
 
+<div class="result-dock" id="resultDock" data-state="ok">
+  <div class="dock-metric"><span>最終最大應力</span><strong id="dockStress">—</strong></div>
+  <div class="dock-metric"><span>初降伏比</span><strong id="dockRatio">—</strong></div>
+  <a class="dock-go" id="dockGo" href="#beam-figures">看圖表</a>
+</div>
+
 <script>
   let plainCalcText = "";
   let lastTableRowsHtml = "";
@@ -998,7 +1102,7 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
   let displayedUnits = unitsFor("si", "knm");
   function currentUnits() { return displayedUnits; }
   function displayNumber(value) {
-    return Number(value.toPrecision(10)).toString();
+    return Number(value.toPrecision(6)).toString();
   }
   function readBaseValue(id) {
     const input = document.getElementById(id);
@@ -1199,15 +1303,17 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
 
 
 
-  function setOutputAvailability(available) {
+  let currentSummary = null;
+  function setOutputAvailability(available, summary = null) {
     document.body.dataset.results = available ? "ready" : "invalid";
     for (const button of document.querySelectorAll("[data-result-action]")) {
       button.disabled = !available;
     }
+    currentSummary = summary;
+    document.dispatchEvent(new Event("beam-result-change"));
   }
 
   function rejectInputs(message, fields = []) {
-    setOutputAvailability(false);
     const feedback = document.getElementById("inputFeedback");
     feedback.textContent = message;
     for (const id of fields) {
@@ -1226,6 +1332,7 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
       const canvas = document.getElementById(id);
       canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
     }
+    setOutputAvailability(false);
     return false;
   }
 
@@ -1356,12 +1463,12 @@ body[data-results="invalid"] :is(.stress-summary,.stress-caption) {display:none;
     document.getElementById("topTeeBox").innerHTML = lastTopTeeHtml;
     document.getElementById("botTeeBox").innerHTML = lastBotTeeHtml;
 
-    updateCalculationSheet(params, solid, holedOnly, reinforced, mx, fy, holeType);
+    const summary = updateCalculationSheet(params, solid, holedOnly, reinforced, mx, fy, holeType);
     for (const [id, section] of [["baseStress", solid], ["openStress", holedOnly], ["finalStressValue", reinforced]]) {
       document.getElementById(id).textContent = (bendingStress(section, mx).maxAbs / units.stressFactor).toFixed(2);
     }
     drawVisuals(params, reinforced, mx, fy);
-    setOutputAvailability(true);
+    setOutputAvailability(true, summary);
     return true;
   }
 
@@ -1541,6 +1648,7 @@ ${stage2Html.trim()}
     const container = document.getElementById("calcSheetContent");
     container.innerHTML = html;
     plainCalcText = container.innerText;
+    return {stress: sigMaxReinf, ratio: ratioReinf, unit: units.stress};
   }
 
 
@@ -1813,18 +1921,22 @@ function beamWordParts(meta, headings, rows, tees, detail, pictures) {
     const mCtx = meshCanvas.getContext("2d");
     const sCtx = stressCanvas.getContext("2d");
 
-    mCtx.fillStyle = "#0b1120";
-    mCtx.fillRect(0, 0, meshCanvas.width, meshCanvas.height);
-    sCtx.fillStyle = "#0b1120";
-    sCtx.fillRect(0, 0, stressCanvas.width, stressCanvas.height);
+    // Draw in 380 × 420 logical units on a 2–3× backing store for sharp phone, tablet and export output.
+    const W = 380, H = 420, k = Math.min(3, Math.max(2, Math.ceil(window.devicePixelRatio || 1)));
+    for (const [c, ctx] of [[meshCanvas, mCtx], [stressCanvas, sCtx]]) {
+      if (c.width !== W * k) { c.width = W * k; c.height = H * k; }
+      ctx.setTransform(k, 0, 0, k, 0, 0);
+      ctx.fillStyle = "#0b1120";
+      ctx.fillRect(0, 0, W, H);
+    }
 
     const maxDrawH = 340;
     const maxDrawW = 220;
     const totalW = Math.max(params.b, params.tw + params.bp * 2);
     const scale = Math.min(maxDrawH / params.d, maxDrawW / totalW);
 
-    const offsetX = (meshCanvas.width - params.b * scale) / 2 - 25;
-    const offsetY = (meshCanvas.height - params.d * scale) / 2;
+    const offsetX = (W - params.b * scale) / 2 - 25;
+    const offsetY = (H - params.d * scale) / 2;
 
     drawSectionShape(mCtx, params, holed, "mesh", mx, fy, offsetX, offsetY, scale);
     mCtx.fillStyle = "#38bdf8";
@@ -1839,7 +1951,7 @@ function beamWordParts(meta, headings, rows, tees, detail, pictures) {
     const { maxStress } = drawSectionShape(sCtx, params, holed, "stress", mx, fy, offsetX, offsetY, scale);
 
     const displayMax = maxStress / units.stressFactor;
-    const barX = stressCanvas.width - 68;
+    const barX = W - 68;
     const barY = 50;
     const barW = 16;
     const barH = 300;
@@ -1871,13 +1983,16 @@ function beamWordParts(meta, headings, rows, tees, detail, pictures) {
 
   function getCombinedCanvasDataUrl() {
     const temp = document.createElement("canvas");
-    temp.width = 780;
-    temp.height = 440;
+    const mesh = document.getElementById("meshCanvas"), stress = document.getElementById("stressCanvas");
+    const k = mesh.width / 380;
+    temp.width = 780 * k;
+    temp.height = 440 * k;
     const tCtx = temp.getContext("2d");
+    tCtx.scale(k, k);
     tCtx.fillStyle = "#0b1120";
-    tCtx.fillRect(0, 0, temp.width, temp.height);
-    tCtx.drawImage(document.getElementById("meshCanvas"), 10, 10);
-    tCtx.drawImage(document.getElementById("stressCanvas"), 390, 10);
+    tCtx.fillRect(0, 0, 780, 440);
+    tCtx.drawImage(mesh, 10, 10, 380, 420);
+    tCtx.drawImage(stress, 390, 10, 380, 420);
     return temp.toDataURL("image/png");
   }
 
@@ -1975,6 +2090,96 @@ function beamWordParts(meta, headings, rows, tees, detail, pictures) {
     mx.dispatchEvent(new Event('input', {bubbles: true}));
   });
   syncUnits();
+})();
+</script>
+<script id="ux-enhancements-2026-12">
+(() => {
+  const $ = id => document.getElementById(id);
+  const panel = $('beam-inputs'), dock = $('resultDock'), pill = $('ratioPill');
+  const dockStress = $('dockStress'), dockRatio = $('dockRatio'), dockGo = $('dockGo');
+
+  // 1. 結果摘要：每次計算後同步到初降伏比標籤與手機底部結果列。
+  let figuresInView = false;
+  function updateDockVisibility() {
+    const hidden = figuresInView && dock.dataset.state !== 'invalid';
+    dock.toggleAttribute('hidden-by-view', hidden);
+    dock.inert = hidden;
+  }
+  function refreshSummary() {
+    if (!currentSummary) {
+      pill.dataset.state = 'invalid'; pill.textContent = '輸入需修正';
+      dock.dataset.state = 'invalid';
+      dockStress.innerHTML = '<span>⚠ 輸入需修正</span>';
+      dockStress.title = $('inputFeedback').textContent;
+      dockRatio.textContent = '—';
+      const firstInvalid = panel.querySelector('[aria-invalid="true"]');
+      dockGo.textContent = '前往修正'; dockGo.setAttribute('href', '#' + (firstInvalid?.id || 'inputFeedback'));
+      updateDockVisibility();
+      return;
+    }
+    const {stress, ratio, unit} = currentSummary;
+    const state = ratio > 1 ? 'ng' : ratio >= 0.9 ? 'warn' : 'ok';
+    const percentage = (ratio * 100).toFixed(1) + '%';
+    pill.dataset.state = dock.dataset.state = state;
+    pill.textContent = `初降伏比 ${percentage}` + (state === 'ng' ? '（超過降伏）' : '');
+    dockStress.innerHTML = `${stress.toFixed(1)} <small>${unit}</small>`;
+    dockStress.removeAttribute('title');
+    dockRatio.textContent = percentage;
+    dockGo.textContent = '看圖表'; dockGo.setAttribute('href', '#beam-figures');
+    updateDockVisibility();
+  }
+  document.addEventListener('beam-result-change', refreshSummary);
+  refreshSummary();
+
+  dockGo.addEventListener('click', e => {
+    const target = document.querySelector(dockGo.getAttribute('href'));
+    if (!target) return;
+    e.preventDefault();
+    if (dock.dataset.state !== 'invalid') target.setAttribute('tabindex', '-1');
+    target.focus({preventScroll: true});
+    target.scrollIntoView({block: dock.dataset.state === 'invalid' ? 'center' : 'start'});
+  });
+
+  // 2. 結果區已在畫面中時，自動收起底部結果列。
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(entries => {
+      for (const en of entries) figuresInView = en.isIntersecting;
+      updateDockVisibility();
+    }, {threshold: 0.25});
+    io.observe($('beam-figures'));
+
+    // 3. 頁內導覽標示目前段落。
+    const links = [...document.querySelectorAll('.section-links a')];
+    const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+    const mark = () => {
+      const y = Math.min(window.innerHeight * 0.4, 260);
+      let current = sections[0];
+      for (const sec of sections) if (sec.getBoundingClientRect().top <= y) current = sec;
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = sections.at(-1);
+      for (const a of links) { if (a.getAttribute('href') === '#' + current.id) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); }
+    };
+    let ticking = false;
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; mark(); }); } }, {passive: true});
+    addEventListener('resize', mark);
+    mark();
+  }
+
+  // 4. 觸控裝置點數值欄時全選，方便直接改數字；Enter 跳下一欄。
+  const fields = () => [...panel.querySelectorAll('input:not([type=hidden]), select')].filter(el => el.offsetParent !== null);
+  const coarse = matchMedia('(pointer: coarse)');
+  panel.addEventListener('focusin', e => {
+    const el = e.target;
+    if (coarse.matches && el.matches('input[type=number]')) setTimeout(() => { try { el.select(); } catch {} }, 0);
+  });
+  panel.addEventListener('keydown', e => {
+    if (e.key !== 'Enter' || e.isComposing || !e.target.matches('input')) return;
+    e.preventDefault();
+    const list = fields(), i = list.indexOf(e.target);
+    if (i >= 0 && list[i + 1]) list[i + 1].focus(); else e.target.blur();
+  });
+
+  // 5. 防止滑鼠滾輪在數值欄上意外改值（電腦）。
+  panel.addEventListener('wheel', e => { if (e.target.matches('input[type=number]') && document.activeElement === e.target) e.target.blur(); }, {passive: true});
 })();
 </script>
 </body>
