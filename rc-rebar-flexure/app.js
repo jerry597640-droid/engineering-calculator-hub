@@ -3,8 +3,8 @@
 const M=FlexModel,R=FlexReport,D=FlexDiagram,E=FlexExport,F=R.F,esc=E.xml;
 const $=id=>document.getElementById(id),clone=o=>JSON.parse(JSON.stringify(o));
 const storageKey='rc-rebar-flexure.project.v1', builtins=M.labels.map((_,i)=>M.preset(i));
-let p=M.preset(3),saved=[],past=[],future=[],tab='edit',mode='V',selection=null,checked=new Set(),pendingGen=null,drag=null;
-let r,a,base,pre,sortKey='default',sortDir=1,chosen=new Set(['p0','p3']),restoreData=null,saveTimer,toastTimer,frame=0;
+let p=M.preset(0),saved=[],past=[],future=[],tab='edit',mode='V',selection=null,checked=new Set(),pendingGen=null,drag=null;
+let naming=null;let r,a,base,pre,sortKey='default',sortDir=1,chosen=new Set(['p0','p3']),restoreData=null,saveTimer,toastTimer,frame=0;
 const textFields=['name','project','member','note','coverRef','etaRef','refE','refP','muRef','anchorRef','baselineRef'];
 const optionSets={kind:[['beam','矩形梁'],['slab','單向板帶']],code:Object.entries(M.codeNames),unit:[['grav','kgf/cm²、tf·m'],['si','MPa、kN·m']],
  phiMode:[['auto','依最外拉筋應變'],['fixed','原表固定 0.90（試算）']],betaMode:[['auto','依 f′c'],['manual','自訂（試算）']],
@@ -72,7 +72,7 @@ function drawPanel(){
   $('canvas').style.cursor=mode==='V'?'default':'crosshair';
   const cur=p.bars.find(b=>b.id===selection),force=r.forces?.find(b=>b.id===selection);
   $('drawInfo').textContent=`${p.kind==='slab'?'單向板帶':'矩形梁'}　${F(p.bw,1)} × ${F(p.h,1)} cm　·　${p.bars.length} 支鋼筋`;
-  $('modeHint').textContent=mode==='V'?'選取／拖曳 · Shift 鎖軸 · Alt 點擊刪除':(mode==='E'?'新增既有筋':'新增植筋')+' · 點斷面放置 · Esc 回到選取';
+  $('modeHint').textContent=!p.bars.length?'按 E 或 P 新增鋼筋，再點選斷面位置。':mode==='V'?'選取／拖曳 · Shift 鎖軸 · Alt 點擊刪除':(mode==='E'?'新增既有筋':'新增植筋')+' · 點斷面放置 · Esc 回到選取';
   $('selection').innerHTML=cur?`<b>${cur.type==='P'?'植筋':'既有筋'} #${cur.size} · ID ${cur.id}</b><span>x ${F(cur.x,1)} / y ${F(cur.y,1)} cm　ε ${F(force?.strain,5)}　fs ${F(force?.fs,0)} kgf/cm²　${force?(force.yielded?'已降伏':'彈性'):''}</span><button id="removeBar">刪除選取</button>`:'';
 }
 function charts(){
@@ -85,6 +85,7 @@ function charts(){
   const kv=(k,v)=>`<div class="metric"><span class="muted">${k}</span><b>${v}</b></div>`;
   const an=a.anchor;
   const values=[['標稱彎矩 Mn',moment(r.mn)+' '+R.unit(p)],['餘裕量 φMn − Mu',moment(p.mu?r.design-p.mu:null)+' '+R.unit(p)],['有效拉筋 As,eff',F(r.ast,3)+' cm²'],['有效深度 d / d′',F(r.d)+' / '+F(r.dp)+' cm'],['應力塊 a = β₁X',F(r.a,3)+' cm'],['Cc / Cs / T',F(r.cc)+' / '+F(r.Cs)+' / '+F(r.T)+' tf'],['軸力平衡殘差',Math.abs(r.net).toExponential(2)+' tf'],['應變下限 / 實際值',F(r.duct.minimum,5)+' / '+F(r.et,5)],['單層閉合解 X / φMn',r.closed?F(r.closed.x,5)+' cm / '+moment(r.closed.design):'多層或降伏條件不適用']];
+  if(p.kind==='slab')values.push(['每米板帶設計強度',moment(r.design*100/p.bw)+' '+R.unit(p)+'/m']);
   if(an.needed)values.push(['直筋 ld / 產品所需',F(an.ld)+' / '+F(p.productLd)+' cm'],['hef / 所需深度',F(an.required&&p.hef?p.hef/an.required:null,3)],['單支需求／抗力',F(an.comparedDemand)+' / '+F(p.pull)+' tf']);
   $('solver').textContent=r.closed?'閉合解 × 應變相容':'逐支應變相容';
   $('summary').innerHTML='<div class="summarygrid">'+values.map(t=>kv(...t)).join('')+'</div>'+`<p class="smallnote noteLine">${esc(M.codeNames[p.code])}。${r.closed?'兩法彎矩差 '+r.closed.diff.toExponential(2)+' tf·m。':''}${r.approximate?'採最小殘差近似解。':''}${r.multiple?'存在多個平衡解，取較小彎矩，請複核。':''}${r.legacy?' 舊式 ρ ≤ ρmax 參考：'+F(r.rho,5)+' / '+F(r.legacy.rhomax,5)+'。':''}</p>`;
@@ -114,7 +115,9 @@ function compare(){
  const ratio=z=>z.b.value>0?z.v.design/z.b.value:null;
  if(sortKey!=='default')records.sort((a,b)=>sortDir*(sortKey==='name'?a.q.name.localeCompare(b.q.name,'zh-Hant'):(sortKey==='rate'?ratio(a)-ratio(b):a.v[sortKey]-b.v[sortKey])));
  const cols=[['name','方案'],['ast','As,eff (cm²)'],['T','T (tf)'],['X','X (cm)'],['cc','Cc (tf)'],['Cs','Cs (tf)'],['mn','Mn'],['design','φMn'],['rate','相對原設計']];
- $('caseTable').innerHTML='<table class="compTable"><thead><tr>'+cols.map(([k,label])=>`<th><button data-sort="${k}">${label} ${sortKey===k?(sortDir>0?'↑':'↓'):'↕'}</button></th>`).join('')+'<th>ΔφMn ('+R.unit(p)+')</th><th>管理</th></tr></thead><tbody>'+records.map(({id,q,v,b,fixed})=>`<tr><td><label><input type="checkbox" data-thumb="${id}" ${chosen.has(id)?'checked':''}> ${esc(q.name)}</label><small class="muted"> ${fixed?'內建':'自訂'}</small></td><td>${F(v.ast)}</td><td>${F(v.T)}</td><td>${F(v.X,3)}</td><td>${F(v.cc)}</td><td>${F(v.Cs)}</td><td>${moment(v.mn)}</td><td><b>${moment(v.design)}</b></td><td>${b.value&&v.design?F(100*v.design/b.value,1)+'%':'—'}</td><td class="${v.design>=b.value?'deltaUp':'deltaDown'}">${moment(b.value&&v.design?v.design-b.value:null)}</td><td><button data-open="${id}">載入</button> <button data-copy="${id}">複製</button></td></tr>`).join('')+'</tbody></table>';
+ $('caseTable').innerHTML='<table class="compTable"><thead><tr>'+cols.map(([k,label])=>`<th><button data-sort="${k}">${label} ${sortKey===k?(sortDir>0?'↑':'↓'):'↕'}</button></th>`).join('')+'<th>ΔφMn ('+R.unit(p)+')</th><th>管理</th></tr></thead><tbody>'+records.map(({id,q,v,b,fixed})=>`<tr><td><label><input type="checkbox" data-thumb="${id}" ${chosen.has(id)?'checked':''}> ${esc(q.name)}</label><small class="muted"> ${fixed?'內建':'自訂'}</small></td><td>${F(v.ast)}</td><td>${F(v.T)}</td><td>${F(v.X,3)}</td><td>${F(v.cc)}</td><td>${F(v.Cs)}</td><td>${moment(v.mn)}</td><td><b>${moment(v.design)}</b></td><td>${b.value&&v.design?F(100*v.design/b.value,1)+'%':'—'}</td><td class="${v.design>=b.value?'deltaUp':'deltaDown'}">${moment(b.value&&v.design?v.design-b.value:null)}</td><td><button data-open="${id}">載入</button> <button data-copy="${id}">複製</button> ${fixed?'':'<button data-name="'+id+'">名稱／備註</button>'}</td></tr>`).join('')+'</tbody></table>';
+ const quantities=[['ast','As,eff'],['T','T'],['X','X'],['cc','Cc'],['Cs','Cs'],['mn','Mn'],['design','φMn']];
+ $('deltaTable').innerHTML='<table><thead><tr><th>方案</th>'+quantities.map(v=>'<th>'+v[1]+' Δ / Δ%</th>').join('')+'</tr></thead><tbody>'+records.map(({q,v,b})=>'<tr><th>'+esc(q.name)+'</th>'+quantities.map(([k])=>{const ref=k==='design'?b.value:b.result?.[k],factor=['mn','design'].includes(k)?R.mx(p):1;if(!Number.isFinite(ref)||!Number.isFinite(v[k]))return '<td>—</td>';const d=v[k]-ref;return '<td class="'+(d<0?'deltaDown':'deltaUp')+'">'+F(d*factor,2)+' / '+(ref?F(100*d/ref,1)+'%':'—')+'</td>';}).join('')+'</tr>').join('')+'</tbody></table>';
  $('thumbs').innerHTML=records.filter(z=>chosen.has(z.id)).map(z=>`<div class="thumb"><h3>${esc(z.q.name)} · ${moment(z.v.design)} ${R.unit(p)}</h3>${D.draw(z.q,z.v)}</div>`).join('');
 }
 function reportBlocks(){return R.blocks(p,r,a,[p,...caseList().filter(v=>JSON.stringify(v.q)!==JSON.stringify(p)).map(v=>v.q)],$('detailed').checked);}
@@ -126,6 +129,8 @@ function render(light=false){
   base=R.baseline(p);pre=R.before(p);charts();barTable();makePresetList();
   if(tab==='compare')compare();if(tab==='report')report();
   $('undo').disabled=!past.length;$('redo').disabled=!future.length;
+  $('undo').title='復原 '+past.length+' 步（Ctrl+Z）';$('redo').title='重做 '+future.length+' 步（Ctrl+Y）';
+  $('undo').setAttribute('aria-label',$('undo').title);$('redo').setAttribute('aria-label',$('redo').title);
   for(const btn of document.querySelectorAll('[data-mode]'))btn.setAttribute('aria-pressed',String(btn.dataset.mode===mode));
 }
 function setTab(t){
@@ -160,8 +165,8 @@ function selectCase(obj){
 }
 $('preset').onchange=e=>{const key=e.target.value;if(key==='current')return;selectCase(key==='slab'?M.slab():caseList().find(z=>z.id===key).q);};
 $('direction').onchange=e=>{const next=e.target.value;change(()=>{
- p.demands={...(p.demands||{}),[p.sign]:{mu:p.mu,muRef:p.muRef,baseline:p.baseline,baselineRef:p.baselineRef}};
- p.sign=next;Object.assign(p,p.demands[next]||{mu:null,muRef:'',baseline:null,baselineRef:''});
+ p.demands={...(p.demands||{}),[p.sign]:{mu:p.mu,muRef:p.muRef,baseline:p.baseline,baselineRef:p.baselineRef,serviceT:p.serviceT}};
+ p.sign=next;Object.assign(p,{mu:null,muRef:'',baseline:null,baselineRef:'',serviceT:null},p.demands[next]);
  });};
 function coverSuggestion(){
  const face=$('coverFace').value,env=$('coverEnv').value,maxSize=Math.max(3,...p.bars.map(b=>b.size));
@@ -255,8 +260,10 @@ $('multiApply').onclick=()=>{if(!checked.size){notice('請先勾選鋼筋。');r
 function snapshot(copy=p){if(saved.length>=60){notice('比較清單已達 60 案，請先匯出專案。');return;}
  change(()=>{const q=clone(copy);q.name=(q.name||'方案')+' · 複本 '+(saved.length+1);saved.push(q);p=clone(q);},{clear:true});notice('已加入比較表，可在工程與方案資料編輯名稱及備註。');
 }
+$('applyName').onclick=()=>{const name=$('caseName').value.trim(),note=$('caseNote').value.trim();if(!name){notice('請輸入方案名稱。');return;}change(()=>{const wasCurrent=JSON.stringify(p)===JSON.stringify(saved[naming]);Object.assign(saved[naming],{name,note});if(wasCurrent)p=clone(saved[naming]);});$('nameDialog').close();};$('cancelName').onclick=()=>$('nameDialog').close();
 $('capture').onclick=()=>snapshot();$('caseTable').onclick=e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.sort){sortDir=sortKey===b.dataset.sort?-sortDir:1;sortKey=b.dataset.sort;compare();return;}
+ if(b.dataset.name){naming=Number(b.dataset.name.slice(1));$('caseName').value=saved[naming].name;$('caseNote').value=saved[naming].note;$('nameDialog').showModal();return;}
  const id=b.dataset.open||b.dataset.copy,q=caseList().find(z=>z.id===id)?.q;if(q){if(b.dataset.copy)snapshot(q);else selectCase(q);}
 };
 $('caseTable').onchange=e=>{const id=e.target.dataset.thumb;if(!id)return;if(e.target.checked&&chosen.size>=3){e.target.checked=false;notice('可並排比較三個斷面。');return;}if(e.target.checked)chosen.add(id);else chosen.delete(id);compare();};
@@ -273,12 +280,15 @@ function cleaned(obj){
  if(!['pos','neg'].includes(out.sign)||typeof out.etaBoth!=='boolean')throw Error('方向或折減模式格式不符。');
  for(const k of numKeys){if(!(emptyKeys.includes(k)&&out[k]===null)&&!Number.isFinite(out[k]))throw Error('輸入數值缺漏或格式不正確。');}
  const seen=new Set();out.bars=obj.bars.map(b=>{if(!b||!Number.isSafeInteger(b.id)||b.id<1||seen.has(b.id)||!Object.hasOwn(M.sizes,b.size))throw Error('鋼筋代號或號數無效。');seen.add(b.id);return {id:b.id,type:b.type,size:Number(b.size),x:b.x,y:b.y,fy:b.fy??null};});
- if(obj.demands){out.demands={};for(const k of ['pos','neg']){const d=obj.demands[k];if(!d)continue;if(![d.mu,d.baseline].every(v=>v===null||(Number.isFinite(v)&&v>0))||![d.muRef,d.baselineRef].every(v=>typeof v==='string'&&v.length<=500))throw Error('雙向需求欄位格式不符。');out.demands[k]={mu:d.mu,muRef:d.muRef,baseline:d.baseline,baselineRef:d.baselineRef};}}
+ if(obj.demands){out.demands={};for(const k of ['pos','neg']){const d=obj.demands[k];if(!d)continue;if(![d.mu,d.baseline].every(v=>v===null||(Number.isFinite(v)&&v>0))||![d.muRef,d.baselineRef].every(v=>typeof v==='string'&&v.length<=500))throw Error('雙向需求欄位格式不符。');out.demands[k]={mu:d.mu,muRef:d.muRef,baseline:d.baseline,baselineRef:d.baselineRef,serviceT:Number.isFinite(d.serviceT)&&d.serviceT>0?d.serviceT:null};}}
  const problem=M.validate(out);if(problem)throw Error(problem);return out;
 }
 function readProject(data){if(data.version!==M.VERSION||!Array.isArray(data.cases)||data.cases.length>60)throw Error('不支援的專案版本或清單格式。');return {active:cleaned(data.active),cases:data.cases.map(cleaned)};}
 const filename=()=>('植筋彎矩_'+(p.member||'斷面')+'_'+(p.name||'方案')).replace(/[\\/:*?"<>|]/g,'_').slice(0,95);
 function exportProject(){E.download(JSON.stringify({version:M.VERSION,exportedAt:new Date().toISOString(),...state()},null,2),filename()+'.json','application/json');}
+$('keyHelp').onclick=()=>$('keyDialog').showModal();$('closeKeys').onclick=()=>$('keyDialog').close();
+try{$('firstHint').hidden=!!localStorage.getItem('rc-flexure.hint.v1');}catch{$('firstHint').hidden=false;}
+$('hideHint').onclick=()=>{$('firstHint').hidden=true;try{localStorage.setItem('rc-flexure.hint.v1','1');}catch{}};
 $('save').onclick=exportProject;$('load').onclick=()=>$('jsonFile').click();
 $('jsonFile').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>5e6)throw Error('請選用 5 MB 以內的專案檔。');const obj=readProject(JSON.parse(await file.text()));
  const all=[...saved,p,...obj.cases,obj.active],unique=[...new Map(all.map(q=>[JSON.stringify(q),q])).values()];
@@ -288,19 +298,27 @@ $('jsonFile').onchange=async e=>{try{const file=e.target.files[0];if(!file)retur
 $('restore').onclick=()=>{if(!restoreData)return;let obj;try{obj=readProject(restoreData);}catch(err){notice(err.message);return;}restoreData=null;change(()=>{p=obj.active;saved=obj.cases;},{clear:true});$('restoreNote').hidden=true;};
 $('skipRestore').onclick=()=>{restoreData=null;$('restoreNote').hidden=true;scheduleSave();};
 function standHTML(body){return '<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><title>植筋彎矩計算書</title><style>@page{size:A4;margin:15mm}body{max-width:880px;margin:auto;padding:14px;color:#1c3537;font:12pt/1.5 "Times New Roman","標楷體",serif}h2{font-size:15pt;color:#174d4e;break-after:avoid}table{width:100%;border-collapse:collapse;font-size:10pt;margin:8px 0}td,th{border:1px solid #b7cecc;padding:4px}th{background:#e8f2f0}figure,svg{max-width:100%;height:auto}tr,figure,p{break-inside:avoid}thead{display:table-header-group}</style>'+body+'</html>';}
-function compatibility(){const svg=D.draw(p,r,a.geo);const body=R.html(reportBlocks(),svg).replace('<figure>'+svg+'</figure>','<p><img alt="配筋、應變與內力圖" width="620" src="data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)+'"></p>');E.download(standHTML(body),filename()+'.doc','application/msword');}
+async function compatibility(){
+ const svg=D.draw(p,r,a.geo),blocks=reportBlocks(),name=filename();let body=R.html(blocks,svg);
+ try{const png=await E.raster(svg);const data=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(png);});
+ body=body.replace('<figure>'+svg+'</figure>','<p><img alt="配筋、應變與內力圖" width="620" src="'+data+'"></p>');}catch{body+='<p>點陣圖轉換受限，保留向量圖及數值表。</p>';}
+ E.download(standHTML(body),name+'.doc','application/msword');
+}
 $('docBtn').onclick=compatibility;$('htmlBtn').onclick=()=>E.download(standHTML(R.html(reportBlocks(),D.draw(p,r,a.geo))),filename()+'.html','text/html;charset=utf-8');
 $('pdfBtn').onclick=()=>{setTab('report');window.print();};window.addEventListener('beforeprint',()=>{if(!r.error)report();});
 $('svgBtn').onclick=()=>E.download(D.draw(p,r,a.geo),filename()+'.svg','image/svg+xml;charset=utf-8');
 $('pngBtn').onclick=async()=>{try{const b=await E.raster(D.draw(p,r,a.geo));E.download(b,filename()+'.png');}catch{E.download(D.draw(p,r,a.geo),filename()+'.svg','image/svg+xml');notice('PNG 轉換失敗，已改存向量 SVG。');}};
-$('wordBtn').onclick=async()=>{const btn=$('wordBtn');btn.disabled=true;try{const blob=await E.docx(reportBlocks(),D.draw(p,r,a.geo),[p.project,p.member,M.codeNames[p.code]].filter(Boolean).join(' ／ '));E.download(blob,filename()+'.docx');notice('已產生 Word 計算書。');}catch{compatibility();notice('已改用 Word 相容格式 .doc。');}finally{btn.disabled=false;}};
+$('wordBtn').onclick=async()=>{const btn=$('wordBtn');btn.disabled=true;try{const blob=await E.docx(reportBlocks(),D.draw(p,r,a.geo),[p.project,p.member,M.codeNames[p.code]].filter(Boolean).join(' ／ '));E.download(blob,filename()+'.docx');notice('已產生 Word 計算書。');}catch{await compatibility();notice('已改用 Word 相容格式 .doc。');}finally{btn.disabled=false;}};
 document.addEventListener('keydown',e=>{
  const hot=e.ctrlKey||e.metaKey,key=e.key.toLowerCase(),editing=e.target.closest('input,select,textarea,[contenteditable=true]');
- if($('genDialog').open)return;
+ if(document.querySelector('dialog[open]'))return;
  if(hot&&key==='s'){e.preventDefault();exportProject();return;}
  if(hot&&key==='o'){e.preventDefault();$('jsonFile').click();return;}
  if(editing)return;
  if(hot&&['z','y'].includes(key)){e.preventDefault();travel(key==='y'||e.shiftKey);return;}
+ if(hot&&tab==='edit'&&key==='a'){e.preventDefault();checked=new Set(p.bars.map(b=>b.id));barTable();notice('已勾選全部鋼筋。');return;}
+ if(hot&&tab==='edit'&&key==='d'&&selection!=null){e.preventDefault();if(p.bars.length>=160)return;change(()=>{const b=p.bars.find(z=>z.id===selection);const gap=M.sizes[b.size][0]+Math.max(2.5,M.sizes[b.size][0],4*p.agg/3);const x=b.x+gap<p.bw?b.x+gap:Math.max(.01,b.x-gap);const copy={...b,id:nextId(),x};p.bars.push(copy);selection=copy.id;});return;}
+ if(key==='?'&&!hot){e.preventDefault();$('keyDialog').showModal();return;}
  if(hot||e.altKey)return;
  if(/^[1-5]$/.test(key)){selectCase(builtins[Number(key)-1]);return;}
  if(tab!=='edit')return;

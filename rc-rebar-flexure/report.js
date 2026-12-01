@@ -7,7 +7,8 @@ const FlexReport=(()=>{
     if(p.kind!=='beam'||p.bw!==100||p.h!==200)return {value:null,name:'自訂斷面須指定原設計基準'};
     const ref={...p,fyE:4200,fyP:4200,bars:[]};
     ref.bars=[...FlexModel.generate(ref,'top',10,0,10),...FlexModel.generate(ref,'bottom',10,0,10)].map((b,i)=>({...b,id:i+1}));
-    return {value:FlexModel.solve(ref).design??null,name:'同斷面原設計，上下各 10-#10，fy 4200'};
+    const result=FlexModel.solve(ref);
+    return {value:result.design??null,result,name:'同斷面原設計，上下各 10-#10，fy 4200'};
   }
   function before(p){
     const bars=p.bars.filter(b=>b.type==='E');return bars.length?FlexModel.solve({...p,bars}):{design:0,mn:0};

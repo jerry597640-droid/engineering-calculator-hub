@@ -4,6 +4,7 @@ on:
     branches: [main, work/rc-rebar-flexure-v1]
     paths:
       - 'rc-rebar-flexure/**'
+      - 'rc-rebar-flexure-standalone.html'
       - '.github/workflows/rc-rebar-flexure.yml'
   workflow_dispatch:
 permissions:
@@ -11,7 +12,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - name: Run numerical regression
@@ -24,6 +25,7 @@ jobs:
           export CHROME_BIN="$(command -v google-chrome)"
           export FLEX_OUTPUT="$RUNNER_TEMP/rc-flexure-output"
           node rc-rebar-flexure/qa/browser.cjs
+          FLEX_ENTRY="file://$GITHUB_WORKSPACE/rc-rebar-flexure-standalone.html" node rc-rebar-flexure/qa/browser.cjs
           python3 - <<'PY'
           import os, zipfile, xml.etree.ElementTree as ET, pathlib
           d=pathlib.Path(os.environ['FLEX_OUTPUT'])
@@ -35,6 +37,9 @@ jobs:
               assert z.read('word/media/section.png').startswith(b'\x89PNG')
           assert (d/'report.pdf').stat().st_size>10000
           PY
+      - name: Verify deployed Pages and hub entry
+        if: github.ref == 'refs/heads/main'
+        run: node rc-rebar-flexure/qa/check-live.cjs
       - name: Retain QA outputs
         if: success()
         uses: actions/upload-artifact@v4

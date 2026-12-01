@@ -88,11 +88,17 @@ const FlexModel = (() => {
       if(lhs>0||rhs<0)continue;
       for(let j=0;j<90&&hi-lo>1e-11;j++){const mid=(lo+hi)/2;if(state(mid,cut).net<0)lo=mid;else hi=mid;}
       const x=(lo+hi)/2;const v=state(x,cut);
-      if(!roots.some(k=>Math.abs(k.x-x)<1e-8))roots.push({x,cut,mn:v.mn});
+      if(!roots.some(k=>Math.abs(k.x-x)<1e-8)){
+        const tensile=bars.filter(b=>b.z>x&&(b.type!=='P'||p.eta>0));
+        const z=Math.max(0,...tensile.map(b=>b.z));
+        const fy=Math.max(0,...tensile.filter(b=>Math.abs(b.z-z)<1e-7).map(b=>b.yield));
+        const phi=p.phiMode==='fixed'?.9:factor(p,.003*(z/x-1),fy/p.es).automatic;
+        roots.push({x,cut,design:phi*v.mn});
+      }
     }
     if(!best)return {error:'無法建立有效的中立軸求解區間。'};
     // At a stress-block boundary more than one admissible equilibrium can exist.
-    const root=roots.sort((a,b)=>a.mn-b.mn)[0]||best, X=root.x;
+    const root=roots.sort((a,b)=>a.design-b.design)[0]||best, X=root.x;
     const v=state(X,root.cut,true), tensile=v.forces.filter(b=>b.strain<0&&b.ae>0),compressive=v.forces.filter(b=>b.strain>=0&&b.ae>0);
     if(!tensile.length)return {error:'受拉側無有效鋼筋可形成彎矩平衡。'};
     const ext=Math.max(...tensile.map(b=>b.z));

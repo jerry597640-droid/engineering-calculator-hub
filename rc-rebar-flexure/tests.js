@@ -25,6 +25,7 @@ function flexRegression(){
   check('容許拉力須搭配服務拉力',()=>{const p={...a,pull:100,pullBasis:'service',serviceT:null};return M.assessment(p,M.solve(p)).anchor.notes.some(t=>t.includes('服務拉力'));});
   check('重疊與保護層警示',()=>{const p=M.preset(1);p.bars[0].x=p.bars[1].x=1;return M.assessment(p,M.solve(p)).geo.size>=2;});
   check('單向板帶寬 100 cm',()=>{const p=M.slab(),r=M.solve(p);return r.design>0&&Math.abs(r.net)<1e-8;});
+  check('應力塊跨筋的多重平衡根',()=>{const p=M.preset(0);p.bars=[...M.generate(p,'top',10,0,10),...M.generate(p,'bottom',6,0,10)].map((b,i)=>({...b,id:i+1}));const r=M.solve(p);return r.multiple&&Math.abs(r.net)<1e-8&&M.assessment(p,r).notes.some(v=>v.includes('平衡解'));});
   check('現行與歷史拉力門檻',()=>{const c=M.solve(a).duct,o=M.solve({...a,code:'old'}).duct;return close(c.limit,4200/2040000+.003,1e-9)&&o.limit===.005;});
   check('植筋失效時等同僅既有筋',()=>close(M.solve({...a,eta:0}).design,M.solve({...a,bars:a.bars.filter(b=>b.type==='E')}).design,1e-7));
   check('SI 換算不更動儲存數值',()=>M.solve({...a,unit:'si'}).design===M.solve(a).design);
