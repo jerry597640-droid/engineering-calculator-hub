@@ -2,10 +2,10 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none';">
 <meta name="theme-color" content="#101c2e">
-<title>MIDAS Gen 前處理工作台 R0.2｜XJTC</title>
+<title>MIDAS Gen 前處理工作台 R0.2.1｜XJTC</title>
 <style>:root {
   color-scheme: light;
   --navy:#101b2d; --navy-top:#142238; --gutter:#1b2b42; --panel:#fbfcfe;
@@ -212,6 +212,59 @@ select{cursor:pointer}
 .status-warning{padding-left:8px;border-left:1px solid #597089}
 .status-brand{font:9px/1.2 var(--mono);margin-left:auto;white-space:nowrap;letter-spacing:.1em;color:#c0cede}
 .toast{position:fixed;z-index:6;right:12px;bottom:35px;padding:8px 11px;max-width:calc(100vw - 24px);border:1px solid #67859e;border-radius:4px;color:#f5fafe;background:#243b55;box-shadow:0 4px 12px #172d4880;font-size:12px;overflow-wrap:anywhere}
+
+/* A visible route through work without taking space from the drafting viewport. */
+.workflow{display:grid;grid-template-columns:minmax(125px,1fr) minmax(370px, 4fr) minmax(185px, 1.45fr);align-items:stretch;gap:8px;padding:6px 10px;background:#e8eff7;border-bottom:1px solid #b7c8d9;flex:none}
+.workflow-file,.workflow-next{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:2px 8px}
+.workflow-file{border-right:1px solid #c6d4e2}
+.workflow-next{border-left:1px solid #c6d4e2}
+.workflow-kicker{color:#536b82;font-size:10px;font-weight:750;line-height:1.1;letter-spacing:.05em}
+#uxModelFile{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#233c56;font:700 11px/1.25 var(--mono)}
+#uxNextAction{color:#2e4f66;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.workflow-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:0}
+.workflow-step{--state-bg:#edf1f5;--state-fg:#536d83;--state-line:#aebfce;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;min-width:0;min-height:43px;gap:6px;padding:4px 6px;border:1px solid #c9d7e4;border-radius:5px;text-align:left;background:#f7fafd;color:#263f59;line-height:1.2}
+.workflow-step:hover{background:#fff;border-color:#98b3c8}
+.workflow-step:is([aria-current="step"],[aria-pressed="true"],.is-current){border-color:#529394;box-shadow:inset 0 -2px #3b8a88;background:#f6fdfb}
+.workflow-step[data-state=ready]{--state-bg:#dfefe8;--state-fg:#246855;--state-line:#92c4af}
+.workflow-step:is([data-state=warning],[data-state=warn]){--state-bg:#f7ebd5;--state-fg:#794818;--state-line:#d3b382}
+.workflow-step:is([data-state=blocked],[data-state=error]){--state-bg:#f8e6e3;--state-fg:#92392d;--state-line:#d9a69f}
+.workflow-no{display:grid;width:26px;height:26px;place-items:center;border:1px solid var(--state-line);border-radius:4px;color:var(--state-fg);background:var(--state-bg);font:750 11px/1 var(--mono)}
+.workflow-label{min-width:0;display:grid;gap:3px}
+.workflow-label strong{font-size:12px;font-weight:770;color:#28465f}
+.workflow-label>span{display:block;color:var(--state-fg);font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+
+.layer-tools{margin:6px 0 5px;display:grid;gap:3px}
+.layer-search{display:flex;align-items:center;gap:5px;padding-left:7px;border:1px solid #b8cbd9;border-radius:4px;background:#fff;min-width:0}
+.layer-search:focus-within{border-color:var(--focus);outline:2px solid #12788038}
+.layer-search svg,.clear-focus svg,.mobile-panes svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.layer-search svg{color:#547a91;width:14px;height:14px}
+.layer-search input{height:29px;width:100%;min-width:0;border:0;border-radius:4px;outline:none;padding:3px 7px 3px 0;color:#213d58;background:#fff;font-size:12px}
+.layer-search input::placeholder{color:#59738a}
+.layer-search input:focus-visible{outline:none}
+.layer-tools-meta{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+.layer-tools-meta .toggle{align-items:center;gap:4px;margin:0;font-size:11px;white-space:nowrap}
+.layer-tools-meta .toggle input{margin:0}
+#layerFilterCount{margin-left:auto;color:#47647e;text-align:right;font:650 10px/1.2 var(--mono);white-space:nowrap}
+#layerFilterClear{padding-inline:5px;min-height:21px;font-size:10px}
+.map-table .layer-empty{padding:7px;color:#596e83;text-align:center;font-size:11px}
+.map-table tr[data-layer-enabled=false] td:first-child span{color:#667e93}
+
+.ux-export-dock{display:grid;gap:3px;flex:none;padding:7px 10px 9px;background:#edf3f8;border-top:1px solid #c4d4e3;box-shadow:0 -2px 5px #1836520b}
+.ux-confirm-hint{font-size:11px;line-height:1.4;color:#365b74;overflow-wrap:anywhere}
+.ux-confirm-hint:is([data-state=warning],[data-state=warn]){color:#784817}
+.ux-confirm-hint:is([data-state=blocked],[data-state=error]){color:#92392c}
+.ux-confirm-hint[data-state=ready]{color:#215d4f}
+.ux-export-dock .review{margin:0;padding:5px 6px 6px}
+.ux-export-dock .inline-actions{margin-top:1px}
+.ux-export-dock .button{min-height:34px}
+.issue-locate{display:inline-flex;align-items:center;white-space:nowrap;min-height:22px;margin:2px 0 2px 4px;padding:0 6px;font-size:10px;font-weight:730;color:#1e5c61;background:#edf8f6;border:1px solid #8db7b8;border-radius:4px}
+.issue-locate:hover,.issue-locate[aria-pressed=true]{color:#174d51;background:#dbf1ea;border-color:#58958d}
+.clear-focus{display:inline-flex;align-items:center;gap:3px;min-height:24px;padding:2px 5px;white-space:nowrap;font-size:10px}
+.clear-focus svg{width:13px;height:13px;color:#a4ead8}
+.preview .head-actions{min-width:0;gap:6px}
+.focus-label{min-width:0;max-width:min(27vw,205px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;line-height:1.2;font-weight:650;color:#c3eee5}
+.preview .head-actions:has(.focus-label:not([hidden])) .index{display:none}
+.mobile-panes{display:none}
 @media (min-width:1080px) and (min-height:650px){
   body{height:100vh;height:100dvh;overflow:hidden}
   main{min-height:0}
@@ -228,7 +281,7 @@ select{cursor:pointer}
   .panel-content{overflow:auto;min-height:0;flex:1;scrollbar-width:thin;scrollbar-gutter:stable}
   #modelCanvas{height:100%}
   .preview{min-height:0}
-  .code-box textarea{height:clamp(170px,27vh,320px)}
+  .code-box textarea{height:clamp(155px,26vh,320px)}
   @supports selector(:has(*)){
     .viewport-expand{display:block}
     .viewport-expand-label{display:flex}
@@ -278,6 +331,45 @@ select{cursor:pointer}
   .status-bar{gap:5px;flex-wrap:wrap;padding:5px 7px}
   .status-brand{display:none}
 }
+@media(max-width:1000px){
+  .workflow{grid-template-columns:minmax(0,1fr) minmax(164px,.30fr);gap:6px}
+  .workflow-file{grid-column:1;grid-row:2;flex-direction:row;justify-content:flex-start;align-items:center;padding:1px 3px;border:none;gap:7px}
+  .workflow-file .workflow-kicker{white-space:nowrap}
+  .workflow-steps{grid-column:1;grid-row:1}
+  .workflow-next{grid-column:2;grid-row:1/3}
+}
+@media(max-width:760px){
+  .workflow{grid-template-columns:minmax(0,1fr);gap:5px;padding:5px 7px}
+  .workflow-steps{grid-column:1;grid-row:1;gap:3px}
+  .workflow-step{min-height:45px;padding:3px 4px;gap:3px}
+  .workflow-no{width:18px;height:21px;font-size:9px}
+  .workflow-label{gap:2px}
+  .workflow-label strong{font-size:11px}
+  .workflow-label>span{font-size:9px}
+  .workflow-file{grid-column:1;grid-row:2;line-height:1.1}
+  .workflow-next{grid-column:1;grid-row:3;flex-direction:row;justify-content:flex-start;align-items:baseline;gap:7px;padding:1px 3px 2px;border-left:0;border-top:1px solid #c6d4e2}
+  .workflow-next .workflow-kicker{white-space:nowrap}
+  #uxNextAction{font-size:10px}
+  .workbench{display:flex;flex-direction:column;gap:3px;padding:3px 0}
+  .output .panel-content{display:block}
+  .output .checks{margin-bottom:7px}
+  .ux-export-dock{padding:8px}
+  .ux-export-dock .button{min-height:40px}
+  .layer-search input{min-height:37px;font-size:16px}
+  #layerFilterClear{min-height:32px;font-size:11px}
+  #layerFilterCount{font-size:11px}
+  .layer-tools-meta .toggle{min-height:31px}
+  .issue-locate{min-height:29px;font-size:11px}
+  body[data-mobile-pane] main{padding-bottom:calc(60px + env(safe-area-inset-bottom,0px))}
+  body[data-mobile-pane] :is(.panel,.block,.checks,.ux-export-dock){scroll-margin-block-end:calc(70px + env(safe-area-inset-bottom,0px))}
+  body[data-mobile-pane=setup] .workbench>.panel:not(.setup),body[data-mobile-pane=preview] .workbench>.panel:not(.preview),body[data-mobile-pane=output] .workbench>.panel:not(.output){display:none}
+  body[data-mobile-pane=preview] #modelCanvas{height:clamp(285px,48vh,640px)}
+  body[data-mobile-pane] .mobile-panes{position:fixed;z-index:5;inset:auto 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px 7px calc(5px + env(safe-area-inset-bottom,0px));color:#d9e8f5;background:#13243a;box-shadow:0 -2px 10px #0d1a2952;border-top:1px solid #54718e}
+  .mobile-panes button{min-width:0;min-height:47px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #344d65;border-radius:5px;color:#d6e6f4;background:#20364d;font-size:11px;font-weight:720;white-space:nowrap}
+  .mobile-panes button[aria-pressed=true]{color:#c0f3df;background:#25505a;border-color:#7cbea9;box-shadow:inset 0 -2px #80c5b0}
+  .mobile-panes button:focus-visible{outline-color:#a6f4df;outline-offset:-2px}
+  body[data-mobile-pane] .toast{bottom:calc(69px + env(safe-area-inset-bottom,0px))}
+}
 @media (max-width:365px){.workspace-hint,.offline{display:none}.metrics>div{padding:5px;flex-direction:column;align-items:flex-start}.canvas-note{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
@@ -293,6 +385,8 @@ select{cursor:pointer}
   <symbol id="i-cube" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 8h5v5H8zm5 5 3 3"/></symbol>
   <symbol id="i-layer" viewBox="0 0 24 24"><path d="m12 3 8 4-8 4-8-4zm8 8-8 4-8-4m16 4-8 4-8-4"/></symbol>
   <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM7 8l4 4-4 4m6 0h4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M17.5 17.5 21 21M19 11a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><path d="M10 2h4m-2 0v5m10 3v4m0-2h-5M10 22h4m-2 0v-5M2 10v4m0-2h5m9.9 0a4.9 4.9 0 1 1-9.8 0 4.9 4.9 0 0 1 9.8 0Z"/></symbol>
 </svg>
 <header class="top">
   <div class="top-inner">
@@ -302,7 +396,7 @@ select{cursor:pointer}
     </a>
     <h1 id="workbenchTitle">MIDAS Gen 前處理工作台</h1>
     <div class="top-actions">
-      <span class="version">R0.2 試作版</span>
+      <span class="version">R0.2.1 試作版</span>
       <span class="offline"><i aria-hidden="true"></i>離線處理</span>
     </div>
   </div>
@@ -334,10 +428,16 @@ select{cursor:pointer}
     </div>
     <div class="ribbon-tail" aria-hidden="true">DRAFTING <span></span> PREPROCESSOR</div>
   </nav>
-  <div class="workspace-strip">
-    <div class="office-path"><span>工作區</span><i aria-hidden="true"></i><b>結構線架模型</b></div>
-    <div class="workspace-hint">DXF 中心線 → 模型檢核 → <code>.mgt</code> 指令</div>
-  </div>
+  <section class="workflow" aria-label="DXF 至 MGT 作業流程">
+    <div class="workflow-file"><span class="workflow-kicker">目前模型</span><strong id="uxModelFile">尚未匯入 DXF</strong></div>
+    <nav class="workflow-steps" aria-label="切換作業步驟">
+      <button type="button" class="workflow-step" data-ux-step="source" data-state="wait" aria-controls="setupPanel"><span class="workflow-no" aria-hidden="true">01</span><span class="workflow-label"><strong>匯入</strong><span id="uxSourceState">等待圖檔</span></span></button>
+      <button type="button" class="workflow-step" data-ux-step="mapping" data-state="wait" aria-controls="mappingDetails"><span class="workflow-no" aria-hidden="true">02</span><span class="workflow-label"><strong>映射</strong><span id="uxMappingState">等待圖層</span></span></button>
+      <button type="button" class="workflow-step" data-ux-step="inspect" data-state="wait" aria-controls="previewPanel outputPanel"><span class="workflow-no" aria-hidden="true">03</span><span class="workflow-label"><strong>檢核</strong><span id="uxInspectState">尚未載入</span></span></button>
+      <button type="button" class="workflow-step" data-ux-step="export" data-state="wait" aria-controls="outputPanel"><span class="workflow-no" aria-hidden="true">04</span><span class="workflow-label"><strong>匯出</strong><span id="uxExportState">尚未就緒</span></span></button>
+    </nav>
+    <div class="workflow-next"><span class="workflow-kicker">下一步</span><p id="uxNextAction" role="status" aria-live="polite">載入範例或選擇 DXF 檔。</p></div>
+  </section>
   <div class="workbench">
     <section id="setupPanel" class="panel setup" aria-labelledby="setup-title">
       <div class="panel-head"><div class="dock-title"><svg aria-hidden="true"><use href="#i-layer"></use></svg><h2 id="setup-title">模型設定</h2></div><span class="index">MODEL</span></div>
@@ -359,6 +459,10 @@ select{cursor:pointer}
           <summary>圖層與桿件映射 <span id="layerCount" class="badge">0</span></summary>
           <div class="block-content">
             <p class="help">勾選才會輸出。Mat / Sec 必須對應目標 MIDAS 模型已有的編號。</p>
+            <div class="layer-tools" role="group" aria-label="搜尋及篩選圖層">
+              <label class="layer-search"><svg aria-hidden="true"><use href="#i-search"></use></svg><span class="sr-only">搜尋圖層名稱</span><input type="search" id="layerSearch" placeholder="輸入圖層名稱…" aria-controls="layerRows" autocomplete="off"></label>
+              <div class="layer-tools-meta"><label class="toggle"><input id="layerEnabledOnly" type="checkbox" aria-controls="layerRows">僅顯示啟用</label><span id="layerFilterCount" role="status" aria-live="polite">0 / 0 層</span><button id="layerFilterClear" class="button small" type="button" title="清除圖層搜尋與篩選" disabled>清除</button></div>
+            </div>
             <div class="table-wrap"><table class="map-table"><thead><tr><th scope="col">圖層</th><th scope="col">型式</th><th scope="col">Mat</th><th scope="col">Sec</th><th scope="col">β°</th></tr></thead><tbody id="layerRows"></tbody></table></div>
             <section class="xlsx-block" aria-labelledby="xlsx-title">
               <div class="xlsx-head"><h3 id="xlsx-title">Excel 圖層映射</h3><span class="badge">.xlsx</span></div>
@@ -408,6 +512,8 @@ select{cursor:pointer}
         <div class="dock-title"><svg aria-hidden="true"><use href="#i-model"></use></svg><h2 id="preview-title">三維模型檢核</h2></div>
         <div class="head-actions">
           <span class="index">VIEWPORT</span>
+          <span id="uxFocusLabel" class="focus-label" role="status" aria-live="polite" hidden></span>
+          <button id="uxClearFocus" type="button" class="view-button clear-focus" hidden><svg aria-hidden="true"><use href="#i-target"></use></svg>清除定位</button>
           <input id="viewportExpand" class="sr-only viewport-expand" type="checkbox" aria-label="在完整工作台與單獨三維視窗之間切換">
           <label class="viewport-expand-label" for="viewportExpand" title="切換視窗大小"><svg aria-hidden="true"><use href="#i-fit"></use></svg><span class="focus-on-text">放大視窗</span><span class="focus-off-text">還原版面</span></label>
         </div>
@@ -449,8 +555,6 @@ select{cursor:pointer}
           <textarea id="code" aria-label="MGT 指令" readonly spellcheck="false" wrap="off"></textarea>
         </div>
         <p id="outputDescription" class="help"></p>
-        <label id="confirmWrap" class="toggle review"><input id="confirmModel" type="checkbox">已核對來源單位、材料／斷面與目標模型的編號</label>
-        <div class="inline-actions"><button id="copyBtn" type="button" class="button">複製片段</button><button id="downloadBtn" type="button" class="button primary">下載片段</button></div>
         <details class="block load-block" id="loadDetails">
           <summary>載重組合草稿設定 <span class="badge">選用</span></summary>
           <div class="block-content">
@@ -465,6 +569,11 @@ select{cursor:pointer}
           </div>
         </details>
       </div>
+      <div class="ux-export-dock" role="group" aria-label="確認與匯出指令">
+        <p id="uxConfirmHint" class="ux-confirm-hint">有可用的模型片段後，即可核對並匯出。</p>
+        <label id="confirmWrap" class="toggle review"><input id="confirmModel" type="checkbox" aria-describedby="uxConfirmHint">已核對來源單位、材料／斷面與目標模型的編號</label>
+        <div class="inline-actions"><button id="copyBtn" type="button" class="button">複製片段</button><button id="downloadBtn" type="button" class="button primary">下載片段</button></div>
+      </div>
     </section>
   </div>
   <footer class="status-bar">
@@ -473,6 +582,11 @@ select{cursor:pointer}
     <span class="status-brand">XJTC ENGINEERING</span>
   </footer>
 </main>
+<nav class="mobile-panes" aria-label="手機工作區">
+  <button type="button" data-ux-pane="setup" aria-controls="setupPanel" aria-pressed="true"><svg aria-hidden="true"><use href="#i-layer"></use></svg><span>設定</span></button>
+  <button type="button" data-ux-pane="preview" aria-controls="previewPanel" aria-pressed="false"><svg aria-hidden="true"><use href="#i-model"></use></svg><span>三維預覽</span></button>
+  <button type="button" data-ux-pane="output" aria-controls="outputPanel" aria-pressed="false"><svg aria-hidden="true"><use href="#i-terminal"></use></svg><span>檢核匯出</span></button>
+</nav>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 <!-- ExcelJS v4.4.0, bundled for XLSX mapping.
 The MIT License (MIT)
@@ -1718,7 +1832,8 @@ SOFTWARE.
   const COLORS = Object.freeze({
     text: '#6786a6', grid: 'rgba(108, 148, 185, .115)',
     primaryGrid: 'rgba(113, 159, 205, .25)', support: '#6db7ff',
-    duplicate: '#ff6f7d', node: 'rgba(163, 191, 220, .62)'
+    duplicate: '#ff6f7d', node: 'rgba(163, 191, 220, .62)',
+    issue: '#ffdd8a', issueHalo: 'rgba(255, 205, 103, .28)'
   });
   const LIMITS = Object.freeze({ minZoom: 0.08, maxZoom: 250, maxDpr: 2.5 });
   const NOOP = () => {};
@@ -1769,8 +1884,10 @@ SOFTWARE.
       this.canvas = canvas;
       this.context = canvas.getContext('2d');
       if (!this.context) throw new Error('Canvas 2D is unavailable.');
-      this.options = { onHover: NOOP, emptyText: '匯入 DXF 或載入示範模型', ...options };
+      this.options = { onHover: NOOP, onIssueFocus: NOOP, emptyText: '匯入 DXF 或載入示範模型', ...options };
       this.nodes = [];
+      this.nodeById = new Map();
+      this.memberById = new Map();
       this.layers = new Map();
       this.supports = [];
       this.duplicates = [];
@@ -1792,6 +1909,7 @@ SOFTWARE.
       this.panning = false;
       this.pendingHover = null;
       this.hoverSent = null;
+      this.issueFocus = null;
       this.frame = 0;
       this.removers = [];
       canvas.style.touchAction = 'none';
@@ -1829,11 +1947,14 @@ SOFTWARE.
     setModel(model, options = {}) {
       const graph = model ?? {};
       const oldNames = this.layers;
+      this.clearIssueFocus();
       this.nodes = [];
+      this.nodeById.clear();
+      this.memberById.clear();
       this.layers = new Map();
       this.supports = [];
       this.duplicates = [];
-      const nodeMap = new Map();
+      const nodeMap = this.nodeById;
 
       for (const node of graph.nodes ?? []) {
         if (!node || !Number.isFinite(node.x) || !Number.isFinite(node.y) || !Number.isFinite(node.z)) continue;
@@ -1853,7 +1974,9 @@ SOFTWARE.
           layer = { color: colorFor(name), members: [] };
           this.layers.set(name, layer);
         }
-        layer.members.push({ a, b, name, item: member });
+        const line = { a, b, name, item: member };
+        layer.members.push(line);
+        this.memberById.set(member.id, line);
       }
 
       for (const support of graph.supports ?? []) {
@@ -1921,8 +2044,9 @@ SOFTWARE.
     setView(name, useFit = true) {
       if (!Object.prototype.hasOwnProperty.call(VIEWS, name)) return this;
       [this.yaw, this.elevation] = VIEWS[name];
-      if (useFit) this.fit();
+      if (useFit && !this.issueFocus) this.fit();
       else {
+        if (useFit) this.reframeIssue();
         this.clearHover();
         this.schedule();
       }
@@ -1930,20 +2054,95 @@ SOFTWARE.
     }
 
     reset() {
+      this.clearIssueFocus();
       return this.setView('iso');
+    }
+
+    /**
+     * Locate inspection geometry without changing mapped members or layer
+     * visibility. Store the anchor even when the mobile viewport is hidden.
+     */
+    focusIssue(target = {}) {
+      if (!target || typeof target !== 'object') return false;
+      const lookup = (map, key) => key == null
+        ? undefined
+        : map.has(key) ? map.get(key) : map.get(Number(key));
+      const node = lookup(this.nodeById, target.nodeId);
+      const elementId = target.elementId ?? target.keptElementId;
+      let line = lookup(this.memberById, elementId);
+      if (!line) {
+        const a = lookup(this.nodeById, target.n1);
+        const b = lookup(this.nodeById, target.n2);
+        if (a !== undefined && b !== undefined) line = { a, b };
+      }
+      if (node === undefined && !line) return false;
+      const indices = [...new Set([
+        ...(line ? [line.a, line.b] : []),
+        ...(node === undefined ? [] : [node])
+      ])];
+      const a = this.nodes[indices[0]];
+      const b = this.nodes[indices[1] ?? indices[0]];
+      const at = node === undefined ? null : this.nodes[node];
+      const center = ['x', 'y', 'z'].map((axis) => at ? at[axis] : a[axis] / 2 + b[axis] / 2);
+      const nodeId = at?.id;
+      const refId = line?.item?.id ?? (line ? elementId : undefined);
+      const label = [nodeId === undefined ? '' : 'N' + nodeId, refId == null ? '' : 'E' + refId].filter(Boolean).join('  /  ');
+      this.issueFocus = { line, node, indices, center, label };
+      this.reframeIssue();
+      this.clearHover();
+      this.options.onIssueFocus({ nodeId, elementId: refId, label });
+      this.schedule();
+      return true;
+    }
+
+    clearIssueFocus() {
+      if (this.issueFocus) {
+        this.issueFocus = null;
+        this.options.onIssueFocus(null);
+        this.schedule();
+      }
+      return this;
+    }
+
+    reframeIssue() {
+      const focus = this.issueFocus;
+      if (!focus || !this.width || !this.height) return;
+      // When setModel happened off-screen, calculate a sane model base scale
+      // first. This avoids making a small member microscopic on first show.
+      if (!this.fitScaleReady) this.fit(true);
+      this.center = focus.center;
+      this.panX = 0;
+      this.panY = 0;
+      const { rx, ry, ux, uy, uz } = this.basis();
+      let xMax = 0;
+      let yMax = 0;
+      for (const i of focus.indices) {
+        const n = this.nodes[i];
+        const x = n.x - this.center[0];
+        const y = n.y - this.center[1];
+        const z = n.z - this.center[2];
+        xMax = Math.max(xMax, Math.abs(x * rx + y * ry));
+        yMax = Math.max(yMax, Math.abs(x * ux + y * uy + z * uz));
+      }
+      // Put the junction near center and keep useful adjacent geometry in view.
+      const scale = Math.min(xMax > 0 ? this.width * .34 / xMax : Infinity,
+        yMax > 0 ? this.height * .34 / yMax : Infinity);
+      this.zoom = clamp(scale / this.baseScale, .46, 3.6);
     }
 
     /**
      * Fit nodes from the visible layers. If layers are all hidden the camera
      * keeps an origin based on the entire model so toggling a layer is stable.
      */
-    fit() {
+    fit(keepIssue = false) {
+      if (!keepIssue) this.clearIssueFocus();
       this.zoom = 1;
       this.panX = 0;
       this.panY = 0;
       const bounds = this.getBounds(true) ?? this.extents;
       if (!bounds || !this.width || !this.height) {
         this.baseScale = 1;
+        this.fitScaleReady = false;
         this.center = [0, 0, 0];
         this.schedule();
         return this;
@@ -1979,6 +2178,7 @@ SOFTWARE.
       if (!Number.isFinite(this.baseScale) || this.baseScale <= 0) {
         this.baseScale = Math.max(this.width, this.height) * .7 / (span > 1e-20 ? span : 1);
       }
+      this.fitScaleReady = true;
       this.clearHover();
       this.schedule();
       return this;
@@ -2031,7 +2231,11 @@ SOFTWARE.
       this.canvas.width = Math.max(1, Math.round(width * dpr));
       this.canvas.height = Math.max(1, Math.round(height * dpr));
 
-      if (!previousWidth || !previousHeight || (this.zoom === 1 && !this.panX && !this.panY)) {
+      if (this.issueFocus && (!previousWidth || !previousHeight)) {
+        this.fitScaleReady = false;
+        this.reframeIssue();
+        this.schedule();
+      } else if (!this.issueFocus && (!previousWidth || !previousHeight || (this.zoom === 1 && !this.panX && !this.panY))) {
         this.fit();
       } else {
         const ratio = Math.min(width / previousWidth, height / previousHeight);
@@ -2170,6 +2374,68 @@ SOFTWARE.
       ctx.fillText(numberText(world) + ' m', (left + right) / 2, y - 5);
     }
 
+    drawIssueFocus(ctx) {
+      const focus = this.issueFocus;
+      if (!focus) return;
+      const p = this.projected;
+      const ring = (index, radius, width) => {
+        const x = p[index * 3];
+        const y = p[index * 3 + 1];
+        if (!this.isVisiblePoint(x, y, radius)) return;
+        ctx.fillStyle = 'rgba(14, 26, 44, .88)';
+        ctx.strokeStyle = COLORS.issue;
+        ctx.lineWidth = width;
+        ctx.beginPath();
+        ctx.arc(x, y, radius, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+      };
+      ctx.save();
+      if (focus.line) {
+        ctx.beginPath();
+        this.traceLine(ctx, focus.line);
+        ctx.strokeStyle = COLORS.issueHalo;
+        ctx.lineWidth = 11;
+        ctx.stroke();
+        ctx.strokeStyle = COLORS.issue;
+        ctx.lineWidth = 3.6;
+        ctx.stroke();
+        ring(focus.line.a, 4.8, 1.8);
+        if (focus.line.b !== focus.line.a) ring(focus.line.b, 4.8, 1.8);
+      }
+      if (focus.node !== undefined) {
+        ring(focus.node, 12, 2.5);
+        const nx = p[focus.node * 3];
+        const ny = p[focus.node * 3 + 1];
+        if (this.isVisiblePoint(nx, ny, 3)) {
+          ctx.fillStyle = COLORS.issue;
+          ctx.beginPath();
+          ctx.arc(nx, ny, 3.1, 0, TAU);
+          ctx.fill();
+        }
+      }
+      const i = focus.node ?? focus.line.a;
+      const j = focus.node ?? focus.line.b;
+      const x = p[i * 3] / 2 + p[j * 3] / 2;
+      const y = p[i * 3 + 1] / 2 + p[j * 3 + 1] / 2;
+      if (focus.label && this.isVisiblePoint(x, y)) {
+        ctx.font = '700 12px ui-monospace, monospace';
+        const width = Math.ceil(ctx.measureText(focus.label).width) + 16;
+        const left = clamp(x + 15, 4, Math.max(4, this.width - width - 4));
+        const top = clamp(y - 29, 4, Math.max(4, this.height - 27));
+        ctx.fillStyle = '#112136';
+        ctx.fillRect(left, top, width, 23);
+        ctx.strokeStyle = COLORS.issue;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(left, top, width, 23);
+        ctx.fillStyle = COLORS.issue;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(focus.label, left + 8, top + 12);
+      }
+      ctx.restore();
+    }
+
     draw() {
       if (!this.width || !this.height) return;
       const ctx = this.context;
@@ -2269,10 +2535,11 @@ SOFTWARE.
         else if (hover.index !== undefined) ctx.arc(p[hover.index * 3], p[hover.index * 3 + 1], 6.5, 0, TAU);
         ctx.stroke();
       }
+      this.drawIssueFocus(ctx);
       this.drawAxis(ctx, cam);
       this.drawScale(ctx, cam);
 
-      if (!this.nodes.length || (this.layers.size && this.hiddenLayers.size >= this.layers.size)) {
+      if (!this.issueFocus && (!this.nodes.length || (this.layers.size && this.hiddenLayers.size >= this.layers.size))) {
         ctx.fillStyle = '#a4b9d0';
         ctx.font = '500 13px system-ui, sans-serif';
         ctx.textAlign = 'center';
@@ -2453,6 +2720,7 @@ SOFTWARE.
           this.reset();
         } else if (key === 'Escape') {
           this.clearHover();
+          this.clearIssueFocus();
         } else if (key.startsWith('Arrow')) {
           const left = key === 'ArrowLeft';
           const right = key === 'ArrowRight';
@@ -2483,7 +2751,7 @@ SOFTWARE.
   const $ = id => document.getElementById(id);
   const E = window.MidasEngine;
   const XLS = window.MidasXlsx;
-  const version = 'R02';
+  const version = 'R021';
   const loaded = { parsed: null, dxfText:'', encoding:'', filename: '', note: '', error: '', model: null, demo: false, tab: 'all', settings: Object.create(null), shown: new Map(), mgt: null, combo: null, formatError: '', modelError: '', timer: null, importing: false, toastTimer: null, fileJob: 0 };
   const fieldGroups = ['srcUnit','targetUnit','forceUnit','tol','supportOn','supportZ','supportTol','nodeStart','elemStart','format','includeGroups','asciiGroups'];
   const units = {4:'mm',5:'cm',6:'m'};
@@ -2494,7 +2762,107 @@ SOFTWARE.
     return defaultMap();
   };
   const controls = Object.create(null);
-  const xlsxState = { token:0, pending:null, busy:false };
+  const ux = {pane:'setup',step:'source',layerRows:[],emptyRow:null,issue:null,issues:{critical:0,warnings:0}};
+  const paneIds={setup:'setupPanel',preview:'previewPanel',output:'outputPanel'};
+  const stepRoutes={source:['setup','setupPanel'],mapping:['setup','mappingDetails'],inspect:['preview','previewPanel'],export:['output','outputPaneTitle']};
+  const getStepButtons=()=>[...document.querySelectorAll('[data-ux-step]')].filter(x=>x.dataset.uxStep);
+  const getPaneButtons=()=>[...document.querySelectorAll('[data-ux-pane]')].filter(x=>x.dataset.uxPane);
+  const mobile=()=>!!window.matchMedia?.('(max-width: 760px)').matches;
+  function writeText(id,text) { const el=$(id); if(el&&el.textContent!==text)el.textContent=text; }
+  function stepStatus(key,state,text){
+    const cap=key[0].toUpperCase()+key.slice(1);
+    writeText('ux'+cap+'State',text);
+    for (const b of getStepButtons()) if (b.dataset.uxStep===key) b.dataset.state=state;
+  }
+  function setNavigation(pane,step,target,scroll=true) {
+    if (!paneIds[pane]) return;
+    ux.pane=pane; ux.step=step;
+    if(pane!=='preview'&&$('viewportExpand')) $('viewportExpand').checked=false;
+    document.body.dataset.mobilePane=pane;
+    for(const b of getPaneButtons()) b.setAttribute('aria-pressed',String(b.dataset.uxPane===pane));
+    for(const b of getStepButtons()) {
+      const on=b.dataset.uxStep===step;
+      if (on) b.setAttribute('aria-current','step');
+      else b.removeAttribute?.('aria-current');
+    }
+    const destination=$(target || paneIds[pane]);
+    if (scroll && destination?.scrollIntoView) {
+      if (mobile()) window.requestAnimationFrame(()=>destination.scrollIntoView({block:'start',behavior:'instant'}));
+      else if (target && target!==paneIds[pane]) destination.scrollIntoView({block:'nearest',behavior:'instant'});
+    }
+  }
+  function goToStep(key){
+    const r=stepRoutes[key]; if(!r) return;
+    if(key==='mapping') $('mappingDetails').open=true;
+    setNavigation(r[0],key,r[1]);
+  }
+  function resetLayerFilter(){
+    if($('layerSearch')) $('layerSearch').value='';
+    if($('layerEnabledOnly')) $('layerEnabledOnly').checked=false;
+  }
+  function layerFilter(){
+    const q=($('layerSearch')?.value || '').trim().normalize('NFKC').toLowerCase();
+    const enabledOnly=$('layerEnabledOnly')?.checked===true;
+    let visible=0, enabled=0;
+    for(const r of ux.layerRows){
+      const on=r.mapping.enabled;
+      const matches=(!q||r.searchKey.includes(q))&&(!enabledOnly||on);
+      r.el.hidden=!matches; r.el.dataset.layerEnabled=String(on);
+      if(matches)visible++;
+      if(on)enabled++;
+    }
+    if (ux.emptyRow) ux.emptyRow.hidden=!ux.layerRows.length||!!visible;
+    writeText('layerFilterCount','顯示 '+count(visible)+' / '+count(ux.layerRows.length)+' 層 · 啟用 '+count(enabled)+' 層');
+    if($('layerFilterClear')) $('layerFilterClear').disabled=!q&&!enabledOnly;
+  }
+  function updateWorkflow(info){
+    const m=loaded.model, parsed=loaded.parsed, chosen=$('srcUnit').value;
+    const names=parsed?.layers || [];
+    const active=names.reduce((a,k)=>a+(loaded.settings[k]?.enabled?1:0),0);
+    const file=loaded.importing ? '讀取 DXF 中…' : loaded.error ? '匯入未完成' : loaded.demo ? '內建範例' : loaded.filename || '尚未載入 DXF';
+    writeText('uxModelFile',file+(m?.elements?.length?' · '+count(m.nodes.length)+' 節點 · '+count(m.elements.length)+' 桿件':''));
+    if ($('uxModelFile')) $('uxModelFile').title=loaded.filename || file;
+    if(loaded.importing)stepStatus('source','wait','讀取中');
+    else if(loaded.error)stepStatus('source','blocked','匯入失敗');
+    else if(!parsed)stepStatus('source','wait','待匯入');
+    else if(!chosen)stepStatus('source','warning','待選單位');
+    else stepStatus('source','ready',loaded.demo?'範例已載入':chosen+' · 已載入');
+    if(xlsxState.readError||xlsxState.pending?.ok===false)stepStatus('mapping','warning','Excel 需修正');
+    else if(xlsxState.busy)stepStatus('mapping','wait','Excel 處理中');
+    else if(xlsxState.pending?.matchedCount)stepStatus('mapping','warning','Excel 待套用');
+    else if(xlsxState.pending?.unmatchedCount)stepStatus('mapping','warning','Excel 無對應');
+    else if(names.length)stepStatus('mapping',active?'ready':'warning',count(active)+' / '+count(names.length)+' 層啟用');
+    else stepStatus('mapping','wait','待辨識圖層');
+    if(loaded.importing||loaded.timer)stepStatus('inspect','wait','更新中');
+    else if(ux.issues.critical||loaded.modelError||loaded.formatError)stepStatus('inspect','blocked','需修正');
+    else if(!m?.elements?.length)stepStatus('inspect','wait','待建立模型');
+    else if(ux.issues.warnings)stepStatus('inspect','warning',count(ux.issues.warnings)+' 項提醒');
+    else stepStatus('inspect','ready','已檢查');
+    let hint='', state='wait', short='待建立模型';
+    if(loaded.importing||loaded.timer){hint='正在更新，完成後會重新計算匯出狀態。';short='更新中';}
+    else if(info.isCombo){
+      if(info.canDownload){hint='可下載載重草稿 TXT。這份草稿不會併入模型。';state='ready';short='草稿可下載';}
+      else {hint='請先在載重組合草稿設定中啟用工況。';short='待設定草稿';}
+    } else if(loaded.error||loaded.formatError||loaded.modelError){
+      hint=loaded.formatError||loaded.modelError||'請重新匯入可讀的 ASCII DXF。';
+      state='blocked';short='需修正';
+    } else if(!info.geometryReady){
+      hint=parsed?'目前沒有可匯出的桿件，請檢查圖層與幾何。':'請先載入範例或匯入 DXF。';
+    } else if(!info.hasBoundaries||!info.text){
+      hint='這個頁籤沒有可匯出的內容，可改選模型或節點／桿件。';short='此片段無內容';
+    } else if(!info.canDownload){
+      hint='請勾選下方的模型核對項目，才會開放複製與下載。';state='warning';short='待確認';
+    } else {
+      hint=loaded.demo?'範例片段可下載。正式模型仍需重新核對。':'已確認，可複製或下載這個片段。';
+      short=loaded.demo?'範例可匯出':'可匯出';state='ready';
+    }
+    stepStatus('export',state,short);
+    writeText('uxConfirmHint',hint);
+    let next=hint;
+    if(!loaded.importing&&!loaded.timer&&xlsxState.pending?.ok&&xlsxState.pending.matchedCount)next='Excel 差異尚未套用，模型仍使用原本的映射。';
+    writeText('uxNextAction',next);
+  }
+  const xlsxState = { token:0, pending:null, busy:false, readError:false };
   const xlsxMIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   const outputInfo = {
     all:['MODEL.MGT','包含節點、桿件與已啟用的支承／群組。搭配已有材料、斷面的測試模型使用。','model.mgt'],
@@ -2528,7 +2896,7 @@ SOFTWARE.
     else if (Number.isFinite(a.x)) label.textContent = (hit.kind === 'support'?'固定支承 ':'節點 ')+a.id+' ｜ '+[a.x,a.y,a.z].map(x=>x.toFixed(3)).join(', ')+' m';
     else label.textContent = '固定支承';
     label.hidden = false;
-  }});
+  }, onIssueFocus:info=>{if(!info) resetIssueUi();}});
   const setView = key => {
     viewer.setView(key);
     for (const b of document.querySelectorAll('[data-view]')) {
@@ -2557,6 +2925,7 @@ SOFTWARE.
     $('xlsxTemplate').disabled = !XLS || loaded.importing || xlsxState.busy;
     $('xlsxOpen').disabled = !XLS || !loaded.parsed?.layers?.length || loaded.importing || xlsxState.busy;
     $('xlsxApply').disabled = !xlsxState.pending?.ok || !xlsxState.pending?.matchedCount || xlsxState.busy || loaded.importing;
+    if ($('uxExportState')) updateOutput();
   }
   function excelStatus(msg, isError=false) {
     $('xlsxStatus').classList.toggle('error',isError);
@@ -2565,7 +2934,7 @@ SOFTWARE.
   function clearExcelPreview(message) {
     ++xlsxState.token;
     xlsxState.pending = null;
-    xlsxState.busy = false;
+    xlsxState.busy = false; xlsxState.readError=false;
     $('xlsxReview').hidden = true; $('xlsxReport').textContent = '';
     excelStatus(message || (!XLS ? 'Excel 元件未載入。仍可使用手動圖層映射或設定 JSON。' :
       loaded.parsed?.layers?.length ? '可下載目前圖層對照表，也可匯入已填寫的 Mapping 工作表。' : '先匯入有直線圖元的 DXF，再匯入圖層映射表。'));
@@ -2624,7 +2993,7 @@ SOFTWARE.
       xlsxState.fileName = file.name;
       renderExcelPreview(file.name);
     } catch (e) {
-      if (token===xlsxState.token) excelStatus(file.name+' ｜ '+(e.message || '讀取失敗。'),true);
+      if (token===xlsxState.token) {xlsxState.readError=true;excelStatus(file.name+' ｜ '+(e.message || '讀取失敗。'),true);}
     } finally {
       if (token===xlsxState.token) {
         xlsxState.busy = false; updateExcelButtons();
@@ -2656,16 +3025,18 @@ SOFTWARE.
   function makeMapRows() {
     const root = $('layerRows');
     root.textContent = '';
+    ux.layerRows=[]; ux.emptyRow=null;
     const layers = loaded.parsed?.layers || [];
     $('layerCount').textContent = count(layers.length);
     if (!layers.length) {
       const tr = make('tr'); const td = make('td','沒有可映射的直線圖層','help');
-      td.colSpan = 5; tr.append(td); root.append(tr); return;
+      td.colSpan = 5; tr.append(td); root.append(tr); layerFilter(); return;
     }
     const frag = document.createDocumentFragment();
     for (const layer of layers) {
       const value = loaded.settings[layer] ?? (loaded.settings[layer] = defaultMap());
       const tr = make('tr');
+      ux.layerRows.push({el:tr,mapping:value,searchKey:layer.normalize('NFKC').toLowerCase()});
       const name = make('td');
       const chkLabel = make('label');
       const chk = make('input');
@@ -2678,7 +3049,7 @@ SOFTWARE.
       for (const t of ['BEAM','TRUSS']) { const opt = make('option',t); opt.value = t; type.append(opt); }
       type.value = value.type;
       const td = make('td'); td.append(type); tr.append(td);
-      chk.addEventListener('change',() => { value.enabled = chk.checked; resetConfirm(); scheduleBuild(); if (xlsxState.pending) renderExcelPreview(xlsxState.fileName); });
+      chk.addEventListener('change',() => { value.enabled = chk.checked; layerFilter(); resetConfirm(); scheduleBuild(); if (xlsxState.pending) renderExcelPreview(xlsxState.fileName); });
       type.addEventListener('change',() => { value.type = type.value; resetConfirm(); scheduleBuild(); if (xlsxState.pending) renderExcelPreview(xlsxState.fileName); });
       for (const [key,label,min,step] of [['mat','Mat',1,1],['sec','Sec',1,1],['angle','β角',null,'any']]) {
         const cell = make('td');
@@ -2691,7 +3062,9 @@ SOFTWARE.
       }
       frag.append(tr);
     }
-    root.append(frag);
+    const empty=make('tr'); const cell=make('td','找不到符合條件的圖層。可清除篩選後再試。','layer-empty');
+    cell.colSpan=5; empty.append(cell); frag.append(empty); ux.emptyRow=empty;
+    root.append(frag); layerFilter();
   }
   function showFile() {
     const t = $('fileInfo');
@@ -2712,6 +3085,7 @@ SOFTWARE.
     loaded.shown.clear();
     for (const layer of parsed.layers) loaded.settings[layer] = (preserve && savedLayers[layer]) || (demo ? demoMap(layer) : defaultMap());
     if (!preserve) {
+      resetLayerFilter();
       $('srcUnit').value = demo ? (units[parsed.insUnits] || 'mm') : (units[parsed.insUnits] || '');
       $('supportOn').checked = false;
       $('supportZ').value = '0';
@@ -2726,7 +3100,7 @@ SOFTWARE.
   function showFileError(name,e) {
     loaded.parsed = null; loaded.dxfText=''; loaded.encoding=''; loaded.demo = false; loaded.filename = name; loaded.settings = Object.create(null);
     loaded.shown.clear(); loaded.error = name+' ｜ '+(e.message || '無法載入。');
-    $('srcUnit').value = ''; resetConfirm(); clearExcelPreview(); showFile(); makeMapRows(); rebuild(true);
+    $('srcUnit').value = ''; resetLayerFilter(); resetConfirm(); clearExcelPreview(); showFile(); makeMapRows(); rebuild(true);
   }
   function canDecode(buffer) {
     if (new TextDecoder().decode(buffer.slice(0,24)).startsWith('AutoCAD Binary DXF')) throw new Error('不支援二進位 DXF，請另存為 ASCII DXF。');
@@ -2772,7 +3146,7 @@ SOFTWARE.
     const geometryReady = !!(loaded.model?.elements?.length);
     const exportable = isCombo ? !!loaded.combo?.combos?.length : geometryReady && $('confirmModel').checked && !loaded.formatError && !loaded.modelError && !loaded.timer && !loaded.importing;
     const hasBoundaries = loaded.tab !== 'boundaries' || /\*(?:CONSTRAINT|GROUP)\b/.test(text);
-    $('code').value = text;
+    if ($('code').value!==text) $('code').value = text;
     $('codeTitle').textContent = name;
     $('lineCount').textContent = (text.trimEnd() ? text.trimEnd().split('\n').length : 0)+' 行';
     $('output-pane').setAttribute('aria-labelledby','tab-'+loaded.tab);
@@ -2783,12 +3157,42 @@ SOFTWARE.
     $('downloadBtn').disabled = !text || !exportable || !hasBoundaries;
     $('downloadBtn').textContent = isCombo ? '下載草稿 TXT' : '下載片段';
     if ($('ribbonExport')) $('ribbonExport').disabled = $('downloadBtn').disabled;
+    updateWorkflow({isCombo,text,geometryReady,hasBoundaries,canDownload:!$('downloadBtn').disabled});
     for (const b of document.querySelectorAll('[data-tab]')) {
       const selected = b.dataset.tab === loaded.tab;
       b.classList.toggle('active',selected);
       b.setAttribute('aria-selected',String(selected));
       b.tabIndex = selected ? 0 : -1;
     }
+  }
+  function resetIssueUi() {
+    ux.issue?.button?.setAttribute('aria-pressed','false');
+    ux.issue=null;
+    const clear=$('uxClearFocus');
+    if(clear) clear.hidden=true;
+    const tag=$('uxFocusLabel');
+    if(tag){tag.hidden=true; tag.textContent='';}
+  }
+  function clearIssueFocus(resetView=false) {
+    resetIssueUi();
+    viewer.clearIssueFocus?.();
+    if(resetView)viewer.fit();
+  }
+  function locateIssue(item,btn,description){
+    clearIssueFocus();
+    setNavigation('preview','inspect','previewPanel',true);
+    ux.issue={button:btn};
+    const perform=()=>{
+      if(ux.issue?.button!==btn) return;
+      if(!viewer.focusIssue?.(item)){clearIssueFocus();showToast('找不到這個問題在目前模型的位置。');return;}
+      btn.setAttribute('aria-pressed','true');
+      if($('uxClearFocus')) $('uxClearFocus').hidden=false;
+      const tag=$('uxFocusLabel');
+      if(tag){tag.textContent=description;tag.hidden=false;}
+      showToast('已在三維視窗定位 '+description);
+    };
+    if(mobile()) window.requestAnimationFrame(()=>window.requestAnimationFrame(perform));
+    else perform();
   }
   function renderModel() {
     const model = loaded.model, s = model?.stats;
@@ -2840,16 +3244,23 @@ SOFTWARE.
     }
     if (!s && !critical && !warns) add('匯入後會檢查零長、重複桿件與連通性。','plain');
     if (showStats && !model.supports.length && !$('supportOn').checked) add('未自動配置支承，可依模型需要手動啟用。','plain');
-    const showItems = (title,items,describe) => {
+    const showItems = (title,items,describe,focus) => {
       if (!items?.length) return;
       const d = make('details',undefined,'issue-details'), ul = make('ul');
       d.append(make('summary',title+'（'+count(items.length)+' 筆）'),ul);
-      for (const item of items.slice(0,12)) ul.append(make('li',describe(item)));
+      for (const item of items.slice(0,12)){
+        const desc=describe(item), entry=make('li',undefined,'issue-focus-item');
+        const button=make('button','定位','issue-locate'); button.type='button';
+        button.setAttribute('aria-label','定位 '+desc);button.setAttribute('aria-pressed','false');
+        button.addEventListener('click',()=>locateIssue(focus(item),button,desc));
+        entry.append(make('span',desc),button);ul.append(entry);
+      }
       if (items.length>12) ul.append(make('li','畫面只列前 12 筆。請下載檢核清單。'));
       list.append(d);
     };
-    showItems('重複桿件位置',model?.duplicates,x=>'N'+x.n1+'–N'+x.n2+' ｜ 保留桿件 E'+x.keptElementId+' ｜ '+x.keptLayer+(x.layer!==x.keptLayer?' / '+x.layer:''));
-    showItems('疑似 T 接頭位置',model?.suspectJoints,x=>'N'+x.nodeId+' → E'+x.elementId+' ｜ 距離 '+(x.distance*1000).toFixed(3)+' mm');
+    showItems('重複桿件位置',model?.duplicates,x=>'N'+x.n1+'–N'+x.n2+' ｜ 保留桿件 E'+x.keptElementId+' ｜ '+x.keptLayer+(x.layer!==x.keptLayer?' / '+x.layer:''),x=>({elementId:x.keptElementId,n1:x.n1,n2:x.n2,layer:x.keptLayer}));
+    showItems('疑似 T 接頭位置',model?.suspectJoints,x=>'N'+x.nodeId+' → E'+x.elementId+' ｜ 距離 '+(x.distance*1000).toFixed(3)+' mm',x=>({nodeId:x.nodeId,elementId:x.elementId}));
+    ux.issues={critical,warnings:warns};
     const badge = $('checkBadge');
     badge.className = 'badge'+(critical||warns?' warn':showStats?' good':'');
     badge.textContent = critical ? '需修正' : warns ? warns+' 項提醒' : showStats ? '檢核完成' : '待檢核';
@@ -2881,6 +3292,7 @@ SOFTWARE.
         }
       } catch(e) { loaded.modelError = e.message || '無法建立模型。'; }
     }
+    clearIssueFocus();
     viewer.setModel(loaded.model || {nodes:[],elements:[],duplicates:[],supports:[]},{fit:newFile || !loaded.hadModel});
     loaded.hadModel = !!loaded.model?.elements?.length;
     for (const [layer,visible] of loaded.shown) viewer.setLayerVisibility(layer,visible);
@@ -3035,7 +3447,7 @@ SOFTWARE.
   }
   $('confirmModel').addEventListener('change',updateOutput);
   for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click',() => setView(b.dataset.view));
-  $('fitBtn').addEventListener('click',() => viewer.fit());
+  $('fitBtn').addEventListener('click',() => clearIssueFocus(true));
   const tabs=[...document.querySelectorAll('[data-tab]')];
   for (const [i,b] of tabs.entries()) {
     b.addEventListener('click',() => { loaded.tab=b.dataset.tab; if (loaded.tab==='combos') $('loadDetails').open=true; updateOutput(); });
@@ -3077,8 +3489,20 @@ SOFTWARE.
       showToast(e.message || '無法重新解析圖塊。');
     }
   });
-  $('ribbonExcel')?.addEventListener('click',()=>{ $('mappingDetails').open=true; });
-  $('ribbonImport')?.addEventListener('click',()=>$('dropzone').click());
+  $('ribbonExcel')?.addEventListener('click',e=>{ e.preventDefault(); goToStep('mapping'); });
+  $('ribbonImport')?.addEventListener('click',()=>{setNavigation('setup','source','setupPanel',false);$('dropzone').click();});
+  $('layerSearch')?.addEventListener('input',layerFilter);
+  $('layerEnabledOnly')?.addEventListener('change',layerFilter);
+  $('layerFilterClear')?.addEventListener('click',()=>{resetLayerFilter();layerFilter();$('layerSearch')?.focus();});
+  $('uxClearFocus')?.addEventListener('click',()=>{clearIssueFocus(true);$('fitBtn')?.focus();});
+  for (const b of getStepButtons()) b.addEventListener('click',()=>goToStep(b.dataset.uxStep));
+  for (const b of getPaneButtons()) b.addEventListener('click',()=>{
+    const pane=b.dataset.uxPane;setNavigation(pane,({setup:'source',preview:'inspect',output:'export'})[pane]);
+  });
+  for (const a of document.querySelectorAll('.ribbon a')) {
+    const route={'#previewPanel':['preview','inspect','previewPanel'],'#issues-title':['output','inspect','issues-title'],'#outputPaneTitle':['output','export','outputPaneTitle']}[a.getAttribute?.('href')];
+    if(route)a.addEventListener('click',e=>{e.preventDefault();setNavigation(...route);});
+  }
   $('ribbonExport')?.addEventListener('click',()=>$('downloadBtn').click());
   function installDesktopSplits() {
     const host = document.querySelector?.('.workbench');
@@ -3133,7 +3557,7 @@ SOFTWARE.
       });
     }
   }
-  renderCases(); loadSetting(); rebuildCombos(); loadDemo(); installDesktopSplits();
+  setNavigation('setup','source','setupPanel',false); renderCases(); loadSetting(); rebuildCombos(); loadDemo(); installDesktopSplits();
 })();
 </script>
 </body>

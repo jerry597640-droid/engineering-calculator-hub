@@ -445,9 +445,9 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}.skip-link{position:fixed;l
   },
   {
     "id": "midas-gen-preprocessor",
-    "name": "MIDAS Gen 前處理工作台 R0.2",
+    "name": "MIDAS Gen 前處理工作台 R0.2.1",
     "category": "工程輔助工具",
-    "description": "桌面式三維建模工作台，可將 DXF 中心線與選用的圖塊展開為 MGT，支援 Excel 圖層映射及模型檢核。",
+    "description": "桌面式三維建模工作台，支援 DXF 與 Excel，加入步驟提示、圖層搜尋、問題定位與手機工作區切換。",
     "url": "https://jerry597640-droid.github.io/engineering-calculator-hub/midas-gen-preprocessor/",
     "code": "MGT",
     "favorite": false
@@ -708,6 +708,23 @@ try{const marker='engineering-calculator-hub.aluminum-formwork.v1';if(!localStor
     let changed=false;
     if(item?.name==="MIDAS Gen 前處理工作台 R0.1"){item.name=addon.name;changed=true}
     if(item?.description==="DXF 中心線轉 MGT，含三維線架、圖層映射、支承與節點連通檢核，另可產生載重組合草稿。"){item.description=addon.description;changed=true}
+    try{
+      if(changed)localStorage.setItem(KEY,JSON.stringify({version:1,tools}));
+      localStorage.setItem(marker,'1');
+    }catch{}
+  }
+}
+// Update the original MIDAS card fields without overwriting personal edits.
+{
+  const marker=KEY+'.midas-gen-preprocessor.v021';
+  const addon=SEED.find(t=>t.id==='midas-gen-preprocessor');
+  let done=false;
+  try{done=localStorage.getItem(marker)==='1'}catch{}
+  if(addon&&!done){
+    const item=tools.find(t=>t.id===addon.id&&t.url===addon.url);
+    let changed=false;
+    if(item?.name==="MIDAS Gen 前處理工作台 R0.2"){item.name=addon.name;changed=true;}
+    if(item?.description==="桌面式三維建模工作台，可將 DXF 中心線與選用的圖塊展開為 MGT，支援 Excel 圖層映射及模型檢核。"){item.description=addon.description;changed=true;}
     try{
       if(changed)localStorage.setItem(KEY,JSON.stringify({version:1,tools}));
       localStorage.setItem(marker,'1');
