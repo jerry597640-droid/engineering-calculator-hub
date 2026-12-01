@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#193c35">
+<title>擋土牆分析工作台｜XJTC 工程計算工具中心</title><meta name="description" content="台灣雙規範擋土牆穩定與側向土壓力計算，離線可用，附 A4 工程計算書。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' fill='%231f4c40'/%3E%3Cpath d='M7 30h26v-5H18V8h-5v17H7z' fill='%23deee9b'/%3E%3C/svg%3E">
+<style>:root{--ink:#172e29;--muted:#52665e;--deep:#194f3e;--line:#d6dfd7;--paper:#f4f6f2;--accent:#e0efa8;--green:#1d604a;--ok:#146547;--bad:#9a3b23;--warn:#805615;--kai:"Times New Roman","DFKai-SB","BiauKai","標楷體","Noto Serif TC",serif;--ui:"Times New Roman","DFKai-SB","BiauKai","標楷體","Microsoft JhengHei",serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding:16px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--ui)}button,select,input,textarea{font:inherit;color:inherit}button,a,input,select,summary{touch-action:manipulation}button,summary,select{cursor:pointer}button{background:transparent;border:0}a{color:var(--green)}button:focus-visible,a:focus-visible,summary:focus-visible,[data-field]:focus-visible{outline:3px solid #bc891a;outline-offset:3px}input:focus,select:focus,textarea:focus{outline:2px solid #40856b;outline-offset:1px}button:disabled{opacity:.45;cursor:default}h1,h2,h3,p{margin:0}i[data-i]{display:inline-flex;align-items:center;justify-content:center;font-style:normal}i[data-i] svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round;display:block}.skip{position:fixed;top:-90px}.skip:focus{top:5px;left:5px;background:white;z-index:90;padding:8px}
+.topbar{background:#fff;border-bottom:1px solid var(--line)}.bar-in,.shell{width:min(1516px,100%);margin:auto;padding:0 clamp(18px,3.8vw,64px)}.bar-in{height:64px;display:flex;justify-content:space-between;align-items:center}.brand,.utility,.text-btn,.btn,.title-pair,.actions,.icon-tools,.case-line,.strip-head,.case-picker,.metric-head,.metric-foot,.pill,.drawing-foot,.legend,.detail-tabs,.crumb,.dialog-actions{display:flex;align-items:center}.brand{gap:12px;text-decoration:none;color:#1b382d;font-weight:700;white-space:nowrap}.brand-mark{width:37px;height:37px;display:grid;place-items:center;color:#e5f397;background:#214d3f;border-radius:8px}.brand-mark svg{width:29px;height:29px}.wordmark{font:bold 24px/1 Arial,sans-serif;letter-spacing:-1px}.brand-line{width:1px;height:23px;background:var(--line);margin:0 2px}.utility{gap:18px}.text-btn{gap:7px;color:#384f44;text-decoration:none;padding:7px 4px;font-size:15px}.text-btn:hover,.crumb a:hover{color:#096445;text-decoration:underline}
+.crumb{gap:10px;font-size:14px;color:#5a6c62;padding-top:22px}.crumb i svg{width:15px;height:15px}.crumb a{color:inherit;text-decoration:none}.crumb>span{color:#8f9e94}.intro,.panel-head,.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.intro{margin:12px 0 22px}.intro h1{font-size:clamp(30px,3.15vw,48px);letter-spacing:-.045em;line-height:1.13;font-weight:800}.intro p{margin-top:7px;color:var(--muted);font-size:16px}.intro p span{color:#7b8a7a;padding:0 6px}.actions,.dialog-actions{gap:9px;flex-wrap:wrap}.btn{display:inline-flex;justify-content:center;gap:8px;min-height:40px;border:1px solid #bac9bf;border-radius:8px;background:#fff;padding:8px 15px;font-weight:700;text-decoration:none;font-size:15px}.btn:hover{background:#edf3eb}.btn.primary{color:white;background:var(--deep);border-color:var(--deep)}.btn.primary:hover{background:#0f3e30}.strip-head{justify-content:space-between;margin-bottom:9px;gap:10px}.strip-head h2{font-size:16px}.case-picker,.plot-tabs,.unit-seg,.detail-tabs{gap:4px}.case-picker button,.mini-seg button{padding:4px 10px;font-size:14px;border-radius:5px;color:var(--muted)}.case-picker [aria-pressed=true],.mini-seg [aria-pressed=true]{color:#164d38;background:#dce9da;font-weight:700}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.metric,.panel{background:white;border:1px solid var(--line);border-radius:12px}.metric{min-width:0;padding:13px 17px 12px}.metric-head{gap:8px;color:#50665a;font-size:15px;font-weight:700}.metric-head i{color:#337456}.metric-head i svg{width:19px;height:19px}.metric-num{display:flex;align-items:baseline;gap:6px;margin:2px 0 4px}.metric-num strong{font:600 clamp(27px,2.4vw,39px)/1.12 var(--kai);font-variant-numeric:tabular-nums;letter-spacing:-.045em;color:#183d30}.metric-num small{font-size:14px;color:var(--muted)}.metric-foot{justify-content:space-between;gap:5px;font-size:13px;color:var(--muted)}.pill{display:inline-flex;gap:4px;line-height:1.35;font-size:13px;font-weight:700;padding:3px 8px;border-radius:5px;white-space:nowrap}.pill.ok{color:var(--ok);background:#e6f2e8}.pill.ng{color:#913922;background:#fae7df}.pill.near{color:#795314;background:#fff0cc}.pill.na,.pill.info{color:#4f6059;background:#e9eeea}
+.workspace{display:grid;grid-template-columns:minmax(320px,.88fr) minmax(0,1.88fr);align-items:start;gap:18px;margin-top:20px}.panel{min-width:0;overflow:clip}.panel-head{padding:14px 18px;border-bottom:1px solid var(--line);min-height:61px}.title-pair{gap:9px}.panel-head h2,.dialog-head h2{font-size:21px;letter-spacing:-.035em;line-height:1.3}.block-icon{display:grid;place-items:center;background:#edf3ea;color:#31634b;border-radius:6px;width:31px;height:31px}.block-icon svg{width:19px;height:19px}.unit-seg{display:flex;align-items:center;background:#f1f4ef;padding:3px;border:1px solid var(--line);border-radius:6px}.unit-seg button{font-size:14px;padding:3px 7px;color:#52665a;border-radius:4px}.unit-seg [aria-pressed=true]{background:white;color:#194831;box-shadow:0 1px 3px #16291d24;font-weight:700}.case-line{gap:8px;padding:10px 18px;background:#f8faf6;border-bottom:1px solid var(--line);font-size:14px;color:#607366}.case-line i svg{width:15px;height:15px}.case-line button{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;color:#24563f;padding:1px 3px;font-size:15px}.group+.group{border-top:1px solid var(--line)}.group>summary{display:flex;align-items:center;gap:9px;list-style:none;padding:12px 18px;font-weight:700;min-height:43px}.group summary::-webkit-details-marker{display:none}.summary-no{font:600 12px Arial,sans-serif;letter-spacing:.03em;color:#728576}.group summary i{margin-left:auto}.group summary i svg{width:15px;height:15px;transition:transform .15s}.group[open] summary i{transform:rotate(180deg)}.group-content{padding:0 18px 15px}.fieldgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:11px 12px}.field{display:block;min-width:0;font-size:15px}.field.wide,.group-note,.field-toggle,.subform{grid-column:1/-1}.field-label{display:flex;justify-content:space-between;align-items:baseline;gap:4px;margin-bottom:3px}.field-label em{font-style:italic;color:#708176;font-size:14px}.input-box{display:flex;align-items:center;overflow:hidden;background:#fff;border:1px solid #bdcbbf;border-radius:6px;min-height:37px}.input-box:focus-within{outline:2px solid #498368;outline-offset:1px}.input-box input{min-width:0;width:100%;border:0;padding:5px 7px;font-size:17px;outline:none;background:transparent;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}.input-box input::-webkit-inner-spin-button{appearance:none}.input-box small{padding-right:7px;white-space:nowrap;font-size:13px;color:#576c60}.field select,.field .text{width:100%;border:1px solid #bdcbbf;border-radius:6px;min-height:37px;background:white;padding:5px 7px}.field select{padding-right:23px;appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23375744' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 8px center}.field-toggle{display:flex;align-items:center;gap:7px;font-size:15px}.field-toggle input{accent-color:var(--green);width:16px;height:16px}.group-note,.footnote,.subtle,.save-state{color:var(--muted);font-size:14px}.group-note{line-height:1.43;margin-top:1px}.computed{padding:6px 10px;background:#edf3e9;border-radius:5px;font-size:14px;color:#3f604a}.save-state{padding:10px 18px;border-top:1px solid var(--line);background:#fafbf8;font-size:13px}.highlight{animation:flash 1s ease}@keyframes flash{50%{background:#eaf3c6}}
+.drawing.pinned{position:sticky;top:10px}.icon-tools{gap:5px}.icon-btn{display:inline-grid;place-items:center;border:1px solid var(--line);background:#fff;border-radius:6px;width:33px;height:33px}.icon-btn:hover,.icon-btn[aria-pressed=true]{background:#e7f0e5;color:#205c40}.icon-btn svg{width:16px;height:16px}.drawing-body{padding:12px 14px 0}.plot-tabs,.detail-tabs{display:flex;align-items:center;flex-wrap:wrap}.plot-tabs{margin-bottom:10px}.plot-tabs button,.detail-tabs button{font-size:15px;padding:5px 13px;color:#5a6b61;border-radius:5px}.plot-tabs button[aria-pressed=true],.detail-tabs button[aria-pressed=true]{background:#e7efe3;color:#24563d;font-weight:700}.canvas{background:#152f2d;position:relative;border-radius:8px;overflow:hidden;line-height:0}.canvas svg{display:block;width:100%;height:auto;max-height:min(49vh,430px)}.canvas [data-field]{cursor:pointer}.canvas [data-field]:hover{filter:brightness(1.3)}.canvas.empty{line-height:1.5;color:#e5efdd;padding:35px;min-height:200px}.drawing-foot{justify-content:space-between;gap:8px;flex-wrap:wrap;padding:10px 2px;font-size:14px;color:var(--muted)}.drawing-foot b{font-weight:700;color:var(--deep)}.details{margin:18px 0 0}.details-body{padding:12px 18px 18px}.detail-tabs{margin:0 0 12px}.scroll-table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #e2e7e0}th{background:#f0f4ed;color:#37503e;font-weight:700}td.num,th.num{text-align:right}td small{display:block;color:var(--muted);font-size:13px}.key-values{display:flex;gap:10px 24px;flex-wrap:wrap;margin:8px 0 14px;color:#4b6352}.key-values b{color:var(--ink)}.notice{border-left:3px solid #c39737;background:#fbf3de;color:#624d1c;padding:9px 12px;margin:10px 0;font-size:15px;border-radius:4px}.notice.error{border-color:#b34d33;background:#faebe5;color:#82351e}footer{display:flex;align-items:center;justify-content:space-between;padding:21px 0 26px;color:var(--muted);font-size:14px}footer b{font-weight:400}
+dialog{border:1px solid #adbbb0;border-radius:12px;padding:0;color:var(--ink);width:min(700px,calc(100% - 24px));max-height:88dvh;box-shadow:0 16px 90px #071b1145}dialog::backdrop{background:#12241b80}.dialog-head{padding:14px 18px;position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);z-index:2}.dialog-body{padding:18px}.dialog-body h3{font-size:19px;margin:16px 0 5px}.dialog-body p,.dialog-body li{margin-bottom:7px}.dialog-actions{margin:14px 0 0}.example-list{display:grid;gap:6px}.example{width:100%;display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:12px;text-align:left;background:#f5f7f2;border:1px solid var(--line);border-radius:7px;padding:9px 12px}.example:hover{background:#e8f0e1}.example>span:first-child{color:#42744f;font-weight:bold}.example strong,.example small{display:block}.subform{padding:10px;background:#f4f7f1;border-radius:6px}.subform+.subform{margin-top:3px}.sm-btn{border:1px solid #b8c9bb;border-radius:5px;padding:4px 8px;background:white;font-size:14px}.dialog-wide{width:min(1120px,calc(100% - 24px))}.dialog-wide .canvas svg{max-height:72dvh}.mini-seg{display:flex;gap:4px}.calc-note{padding:9px 0 1px;color:#53675a;font-size:14px}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1d4435;color:white;border-radius:8px;padding:9px 15px;z-index:20;max-width:90vw;display:none}#toast.show{display:block}#printout{display:none}.muted{color:var(--muted)}.report-preview{overflow:auto}
+@media(min-width:1500px){.canvas svg{max-height:475px}}
+@media(max-width:1023px){.workspace{grid-template-columns:1fr}.drawing{grid-row:1}.drawing.pinned{position:static}.pin{display:none}.metrics{gap:7px}.metric{padding:10px}.group-content .fieldgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.brand-name{display:none}.shell{max-width:900px}.canvas svg{max-height:400px}}
+@media(max-width:630px){.bar-in,.shell{padding-left:13px;padding-right:13px}.bar-in{height:53px}.brand{gap:7px}.brand>span:last-child,.brand-line{display:none}.utility{gap:10px}.text-btn{font-size:14px}.text-btn i svg{width:16px}.crumb{padding-top:12px}.intro{display:block;margin:8px 0 15px}.intro h1{font-size:34px}.intro p{font-size:15px}.actions{margin-top:11px}.btn{min-height:36px;padding:6px 11px;font-size:14px}.strip-head{flex-wrap:wrap}.metrics{grid-template-columns:repeat(2,1fr)}.metric{padding:8px 11px}.metric-head{font-size:14px}.metric-num{margin:2px 0}.metric-num strong{font-size:28px}.workspace{margin-top:12px;gap:12px}.panel-head{padding:9px 12px;min-height:45px}.panel-head h2,.dialog-head h2{font-size:19px}.drawing-body{padding:8px 8px 0}.drawing-foot{font-size:13px}.plot-tabs button,.detail-tabs button{font-size:14px;padding:5px 9px}.details{margin-top:12px}.details-body{padding:8px 10px}.group-content .fieldgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.group-content{padding:0 12px 12px}.group>summary{padding:10px 12px}.case-picker{gap:1px}.case-picker button{padding:4px 6px;font-size:13px}.dialog-body{padding:12px}.subtle{font-size:12px}.scroll-table table{min-width:520px}footer{gap:12px;font-size:13px}.wide-mobile{grid-column:1/-1}}
+@media print{@page{size:A4 portrait;margin:20mm}html,body{background:white!important}#app,noscript,dialog,#toast{display:none!important}#printout{display:block!important}body{font-family:var(--kai)}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important}}
+</style></head><body><div id="app">
+<a class="skip" href="#parameters">跳至設計參數</a>
+<header class="topbar"><div class="bar-in"><a class="brand" href="https://jerry597640-droid.github.io/engineering-calculator-hub/" title="返回工程計算工具中心"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 32h28v-5H18V8h-5v19H6z" fill="currentColor"/><path d="m22 11 4-4m-4 11L32 8m-10 17 12-12m-7 12 7-7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><b class="wordmark">XJTC</b><span class="brand-line"></span><span>工程計算工具中心</span></a>
+<nav class="utility"><button id="help" class="text-btn"><i data-i="book"></i>使用說明</button><a id="offline" class="text-btn" href="./index.html" download="XJTC_Retaining_Wall_v2.0.html"><i data-i="download"></i>離線版</a></nav></div></header>
+<main class="shell"><div class="crumb"><i data-i="layers"></i><a href="https://jerry597640-droid.github.io/engineering-calculator-hub/">工具中心</a><span>/</span>大地與基礎</div>
+<section class="intro"><div><h1>擋土牆分析工作台</h1><p>側向土壓力與外部穩定檢核 <span>·</span> 每延米牆長</p></div><div class="actions"><button class="btn" id="caseBtn"><i data-i="folder"></i>案例管理</button><button id="reportBtn" class="btn primary"><i data-i="report"></i>工程計算書</button></div></section>
+<section aria-label="分析結果"><div class="strip-head"><h2>工況總覽</h2><div class="case-picker" id="casePicker"></div></div><div id="metrics" class="metrics"></div></section>
+<div class="workspace"><aside class="params panel" id="parameters">
+<div class="panel-head"><div class="title-pair"><span class="block-icon"><i data-i="sliders"></i></span><h2>設計參數</h2></div><div class="unit-seg" aria-label="顯示單位"><button data-unit="tf">tf · m</button><button data-unit="si">kN · m</button></div></div>
+<div class="case-line"><i data-i="folder"></i><span>案例</span><button id="caseLink"></button></div><div id="paramGroups"></div>
+<div class="save-state" id="saveState"></div></aside>
+<section id="drawPanel" class="panel drawing"><div class="panel-head"><div class="title-pair"><span class="block-icon"><i data-i="draft"></i></span><h2>分析圖面</h2></div><div class="icon-tools"><button class="icon-btn pin" id="pin" aria-label="釘選圖面" aria-pressed="true" title="取消釘選圖面"><i data-i="pin"></i></button><button class="icon-btn" id="expand" aria-label="放大圖面" title="放大圖面"><i data-i="expand"></i></button></div></div>
+<div class="drawing-body"><div class="plot-tabs" id="plotTabs" aria-label="圖面選擇"></div><div class="canvas" id="canvas"></div><div id="plotFoot" class="drawing-foot"></div></div></section></div>
+<div id="notices" aria-live="polite"></div>
+<section class="panel details" id="details"><div class="panel-head"><div class="title-pair"><span class="block-icon"><i data-i="table"></i></span><h2>檢核明細</h2></div><span class="subtle" id="basisLabel"></span></div><div class="details-body"><div id="detailTabs" class="detail-tabs"></div><div id="detailsContent"></div></div></section>
+<footer><span>學靜技術顧問有限公司</span><span>擋土牆穩定與側向土壓力 <b>v2.0</b></span></footer></main>
+<dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="icon-btn" id="closeDialog" aria-label="關閉視窗"><i data-i="close"></i></button></div><div id="dialogBody" class="dialog-body"></div></dialog>
+<input id="fileInput" type="file" accept=".json,application/json" hidden><div id="toast" role="status"></div></div><div id="printout"></div><noscript>請啟用 JavaScript 以使用擋土牆計算工具。</noscript>
+<script>
+'use strict';
+const WallSetup=(()=>{
+  const G=9.80665;
+  const baseline={project:'EX-A｜砂土懸臂牆',designer:'',date:'',note:'',khSource:'範例假設值，實案依工址耐震資料核定',
+    code:'building_foundation',unit:'tf',wallType:'cantilever',foundationType:'soil',theory:'rankine',seismicOn:true,massMode:'composite',
+    H:6,t:0.6,top:0.3,b:0.6,toe:1.25,heel:3.05,B:4.9,theta:0,beta:0,Df:0,concrete:2.4*G,keyOn:false,dk:0.4,keyWidth:0.3,keyX:1.6,alphaP:0,
+    gamma:1.8*G,sat:2*G,phi:30,cohesion:0,delta:0,ocr:1,extraLayers:[],basePhi:30,deltaB:20,mu:Math.tan(Math.PI/9),frictionMode:'angle',cb:0,cbEvidence:false,frontPhi:30,frontGamma:1.8*G,
+    waterDepth:6,maxDepth:1.0,highOn:false,uplift:true,highQ:true,hydroFactor:0,kh:0.12,kv:0.04,armFactor:0.6,q:G,qa:20*G,qaE:30*G,qult:75*G,practiceFS:2,planeAngle:7,planeDepth:2,planePhi:30,planeC:0,planeGamma:1.8*G,planeHead:0,ignoreTension:true};
+  const examples=[
+    {id:'EX-A',name:'砂土懸臂牆',desc:'6 m 懸臂牆・水平回填・常時與地震',p:{...baseline}},
+    {id:'EX-B',name:'有水重力牆',desc:'4 m 重力牆・止滑榫・三種工況',p:{...baseline,project:'EX-B｜有水重力牆',wallType:'gravity',H:4,B:3.2,t:0,top:.9,b:3.2,toe:0,heel:0,Df:.6,keyOn:true,alphaP:.5,q:.5*G,waterDepth:2.5,maxDepth:.5,highOn:true}},
+    {id:'EX-C',name:'岩盤斜坡回填',desc:'水保規範・岩盤基礎・15° 坡面',p:{...baseline,project:'EX-C｜岩盤斜坡回填',code:'swc',foundationType:'rock',phi:36,beta:15,waterDepth:20}}];
+  const fields={
+    H:['牆總高','H','len'],B:['重力牆底寬','B','len'],t:['底版厚度','t','len'],top:['牆頂寬','a','len'],b:['牆身底寬','b','len'],toe:['前趾長','Lₜ','len'],heel:['後踵長','Lₕ','len'],theta:['背面偏離鉛直角','θ','deg'],beta:['回填面坡角','β','deg'],Df:['牆前埋深','Df','len'],concrete:['混凝土單位重','γc','dens'],
+    dk:['榫深','dk','len'],keyWidth:['榫寬','bk','len'],keyX:['榫中心距趾','xk','len'],alphaP:['被動折減係數','αp','ratio'],gamma:['天然土單位重','γ','dens'],sat:['飽和土單位重','γsat','dens'],phi:['有效內摩擦角','φ′','deg'],cohesion:['有效凝聚力','c′','press'],delta:['牆背摩擦角','δ','deg'],ocr:['過壓密比','OCR','ratio'],basePhi:['基底土摩擦角','φb','deg'],deltaB:['牆底摩擦角','δb','deg'],mu:['基底摩擦係數','μ','ratio'],cb:['基底附著力','cb','press'],frontPhi:['前方土摩擦角','φf','deg'],frontGamma:['前方土單位重','γf','dens'],
+    q:['地表均佈超載','q','press'],waterDepth:['設計水位深','dw','len'],maxDepth:['最高水位深','dw,max','len'],hydroFactor:['受限水動水壓比例','ηw','ratio'],
+    kh:['水平地震係數','kh','ratio'],kv:['垂直地震係數絕對值','|kv|','ratio'],armFactor:['地震增量力臂比','yΔ/H′','ratio'],
+    qa:['常時容許基底壓力','qa','press'],qaE:['地震容許基底壓力','qa,E','press'],qult:['地盤極限承載力','qult','press'],practiceFS:['地震實務比較門檻','FSb,ref','ratio'],
+    planeAngle:['向趾側下傾角','ι','deg'],planeDepth:['滑面在趾下深度','dₛ','len'],planePhi:['滑面摩擦角','φₛ','deg'],planeC:['滑面凝聚力','cₛ','press'],planeGamma:['滑面上土單位重','γₛ','dens'],planeHead:['趾下滑面附加平均壓力水頭','hₛ','len']};
+  const units={si:{len:'m',deg:'°',ratio:'',dens:'kN/m³',press:'kPa',force:'kN/m',moment:'kN·m/m'},
+    tf:{len:'m',deg:'°',ratio:'',dens:'tf/m³',press:'tf/m²',force:'tf/m',moment:'tf·m/m'}};
+  const enums={code:['building_foundation','swc'],unit:['si','tf'],wallType:['cantilever','gravity'],foundationType:['soil','rock'],theory:['rankine','coulomb','k0'],frictionMode:['angle','mu'],massMode:['composite','wall']};
+  const bools=['seismicOn','keyOn','cbEvidence','highOn','uplift','highQ','ignoreTension'];
+  function factor(type,u){return u==='tf'&&['dens','press','force','moment'].includes(type)?G:1;}
+  const dims=p=>({B:p.wallType==='gravity'?p.B:p.toe+p.b+p.heel,t:p.wallType==='gravity'?0:p.t,heel:p.wallType==='gravity'?0:p.heel});
+  function validate(p){
+    const err=[];
+    for(const k in enums)if(!enums[k].includes(p[k]))err.push('選項 '+k+' 無效。');
+    for(const k of bools)if(typeof p[k]!=='boolean')err.push('設定 '+k+' 須為布林值。');
+    for(const k in fields)if(!Number.isFinite(p[k])||Math.abs(p[k])>1e7)err.push(fields[k][0]+'須為有效工程數值。');
+    if(err.length)return err;
+    const {B,t}=dims(p);
+    if(p.H<=0||B<=0||p.top<=0||p.Df<0||p.Df>p.H)err.push('牆高、底寬、頂寬須為正，埋深須介於零與牆高之間。');
+    if(p.wallType==='cantilever'&&(t<=0||t>=p.H||p.b<=0||p.top>p.b||p.toe<0||p.heel<0))err.push('請檢查底版厚、牆厚與趾踵長度。底版厚須小於總高，頂寬須小於或等於牆底寬。');
+    if(p.wallType==='gravity'&&p.top>B)err.push('重力牆頂寬須小於或等於底寬。');
+    if(Math.abs(p.theta)>=80||Math.abs(p.beta)>=80)err.push('牆背或地表幾何角度超出可分析範圍。');
+    const back=p.wallType==='gravity'?B:p.toe+p.b;
+    const topX=back-(p.H-t)*Math.tan(p.theta*Math.PI/180);
+    if(topX-p.top< -1e-8||topX>B+1e-8)err.push('傾斜後牆頂超出底版投影，請調整 θ 或斷面。');
+    const hv=p.wallType==='gravity'?p.H:p.H+(B-topX)*Math.tan(p.beta*Math.PI/180);
+    if(hv<=t)err.push('虛擬背面地表須高於底版頂。');
+    if(p.keyOn&&(p.dk<=0||p.keyWidth<=0||p.keyX-p.keyWidth/2<0||p.keyX+p.keyWidth/2>B))err.push('止滑榫須有正寬深，兩側須在底版以內。');
+    if(p.alphaP<0||p.alphaP>1||p.concrete<=0||p.frontGamma<=0||p.planeGamma<=0)err.push('折減係數須在 0～1，材料單位重須為正。');
+    for(const k of ['basePhi','frontPhi','deltaB','planePhi','phi','delta'])if(p[k]<0||p[k]>=90)err.push(fields[k][0]+'須介於 0°（含）與 90° 之間。');
+    if(p.mu<0||p.cb<0||p.planeC<0||p.cohesion<0||p.q<0||p.ocr<1)err.push('摩擦係數、凝聚力與超載須非負，OCR 須至少為 1。');
+    if(p.cb>0&&!p.cbEvidence)err.push('啟用基底附著力前，請勾選已有界面試驗依據。');
+    if(p.gamma<=0||p.sat<=G||p.sat<p.gamma)err.push('飽和重須大於水單位重，且不得小於天然單位重。');
+    if(p.waterDepth<0||p.maxDepth<0||(p.highOn&&p.maxDepth>p.waterDepth)||p.H-p.waterDepth>hv+1e-9||(p.highOn&&p.H-p.maxDepth>hv+1e-9))err.push('水位由實牆頂向下量；最高水位不可低於設計水位，水面不可高於虛擬背面的地表。');
+    if(p.kh<0||p.kv<0||p.kv>=1||p.armFactor<=0||p.armFactor>1||p.hydroFactor<0||p.hydroFactor>1)err.push('請檢查地震係數、增量力臂及動水壓比例。');
+    if(p.qa<=0||p.qaE<=0||p.qult<=0||p.practiceFS<=0)err.push('容許壓力、極限承載力及比較門檻須大於零。');
+    if(p.planeAngle<0||p.planeAngle>=70||p.planeDepth<=0||p.planeHead<0)err.push('滑面趾下深度須為正，角度須為 0～70°（不含 70°），附加水頭不得為負。');
+    if(!Array.isArray(p.extraLayers)||p.extraLayers.length>50)err.push('土層表格式無效。');
+    else {let prev=0;for(const l of p.extraLayers){if(!l||!['depth','gamma','sat','phi','cohesion'].every(k=>Number.isFinite(l[k]))||l.depth<=prev||l.depth>=hv||l.gamma<=0||l.sat<=G||l.sat<l.gamma||l.phi<0||l.phi>=90||l.cohesion<0)err.push('下層土的起始深度須嚴格遞增且位於分析高度內，請確認各層重度與強度。');prev=l?.depth;}}
+    return [...new Set(err)];
+  }
+  return {G,baseline,examples,fields,units,enums,bools,factor,dims,validate};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=WallSetup;
+
+</script>
+<script>
+'use strict';
+const WallMath=(()=>{
+  const G=9.80665, rad=x=>x*Math.PI/180, sin=x=>Math.sin(rad(x)),cos=x=>Math.cos(rad(x)),tan=x=>Math.tan(rad(x)), eps=1e-11;
+  const sum=(rows,fn)=>rows.reduce((a,r)=>a+fn(r),0);
+  function rankine(phi,beta=0){
+    if(Math.abs(beta)>phi+eps)throw Error('回填坡角超過有效內摩擦角，Rankine 無實數解。');
+    const c=cos(beta),root=Math.sqrt(Math.max(0,c*c-cos(phi)**2));
+    return {ka:c*(c-root)/(c+root),kp:c*(c+root)/(c-root)};
+  }
+  function coulomb(phi,delta,beta,alpha=90,kh=0,kv=0,seismic=false){
+    const psi=Math.atan2(kh,1-kv)*180/Math.PI;
+    if(seismic&&((kh>0&&psi>=phi-beta-1e-9)||psi>phi-beta+eps))throw Error('M–O 超出或到達臨界角；本分支 kh,crit = '+((1-kv)*tan(phi-beta)).toFixed(4)+'。請複核工址係數與坡角。');
+    const a=alpha-psi-delta;
+    const den=sin(a)*sin(alpha+beta),numer=sin(phi+delta)*sin(phi-beta-psi);
+    if(a<=0||den<=0||sin(alpha)<=0||numer< -eps||cos(psi)<=0)throw Error('Coulomb／M–O 的幾何分母或根號無效，請檢查牆背、坡角與摩擦角。');
+    const ka=sin(alpha+phi-psi)**2/(cos(psi)*sin(alpha)**2*sin(a)*(1+Math.sqrt(Math.max(0,numer/den)))**2);
+    const pden=sin(alpha+delta)*sin(alpha+beta), v=sin(phi+delta)*sin(phi+beta)/pden;
+    const term=v>=0?1-Math.sqrt(v):-1;
+    const kp=pden>0&&term>eps ? sin(alpha-phi)**2/(sin(alpha)**2*sin(alpha+delta)*term**2):null;
+    if(!Number.isFinite(ka)||ka<=0)throw Error('側壓係數沒有可採用的有限正值。');
+    return {ka,kp,psi};
+  }
+  function coefficient(p,l,theta){
+    const r=p.theory==='coulomb'?coulomb(l.phi,p.delta,p.beta,90-theta):rankine(l.phi,p.beta);
+    if(p.theory==='rankine'&&Math.abs(theta)>eps)throw Error('Rankine 以鉛直分析面為前提。重力牆背有傾角時請選 Coulomb。');
+    if(p.theory==='k0'&&Math.abs(theta)>eps)throw Error('本版靜止土壓僅支援鉛直分析面。');
+    const k0Raw=(1-sin(l.phi))*Math.sqrt(p.ocr)*(1+sin(p.beta));
+    const k0=p.code==='building_foundation'?Math.max(.5,k0Raw):k0Raw;
+    return {...r,k0,k0Raw,k:p.theory==='k0'?k0:r.ka,angle:p.theory==='rankine'?p.beta:p.theory==='k0'?0:p.delta+theta};
+  }
+  // Signed area and centroid; line clipping retains the real wedge for rising or falling backfill.
+  function polygon(poly){
+    let twice=0,cx=0,cy=0;
+    for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],d=a[0]*b[1]-b[0]*a[1];twice+=d;cx+=(a[0]+b[0])*d;cy+=(a[1]+b[1])*d;}
+    return Math.abs(twice)<eps?{area:0,x:0,y:0}:{area:Math.abs(twice)/2,x:cx/(3*twice),y:cy/(3*twice)};
+  }
+  function clip(poly,axis,level,above){
+    const out=[];if(!poly.length)return out;
+    let a=poly[poly.length-1];
+    for(const b of poly){const da=(a[axis]-level)*(above?1:-1),db=(b[axis]-level)*(above?1:-1);
+      if((da>=0)!==(db>=0)){const t=da/(da-db);out.push([a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]);}
+      if(db>=0)out.push(b);a=b;}
+    return out;
+  }
+  function geometry(p){
+    const gravity=p.wallType==='gravity',B=gravity?p.B:p.toe+p.b+p.heel,t=gravity?0:p.t,H=p.H;
+    const start=gravity?0:p.toe,back=gravity?B:p.toe+p.b,topX=back-(H-t)*tan(p.theta);
+    const stemPoly=[[start,t],[back,t],[topX,H],[topX-p.top,H]];
+    const poly=gravity?stemPoly:[[0,0],[B,0],[B,t],[back,t],[topX,H],[topX-p.top,H],[start,t],[0,t]];
+    const hVirtual=gravity?H:H+(B-topX)*tan(p.beta);
+    const soilPoly=gravity?[]:[[back,t],[B,t],[B,hVirtual],[topX,H]];
+    return {B,H,T:H,t,poly,stemPoly,soilPoly,heelStart:back,heelSurface:hVirtual,hVirtual,topX,baseY:0,
+      theta:gravity?p.theta:0,xAt:y=>gravity?B-y*tan(p.theta):B};
+  }
+  function weights(p,g,head,addQ){
+    const rows=[];
+    function add(name,poly,density,wall){const a=polygon(poly);if(a.area>eps)rows.push({name,w:a.area*density,x:a.x,y:a.y,wall,area:a.area,gamma:density});}
+    add(p.wallType==='gravity'?'重力牆牆身':'牆身',g.stemPoly,p.concrete,true);
+    if(g.t)add('底版',[[0,0],[g.B,0],[g.B,g.t],[0,g.t]],p.concrete,true);
+    if(p.keyOn)add('止滑榫',[[p.keyX-p.keyWidth/2,-p.dk],[p.keyX+p.keyWidth/2,-p.dk],[p.keyX+p.keyWidth/2,0],[p.keyX-p.keyWidth/2,0]],p.concrete,true);
+    const layers=[{...p,depth:0},...p.extraLayers];
+    layers.forEach((l,i)=>{
+      const bottom=layers[i+1]?g.hVirtual-layers[i+1].depth:Math.min(0,g.t);
+      const upper=i===0?g.soilPoly:clip(g.soilPoly,1,g.hVirtual-l.depth,false);
+      const part=clip(upper,1,bottom,true);
+      add('踵上土 '+(i+1)+'（水上）',clip(part,1,head,true),l.gamma,false);
+      add('踵上土 '+(i+1)+'（水下）',clip(part,1,head,false),l.sat,false);
+    });
+    if(p.wallType==='cantilever'&&p.Df>g.t&&p.toe>0)add('趾上覆土',[[0,g.t],[p.toe,g.t],[p.toe,p.Df],[0,p.Df]],p.frontGamma,false);
+    if(addQ&&p.q&&g.soilPoly.length){const width=g.B-g.topX;if(width>eps)rows.push({name:'踵上垂直超載',w:width*p.q,x:(g.B+g.topX)/2,y:(g.H+g.hVirtual)/2,wall:false,surcharge:true});}
+    return rows;
+  }
+  function integrate(p,H,head,theta=0){
+    const layers=[{...p,depth:0},...p.extraLayers],segs=[],profile=[];
+    const dw=H-head;let stress=0,zc=0,topTension=true;
+    for(let i=0;i<layers.length;i++){
+      const l=layers[i],end=layers[i+1]?.depth??H,k=coefficient(p,l,theta);
+      const credit=p.theory==='rankine'&&Math.abs(p.beta)<eps&&Math.abs(theta)<eps?l.cohesion:0;
+      const cuts=[l.depth,...(dw>l.depth&&dw<end?[dw]:[]),end];
+      for(let j=1;j<cuts.length;j++){
+        const a=cuts[j-1],b=cuts[j],unit=(a+b)/2>=dw?l.sat-G:l.gamma;
+        const s0=k.k*(stress+p.q)-2*credit*Math.sqrt(k.k),s1=s0+k.k*unit*(b-a);
+        const zroot=s0*s1<0?a-s0/(k.k*unit):null;
+        const sides=[a,...(zroot!==null?[zroot]:[]),b];
+        for(let m=1;m<sides.length;m++){
+          const z0=sides[m-1],z1=sides[m],L=z1-z0;
+          let sa=s0+k.k*unit*(z0-a),sb=s0+k.k*unit*(z1-a);
+          if(topTension&&Math.max(sa,sb)<=1e-9)zc=z1;else topTension=false;
+          if(p.ignoreTension){sa=Math.max(0,sa);sb=Math.max(0,sb);}
+          const f=L*(sa+sb)/2,moment=f*(H-z0)-L*L*(sa+2*sb)/6;
+          const y=Math.abs(f)>eps?moment/f:H-(z0+z1)/2;
+          segs.push({layer:i+1,z0,z1,s0:sa,s1:sb,f,y,m:moment,k:k.k});
+          for(const [z,s] of [[z0,sa],[z1,sb]]){const w=G*Math.max(0,z-dw);profile.push({z,soil:s*cos(k.angle),water:w,total:s*cos(k.angle)+w});}
+        }stress+=unit*(b-a);
+      }
+    }
+    return {segments:segs,profile,force:sum(segs,r=>r.f),moment:sum(segs,r=>r.m),zc};
+  }
+  function contact(B,N,x){
+    if(!(N>0&&x>0&&x<B))return null;
+    const e=B/2-x;let left=0,right=B,qL,qR;
+    if(Math.abs(e)<=B/6+eps*B){qL=Math.max(0,N/B*(1+6*e/B));qR=Math.max(0,N/B*(1-6*e/B));}
+    else if(e>0){right=3*x;qL=2*N/right;qR=0;}else{left=B-3*(B-x);qL=0;qR=2*N/(B-left);}
+    const at=z=>z<left||z>right?0:qL+(qR-qL)*(z-left)/(right-left);
+    return {left,right,qL,qR,max:Math.max(qL,qR),min:left>0||right<B?0:Math.min(qL,qR),at};
+  }
+  return {G,rad,sin,cos,tan,sum,rankine,coulomb,coefficient,geometry,weights,integrate,contact};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=WallMath;
+
+</script>
+<script>
+'use strict';
+const WallEngine=(()=>{
+  const S=typeof WallSetup!=='undefined'?WallSetup:require('./setup.js');
+  const M=typeof WallMath!=='undefined'?WallMath:require('./mechanics.js');
+  const {G,sin,cos,tan,sum}=M;
+  const labels={slide:'抗滑動',overturn:'抗傾覆',ecc:'基底偏心',pressure:'最大基底壓力',bearing:'支承力安全係數',global:'深層平面滑動'};
+  function check(key,val,limit,op,unit,clause,note=''){
+    const eps=1e-10*Math.max(1,Math.abs(limit));
+    const low=op==='≤',strict=op==='>';
+    const pass=Number.isFinite(val)&&(low?val<=limit+eps:strict?val>limit+eps:val>=limit-eps);
+    const near=low?val>limit/1.05:val<limit*1.05;
+    return {key,label:labels[key],val,limit,op,unit,state:!pass?'ng':near?'near':'ok',clause,note};
+  }
+  // Smooth vertical face, horizontal front ground, planar passive wedge. Earthquake never increases the credited passive resistance.
+  function passiveK(phi,kh,kv){
+    const kp=M.rankine(phi).kp;
+    if(kh===0&&kv===0)return kp;
+    if(kh>=(1-kv)*tan(phi))return 0;
+    const fn=a=>((1-kv)*tan(a+phi)-kh)/tan(a);
+    let lo=.0000001,hi=90-phi-.0000001;
+    for(let i=0;i<85;i++){const a=(2*lo+hi)/3,b=(lo+2*hi)/3;if(fn(a)<fn(b))hi=b;else lo=a;}
+    return Math.max(0,Math.min(kp,fn((lo+hi)/2)));
+  }
+  function branch(p,g,id,kv=0,includeHeelSurcharge=true){
+    const eq=id==='LC2',high=id==='LC3',H=g.hVirtual;
+    const head=Math.max(0,p.H-(high?p.maxDepth:p.waterDepth));
+    const invalid=err=>({id,kv,waterHead:head,invalid:err,checks:[],components:[],segments:[],blocks:[]});
+    try{
+      if(eq&&!p.seismicOn)return invalid('此案例已關閉地震工況。');
+      if(eq&&p.theory==='k0')return invalid('靜止土壓代表側移受限。M–O 需能產生主動位移，此地震工況須另行分析。');
+      if(eq&&p.extraLayers.length)return invalid('M–O 以均質背填為前提。多土層地震工況須另以土楔或數值法分析。');
+      const k=M.coefficient(p,p,g.theta), stat=M.integrate(p,H,head,g.theta);
+      let kae=null,psi=0,soilForce=stat.force,seismicProfile=[],angle=k.angle;
+      const comp=[];
+      function item(label,h,v,y,x=g.xAt(y)){comp.push({label,h,v,y,x});}
+      if(eq&&(p.kh!==0||kv!==0)){
+        const alpha=90-g.theta,delta=p.theory==='rankine'?p.beta:p.delta;
+        const mo=M.coulomb(p.phi,delta,p.beta,alpha,p.kh,kv,true);kae=mo.ka;psi=mo.psi;angle=delta+g.theta;
+        const dry=H-head,I=p.gamma*dry*dry/2+p.gamma*dry*head+(p.sat-G)*head*head/2;
+        const stat0=M.integrate({...p,theory:'coulomb',delta,cohesion:0,q:0},H,head,g.theta);
+        const arm=stat0.force?stat0.moment/stat0.force:H/3;
+        const pSoil=(1-kv)*kae*I,diff=pSoil-stat0.force,qForce=p.q*H*kae*sin(alpha)/sin(alpha+p.beta);
+        const earth=(label,force,y)=>item(label,force*cos(angle),force*sin(angle),y);
+        earth('靜態土重分量',stat0.force,arm);
+        earth('動態土壓增量',diff,p.armFactor*H);
+        earth('地震超載側壓',qForce,H/2);
+        soilForce=pSoil+qForce;
+        seismicProfile=[...new Set([0,dry,H])].sort((a,b)=>a-b).map(z=>{
+          const sig=p.gamma*Math.min(dry,z)+(p.sat-G)*Math.max(0,z-dry);
+          const soil=((1-kv)*kae*sig+qForce/H)*cos(angle),water=G*Math.max(0,z-dry);return {z,soil,water,total:soil+water};});
+      }else{
+        if(eq){const zero=M.coulomb(p.phi,p.theory==='rankine'?p.beta:p.delta,p.beta,90-g.theta);kae=zero.ka;seismicProfile=stat.profile;}
+        for(const r of stat.segments)item('第 '+r.layer+' 層土壓',r.f*cos(angle),r.f*sin(angle),r.y);
+      }
+      const waterForce=G*head*head/2, hydro=eq?p.hydroFactor*7/12*p.kh*G*head*head:0;
+      item('牆背靜水壓',waterForce,waterForce*tan(g.theta),head/3);
+      if(hydro)item('受限水動水壓增量',hydro,0,.4*head);
+      const U=(p.uplift||high)?G*head*g.B/2:0,Ux=2*g.B/3;
+      const blocks=M.weights(p,g,head,includeHeelSurcharge&&(!high||p.highQ));
+      const weights=[];let inertia=0;
+      for(const b of blocks){
+        const moving=eq&&!b.surcharge&&(b.wall||p.massMode!=='wall');
+        const w=b.w*(moving?1-kv:1);
+        weights.push({label:b.name,value:w,arm:b.x});
+        if(moving){const f=p.kh*b.w;inertia+=f;item('慣性・'+b.name,f,0,b.y,b.x);}
+      }
+      const gross=sum(weights,w=>w.value)+sum(comp,c=>c.v),N=gross-U;
+      let Mr=0,Mo=0;
+      const moment=m=>{if(m>=0)Mr+=m;else Mo-=m;};
+      for(const w of weights)moment(w.value*w.arm);
+      for(const c of comp){moment(c.v*c.x);moment(-c.h*c.y);}
+      moment(-U*Ux);
+      const drive=sum(comp,c=>c.h),x=N>0?(Mr-Mo)/N:null,e=x===null?null:g.B/2-x;
+      const contact=M.contact(g.B,N,x),mu=p.frictionMode==='mu'?p.mu:tan(p.deltaB);
+      const kfront=passiveK(p.frontPhi,eq?p.kh:0,kv);
+      const passive=p.keyOn?p.alphaP*.5*p.frontGamma*(p.Df+p.dk)**2*kfront:0;
+      let friction=Math.max(0,N)*mu;
+      if(p.keyOn&&contact){
+        const bound=Math.max(contact.left,Math.min(contact.right,p.keyX));
+        const nFront=(bound-contact.left)*(contact.at(contact.left)+contact.at(bound))/2;
+        friction=nFront*tan(p.basePhi)+(N-nFront)*mu;
+      }
+      const adhesion=contact?p.cb*(contact.right-contact.left):0;
+      const slide=N>0&&drive>0?(friction+adhesion+passive)/drive:null,overturn=Mo>0?Mr/Mo:null;
+      const qa=eq?p.qaE:p.qa,fsb=contact?p.qult/contact.max:null;
+      const ang=p.planeAngle,L=g.B/cos(ang),heelD=p.planeDepth-g.B*tan(ang);
+      let area=g.B*(p.planeDepth+heelD)/2;
+      if(p.keyOn)area-=p.keyWidth*p.dk;
+      const wSoil=area*p.planeGamma,GI=gross+wSoil*(eq?1-kv:1),HI=drive+(eq?p.kh*wSoil:0);
+      const pore=(G*p.planeHead+((p.uplift||high)?G*head/2:0))*L;
+      const normal=GI*cos(ang)-HI*sin(ang)-pore,down=GI*sin(ang)+HI*cos(ang);
+      const resist=Math.max(0,normal)*tan(p.planePhi)+(normal>0?p.planeC*L:0)+passive*cos(ang);
+      const planeOK=heelD>0&&(!p.keyOn||p.planeDepth-(p.keyX+p.keyWidth/2)*tan(ang)>p.dk);
+      const gs=planeOK&&normal>0&&down>0?resist/down:null;
+      const plane={normal,tangent:down,length:L,weight:wSoil,pore,resist,drive:down};
+      const building=p.code==='building_foundation',ge=building?'>':'≥';
+      const eccLim=g.B/(building||p.foundationType==='soil'?6:4);
+      const checks=[
+        check('slide',slide,eq?1.2:1.5,ge,'ratio',building?'基礎 §7.4.1':'水保 §120 一'),
+        check('overturn',overturn,eq?1.5:2,ge,'ratio',building?'基礎 §7.4.2':'水保 §120 二'),
+        check('ecc',e===null?null:Math.abs(e),eccLim,'≤','len',building?'專案中三分之一參考':'水保 §120 二',building?'本項為另列工程參考條件。':''),
+        check('pressure',contact?.max??null,qa,'≤','pressure',building?'構造編 §121-3':'水保 §120 三','有效接觸壓力，容許值須採相同總覆土與孔壓基準。'),
+        check('bearing',fsb,building&&eq?2:3,building?'>':'≥','ratio',building?'基礎 §7.4.3':'水保 §120 三'),
+        check('global',gs,high?1.2:eq?1.1:1.5,building?'>':'≥','ratio',building?'基礎 §7.4.4':'水保 §73 永久性邊坡',planeOK?'單一指定滑面；水保最高水位以暴雨水位作為代理條件。':'選定滑面切入止滑榫，請加深滑面。')
+      ];
+      // Positive support or an overturning equilibrium cannot be inferred from a missing denominator.
+      if(N<=0||!contact){for(const c of checks){if(c.key!=='global')c.state='ng';} }
+      if(p.theory==='rankine'&&!p.ignoreTension&&drive<=0){checks[0].state='na';checks[0].note='含拉力時驅動分母非正。';}
+      if(!planeOK){checks[5].state='na';checks[5].note='指定滑面穿越底版或止滑榫，請加深滑面或減小傾角。';}
+      if(contact&&drive<=0){checks[0].state='na';checks[0].note='水平驅動力非正，抗滑安全係數無適用分母。';}
+      if(contact&&Mo<=0){checks[1].state='na';checks[1].note='無傾覆力矩，本項沒有可比較的安全係數。';}
+      return {id,kv,waterHead:head,ka:k.ka,kp:k.kp,k0:k.k0,k0Raw:k.k0Raw,kae,psi,angle,zc:stat.zc,segments:stat.segments,blocks,weights,components:comp,
+        pressure:stat.profile,seismicProfile,W:sum(blocks,r=>r.w),U,Ux,N,Mr,Mo,x,e,contact,staticForce:stat.force,soilForce,waterForce,inertia,hydro,passive,kfront,friction,adhesion,drive,slide,overturn,qa,fsb,gs,plane,checks,baseLimit:eccLim,
+        equilibrium:N<=0?'有效垂直力為零或負，基底無壓縮平衡。':!contact?'合力落於底版以外，基底無壓縮平衡。':contact.left>0||contact.right<g.B?'基底局部脫開，採三角形壓縮接觸。':''};
+    }catch(err){return invalid(err.message);}
+  }
+  function solve(input){
+    const p={massMode:'composite',...input};
+    const errors=S.validate(p);const warnings=[];
+    if(errors.length)return {p,g:null,cases:[],envelope:[],seismicBranches:[],warnings,errors};
+    const g=M.geometry(p);
+    if(p.H-p.Df>(p.wallType==='gravity'?4:8))warnings.push('牆前露出高度超過水保 §118 的原則高度。');
+    if(p.phi>50||p.concrete>2.6*G||p.mu>.6&&p.frictionMode==='mu'&&p.foundationType==='soil')warnings.push('土壤角度、混凝土單位重或基底摩擦係數超出常用範圍，請核對試驗資料。');
+    if(p.theory==='coulomb'&&(p.delta<p.phi/2||p.delta>2*p.phi/3))warnings.push('牆背 δ 位於常見的 φ′/2～2φ′/3 以外，請確認界面條件。');
+    if(p.theory==='coulomb'&&p.delta>p.phi/3)warnings.push('牆背 Coulomb Kp 對摩擦角敏感；止滑榫前另採平地光滑面之前方參數。');
+    if([p,...p.extraLayers].some(l=>l.cohesion>0)){warnings.push('凝聚力僅於平地、鉛直、光滑 Rankine 主動分析扣減。地震不採凝聚力；另檢討雨水灌入張力裂縫。');}
+    if(!p.ignoreTension)warnings.push('選擇計入張力負壓，請複核長期接觸假設。');
+    if(p.extraLayers.length)warnings.push('多層側壓依水平層界逐段計算，層間破壞楔互制須另行檢討。');
+    if(!p.uplift&&p.waterDepth<p.H)warnings.push('設計水位已進入牆背，而 LC1、LC2 關閉揚壓；請核對排水與滲流資料。');
+    if(p.seismicOn&&p.waterDepth<p.H)warnings.push('含水地震採排水有效應力近似；動水比例依輸入，另檢討超額孔壓與液化。');
+    if(p.keyOn&&p.alphaP>.5)warnings.push('止滑榫被動採計大於 50%，請核對土層與可動員位移。');
+    const stat=branch(p,g,'LC1'),seismicBranches=p.seismicOn?[branch(p,g,'LC2',p.kv),...(p.kv>0?[branch(p,g,'LC2',-p.kv)]:[])]:[];
+    const risk=c=>c.val===null?Infinity:c.op==='≤'?c.val/c.limit:c.limit/Math.max(c.val,1e-30);
+    const env=[];
+    if(seismicBranches.length&&seismicBranches.every(c=>!c.invalid)){
+      for(let i=0;i<seismicBranches[0].checks.length;i++){
+        const gov=seismicBranches.reduce((a,b)=>risk(b.checks[i])>risk(a.checks[i])?b:a);
+        env.push({...gov.checks[i],kv:gov.kv});
+      }
+    }
+    const drawing=seismicBranches.find(c=>c.invalid)||seismicBranches.find(c=>env[0]?.kv===c.kv)||seismicBranches[0];
+    const cases=[stat,...(drawing?[drawing]:[]),...(p.highOn?[branch(p,g,'LC3')]:[])];
+    const surchargeCases=(p.q>0&&g.soilPoly.length)?[stat,...seismicBranches,...cases.filter(c=>c.id==='LC3')].filter(c=>!c.invalid).map(c=>({
+      id:c.id,kv:c.kv,with:c,without:branch(p,g,c.id,c.kv,false)
+    })):[];
+    return {p,g,cases,seismicBranches,envelope:env,surchargeCases,warnings,errors};
+  }
+  return {solve,branch,...M,validate:S.validate,examples:S.examples};
+})();
+if(typeof window!=='undefined')window.__calc=WallEngine;
+if(typeof module!=='undefined'&&module.exports)module.exports=WallEngine;
+
+</script>
+<script>
+'use strict';
+const WallCases=(()=>{
+  const S=typeof WallSetup!=='undefined'?WallSetup:require('./setup.js');
+  function exportCase(p){
+    const out=k=>typeof p[k]==='number'?p[k]/S.factor(S.fields[k]?.[2],p.unit):p[k];
+    const pick=(keys)=>Object.fromEntries(keys.split(' ').map(k=>[k,out(k)]));
+    const soilLayer=(l,depth)=>({depth,gamma:l.gamma/S.factor('dens',p.unit),sat:l.sat/S.factor('dens',p.unit),phi:l.phi,cohesion:l.cohesion/S.factor('press',p.unit)});
+    return {schemaVersion:'2.0',meta:pick('project designer date note'),config:{code:p.code,unit:p.unit==='tf'?'tf_m':'si',wallType:p.wallType,foundationType:p.foundationType,theory:{static:p.theory,seismic:p.seismicOn?'mononobe_okabe':'none'}},
+      geometry:{...pick('H B t top b toe heel theta beta Df'),B:S.dims(p).B,shearKey:{enabled:p.keyOn,depth:p.dk,width:p.keyWidth,x:p.keyX},blocks:[]},
+      soil:{backfill:[soilLayer(p,0),...p.extraLayers.map(l=>soilLayer(l,l.depth))],base:pick('basePhi deltaB frictionMode mu cb cbEvidence qa qaE qult'),front:pick('frontPhi frontGamma'),concrete:out('concrete')},
+      water:{designLevel:p.waterDepth,maxLevel:p.maxDepth,upliftIncluded:p.uplift,highOn:p.highOn,hydroFactor:p.hydroFactor},
+      loads:{surcharge:out('q'),surchargeWidth:null},seismic:pick('kh kv khSource armFactor massMode'),
+      options:{ignoreTensionZone:p.ignoreTension,alphaP:p.alphaP,delta:out('delta'),ocr:p.ocr,highQ:p.highQ,FSb_seismic:p.practiceFS,deltaB:p.deltaB,cB:out('cb')},plane:pick('planeAngle planeDepth planePhi planeC planeGamma planeHead'),...(p.pressureStudy?{pressureStudy:{unit:'si',values:{...p.pressureStudy}}}:{})};
+  }
+  const own=(o,k)=>o!==null&&typeof o==='object'&&Object.prototype.hasOwnProperty.call(o,k);
+  function legacy(d){
+    if(!d.inputs||typeof d.inputs!=='object'||!own(d.inputs,'rw_Hstem'))throw Error('舊版檔案缺少 inputs.rw_Hstem。');
+    const b={...S.baseline,unit:String(d.unit).toUpperCase()==='SI'?'si':'tf'},i=d.inputs;
+    const pairs={rw_tbase:'t',rw_ttop:'top',rw_tstem:'b',rw_Btoe:'toe',rw_Bheel:'heel',rw_Df:'Df',rw_gammaC:'concrete',rw_gamma:'gamma',rw_gammaSat:'sat',rw_phi:'phi',rw_c:'cohesion',rw_beta:'beta',rw_delta:'delta',rw_q:'q',rw_phiB:'basePhi',rw_deltaB:'deltaB',rw_cb:'cb',rw_qa:'qa',rw_qaE:'qaE',rw_Dkey:'dk',rw_Bkey:'keyWidth',rw_kh:'kh',rw_kv:'kv'};
+    const n=(v,k)=>{if(v===''||!Number.isFinite(Number(v)))throw Error('舊版欄位 '+k+' 數值無效。');return Number(v);};
+    for(const [a,k] of Object.entries(pairs))if(own(i,a))b[k]=n(i[a],a)*S.factor(S.fields[k][2],b.unit);
+    b.H=n(i.rw_Hstem,'rw_Hstem')+b.t;b.B=b.toe+b.b+b.heel;b.waterDepth=Math.max(0,b.H-n(i.rw_Hw??0,'rw_Hw'));b.maxDepth=Math.min(b.waterDepth,1);
+    b.keyOn=i.rw_hasKey===true;b.alphaP=b.keyOn?.5:0;b.keyX=b.toe+b.b-b.keyWidth/2;b.uplift=i.rw_uplift!==false;
+    b.code=i.rw_code==='swcb'?'swc':'building_foundation';b.theory=i.rw_epTheory==='coulomb'?'coulomb':'rankine';b.foundationType=i.rw_baseType==='rock'?'rock':'soil';
+    b.project='舊版匯入案例';b.designer='';b.date='';b.khSource='舊版輸入，係數依據待複核';b.planeDepth=Math.max(2,b.B*.25);
+    if(b.cb>0)throw Error('舊案例含基底附著力但缺少試驗佐證。請於原檔將 rw_cb 設為 0 後匯入，再於介面附加確認。');
+    if(own(i,'ep_H')){
+      const study={H:n(i.ep_H,'ep_H'),theta:0,beta:0,phi:b.phi,cohesion:0,gamma:b.gamma,sat:b.sat,delta:0,q:0,waterDepth:0,kh:b.kh,kv:b.kv,ocr:1,armFactor:.6,code:b.code,method:({atrest:'k0',mo:'mo',coulomb:'coulomb'})[i.ep_theory]||'rankine',ignoreTension:i.ep_ignoreTension!==false};
+      for(const [old,k] of Object.entries({ep_theta:'theta',ep_beta:'beta',ep_phi:'phi',ep_c:'cohesion',ep_gamma:'gamma',ep_gammaSat:'sat',ep_delta:'delta',ep_q:'q',ep_kh:'kh',ep_kv:'kv'}))if(own(i,old))study[k]=n(i[old],old)*S.factor(S.fields[k][2],b.unit);
+      study.waterDepth=Math.max(0,study.H-n(i.ep_Hw??0,'ep_Hw'));b.pressureStudy=study;
+    }
+    return {p:b,message:'已自 v1 格式升級。請複核 ΣV、地震慣性、容許壓力與滑面參數。'};
+  }
+  function importCase(d){
+    if(!d||typeof d!=='object'||Array.isArray(d))throw Error('案例根節點須為 JSON 物件。');
+    if(!own(d,'schemaVersion')||/^1(?:\.|$)/.test(String(d.schemaVersion))){const r=legacy(d),e=S.validate(r.p);if(e.length)throw Error(e.join(' '));return r;}
+    if(d.schemaVersion!=='2.0')throw Error('不支援 schemaVersion '+String(d.schemaVersion)+'。');
+    const p={...S.baseline},get=(o,k,path)=>{if(!own(o,k))throw Error('缺少 '+path+'.'+k+'。');return o[k];};
+    const config=get(d,'config','root'),u=get(config,'unit','config');if(!['si','tf_m'].includes(u))throw Error('config.unit 須為 si 或 tf_m。');
+    p.unit=u==='tf_m'?'tf':'si';
+    function set(k,v,path){if(own(S.fields,k)){if(typeof v!=='number'||!Number.isFinite(v))throw Error(path+' 須為數值。');v*=S.factor(S.fields[k][2],p.unit);}p[k]=v;}
+    function group(o,keys,path){for(const k of keys.split(' '))set(k,get(o,k,path),path+'.'+k);}
+    for(const k of ['project','designer','date','note']){const v=get(d.meta,k,'meta');if(typeof v!=='string'||v.length>10000)throw Error('meta.'+k+' 須為文字。');p[k]=v;}
+    group(config,'code wallType foundationType','config');p.theory=get(config.theory,'static','config.theory');
+    const eq=get(config.theory,'seismic','config.theory');if(!['none','mononobe_okabe'].includes(eq))throw Error('config.theory.seismic 無效。');p.seismicOn=eq!=='none';
+    group(d.geometry,'H B t top b toe heel theta beta Df','geometry');
+    if(d.geometry.blocks?.length)throw Error('本版本按尺寸生成牆體分塊，無法匯入自訂 geometry.blocks。');
+    if(p.wallType==='cantilever'&&Math.abs(p.B-(p.b+p.toe+p.heel))>1e-7)throw Error('geometry.B 與趾、踵、牆底寬的合計不符。');
+    for(const [n,k] of [['enabled','keyOn'],['depth','dk'],['width','keyWidth'],['x','keyX']])set(k,get(d.geometry.shearKey,n,'geometry.shearKey'),'geometry.shearKey.'+n);
+    const layers=get(d.soil,'backfill','soil');if(!Array.isArray(layers)||!layers.length||layers.length>51||layers[0].depth!==0)throw Error('soil.backfill 第一層須由深度 0 起算。');
+    const arr=layers.map((l,i)=>{const a={};for(const k of ['depth','gamma','sat','phi','cohesion']){const v=get(l,k,'soil.backfill['+i+']');if(!Number.isFinite(v))throw Error('土層 '+(i+1)+' 的 '+k+' 須為數值。');a[k]=v*S.factor(S.fields[k]?.[2],p.unit);}return a;});
+    Object.assign(p,{gamma:arr[0].gamma,sat:arr[0].sat,phi:arr[0].phi,cohesion:arr[0].cohesion,extraLayers:arr.slice(1)});
+    group(d.soil.base,'basePhi deltaB frictionMode mu cb cbEvidence qa qaE qult','soil.base');group(d.soil.front,'frontPhi frontGamma','soil.front');group(d.soil,'concrete','soil');
+    for(const [src,k] of [['designLevel','waterDepth'],['maxLevel','maxDepth'],['upliftIncluded','uplift'],['highOn','highOn'],['hydroFactor','hydroFactor']])set(k,get(d.water,src,'water'),'water.'+src);
+    set('q',get(d.loads,'surcharge','loads'),'loads.surcharge');if(d.loads.surchargeWidth!=null)throw Error('本工具採廣域均佈超載。有限寬載重須另行分析。');
+    group(d.seismic,'kh kv khSource armFactor','seismic');p.massMode=d.seismic.massMode??'composite';if(typeof p.khSource!=='string')throw Error('seismic.khSource 須為文字。');
+    for(const [n,k] of [['ignoreTensionZone','ignoreTension'],['alphaP','alphaP'],['delta','delta'],['ocr','ocr'],['highQ','highQ'],['FSb_seismic','practiceFS']])set(k,get(d.options,n,'options'),'options.'+n);
+    group(d.plane,'planeAngle planeDepth planePhi planeC planeGamma planeHead','plane');
+    if(own(d,'pressureStudy')){
+      if(d.pressureStudy?.unit!=='si'||!d.pressureStudy.values)throw Error('pressureStudy 須明示獨立試算採用 SI。');
+      const study=d.pressureStudy.values;
+      if(typeof study.ignoreTension!=='boolean'||!Number.isFinite(study.armFactor)||study.armFactor<=0||study.armFactor>1)throw Error('pressureStudy 的張力選項或力臂比無效。');
+      const helper=typeof WallPressure!=='undefined'?WallPressure:require('./pressure.js');
+      helper.solve({...study,code:p.code});p.pressureStudy={...study,code:p.code};
+    }
+    const errors=S.validate(p);if(errors.length)throw Error(errors.join(' '));
+    return {p,message:'案例已匯入。'};
+  }
+  return {exportCase,importCase};
+})();
+if(typeof module!=='undefined'&&module.exports)module.exports=WallCases;
+
+</script>
+<script>
+'use strict';
+const WallPressure=(()=>{
+  const M=typeof WallMath!=='undefined'?WallMath:require('./mechanics.js');
+  // Standalone side-pressure study. All dimensional values use SI internally.
+  function solve(s){
+    if(!s||!['rankine','coulomb','k0','mo'].includes(s.method)||!['H','theta','beta','phi','cohesion','gamma','sat','delta','q','waterDepth','kh','kv','ocr'].every(k=>Number.isFinite(s[k])))throw Error('側壓試算欄位未填完整。');
+    if(s.H<=0||s.H>1e5||s.waterDepth<0||s.q<0||s.cohesion<0||s.gamma<=0||s.sat<=M.G||s.sat<s.gamma||s.phi<0||s.phi>=90||s.delta<0||s.delta>=90||Math.abs(s.theta)>=80||Math.abs(s.beta)>=80||s.ocr<1||s.kh<0||Math.abs(s.kv)>=1)throw Error('請檢查幾何、水位、單位重、強度及地震係數的物理範圍。');
+    const mo=s.method==='mo',p={...s,theory:mo?'coulomb':s.method,extraLayers:[],ignoreTension:s.ignoreTension!==false};
+    const k=M.coefficient(p,p,p.theta),H=p.H,head=Math.max(0,H-s.waterDepth);
+    const st=M.integrate(p,H,head,p.theta),water=M.G*head**2/2;
+    if(!mo||p.kh===0&&p.kv===0)return {k:k.k,kp:k.kp,k0:k.k0,force:st.force,angle:k.angle,h:st.force*M.cos(k.angle),v:st.force*M.sin(k.angle),water,y:st.force?st.moment/st.force:null,zc:st.zc,segments:st.segments};
+    const dyn=M.coulomb(p.phi,p.delta,p.beta,90-p.theta,p.kh,p.kv,true),alpha=90-p.theta;
+    const x=M.integrate({...p,q:0,cohesion:0},H,head,p.theta),dry=H-head;
+    const base=p.gamma*dry**2/2+p.gamma*dry*head+(p.sat-M.G)*head**2/2;
+    const ps=dyn.ka*(1-p.kv)*base,pq=dyn.ka*p.q*H*M.sin(alpha)/M.sin(alpha+p.beta),F=ps+pq;
+    const arm=x.moment+(ps-x.force)*s.armFactor*H+pq*H/2,angle=p.delta+p.theta;
+    return {k:dyn.ka,kp:k.kp,k0:k.k0,force:F,angle,h:F*M.cos(angle),v:F*M.sin(angle),water,y:F?arm/F:null,zc:0,segments:st.segments,psi:dyn.psi};
+  }
+  return {solve};
+})();
+if(typeof globalThis!=='undefined')globalThis.WallPressure=WallPressure;
+if(typeof module!=='undefined'&&module.exports)module.exports=WallPressure;
+
+</script>
+<script>
+'use strict';
+const WallDraw = (() => {
+  const G = 9.80665;
+  let serial = 0;
+  const screens = {
+    background:'#142e2e', grid:'#24423f', edge:'#3b5953', text:'#eff4e6', sub:'#b4c9b9',
+    dim:'#d0e999', dimLine:'#92b774', soil:'#66553a', soilLine:'#b39765', conc:'#b9c9bd',
+    concEdge:'#e0eada', aggregate:'#72877c', pressure:'#edc27a', water:'#74c8e9', quake:'#f1a589',
+    pass:'#94c38f', tension:'#bdc3bd', contact:'#c5e799', faint:'#24473e'
+  };
+  const paper = {
+    background:'#ffffff', grid:'#edf1ed', edge:'#a5b6a9', text:'#162921', sub:'#40544b',
+    dim:'#385f2c', dimLine:'#608056', soil:'#f3ecde', soilLine:'#91794d', conc:'#d6ded6',
+    concEdge:'#34483e', aggregate:'#8a998e', pressure:'#895b17', water:'#17688b', quake:'#99452a',
+    pass:'#426b41', tension:'#626961', contact:'#457236', faint:'#e7eee8'
+  };
+  const fonts='"Times New Roman",DFKai-SB,BiauKai,"標楷體","Noto Serif TC",serif';
+  const escape=v=>String(v==null?'':v).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]));
+  const finite=v=>v!==null && v!=='' && v!==undefined && Number.isFinite(Number(v));
+  const n=(v,f=0)=>finite(v)?Number(v):f;
+  const fmt=(v,d=3)=>finite(v)?(Math.abs(Number(v))<0.5*10**-d?0:Number(v)).toFixed(d):'—';
+  const trim=(v,d=2)=>finite(v)?Number(Number(v).toFixed(d)).toString():'—';
+  const px=v=>Number.isFinite(v)?Number(v.toFixed(2)):0;
+  const unique=a=>[...new Set(a)];
+  const pathPts=points=>points.map(pt=>pt.map(px).join(',')).join(' ');
+  function line(x1,y1,x2,y2,color,extra='') {
+    return '<line x1="'+px(x1)+'" y1="'+px(y1)+'" x2="'+px(x2)+'" y2="'+px(y2)+'" stroke="'+color+'" '+extra+'/>';
+  }
+  function rect(x,y,w,h,fill,extra='') {
+    return '<rect x="'+px(x)+'" y="'+px(y)+'" width="'+px(Math.max(0,w))+'" height="'+px(Math.max(0,h))+'" fill="'+fill+'" '+extra+'/>';
+  }
+  function text(x,y,value,col,size=14,align='start',extra='') {
+    return '<text x="'+px(x)+'" y="'+px(y)+'" fill="'+col+'" font-size="'+size+'" text-anchor="'+align+'" '+extra+'>'+escape(value)+'</text>';
+  }
+  function circle(x,y,r,fill,extra='') {
+    return '<circle cx="'+px(x)+'" cy="'+px(y)+'" r="'+px(r)+'" fill="'+fill+'" '+extra+'/>';
+  }
+  function poly(points,fill,stroke='',extra='') {
+    return '<polygon points="'+pathPts(points)+'" fill="'+fill+'"'+(stroke?' stroke="'+stroke+'"':'')+' '+extra+'/>';
+  }
+  function polyline(points,color,extra='') {
+    return '<polyline points="'+pathPts(points)+'" stroke="'+color+'" fill="none" '+extra+'/>';
+  }
+  function arrow(x1,y1,x2,y2,color,stroke=1.8,head=7) {
+    const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);
+    if (!(L>0.1)) return '';
+    const hx=Math.min(head,L/2), ux=dx/L,uy=dy/L,xb=x2-hx*ux,yb=y2-hx*uy;
+    return line(x1,y1,xb,yb,color,'stroke-width="'+stroke+'"')+
+      poly([[x2,y2],[xb-hx*.43*uy,yb+hx*.43*ux],[xb+hx*.43*uy,yb-hx*.43*ux]],color);
+  }
+  function action(key,label,content,ctx) {
+    if (!key||ctx.print) return content;
+    return '<g data-field="'+escape(key)+'" tabindex="0" role="button" aria-label="編輯'+escape(label)+'" style="cursor:pointer"><title>編輯'+escape(label)+'</title>'+content+'</g>';
+  }
+  function note(ctx,msg) {
+    const w=ctx.w,h=ctx.h;
+    const message=String(msg||'目前沒有可繪製的資料。');
+    const limit=Math.max(13,Math.floor((w-54)/16)),rows=[];
+    const chars=Array.from(message);
+    for(let i=0;i<chars.length;i+=limit) rows.push(chars.slice(i,i+limit).join(''));
+    return rows.map((s,i)=>text(w/2,h/2+(i-(rows.length-1)/2)*22,s,ctx.c.text,15,'middle')).join('');
+  }
+  function defs(ctx) {
+    const p=ctx.id,c=ctx.c;
+    return '<defs>'+
+      '<pattern id="'+p+'grid" width="18" height="18" patternUnits="userSpaceOnUse">'+
+      '<path d="M18 0H0V18" fill="none" stroke="'+c.grid+'" stroke-width="0.65"/></pattern>'+
+      '<pattern id="'+p+'earth" width="19" height="15" patternUnits="userSpaceOnUse">'+
+      '<path d="m2 13 3-3m2 0 2-2m6-4 2-2" stroke="'+c.soilLine+'" stroke-width=".8" fill="none" opacity=".8"/></pattern>'+
+      '<pattern id="'+p+'stone" width="17" height="16" patternUnits="userSpaceOnUse">'+
+      '<path d="m3 5 1.7-1.6 1.5 1.9zm8 7 1-.8 1.6 1.6z" fill="'+c.aggregate+'" opacity=".8"/></pattern>'+
+      '<pattern id="'+p+'tension" width="7" height="7" patternUnits="userSpaceOnUse">'+
+      '<path d="m-1 1 2-2m-1 8 7-7m-1 8 2-2" fill="none" stroke="'+c.tension+'" stroke-width=".7" opacity=".76"/></pattern>'+
+      '</defs>';
+  }
+  function unit(ctx,kind) {
+    if(kind==='force') return ctx.tf?'tf/m':'kN/m';
+    return ctx.tf?'tf/m²':'kPa';
+  }
+  const convert=(ctx,v)=>finite(v)?Number(v)/(ctx.tf?G:1):null;
+  function getGeo(model) {
+    const p=model.p||{},g=model.g||{};
+    const H=n(g.H,n(p.H,n(g.T))),B=n(g.B,n(p.B,n(p.toe)+n(p.b)+n(p.heel)));
+    const isGravity=p.wallType==='gravity';
+    const t=isGravity?0:n(p.t,n(p.slab)), b=n(p.b,n(p.stemBase,isGravity?B:0));
+    const top=n(p.top,n(p.stemTop,b)),toe=isGravity?0:n(p.toe), heel=isGravity?0:n(p.heel);
+    const beta=n(p.beta),slope=Math.tan(beta*Math.PI/180);
+    const back=n(g.heelStart,isGravity?B:toe+b);
+    let wall=Array.isArray(g.poly)?g.poly.filter(pt=>Array.isArray(pt)&&pt.length>1&&finite(pt[0])&&finite(pt[1])).map(([x,y])=>[Number(x),Number(y)]):[];
+    if(wall.length<3){
+      const rear=back-(H-t)*Math.tan(n(p.theta)*Math.PI/180);
+      wall=isGravity?[[0,0],[B,0],[rear,H],[rear-top,H]]:
+        [[0,0],[B,0],[B,t],[back,t],[rear,H],[rear-top,H],[toe,t],[0,t]];
+    }
+    const yTop=Math.max(...wall.map(pt=>pt[1]));
+    const high=wall.filter(pt=>Math.abs(pt[1]-yTop)<Math.max(1e-8,Math.abs(yTop)*1e-8));
+    const rearTop=Math.max(...high.map(pt=>pt[0])),frontTop=Math.min(...high.map(pt=>pt[0]));
+    const hVirtual=n(g.hVirtual,H+(B-rearTop)*slope);
+    const key=p.keyOn===true || p.keyOn==='true';
+    const dk=key?Math.max(0,n(p.dk)):0;
+    const keyX=n(p.keyX,B/2),keyWidth=n(p.keyWidth,.25);
+    return {H,B,t,b,top,toe,heel,beta,slope,back,rearTop,frontTop,hVirtual,wall,dk,keyX,keyWidth,isGravity,Df:Math.max(0,n(p.Df)),p};
+  }
+  function layer(ctx,points,base,pattern,stroke,width=1.4){
+    return poly(points,base)+poly(points,'url(#'+ctx.id+pattern+')',stroke,'stroke-width="'+width+'" stroke-linejoin="round"');
+  }
+  function dimension(ctx,x1,x2,y,label,key,title) {
+    if(x2-x1<1.5)return '';
+    const col=ctx.c.dimLine;
+    let s=line(x1,y,x2,y,col,'stroke-width="1"');
+    s+=line(x1-3,y+4,x1+3,y-4,col)+line(x2-3,y+4,x2+3,y-4,col);
+    if(label)s+=text((x1+x2)/2,y-4,label,ctx.c.dim,ctx.small?12.5:14,'middle',ctx.halo);
+    return action(key,title,rect(x1-2,y-18,x2-x1+4,22,'transparent')+s,ctx);
+  }
+  function componentArray(c) {
+    if(!c||!Array.isArray(c.components))return [];
+    return c.components.filter(a=>a&&finite(a.y)&&(Math.abs(n(a.h))+Math.abs(n(a.v))>1e-9));
+  }
+  function groupedForces(loads) {
+    const groups=new Map();
+    for(const it of loads){
+      const label=String(it.label||'');
+      const group=/慣性|inertia/i.test(label)?'inertia':/動水|hydrodyn/i.test(label)?'dynamicWater':
+        /水|hydro|water/i.test(label)?'water':/被動|止滑/.test(label)?'passive':'earth';
+      if(group==='passive')continue;
+      if(!groups.has(group))groups.set(group,{group,h:0,v:0,yh:0,xv:0,xh:0});
+      const sum=groups.get(group),d=n(it.h),v=n(it.v);
+      sum.h+=d;sum.v+=v;sum.yh+=n(it.y)*d;sum.xv+=n(it.x)*v;sum.xh+=n(it.x)*d;
+    }
+    return Array.from(groups.values()).filter(it=>Math.abs(it.h)>1e-8).map(it=>({
+      group:it.group,h:it.h,v:it.v,y:it.yh/it.h,x:Math.abs(it.v)>1e-8?it.xv/it.v:it.xh/it.h
+    }));
+  }
+  function getFrontX(geo,y) {
+    const xs=[];
+    for(let i=0;i<geo.wall.length;i++) {
+      const [x0,y0]=geo.wall[i], [x1,y1]=geo.wall[(i+1)%geo.wall.length];
+      if(Math.abs(y1-y0)>1e-10 && y>=Math.min(y0,y1)-1e-8 && y<=Math.max(y0,y1)+1e-8) xs.push(x0+(y-y0)*(x1-x0)/(y1-y0));
+    }
+    return xs.length?Math.min(...xs):0;
+  }
+  function section(model,ctx) {
+    const a=getGeo(model), {w,h,c,small}=ctx, p=a.p,selected=ctx.selected||{};
+    if(!(a.H>0 && a.B>0)) return note(ctx,'請輸入有效的牆高與底寬。');
+    const padL=small?30:68,padR=small?16:52,upper=small?49:48,lower=h-(small?105:92);
+    const leftExt=Math.max(a.B*.22,Math.max(0,-a.frontTop)),
+      rightExt=Math.max(a.B*.36,Math.max(0,a.rearTop-a.B));
+    const grade=x=>a.H+(x-a.rearTop)*a.slope;
+    const highY=Math.max(a.H,grade(a.B+rightExt),a.Df,0.01);
+    const scale=Math.min((w-padL-padR)/(a.B+leftExt+rightExt),(lower-upper)/(highY+a.dk));
+    if(!(scale>0))return note(ctx,'剖面範圍無法繪製。');
+    const xToe=(padL+w-padR-scale*(a.B+rightExt-leftExt))/2;
+    const yBase=lower-scale*a.dk;
+    const X=x=>xToe+x*scale,Y=y=>yBase-y*scale, pt=(x,y)=>[X(x),Y(y)];
+    const mark=ctx.id+'fill', clipping=ctx.id+'ground';
+    const xL=small?9:16,xR=w-xL;
+    const xRight=(xR-xToe)/scale, yRight=grade(xRight);
+    const ground=[[X(a.rearTop),Y(a.H)],[xR,Y(yRight)],[xR,Y(0)],[X(a.back),Y(0)]];
+    const water=n(selected.waterHead,finite(p.waterDepth)?Math.max(0,a.hVirtual-p.waterDepth):0);
+    const frontX=getFrontX(a,a.Df+1e-8);
+    let s='<defs><clipPath id="'+clipping+'">'+rect(xL,upper-15,xR-xL,lower-upper+18,'white')+'</clipPath>'+
+      '<clipPath id="'+mark+'">'+poly(ground,'white')+'</clipPath></defs>';
+    s+='<g clip-path="url(#'+clipping+')">';
+    s+=rect(xL,Y(0),xR-xL,lower-Y(0)+3,ctx.print?'#f5f5ef':'#243c37');
+    s+=rect(xL,Y(0),xR-xL,lower-Y(0)+3,'url(#'+ctx.id+'earth)');
+    s+=layer(ctx,ground,c.soil,'earth',c.soilLine,1);
+    if(Array.isArray(p.extraLayers)){
+      s+='<g clip-path="url(#'+mark+')">';
+      for(const l of p.extraLayers){
+        if(!l || !finite(l.depth))continue;
+        const yy=Y(a.hVirtual-Number(l.depth));
+        if(yy>upper-15 && yy<Y(0))s+=line(xL,yy,xR,yy,c.soilLine,'stroke-width="1.15" stroke-dasharray="8 3 2 3"');
+      }
+      s+='</g>';
+    }
+    if(a.Df>0 && Y(0)>Y(a.Df)){
+      const front=[[xL,Y(a.Df)],[X(frontX),Y(a.Df)],[X(frontX),Y(0)],[xL,Y(0)]];
+      s+=layer(ctx,front,c.soil,'earth',c.soilLine,1);
+    }
+    if(water>0) {
+      s+='<g clip-path="url(#'+mark+')">'+rect(xL,Y(water),xR-xL,Math.max(0,lower-Y(water)+2),c.water,'opacity=".18"')+
+        line(xL,Y(water),xR,Y(water),c.water,'stroke-width="1.7" stroke-dasharray="7 3"')+'</g>';
+    }
+    s+=line(xL,Y(a.Df),X(frontX),Y(a.Df),c.soilLine,'stroke-width="1.4"');
+    s+=line(X(a.rearTop),Y(a.H),xR,Y(yRight),c.soilLine,'stroke-width="1.8"');
+    s+=line(xL,Y(0),xR,Y(0),c.edge,'stroke-dasharray="5 5"');
+    if(a.dk>0) {
+      const key=[pt(a.keyX-a.keyWidth/2,0),pt(a.keyX+a.keyWidth/2,0),pt(a.keyX+a.keyWidth/2,-a.dk),pt(a.keyX-a.keyWidth/2,-a.dk)];
+      s+=layer(ctx,key,c.conc,'stone',c.concEdge,1.4);
+    }
+    s+=layer(ctx,a.wall.map(([x,y])=>pt(x,y)),c.conc,'stone',c.concEdge,1.8);
+    if(!a.isGravity && a.hVirtual>0 && Math.abs(a.B-a.rearTop)>.03*a.B)
+      s+=line(X(a.B),Y(0)-1,X(a.B),Y(a.hVirtual),c.dimLine,'stroke-dasharray="4 4" stroke-width="1" opacity=".72"');
+    s+='</g>';
+    // Load information and material anatomy remain separate from the editable dimension chain.
+    const q=n(p.surcharge,n(p.q));
+    if(q>0){
+      const xFrom=Math.max(X(a.rearTop)+11,X(a.B)-.2*a.B*scale), xTo=Math.min(xR-4,X(a.B)+rightExt*scale+5);
+      const count=Math.min(7,Math.max(2,Math.floor((xTo-xFrom)/17)));
+      for(let i=0;i<count;i++){
+        const x=xFrom+(xTo-xFrom)*i/Math.max(1,count-1), y=Y(grade((x-xToe)/scale));
+        if(y>23 && y<Y(0)-4)s+=arrow(x,y-14,x,y-1,c.pressure,1.3,5);
+      }
+      const labelX=small?w-10:w-19;
+      s+=text(labelX,21,'q = '+trim(convert(ctx,q))+' '+unit(ctx,'pressure'),c.pressure,small?13:14.5,'end',ctx.halo);
+    }
+    if(!small) {
+      const labX=Math.min(w-78,Math.max(X(a.B)+22,w*.76));
+      const labWorld=(labX-xToe)/scale, soilY=grade(labWorld);
+      if(soilY>0) {
+        const yy=Y(Math.max(0,Math.min(a.H,soilY)*.56));
+        s+=text(labX,yy,'牆背回填',c.text,16,'middle',ctx.halo);
+        s+=text(labX,yy+19,'β = '+trim(a.beta)+'°',c.sub,13,'middle',ctx.halo);
+      }
+    }
+    if(water>0 && Y(water)>upper-8 && Y(water)<Y(0)-8){
+      const lab=small?'水位':'牆背水位';
+      s+=text(xR-4,Y(water)-5,lab,c.water,small?12:13.8,'end',ctx.halo);
+    }
+    if(X(0)-xL>(small?83:125))s+=text((xL+X(0))/2,Y(a.Df)-7,'牆前地表',c.sub,small?11.5:13,'middle',ctx.halo);
+    const loads=componentArray(selected);
+    const horizontal=groupedForces(loads);
+    horizontal.forEach(item=>{
+      const tipX=X(finite(item.x)?Number(item.x):a.B),tipY=Y(Number(item.y));
+      const dx=n(item.h),dy=n(item.v),mag=Math.hypot(dx,dy),L=small?20:29;
+      const color=item.group==='inertia'?c.quake:item.group==='earth'?c.pressure:c.water;
+      if(mag>0 && tipY>=upper-8 && tipY<=lower){
+        const tailX=tipX+L*dx/mag,tailY=tipY-L*dy/mag;
+        s+=arrow(tailX,tailY,tipX,tipY,color,1.8,6);
+        if(!small)s+=text(tailX+4,tailY-4,({earth:selected.id==='LC2'?'Pae':p.theory==='k0'?'P₀':'Pa',water:'Pw',dynamicWater:'ΔPw',inertia:'Fin'})[item.group],color,13,'start',ctx.halo);
+      }
+    });
+    if(n(selected.U)>0 && finite(selected.Ux)){
+      const ux=X(Number(selected.Ux)),yy=Y(0);
+      s+=arrow(ux,yy+5,ux,yy-15,c.water,1.5,6);
+      if(!small)s+=text(ux+4,yy-11,'U',c.water,13,'start',ctx.halo);
+    }
+    const xDim=Math.max(23,X(Math.min(0,a.frontTop))-(small?24:38)), yH=Y(a.H), y0=Y(0);
+    const ht=line(xDim,y0,xDim,yH,c.dimLine)+
+      line(xDim-5,yH,xDim+6,yH,c.dimLine)+line(xDim-5,y0,xDim+6,y0,c.dimLine)+
+      line(xDim+5,yH,X(a.frontTop)-2,yH,c.dimLine,'stroke-dasharray="2 4" opacity=".65"')+
+      '<g transform="translate('+px(xDim-7)+' '+px((yH+y0)/2)+') rotate(-90)">'+
+      rect(-38,-13,76,19,'transparent')+text(0,1,'H '+fmt(a.H),c.dim,small?13:15,'middle',ctx.halo)+'</g>';
+    s+=action('H','牆體總高',ht,ctx);
+    const tipX=X((a.frontTop+a.rearTop)/2);
+    const tx=small?Math.max(xL+39,tipX-18):tipX-23;
+    const ty=Math.max(13,yH-17);
+    s+=action('top','牆頂寬',polyline([[tipX,yH-1],[tx,ty+2],[tx-8,ty+2]],c.dimLine)+
+      text(tx-9,ty+5,'a '+fmt(a.top),c.dim,small?12.5:14,'end',ctx.halo),ctx);
+    const d1=lower+18,d2=lower+42;
+    const tickTo=x=>line(X(x),Math.min(y0+2,lower+4),X(x),d2+3,c.dimLine,'stroke-dasharray="2 4" opacity=".58"');
+    s+=tickTo(0)+tickTo(a.B);
+    if(!a.isGravity){
+      for(const x of unique([a.toe,a.back]))s+=line(X(x),y0+2,X(x),d1+2,c.dimLine,'stroke-dasharray="2 4" opacity=".58"');
+      for(const [left,right,k,name,sym] of [[0,a.toe,'toe','牆趾長','Lₜ'],[a.toe,a.back,'b','牆底厚','b'],[a.back,a.B,'heel','牆踵長','Lₕ']]){
+        if(right-left>1e-9)s+=dimension(ctx,X(left),X(right),d1,(right-left)*scale>(small?22:25)?sym:'',k,name);
+      }
+    }
+    const baseLabel='B '+fmt(a.B)+' m';
+    s+=dimension(ctx,X(0),X(a.B),a.isGravity?d1+9:d2,baseLabel,'B','底版總寬');
+    s+=circle(X(0),y0,2.6,c.dim);
+    s+=text(X(0)-5,y0-5,'O',c.dim,small?12:14,'end',ctx.halo);
+    if(a.dk>0){
+      const kx=X(a.keyX), ky=Y(-a.dk);
+      const toLeft=X(0)>72,elbow=toLeft?X(0)-7:X(a.B)+5,ta=toLeft?'end':'start',offset=toLeft?-2:2;
+      s+=polyline([[kx,ky],[kx+(toLeft?-10:10),ky+4],[elbow,ky+4]],c.dimLine);
+      s+=text(elbow+offset,ky+8,'dₖ '+fmt(a.dk),c.dim,small?11.5:13,ta,ctx.halo);
+    }
+    const footerY=h-(small?30:22);
+    if(!a.isGravity) {
+      const values=[['toe','趾 Lₜ',a.toe],['b','牆底 b',a.b],['heel','踵 Lₕ',a.heel],['t','底版 t',a.t]];
+      const gap=small?2:5, pad=small?6:14, ww=(w-2*pad-3*gap)/4;
+      values.forEach(([k,lab,value],i)=>{
+        const gx=pad+i*(ww+gap);
+        let card=rect(gx,footerY-(small?5:13),ww,small?31:26,ctx.c.faint,'rx="3"');
+        if(small){card+=text(gx+ww/2,footerY+6,lab,c.sub,11.5,'middle')+text(gx+ww/2,footerY+20,fmt(value),c.dim,13,'middle');}
+        else {card+=text(gx+ww/2,footerY+5,lab+'  '+fmt(value)+' m',c.dim,13.2,'middle');}
+        s+=action(k,lab,card,ctx);
+      });
+    } else {
+      s+=text(w/2,h-15,'O 牆趾原點'+(small?'　':'　　 ')+'尺寸單位 m',c.sub,small?12:13,'middle');
+    }
+    return s;
+  }
+
+function profile(value) {
+    if(!Array.isArray(value))return [];
+    return value.filter(r=>r && finite(r.z)).map(r=>({z:Number(r.z),soil:n(r.soil),water:n(r.water)})).sort((a,b)=>a.z-b.z);
+  }
+  function loadCentre(rows,key) {
+    let F=0,M=0;
+    for(let i=1;i<rows.length;i++){
+      const a=rows[i-1],b=rows[i],dz=b.z-a.z, dF=(a[key]+b[key])*dz/2;
+      F+=dF; M+=dF*a.z+dz*dz*(a[key]+2*b[key])/6;
+    }
+    return Math.abs(F)>1e-8?{z:M/F,force:F}:null;
+  }
+  function niceStep(value) {
+    if(!(value>0))return 1;
+    const mag=10**Math.floor(Math.log10(value)),a=value/mag;
+    return (a<=1?1:a<=2?2:a<=2.5?2.5:a<=5?5:10)*mag;
+  }
+  function legendAt(ctx,items,top) {
+    let x=ctx.small?11:17,y=top,parts='';
+    for(const item of items) {
+      const fullWidth=(ctx.small?30:34)+Array.from(item.name).length*(ctx.small?12:14)+6;
+      if(x+fullWidth>ctx.w-6){x=ctx.small?11:17;y+=18;}
+      if(item.kind==='hatch'){
+        parts+=rect(x,y-8,16,8,'url(#'+ctx.id+'tension)', 'stroke="'+ctx.c.tension+'" stroke-width=".65"');
+      }else if(item.kind==='triangle'){
+        parts+=poly([[x,y],[x+16,y],[x+16,y-8]],item.color,item.color,'opacity=".85"');
+      }else{
+        parts+=line(x,y-3,x+17,y-3,item.color,'stroke-width="2.2"'+(item.dash?' stroke-dasharray="5 3"':''));
+      }
+      parts+=text(x+21,y,item.name,ctx.c.text,ctx.small?12:13.5);
+      x+=fullWidth;
+    }
+    return {parts,bottom:y};
+  }
+  function pressurePlot(model,ctx) {
+    const {w,h,c,small}=ctx, geo=getGeo(model), selected=ctx.selected;
+    if(!selected)return note(ctx,'請先完成牆體與土層輸入。');
+    const all=Array.isArray(model.cases)?model.cases:[];
+    const lc1=all.find(v=>v.id==='LC1'),lc2=all.find(v=>v.id==='LC2');
+    let staticProfile=profile(selected.pressure);
+    if(!staticProfile.length && selected.id!=='LC3')staticProfile=profile(lc1?.pressure);
+    let dynamic=profile(selected.seismicProfile);
+    if(!dynamic.length && selected.id!=='LC3' && !lc2?.invalid)dynamic=profile(lc2?.seismicProfile);
+    if(!staticProfile.length && !dynamic.length)return note(ctx, typeof selected.invalid==='string'?selected.invalid:'此工況缺少側壓分布，請檢查理論適用條件。');
+    const soilHeight=Math.max(geo.hVirtual,...staticProfile.map(r=>r.z),...dynamic.map(r=>r.z));
+    if(!(soilHeight>0))return note(ctx,'請確認土壓計算高度。');
+    const hasWater=staticProfile.some(r=>Math.abs(r.water)>1e-8)||dynamic.some(r=>Math.abs(r.water)>1e-8);
+    const passiveForce=Math.max(0,n(selected.passive?.force,n(selected.passive)));
+    const passiveDepth=geo.Df+geo.dk,hasPassive=passiveForce>1e-8&&passiveDepth>0;
+    const passivePeak=hasPassive?2*passiveForce/passiveDepth:0;
+    const zc=Math.max(0,n(selected.zc)), hasTension=zc>1e-6;
+    const keys=[{name:'靜態土壓',color:c.pressure}];
+    if(dynamic.length)keys.push({name:'地震土壓',color:c.quake,dash:true});
+    if(hasWater)keys.push({name:'靜水壓',color:c.water});
+    if(hasTension)keys.push({name:'張力區',kind:'hatch'});
+    if(hasPassive)keys.push({name:'等值被動',color:c.pass,kind:'triangle'});
+    const leg=legendAt(ctx,keys,22);
+    const L=small?47:61,R=w-(small?47:Math.min(w*.20,139)),T=leg.bottom+29,B=h-(small?70:54);
+    if(!(R>L && B>T))return note(ctx,'圖面空間不足。');
+    const peakDepth=soilHeight+(hasPassive?geo.dk:0);
+    const raw=[0,-passivePeak,...staticProfile.flatMap(r=>[r.soil,r.water]),...dynamic.map(r=>r.soil)].map(v=>convert(ctx,v));
+    let lo=Math.min(...raw),hi=Math.max(...raw);
+    if(hi-lo<1e-9)hi=lo+1;
+    const step=niceStep((hi-lo)/(small?3.8:5.5));lo=Math.floor(lo/step)*step;hi=Math.ceil(hi/step)*step;
+    const X=v=>L+(convert(ctx,v)-lo)/(hi-lo)*(R-L), Y=z=>T+z/peakDepth*(B-T);
+    const xZero=X(0), clip=ctx.id+'chart';
+    let s=leg.parts+'<defs><clipPath id="'+clip+'">'+rect(L-.7,T-.7,R-L+1.4,B-T+1.4,'white')+'</clipPath></defs>';
+    s+=text(L,T-8,'深度 z (m)',c.sub,small?12:13.5);
+    s+=text(R,T-8,unit(ctx,'pressure'),c.sub,small?12:13.5,'end');
+    s+=rect(L,T,R-L,B-T,'none','stroke="'+c.edge+'" stroke-width="0.9"');
+    const ticks=Math.round((hi-lo)/step);
+    for(let i=0;i<=ticks;i++){
+      const v=lo+i*step,xx=L+(v-lo)/(hi-lo)*(R-L);
+      s+=line(xx,T,xx,B,c.edge,Math.abs(v)<step/100?'stroke-width="1.15"':'stroke-dasharray="2 5" opacity=".72"')+
+        text(xx,B+17,trim(v,Math.max(0,2-Math.floor(Math.log10(step)))),c.sub,small?11.5:13,'middle');
+    }
+    for(let i=0;i<=4;i++){
+      const yy=T+i*(B-T)/4, zz=peakDepth*i/4;
+      s+=line(L,yy,R,yy,c.edge,'stroke-dasharray="2 5" opacity=".72"')+text(L-6,yy+4,trim(zz),c.sub,small?11.5:13,'end');
+    }
+    s+='<g clip-path="url(#'+clip+')">';
+    if(hasTension)s+=rect(L,T,R-L,Y(Math.min(soilHeight,zc))-T,'url(#'+ctx.id+'tension)','opacity=".62"');
+    if(hasPassive){
+      const zStart=Math.max(0,soilHeight-geo.Df), zEnd=peakDepth;
+      s+=poly([[xZero,Y(zStart)],[X(-passivePeak),Y(zEnd)],[xZero,Y(zEnd)]],c.pass,c.pass,'fill-opacity=".24" stroke-width="1.5"');
+    }
+    if(staticProfile.length){
+      const pts=staticProfile.map(r=>[X(r.soil),Y(r.z)]);
+      s+=poly([[xZero,Y(staticProfile[0].z)],...pts,[xZero,Y(staticProfile[staticProfile.length-1].z)]],c.pressure,'','opacity=".12"');
+      s+=polyline(pts,c.pressure,'stroke-width="2.5" stroke-linejoin="round"');
+    }
+    if(dynamic.length)s+=polyline(dynamic.map(r=>[X(r.soil),Y(r.z)]),c.quake,'stroke-width="2" stroke-dasharray="7 4" stroke-linejoin="round"');
+    const waterRows=staticProfile.length?staticProfile:dynamic;
+    if(hasWater)s+=polyline(waterRows.map(r=>[X(r.water),Y(r.z)]),c.water,'stroke-width="2.1" stroke-linejoin="round"');
+    s+='</g>';
+    // Arrow tails align with the actual line of action; leaders separate nearby force labels.
+    const destinations=[];
+    const add=(key,color,rows,field,tag)=>{
+      const cp=loadCentre(rows,field); if(cp && cp.z>=0 && cp.z<=peakDepth)destinations.push({key,color,y:Y(cp.z),tag,force:cp.force});
+    };
+    if(staticProfile.length)add('a',c.pressure,staticProfile,'soil','Pₛ');
+    if(dynamic.length)add('ae',c.quake,dynamic,'soil','Pₑ');
+    if(hasWater)add('w',c.water,waterRows,'water','Pw');
+    const matching=(kind,label)=>{
+      const wat=/水|water|hydro/i.test(label), dyn=/地震|動態|seism|AE/i.test(label);
+      if(kind==='w')return wat && !/浮|動水|uplift|hydrodyn/i.test(label);
+      if(kind==='ae')return !wat&&!/慣性|被動|inertia|passive/i.test(label);
+      return !wat&&!dyn&&/土|earth|側壓|主動/i.test(label);
+    };
+    for(const d of destinations){
+      const loadCase=d.key==='ae'&&selected.id!=='LC3'?(lc2||selected):d.key==='a'&&selected.id==='LC2'?(lc1||selected):selected;
+      const sources=componentArray(loadCase).filter(item=>matching(d.key,String(item.label||''))&&Math.abs(n(item.h))>1e-8);
+      const sum=sources.reduce((v,it)=>v+n(it.h),0);
+      if(Math.abs(sum)>1e-8){
+        const depth=soilHeight-sources.reduce((v,it)=>v+n(it.y)*n(it.h),0)/sum;
+        if(depth>=0&&depth<=peakDepth)d.y=Y(depth);
+      }
+    }
+    destinations.sort((a,b)=>a.y-b.y);
+    const lineGap=small?14:18;
+    for(let j=0;j<destinations.length;j++){
+      const d=destinations[j];d.labelY=Math.max(d.y,j?destinations[j-1].labelY+lineGap:T+4);
+    }
+    if(destinations.length && destinations[destinations.length-1].labelY>B-1){
+      destinations[destinations.length-1].labelY=B-1;
+      for(let j=destinations.length-2;j>=0;j--)destinations[j].labelY=Math.min(destinations[j].labelY,destinations[j+1].labelY-lineGap);
+    }
+    for(const d of destinations) {
+      const tip=R+1,begin=R+(small?12:20),labelX=R+(small?22:40);
+      s+=arrow(begin,d.y,tip,d.y,d.color,1.2,5)+polyline([[begin,d.y],[labelX-4,d.labelY]],d.color,'stroke-width="1"');
+      s+=text(labelX,d.labelY+4,small?d.tag:({a:'靜態土壓',ae:'地震土壓',w:'水壓'}[d.key])+'合力',d.color,small?11.5:13);
+    }
+    s+=text((L+R)/2,B+35,'側向壓力　('+unit(ctx,'pressure')+')',c.text,small?12.5:14,'middle');
+    if(small&&destinations.length)s+=text(w/2,h-9,'Pₛ 靜態土壓　Pₑ 地震土壓　Pw 靜水壓',c.sub,11.5,'middle');
+    else if(!dynamic.length&&selected.id!=='LC3'&&lc2?.invalid)s+=text(w-13,h-10,'地震側壓無適用解',c.sub,12.5,'end');
+    return s;
+  }
+  function basePlot(model,ctx) {
+    const {w,h,c,small}=ctx, a=getGeo(model), lc=ctx.selected;
+    if(!lc)return note(ctx,'請先完成此工況的計算。');
+    const k=lc.contact;
+    if(!k||!finite(k.qL)||!finite(k.qR)||!finite(lc.x)||!(a.B>0))
+      return note(ctx,typeof lc.invalid==='string'?lc.invalid:(finite(lc.N)&&lc.N<=0?'有效垂直力為零或負值，基底無壓縮平衡。':'此工況無有效接觸壓力分布。'));
+    const L=small?33:65,R=w-(small?25:64),span=R-L, X=x=>L+x/a.B*span;
+    const bY=small?109:107,maxY=h-(small?113:100);
+    const qToe=n(k.qL),qHeel=n(k.qR),qMax=Math.max(qToe,qHeel,0.001);
+    const Y=q=>bY+q/qMax*(maxY-bY);
+    const xL=X(n(k.left)),xR=X(n(k.right,a.B)),xN=X(Number(lc.x));
+    let s='';
+    const coreLeft=X(a.B/3),coreRight=X(2*a.B/3);
+    s+=rect(coreLeft,bY-6,coreRight-coreLeft,maxY-bY+9,c.dimLine,'opacity=".11"');
+    s+=rect(L,bY-12,span,12,c.conc,'stroke="'+c.concEdge+'"');
+    s+=rect(L,bY-12,span,12,'url(#'+ctx.id+'stone)');
+    s+=line(L,bY,R,bY,c.concEdge,'stroke-width="1.45"');
+    s+=poly([[xL,bY],[xR,bY],[xR,Y(qHeel)],[xL,Y(qToe)]],c.contact,c.contact,'stroke-width="1.9" fill-opacity=".18"');
+    const sz=small?8:12;
+    for(let i=1;i<sz;i++){
+      const z=i/sz,q=qToe+(qHeel-qToe)*z, x=xL+(xR-xL)*z;
+      if(Y(q)-bY>11)s+=arrow(x,bY+1,x,Y(q)-1,c.contact,.9,4);
+    }
+    const label=small?'ΣV':'有效垂直合力 ΣV';
+    s+=arrow(xN,48,xN,bY-13,c.pressure,2.1,9);
+    const textX=Math.min(w-(small?48:83),Math.max(small?48:83,xN));
+    s+=text(textX,24,label+'　'+fmt(convert(ctx,lc.N),2)+' '+unit(ctx,'force'),c.pressure,small?13:15,'middle',ctx.halo);
+    s+=text(textX,42,'xR = '+fmt(lc.x)+' m',c.sub,small?12.5:14,'middle',ctx.halo);
+    s+=text(L,bY-20,'趾　0',c.sub,small?12:14,'start',ctx.halo)+text(R,bY-20,'踵　'+fmt(a.B),c.sub,small?12:14,'end',ctx.halo);
+    const qLeft=Number(k.left)>1e-9?0:qToe, qRight=Number(k.right)<a.B-1e-9?0:qHeel;
+    const cap=small?'':'端';
+    s+=text(L+1,maxY+20,'趾'+cap+'　'+fmt(convert(ctx,qLeft),2),c.contact,small?12.5:14.5,'start',ctx.halo);
+    s+=text(R-1,maxY+20,'踵'+cap+'　'+fmt(convert(ctx,qRight),2),c.contact,small?12.5:14.5,'end',ctx.halo);
+    s+=text((L+R)/2,maxY+19,unit(ctx,'pressure'),c.sub,small?11.5:13,'middle');
+    const bar0=maxY+38,bar1=maxY+57;
+    const bracket=(l,r,yy,color,caption)=>{
+      const xl=X(l),xr=X(r),mid=(xl+xr)/2;
+      return line(xl,yy,xr,yy,color,'stroke-width="1.4"')+line(xl,yy-4,xl,yy+4,color)+line(xr,yy-4,xr,yy+4,color)+
+        text(mid,yy+3.5,caption,color,small?11.5:13,'middle',ctx.halo);
+    };
+    s+=bracket(a.B/3,2*a.B/3,bar0,c.dim,'|e| ≤ B/6')+bracket(a.B/4,.75*a.B,bar1,c.quake,'|e| ≤ B/4');
+    const width=n(k.right,a.B)-n(k.left);
+    s+=text(w/2,h-13,'承壓寬度 '+fmt(width)+' m　·　偏心距 e = '+fmt(lc.e)+' m',c.text,small?12:14,'middle');
+    return s;
+  }
+  function render(mode,model={},opts={}) {
+    const print=!!opts.print, w=Math.max(300,Math.min(1160,n(opts.width,800))),small=w<530;
+    const h=mode==='base'?(small?324:316):(mode==='pressure'?(small?348:338):(small?355:357));
+    const cases=Array.isArray(model?.cases)?model.cases:[], selected=opts.lc?cases.find(v=>v.id===opts.lc):(cases.find(v=>v.id==='LC1')||cases[0]);
+    const c=print?paper:screens,id='wd'+(++serial)+'-';
+    const ctx={id,w,h,small,print,c,tf:opts.unit==='tf'||opts.unit==='tf_m',selected,
+      halo:'paint-order="stroke" stroke="'+c.background+'" stroke-width="3.2" stroke-linejoin="round"'};
+    const title=({section:'擋土牆幾何剖面圖',pressure:'靜態與地震側向壓力圖',base:'基底接觸壓力與核心範圍圖'})[mode]||'工程圖';
+    let body;
+    if(model?.g===null && Array.isArray(model.errors) && model.errors.length)body=note(ctx,'請先修正輸入資料，再繪製工程圖。');
+    else if(opts.lc && cases.length && !selected)body=note(ctx,'選取的載重工況尚未啟用。');
+    else if(mode!=='section' && selected?.invalid)body=note(ctx,typeof selected.invalid==='string'?selected.invalid:'此工況超出理論適用範圍。');
+    else if(mode==='pressure')body=pressurePlot(model||{},ctx);
+    else if(mode==='base')body=basePlot(model||{},ctx);
+    else body=section(model||{},ctx);
+    return '<svg xmlns="http://www.w3.org/2000/svg" role="group" aria-label="'+title+'" viewBox="0 0 '+w+' '+h+'" width="100%" preserveAspectRatio="xMidYMid meet" style="display:block;height:auto;aspect-ratio:'+w+'/'+h+';background:'+c.background+';font-family:'+escape(fonts)+'" class="wall-figure"><title>'+title+'</title>'+defs(ctx)+
+      rect(0,0,w,h,c.background)+rect(0,0,w,h,'url(#'+id+'grid)')+body+'</svg>';
+  }
+  return {render};
+})();
+if (typeof globalThis!=="undefined") globalThis.WallDraw=WallDraw;
+if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
+
+</script>
+<script>
+'use strict';
+(function registerWallReport(root) {
+  const G=9.80665;
+  const names={
+    LC1:'常時工況',LC2:'地震工況',LC3:'最高水位工況',
+    cantilever:'懸臂式',gravity:'重力式',soil:'土層',rock:'岩盤',
+    rankine:'Rankine 主動土壓',coulomb:'Coulomb 主動土壓',k0:'靜止土壓',
+    angle:'底面摩擦角',mu:'直接輸入摩擦係數',composite:'牆體與隨動土體',wall:'牆體',
+    building_foundation:'建築物基礎構造設計規範（112.06.20 修正，113.01.01 生效）',
+    swc:'水土保持技術規範（114.05.07 修正，第二十二節）'
+  };
+  const normative={
+    building:'https://www.nlma.gov.tw/ch/legislation/regsearch/962',
+    buildingPDF:'https://www.nlma.gov.tw/uploads/files/53651dae74223e6599e20838bb8c4f2a.pdf#page=222',
+    swc:'https://law.moa.gov.tw/LawContent.aspx?id=FL014521'
+  };
+  const disclaimer='本工具輸出為整體穩定性初步檢核，不含結構斷面設計與液化評估，應由執業技師複核。';
+  const stateText={ok:'OK 通過',near:'臨界',ng:'NG 未通過',na:'不適用',info:'參考'};
+  const css=String.raw`
+.wr-report{box-sizing:border-box;color:#182b29;background:#fff;font:16px/1.52 "Times New Roman","DFKai-SB","BiauKai","標楷體",serif;text-align:left;overflow-wrap:anywhere;--wr-rule:#9daea9;--wr-light:#eaf0ec;--wr-accent:#254b3e}
+.wr-report *,.wr-report *::before,.wr-report *::after{box-sizing:border-box}
+.wr-report h1,.wr-report h2,.wr-report h3,.wr-report h4,.wr-report p,.wr-report ul,.wr-report ol,.wr-report figure,.wr-report table{margin:0;line-height:1.52}
+.wr-report h1,.wr-report h2,.wr-report h3,.wr-report h4,.wr-report td,.wr-report th{font-family:inherit}
+.wr-report h1{font-size:1.8em;letter-spacing:.045em;margin:.08em 0 .25em;color:var(--wr-accent)}
+.wr-report h2{font-size:1.27em;margin:.45em 0 .4em;padding-bottom:.18em;border-bottom:1.2px solid #415e53;break-after:avoid}
+.wr-report h3{font-size:1.05em;margin:.8em 0 .24em;color:var(--wr-accent);break-after:avoid}
+.wr-report h4{font-size:1em;margin:.55em 0 .17em;break-after:avoid}
+.wr-report p{margin:.26em 0}.wr-report ul,.wr-report ol{padding-left:1.5em;margin:.35em 0}
+.wr-report .wr-headline{color:#355c4e;font-size:.91em;letter-spacing:.08em;border-top:3px solid #315c4c;padding-top:.65em}
+.wr-report .wr-caption{color:#435650;font-size:.90em;margin:.2em 0 .4em}
+.wr-report .wr-callout{padding:.48em .7em;border-left:3px solid #63836e;background:#f1f5f2;margin:.55em 0}
+.wr-report .wr-table-unit{margin:.38em 0 0}
+.wr-report .wr-table-unit:first-child{margin-top:0}
+.wr-report .wr-table-unit table{border-collapse:collapse;width:100%;font-size:.91em;line-height:1.3;border:1px solid var(--wr-rule);font-variant-numeric:tabular-nums}
+.wr-report th,.wr-report td{border:1px solid #a8b8b1;padding:.28em .46em;vertical-align:top;text-align:left;background:white;white-space:normal;overflow-wrap:anywhere}
+.wr-report th{background:var(--wr-light);color:#183d2e;font-weight:bold}.wr-report td.num{text-align:right;white-space:nowrap}
+.wr-report .wr-formulas td:first-child{font-weight:bold;color:#2b443a;width:25%}
+.wr-report .wr-result{display:inline-block;padding:0 .3em;border:1px solid currentColor;border-radius:3px;font-weight:bold;white-space:nowrap}
+.wr-report .wr-ok{color:#18573b}.wr-report .wr-near{color:#845805}.wr-report .wr-ng{color:#992b25}.wr-report .wr-na,.wr-report .wr-info{color:#535e59}
+.wr-report .wr-split{height:0}.wr-report figure{padding:.45em;border:1px solid var(--wr-rule);margin:.45em 0;overflow:hidden}
+.wr-report figure svg{display:block;width:100%;max-height:225px;margin:0 auto}.wr-report figcaption{font-size:.88em;color:#42554b;margin:.18em 0}
+.wr-report .wr-pair{display:grid;grid-template-columns:1fr 1fr;gap:.54em}.wr-report .wr-pair figure{min-width:0}.wr-report .wr-pair svg{max-height:195px}
+.wr-report .wr-footnote{font-size:.87em;color:#3a5044}.wr-report a{color:#254b3e;text-decoration:underline;overflow-wrap:anywhere}
+@media(max-width:600px){.wr-report .wr-pair{grid-template-columns:1fr}.wr-report{font-size:14px}.wr-report th,.wr-report td{padding:.22em}.wr-report td.num{white-space:normal}}
+@page wallReport{size:A4 portrait;margin:20mm;@top-right{content:"擋土牆穩定與側向土壓力計算書";font:9pt "Times New Roman","DFKai-SB","標楷體",serif;color:#475b50}@bottom-right{content:"第 " counter(page) " 頁";font:9pt "Times New Roman","DFKai-SB","標楷體",serif;color:#475b50}}
+@media print{
+.wr-report{page:wallReport;display:block!important;margin:0!important;padding:0!important;font:10.7pt/1.40 "Times New Roman","DFKai-SB","BiauKai","標楷體",serif;color:#142018;background:#fff!important;print-color-adjust:exact;-webkit-print-color-adjust:exact;box-shadow:none!important}
+.wr-report .wr-section,.wr-report .wr-case,.wr-report .wr-table-group{break-inside:auto;overflow:visible}
+.wr-report h2,.wr-report h3,.wr-report h4,.wr-report figcaption{break-after:avoid-page}
+.wr-report .wr-table-unit,.wr-report tr,.wr-report figure,.wr-report .wr-callout{break-inside:avoid-page}
+.wr-report .wr-table-unit{display:block}.wr-report table{break-inside:auto}.wr-report thead{display:table-header-group}
+.wr-report .wr-pair{display:grid;grid-template-columns:1fr 1fr;gap:2.3mm}
+.wr-report .wr-page-start{break-before:page}.wr-report figcaption{font-size:9pt}
+.wr-report figure svg{max-height:55mm}.wr-report .wr-pair svg{max-height:45mm}
+.wr-report p{widows:2;orphans:2}.wr-report a{color:#152f20}
+}`;
+  function esc(v) {
+    return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function cssString(text) {
+    return '"'+Array.from(String(text),ch=>'\\'+ch.codePointAt(0).toString(16)+' ').join('')+'"';
+  }
+  function safeName(v) {return names[v]||v||'—';}
+  function bool(v) {return v===true?'啟用':v===false?'停用':'—';}
+  function sign(v) {return Number.isFinite(v)?(v>0?'+':'')+Number(v.toFixed(5)):'—';}
+  function uFmt(units) {
+    const isTf=units==='tf';
+    const label={ratio:'',len:'m',angle:'°',density:isTf?'tf/m³':'kN/m³',pressure:isTf?'tf/m²':'kPa',
+      force:isTf?'tf/m':'kN/m',moment:isTf?'tf·m/m':'kN·m/m',area:'m²',none:''};
+    function num(v,kind='ratio',digits) {
+      if (v===Infinity) return '∞';
+      if (v===-Infinity) return '−∞';
+      if (!Number.isFinite(v)) return '—';
+      const n=v/((isTf && ['density','pressure','force','moment'].includes(kind))?G:1);
+      const dec=digits==null?(kind==='len'||kind==='density'?3:2):digits;
+      return (Math.abs(n)<0.5*10**(-dec)?0:n).toFixed(dec);
+    }
+    function fs(v) {
+      if (!Number.isFinite(v)) return num(v);
+      const scaled=v*100, nearest=Math.round(scaled);
+      const clean=Math.abs(scaled-nearest)<=3*Number.EPSILON*Math.max(1,Math.abs(scaled))?nearest:scaled;
+      const truncated=Math.trunc(clean)/100;
+      return (Object.is(truncated,-0)?0:truncated).toFixed(2);
+    }
+    const qty=(v,kind,digits)=>num(v,kind,digits)+(label[kind]?' '+label[kind]:'');
+    return {num,fs,qty,label};
+  }
+  function badge(state) {const key=Object.hasOwn(stateText,state)?state:'info';return {status:key,text:stateText[key]};}
+  function cell(v) {
+    if(v && typeof v==='object' && v.status && Object.hasOwn(stateText,v.status)) return '<span class="wr-result wr-'+v.status+'">'+esc(v.text)+'</span>';
+    return esc(v==null?'—':v);
+  }
+  function table(headers,rows,opts={}) {
+    if(!rows.length) return '<p class="wr-caption">'+esc(opts.empty||'無列入項目。')+'</p>';
+    const max=opts.chunk||9;
+    const units=[];
+    for(let i=0;i<rows.length;i+=max) {
+      const subgroup=rows.slice(i,i+max);
+      const output='<table><thead><tr>'+headers.map(x=>'<th scope="col">'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+subgroup.map(row=>'<tr>'+row.map((v,col)=>'<td'+((opts.nums||[]).includes(col)?' class="num"':'')+'>'+cell(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+      units.push('<div class="wr-table-unit">'+output+'</div>');
+    }
+    return '<div class="wr-table-group '+(opts.formulas?'wr-formulas':'')+'">'+units.join('')+'</div>';
+  }
+  const par=text=>'<p>'+esc(text)+'</p>';
+  const note=text=>'<p class="wr-callout">'+esc(text)+'</p>';
+  const lead=text=>'<h3>'+esc(text)+'</h3>';
+  const small=text=>'<p class="wr-caption">'+esc(text)+'</p>';
+  const section=(n,title,body,newPage=false)=>'<section class="wr-section'+(newPage?' wr-page-start':'')+'"><h2>'+n+'　'+esc(title)+'</h2>'+body+'</section>';
+  const arr=v=>Array.isArray(v)?v:[];
+  const shown=v=>v==null||String(v).trim()===''?'未填':String(v);
+  const list=rows=>'<ul>'+rows.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+  function chart(mode,model,unit,id,label) {
+    const api=(typeof WallDraw!=='undefined'&&WallDraw)||root.WallDraw;
+    if(!api||typeof api.render!=='function') return '';
+    let svg='';
+    try{svg=api.render(mode,model,{width:660,unit,lc:id,print:true});}catch{return '';}
+    if(typeof svg!=='string'||!svg.includes('<svg')) return '';
+    return '<figure><figcaption>'+esc(label)+'</figcaption>'+svg+'</figure>';
+  }
+  function allCases(model) {
+    const visible=arr(model.cases);
+    const branches=arr(model.seismicBranches);
+    const one=visible.find(c=>c.id==='LC1');
+    const seismic=branches.length?branches:visible.filter(c=>c.id==='LC2');
+    const high=visible.find(c=>c.id==='LC3');
+    return {one,seismic,high,full:[one,...seismic,high].filter(Boolean)};
+  }
+  function caseName(c) {return c.id==='LC2'?'LC2　地震（kᵥ = '+sign(c.kv)+'）':c.id+'　'+(names[c.id]||'工況');}
+  function formulaTable(rows) {return table(['項目','公式、代入與結果'],rows,{formulas:true,chunk:7});}
+  function symbolic(f) {
+    const rows=[
+      ['H、H′','牆總高、計算面自基底至地表高','m','B、t','基底總寬、底版厚','m'],
+      ['a、b','牆頂與牆底身厚','m','Lₜ、Lₕ','牆趾與牆踵長','m'],
+      ['D𝒻、dₖ','牆前埋置深度、止滑榫深','m','d𝑤、h𝑤','由實牆頂向下的水位深度、自基底向上的水頭','m'],
+      ['γ、γsat','天然與飽和土單位重',f.label.density,'γ′、γ𝑤','浮單位重 γsat−γ𝑤、水單位重',f.label.density],
+      ['γc','混凝土單位重',f.label.density,"φ′、δ","有效內摩擦角、牆背摩擦角",'°'],
+      ['c′、cᵦ','有效凝聚力、基底附著力',f.label.pressure,'δᵦ、μ','基底摩擦角、摩擦係數','°、—'],
+      ['θ、α','計算面與鉛垂、水平夾角','°','β、ψ','背填坡角、地震合成角','°'],
+      ['Kₐ、Kₚ','主動與被動土壓係數','—','K₀、Kₐₑ','靜止與地震總主動土壓係數','—'],
+      ['q、qₐ','地表超載、容許基底壓力',f.label.pressure,'qᵤ、qmax','極限承載壓力、最大接觸壓力',f.label.pressure],
+      ['kₕ、kᵥ','水平、垂直地震係數','—','αₚ','牆前被動土壓折減比例','—'],
+      ['Wᵢ、ΣV','分塊重量、有效垂直力',f.label.force,'Pₕ、Pᵥ','側向土力的水平、垂直分量',f.label.force],
+      ['P𝑤、U','牆背水壓合力、基底揚壓',f.label.force,'Mᴿ、Mᴼ','對牆趾之抗傾與傾覆力矩',f.label.moment],
+      ['xᴿ、e','合力距趾、偏心距 B/2−xᴿ','m','L、N′','假定滑面長、其有效法向力','m、'+f.label.force],
+      ['FSₛ、FSₒ','抗滑與抗傾覆安全係數','—','FSᵦ、FSɢ','承載與單平面穩定安全係數','—']
+    ];
+    return table(['符號','定義','單位','符號','定義','單位'],rows,{chunk:7});
+  }
+  const inputGroups=[
+    ['分析設定',[['code','適用規範','enum'],['wallType','擋土牆型','enum'],['foundationType','基礎類型','enum'],['theory','靜態土壓理論','enum'],['seismicOn','Mononobe–Okabe 地震分析','bool'],['massMode','地震隨動質量','enum'],['ignoreTension','忽略張力區負值','bool']]],
+    ['幾何與材料',[['H','牆總高 H','len'],['B','重力牆底寬 B','len'],['t','底版厚度 t','len'],['top','牆頂厚度 a','len'],['b','牆身底厚 b','len'],['toe','牆趾 Lₜ','len'],['heel','牆踵 Lₕ','len'],['theta','牆背傾角 θ','angle'],['beta','背填坡角 β','angle'],['Df','前方埋深 D𝒻','len'],['concrete','混凝土 γc','density']]],
+    ['止滑榫與基底介面',[['keyOn','止滑榫','bool'],['dk','榫深 dₖ','len'],['keyWidth','榫寬','len'],['keyX','榫中心距前趾','len'],['alphaP','被動折減 αₚ','ratio'],['basePhi','基底土摩擦角','angle'],['frictionMode','基底摩擦輸入方式','enum'],['deltaB','底面摩擦角 δᵦ','angle'],['mu','摩擦係數 μ','ratio'],['cb','底面附著力 cᵦ','pressure'],['cbEvidence','附著力試驗依據確認','bool'],['frontPhi','前土有效摩擦角','angle'],['frontGamma','前土單位重','density']]],
+    ['回填土與外力',[['gamma','回填土 γ','density'],['sat','回填土 γsat','density'],['phi','回填土 φ′','angle'],['cohesion','回填土 c′','pressure'],['delta','牆面摩擦角 δ','angle'],['ocr','過壓密比 OCR','ratio'],['q','均佈超載 q','pressure'],['waterDepth','設計水位深度 d𝑤','len'],['highOn','最高水位 LC3','bool'],['maxDepth','最高水位深度','len'],['highQ','LC3 牆踵垂直超載','bool'],['uplift','LC1／LC2 基底揚壓','bool']]],
+    ['地震與地基',[['kh','水平地震係數 kₕ','ratio'],['kv','垂直地震係數 |kᵥ|','ratio'],['armFactor','動態增量高度／H′','ratio'],['hydroFactor','動水壓係數比例','ratio'],['qa','常時容許壓力 qₐ','pressure'],['qaE','地震容許壓力 qₐ,E','pressure'],['qult','極限壓力 qᵤ','pressure'],['practiceFS','地震附加參考門檻','ratio'],['planeAngle','假定滑面傾角','angle'],['planeDepth','滑面設定深度','len'],['planePhi','滑面有效摩擦角','angle'],['planeC','滑面有效凝聚力','pressure'],['planeGamma','滑體土單位重','density'],['planeHead','滑面平均壓力水頭','len']]]
+  ];
+  function inputReport(p,g,f) {
+    let output=par('長度以公尺表示。應力、單位重、合力及力矩依本書選定的力單位表示。各工況的實際採計項目列於第 5 至 10 節。');
+    for(const [title,group] of inputGroups) {
+      const records=[];
+      for(const [key,label,type] of group) {
+        if(!Object.hasOwn(p,key)) continue;
+        if(key==='B' && p.wallType!=='gravity') continue;
+        if(p.wallType==='gravity'&&['t','b','toe','heel'].includes(key)) continue;
+        const v=p[key];
+        let display=type==='bool'?bool(v):type==='enum'?safeName(v):v==null&&['waterDepth','maxDepth'].includes(key)?'水位在基底以下':f.qty(v,type);
+        records.push([label,display]);
+      }
+      const rows=[];
+      for(let i=0;i<records.length;i+=2) rows.push([...records[i],...(records[i+1]||['',''])]);
+      output+=lead(title)+table(['參數','輸入值','參數','輸入值'],rows,{chunk:7});
+    }
+    if(arr(p.extraLayers).length) output+=lead('附加回填土層')+table(['自頂深度 (m)','γ ('+f.label.density+')','γsat ('+f.label.density+')','φ′ (°)','c′ ('+f.label.pressure+')'],p.extraLayers.map(l=>[f.num(l.depth,'len'),f.num(l.gamma,'density'),f.num(l.sat,'density'),f.num(l.phi,'angle'),f.num(l.cohesion,'pressure')]),{nums:[0,1,2,3,4]});
+    return output+formulaTable([['計算斷面總寬','B = '+f.qty(g.B,'len')],['計算面高度','H′ = '+f.qty(g.hVirtual,'len')],['水單位重','γ𝑤 = '+f.qty(G,'density',5)],['地震係數來源',shown(p.khSource)]]);
+  }
+  function codeSummary(p) {
+    if(p.code==='swc') return '《水土保持技術規範》第 118 至 120 條。第 120 條對滑動與傾倒使用含等號門檻。岩盤及土層的合力核心分別為 |e| ≤ B/4、|e| ≤ B/6，基礎應力安全係數須達 3。地震慣例值另列做專案比較。單一滑面參照第 73 條永久性邊坡門檻，平時、地震、暴雨依序為 ≥1.5、≥1.1、≥1.2。';
+    return '《建築物基礎構造設計規範》第 7.4.1 至 7.4.4 節。常時／地震的抗滑安全係數須大於 1.5／1.2，抗傾覆須大於 2.0／1.5，基礎支承力須大於 3.0／2.0。第 7.4.4 節單列整體穩定門檻，常時、地震、最高水位依序須大於 1.5、1.1、1.2。';
+  }
+  function coeffSection(p,g,cases,f) {
+    const alpha=90-(p.wallType==='cantilever'?0:p.theta);
+    const rows=[['Rankine 主動', 'Kₐ = cos β (cos β − √(cos²β − cos²φ′)) / (cos β + √(cos²β − cos²φ′))。β = 0 時 Kₐ = tan²(45° − φ′/2)。'],
+      ['Coulomb 主動','Kₐ = sin²(α+φ′) / {sin²α sin(α−δ) [1+√R]²}，R = sin(φ′+δ) sin(φ′−β) / [sin(α−δ) sin(α+β)]。'],
+      ['Mononobe–Okabe','ψ = atan[kₕ/(1−kᵥ)]。Kₐₑ = sin²(α+φ′−ψ) / {cosψ sin²α sin(α−ψ−δ) [1+√Rₑ]²}，Rₑ = sin(φ′+δ) sin(φ′−β−ψ) / [sin(α−ψ−δ) sin(α+β)]。'],
+      ['靜止土壓','K₀,估 = (1−sinφ′)√OCR (1+sinβ)。此為非凝聚土 Jaky 關係、專案 OCR 近似式與坡角修正組合。建築模式依第 7.3.1 節採用 K₀ ≥ 0.5。'],
+      ['張力裂縫','水平、均質、無水的主動土壓在 Kₐ(q+γz)−2c′√Kₐ = 0 處轉號，z𝒸 = max[0, 2c′/(γ√Kₐ)−q/γ]。有水或分層時逐段求零點。']
+    ];
+    let out=formulaTable(rows)+par('本案採 '+safeName(p.theory)+'，地表 β = '+f.qty(p.beta,'angle')+'，首層 φ′ = '+f.qty(p.phi,'angle')+'，指定 δ = '+f.qty(p.delta,'angle')+'，計算面與水平夾角 α = '+f.qty(alpha,'angle')+'。懸臂牆外穩定採後踵計算面，重力牆依輸入牆背幾何計算。');
+    const matrix=cases.full.map(c=>[caseName(c),f.num(c.ka,'ratio',4),f.num(c.kp,'ratio',4),f.num(c.k0,'ratio',4),f.num(c.kae,'ratio',4),f.num(c.psi,'angle',3),f.num(c.zc,'len'),c.invalid||'已計算']);
+    out+=table(['工況','Kₐ','Kₚ','K₀','Kₐₑ','ψ (°)','z𝒸 (m)','適用性'],matrix,{nums:[1,2,3,4,5,6]});
+    if(cases.one && !cases.one.invalid && Number.isFinite(cases.one.ka) && p.theory==='rankine' && Math.abs(p.beta)<1e-10) out+=formulaTable([['本案 Kₐ','tan²(45° − '+f.num(p.phi,'angle')+'°/2) = '+f.num(cases.one.ka,'ratio',4)],['本案 Kₚ','tan²(45° + '+f.num(p.phi,'angle')+'°/2) = '+f.num(cases.one.kp,'ratio',4)]]);
+    if(cases.one&&!cases.one.invalid) {
+      const layers=[p,...arr(p.extraLayers)];
+      const degrees=Math.PI/180, sn=a=>Math.sin(degrees*a), cs=a=>Math.cos(degrees*a);
+      const study=layers.map((l,i)=>{
+        const k=arr(cases.one.segments).find(segment=>segment.layer===i+1)?.k;
+        let sub;
+        if(p.theory==='coulomb') {
+          const R=sn(l.phi+p.delta)*sn(l.phi-p.beta)/(sn(alpha-p.delta)*sn(alpha+p.beta));
+          sub='R = sin('+f.num(l.phi+p.delta,'angle')+'°) sin('+f.num(l.phi-p.beta,'angle')+'°)/[sin('+f.num(alpha-p.delta,'angle')+'°) sin('+f.num(alpha+p.beta,'angle')+'°)] = '+f.num(R,'ratio',5);
+        } else if(p.theory==='k0') {
+          const raw=(1-sn(l.phi))*Math.sqrt(p.ocr)*(1+sn(p.beta));
+          sub='(1−sin '+f.num(l.phi,'angle')+'°) × √'+f.num(p.ocr)+' × (1+sin '+f.num(p.beta,'angle')+'°) = '+f.num(raw,'ratio',4);
+        } else {
+          const d=Math.max(0,cs(p.beta)**2-cs(l.phi)**2);
+          sub='cos β = '+f.num(cs(p.beta),'ratio',5)+'，cos φ′ = '+f.num(cs(l.phi),'ratio',5)+'，√(cos²β−cos²φ′) = '+f.num(Math.sqrt(d),'ratio',5);
+        }
+        return [String(i+1),f.num(l.phi,'angle'),sub,f.num(k,'ratio',4)];
+      });
+      out+=lead('各層靜態係數的代入值')+table(['土層','φ′ (°)','中間值','採用 K'],study,{nums:[0,1,3]});
+    }
+    for(const c of cases.seismic) {
+      if(!c.invalid && Number.isFinite(c.psi)) out+=par('kᵥ = '+sign(c.kv)+' 時，ψ = atan['+f.num(p.kh,'ratio',4)+'/(1−('+sign(c.kv)+'))] = '+f.qty(c.psi,'angle',3)+'，Kₐₑ = '+f.num(c.kae,'ratio',4)+'。');
+    }
+    return out+small('主動、靜止與地震主動土壓依建築規範第 7.3.1、7.3.2、7.3.4 節。牆面摩擦、地層與凝聚力的適用條件須併同模型警示判讀。');
+  }
+  function pressureReport(cases,f) {
+    let out=par('深度 z 自計算面頂往下量，此處的水位深為 H′−h𝑤。有效覆土以天然／浮單位重逐段累積，水壓 u = γ𝑤·max(0, z−(H′−h𝑤)) 獨立計算。令 Δz = z₁−z₀，線性壓力段之合力 F = (σ₀+σ₁)Δz/2，對基底的分量力矩為 F·y，牆趾平衡另依作用方向分解。');
+    for(const c of cases.full) {
+      out+=lead(caseName(c));
+      if(c.invalid) {out+=note(c.invalid);continue;}
+      const seg=arr(c.segments);
+      if(c.id==='LC2') out+=small('以下分段列出同水位靜態側壓，供與地震結果比對。實際地震側壓總力採第 9 節 M–O 計算。');
+      if(seg.length) out+=table(['土層','z₀ → z₁ (m)','σ₀ → σ₁ ('+f.label.pressure+')','段合力 ('+f.label.force+')','力臂 y (m)','段力矩 ('+f.label.moment+')'],seg.map(r=>[r.layer==null?'—':r.layer,f.num(r.z0,'len')+' → '+f.num(r.z1,'len'),f.num(r.s0,'pressure')+' → '+f.num(r.s1,'pressure'),f.num(r.f,'force'),f.num(r.y,'len'),f.num(r.m,'moment')]),{nums:[1,2,3,4,5]});
+      out+=par('工況採用土壓合力 '+f.qty(c.soilForce,'force')+'。靜水合力 P𝑤 = γ𝑤h𝑤²/2 = '+f.num(G,'density',5)+' × '+f.num(c.waterHead,'len')+'² / 2 = '+f.qty(c.waterForce,'force')+'，作用高度 h𝑤/3 = '+f.qty(Number.isFinite(c.waterHead)?c.waterHead/3:null,'len')+'。');
+      if(c.id==='LC2') out+=small('分層壓力線與土力分量的合力及作用點以第 9 節地震分解表為準。');
+    }
+    return out;
+  }
+  function groupedBlocks(cases,f) {
+    let out=par('以基底前趾為原點。各分塊的重量為單位重乘斷面面積，x 由牆趾指向牆踵，y 自基底底面向上。水平地震慣性力及其力矩分別以 kₕWᵢ、kₕWᵢyᵢ 計算。');
+    const groups=new Map();
+    for(const c of cases.full) {
+      const blocks=arr(c.blocks);
+      if(!blocks.length) continue;
+      const id=JSON.stringify(blocks.map(b=>[b.name,b.w,b.x,b.y,b.wall]));
+      if(!groups.has(id)) groups.set(id,{blocks,labels:[]});
+      groups.get(id).labels.push(caseName(c));
+    }
+    for(const {blocks,labels} of groups.values()) {
+      out+=lead(labels.join('、'));
+      const rows=blocks.map(b=>[b.name,b.surcharge?'均佈超載':(Number.isFinite(b.area)&&Number.isFinite(b.gamma)?f.num(b.area,'area',3)+' × '+f.num(b.gamma,'density',3):b.wall?'牆體':'垂直載重'),f.num(b.w,'force'),f.num(b.x,'len'),f.num(b.y,'len'),f.num(b.w*b.x,'moment')]);
+      rows.push(['分塊加總','',f.num(blocks.reduce((s,b)=>s+b.w,0),'force'),'','',f.num(blocks.reduce((s,b)=>s+b.w*b.x,0),'moment')]);
+      out+=table(['分塊','面積 (m²) × 單位重 ('+f.label.density+')','Wᵢ ('+f.label.force+')','xᵢ (m)','yᵢ (m)','Wᵢxᵢ ('+f.label.moment+')'],rows,{nums:[2,3,4,5]});
+    }
+    return groups.size?out:out+small('目前沒有可列示的分塊重量。');
+  }
+  function weightsAndMoments(cases,f) {
+    let out=par('垂直方向向下為正。ΣV 由各分塊重量、地表垂直超載、側壓垂直分量與上浮力共同決定。下表列各工況的帶號分量，以未四捨五入的數值加總。');
+    const effectTable=cases.full.map(c=>{
+      if(c.invalid) return [caseName(c),'—','—','—','—','—','—','—'];
+      const qv=arr(c.blocks).filter(q=>q.surcharge).reduce((s,q)=>s+q.w,0);
+      return [caseName(c),c.id==='LC2'?'M–O 總土壓':'靜態土壓',f.num(qv,'force'),f.num(c.waterForce,'force'),f.num(c.U,'force'),f.num(c.inertia,'force'),f.num(c.hydro,'force'),f.num(c.passive,'force')];
+    });
+    out+=lead('作用力組合')+small('表內各力單位為 '+f.label.force+'。被動力計入抗滑與指定滑面之抗力，牆趾抗傾覆計算不採計被動力矩。')+
+      table(['工況','驅動土壓','垂直超載','靜水力','揚壓 U','慣性力','動水增量','折減被動力'],effectTable,{nums:[2,3,4,5,6,7]});
+    for(const c of cases.full) {
+      if(c.invalid) continue;
+      out+=lead(caseName(c));
+      const terms=arr(c.weights).map(w=>({...w}));
+      for(const item of arr(c.components)) if(Number.isFinite(item.v)&&item.v!==0) terms.push({label:item.label+' 垂直分量',value:item.v,arm:item.x});
+      terms.push({label:'向上揚壓 −U',value:-c.U,arm:c.Ux});
+      const rows=terms.map(w=>[w.label,f.num(w.value,'force'),f.num(w.arm,'len'),f.num(w.value*w.arm,'moment')]);
+      if(rows.length) out+=table(['作用','帶號垂直力 ('+f.label.force+')','距趾力臂 (m)','垂直力矩 ('+f.label.moment+')'],rows,{nums:[1,2,3]});
+      const wSum=arr(c.weights).reduce((s,w)=>s+w.value,0);
+      const vSum=arr(c.components).reduce((s,v)=>s+v.v,0);
+      out+=formulaTable([['有效垂直力','ΣV = ΣW有效 + ΣPᵥ − U = '+f.num(wSum,'force')+' + ('+f.num(vSum,'force')+') − '+f.num(c.U,'force')+' = '+f.qty(c.N,'force')],['上浮力矩','Mᵤ = U·xᵤ = '+f.num(c.U,'force')+' × '+f.num(c.Ux,'len')+' = '+f.qty(Number.isFinite(c.U)&&Number.isFinite(c.Ux)?c.U*c.Ux:null,'moment')]]);
+    }
+    return out;
+  }
+  function checksTable(checks,f,showBranch) {
+    const header=['檢核項目','計算值','判定條件','判定',...(showBranch?['控制 kᵥ']:[]),'依據與備註'];
+    return table(header,arr(checks).map(ch=>{
+      let type=ch.unit||'ratio';
+      if(type==='length') type='len';
+      const value=type==='ratio'?f.fs(ch.val):f.qty(ch.val,type);
+      const limit=ch.limit==null?'—':(ch.op||'')+' '+(type==='ratio'?f.num(ch.limit,'ratio',2):f.qty(ch.limit,type));
+      return [ch.label,value,limit,badge(ch.state),...(showBranch?[Number.isFinite(ch.kv)?sign(ch.kv):'—']:[]),[ch.clause,ch.note].filter(Boolean).join('。')||'—'];
+    }),{nums:[1],chunk:7});
+  }
+  function caseMath(c,p,g,f) {
+    const B=g.B,x=c.x;
+    const rf=c.contact;
+    const finite=(...v)=>v.every(Number.isFinite);
+    const signedMoment=finite(c.Mr,c.Mo)?c.Mr-c.Mo:null;
+    const fsCalc=(r,d)=>finite(r,d)?f.num(r,'force')+' / '+f.num(d,'force'):'—';
+    const rows=[];
+    const mu=p.frictionMode==='mu'?p.mu:Math.tan(p.deltaB*Math.PI/180);
+    if(p.keyOn && rf && Number.isFinite(c.N)) {
+      const bound=Math.max(rf.left,Math.min(rf.right,p.keyX));
+      const qBound=rf.qL+(rf.qR-rf.qL)*(bound-rf.left)/(rf.right-rf.left);
+      const nFront=(bound-rf.left)*(rf.qL+qBound)/2;
+      rows.push(['分段摩擦力','以前趾至榫中線的有效壓力積分求 N前 = '+f.qty(nFront,'force')+'，N後 = ΣV−N前 = '+f.qty(c.N-nFront,'force')+'。R摩擦 = N前·tanφᵦ + N後·μ = '+f.num(nFront,'force')+' × tan('+f.num(p.basePhi,'angle')+'°) + '+f.num(c.N-nFront,'force')+' × '+f.num(mu,'ratio',4)+' = '+f.qty(c.friction,'force')]);
+    } else if(Number.isFinite(c.friction)) {
+      rows.push(['基底摩擦力','R摩擦 = max(0,ΣV)·μ = '+f.num(Math.max(0,c.N),'force')+' × '+f.num(mu,'ratio',4)+' = '+f.qty(c.friction,'force')]);
+    }
+    const width=rf?rf.right-rf.left:0;
+    rows.push(['附著與被動抗力','R附著 = cᵦ·B接觸 = '+f.num(p.cb,'pressure')+' × '+f.num(width,'len')+' = '+f.qty(c.adhesion,'force')+'。'+(p.keyOn?'R被動 = αₚ·½Kₚ,前γ前(D𝒻+dₖ)² = '+f.num(p.alphaP,'ratio',3)+' × ½ × '+f.num(c.kfront,'ratio',4)+' × '+f.num(p.frontGamma,'density')+' × ('+f.num(p.Df,'len')+'+'+f.num(p.dk,'len')+')² = '+f.qty(c.passive,'force'):'無止滑榫，R被動取 0。')]);
+    if(finite(c.friction,c.adhesion,c.passive,c.drive)) rows.push(
+      ['抗滑動','FSₛ = (R摩擦 + R附著 + R被動) / D = ('+[c.friction,c.adhesion,c.passive].map(n=>f.num(n,'force')).join(' + ')+') / '+f.num(c.drive,'force')+' = '+f.fs(c.slide)]);
+    else rows.push(['抗滑動','FSₛ = Rₕ / Dₕ = '+f.fs(c.slide)]);
+    rows.push(['抗傾覆','FSₒ = ΣMᴿ/ΣMᴼ = '+f.num(c.Mr,'moment')+' / '+f.num(c.Mo,'moment')+' = '+f.fs(c.overturn)]);
+    rows.push(['合力距趾','xᴿ = (ΣMᴿ−ΣMᴼ)/ΣV = ('+f.num(c.Mr,'moment')+'−'+f.num(c.Mo,'moment')+') / '+f.num(c.N,'force')+' = '+f.qty(x,'len')]);
+    rows.push(['力矩核對','ΣV·xᴿ = '+f.num(c.N,'force')+' × '+f.num(x,'len')+' = '+f.qty(finite(c.N,x)?c.N*x:null,'moment')+'，ΣMᴿ−ΣMᴼ = '+f.qty(signedMoment,'moment')]);
+    rows.push(['基底偏心','e = B/2−xᴿ = '+f.num(B,'len')+'/2−('+f.num(x,'len')+') = '+f.qty(c.e,'len')]);
+    if(rf) {
+      if(finite(B,c.e)&&Math.abs(c.e)<=B/6+1e-12*B) {
+        rows.push(['全寬接觸','qmax, qmin = (ΣV/B)(1 ± 6|e|/B) = ('+f.num(c.N,'force')+'/'+f.num(B,'len')+')(1 ± 6 × '+f.num(Math.abs(c.e),'len')+'/'+f.num(B,'len')+') = '+f.qty(rf.max,'pressure')+'、'+f.qty(rf.min,'pressure')]);
+      } else {
+        rows.push(['部分接觸','Bₑ = 3(B/2−|e|) = '+f.qty(rf.right-rf.left,'len')+'。qmax = 2ΣV/Bₑ = 2 × '+f.num(c.N,'force')+' / '+f.num(rf.right-rf.left,'len')+' = '+f.qty(rf.max,'pressure')+'，qmin = '+f.qty(rf.min,'pressure')]);
+      }
+      rows.push(['容許壓力比較','qmax = '+f.qty(rf.max,'pressure')+'，本工況 qₐ = '+f.qty(c.qa,'pressure')]);
+      rows.push(['支承力係數','FSᵦ = qᵤ/qmax = '+f.num(p.qult,'pressure')+' / '+f.num(rf.max,'pressure')+' = '+f.fs(c.fsb)]);
+    } else {
+      rows.push(['基底接觸','合力出界或有效垂直力不足時，基底無可用壓縮平衡解，接觸壓力與承載力檢核停止。']);
+    }
+    if(c.plane) {
+      const pl=c.plane;
+      rows.push(['假設滑面','滑面長 L = '+f.qty(pl.length,'len')+'，追加滑體重 W = '+f.qty(pl.weight,'force')+'，滑面孔壓合力 U𝒑 = '+f.qty(pl.pore,'force')]);
+      const gI=c.N+c.U+pl.weight*(c.id==='LC2'?1-c.kv:1);
+      const hI=c.drive+(c.id==='LC2'?p.kh*pl.weight:0);
+      rows.push(['滑體作用力','牆與滑面間土重 Wₛ = '+f.qty(pl.weight,'force')+'。計入本工況的慣性後，總垂直荷載 G = '+f.qty(gI,'force')+'，總水平荷載 Dₕ = '+f.qty(hI,'force')+'，滑面向趾側下傾 ι = '+f.qty(p.planeAngle,'angle')+'。']);
+      rows.push(['滑面有效法向力','N′ₚ = G·cosι − Dₕ·sinι − Uₚ = '+f.num(gI,'force')+' cos('+f.num(p.planeAngle,'angle')+'°) − '+f.num(hI,'force')+' sin('+f.num(p.planeAngle,'angle')+'°) − '+f.num(pl.pore,'force')+' = '+f.qty(pl.normal,'force')]);
+      rows.push(['抗剪與驅動','對受壓滑面，R = N′ₚ·tanφ′ₚ + c′ₚL + R被動·cosι。φ′ₚ = '+f.qty(p.planePhi,'angle')+'，c′ₚ = '+f.qty(p.planeC,'pressure')+'，R = '+f.qty(pl.resist,'force')+'。D = G·sinι + Dₕ·cosι = '+f.qty(pl.drive,'force')]);
+      rows.push(['單平面整體穩定','FSɢ = R / D = '+fsCalc(pl.resist,pl.drive)+' = '+f.fs(c.gs)]);
+    }
+    return formulaTable(rows);
+  }
+  function caseSection(c,p,g,f) {
+    if(!c) return note('本次未啟用此工況。');
+    if(c.invalid) return note('工況無法求解。'+c.invalid)+(arr(c.checks).length?checksTable(c.checks,f,false):'');
+    let out='<div class="wr-case">';
+    const pieces=arr(c.components);
+    if(pieces.length) {
+      out+=lead('作用力與力臂');
+      const rs=pieces.map(v=>[v.label,f.num(v.h,'force'),f.num(v.v,'force'),f.num(v.y,'len'),f.num(v.x,'len'),f.num(v.h*v.y,'moment'),f.num(v.v*v.x,'moment')]);
+      out+=table(['作用','Pₕ ('+f.label.force+')','Pᵥ ('+f.label.force+')','y (m)','x (m)','Pₕy ('+f.label.moment+')','Pᵥx ('+f.label.moment+')'],rs,{nums:[1,2,3,4,5,6]});
+    }
+    if(c.id==='LC2') {
+      const H=g.hVirtual,h=c.waterHead,d=H-h,alpha=90-(g.theta||0),deg=Math.PI/180;
+      const integral=.5*p.gamma*d*d+p.gamma*d*h+.5*(p.sat-G)*h*h;
+      const fromSoil=(1-c.kv)*c.kae*integral,qTerm=p.q*H*c.kae*Math.sin(alpha*deg)/Math.sin((alpha+p.beta)*deg);
+      out+=formulaTable([
+        ['地震組合','kₕ = '+f.num(p.kh,'ratio',4)+'，kᵥ = '+sign(c.kv)+'。M–O 土壓為地震總土壓。增量力臂 '+f.num(p.armFactor,'ratio',3)+'H′ = '+f.qty(p.armFactor*H,'len')+'。0.6H′ 為工程慣例，屬牆底旋轉時規範解說另列 2H′/3。'],
+        ['有效土重積分','d = H′−h𝑤 = '+f.qty(d,'len')+'。I = ½γd² + γdh𝑤 + ½(γsat−γ𝑤)h𝑤² = '+f.qty(integral,'force')],
+        ['地震土重分量','Pₑ,γ = (1−kᵥ)KₐₑI = (1−('+sign(c.kv)+')) × '+f.num(c.kae,'ratio',4)+' × '+f.num(integral,'force')+' = '+f.qty(fromSoil,'force')],
+        ['地震超載與總力','Pₑ,q = qH′Kₐₑ·sinα/sin(α+β) = '+f.qty(qTerm,'force')+'。Pₑ = Pₑ,γ + Pₑ,q = '+f.num(fromSoil,'force')+' + '+f.num(qTerm,'force')+' = '+f.qty(c.soilForce,'force')+'。合力夾角 '+f.qty(c.angle,'angle')+'。'],
+        ['水平慣性力','Fᵢₙ = ΣkₕWᵢ = '+f.qty(c.inertia,'force')+'。採用 '+safeName(p.massMode||'composite')+'，各分塊力臂見第 6 節。'],
+        ['動水壓增量','ΔP𝑤ₑ = η𝑤(7/12)kₕγ𝑤h𝑤² = '+f.num(p.hydroFactor,'ratio',3)+' × (7/12) × '+f.num(p.kh,'ratio',4)+' × '+f.num(G,'density',5)+' × '+f.num(c.waterHead,'len')+'² = '+f.qty(c.hydro,'force')+'。']]);
+      if(p.code==='swc'&&Number.isFinite(c.fsb)) {
+        const ok=c.fsb>=p.practiceFS;
+        out+=small('地震專案比較門檻 FSᵦ ≥ '+f.num(p.practiceFS,'ratio')+'，本分支 FSᵦ = '+f.fs(c.fsb)+'（'+(ok?'達參考值':'低於參考值')+'）。水保第 120 條法定支承力檢核仍以 FSᵦ ≥ 3 比較。');
+      }
+    }
+    out+=lead('平衡與基底接觸')+caseMath(c,p,g,f)+lead('檢核結果')+checksTable(c.checks,f,false);
+    if(c.equilibrium) out+=note(c.equilibrium);
+    if(arr(c.warnings).length) out+=list(c.warnings);
+    return out+'</div>';
+  }
+  function resultOverview(cases,envelope,f) {
+    let out=par('各工況獨立判定。地震檢核分別試算垂直向上及向下加速度，各項取其不利分支。安全係數顯示至小數第二位並截斷，門檻比較使用完整精度。');
+    const named=[['LC1 常時',cases.one?.checks],['LC2 地震逐項控制',envelope],['LC3 最高水位',cases.high?.checks]].filter(item=>arr(item[1]).length);
+    const keys=[...new Set(named.flatMap(([,checks])=>checks.map(x=>x.key||x.label)))];
+    if(keys.length) out+=table(['項目',...named.map(([title])=>title)],keys.map(key=>{
+      const checks=named.map(([,all])=>all.find(ch=>(ch.key||ch.label)===key));
+      return [checks.find(Boolean)?.label||key,...checks.map(ch=>ch?stateText[ch.state]+'　'+(ch.unit==='ratio'?f.fs(ch.val):f.qty(ch.val,ch.unit)):'—')];
+    }));
+    const branches=cases.full.filter(c=>c.invalid);
+    if(branches.length) out+=note('無法求解的工況為 '+branches.map(c=>caseName(c)+'（'+c.invalid+'）').join('、')+'。');
+    const flat=named.flatMap(([,checks])=>checks);
+    const ng=flat.filter(ch=>ch.state==='ng'), near=flat.filter(ch=>ch.state==='near'),na=flat.filter(ch=>ch.state==='na');
+    let summary;
+    if(ng.length) summary='有未通過項目。請回查工況表之控制數值與條號。';
+    else if(na.length||branches.length) summary='有不適用或無解項目，須補足適用的驗證。';
+    else if(near.length) summary='可判定項目位於門檻內，部分安全係數接近門檻。';
+    else if(flat.some(c=>c.state==='ok')) summary='本次列入且可判定的項目均通過。完整設計另須完成第 12 節所列工作。';
+    else summary='尚無可供判定的工況。';
+    return out+note(summary);
+  }
+  function render(model,options={}) {
+    const p=model?.p||{},g=model?.g||{},cases=allCases(model||{}),unit=options.unit==='si'||options.unit==='tf'?options.unit:p.unit==='tf'?'tf':'si';
+    const f=uFmt(unit);
+    const errs=arr(model?.errors),warnings=arr(model?.warnings);
+    const title=String(p.project||'擋土牆工程').slice(0,130);
+    const chartOn=options.charts!==false;
+    const branchText=cases.seismic.map(c=>sign(c.kv)).join('、');
+    const headerStyle='<style media="print">@page wallReport{@top-left{content:'+cssString(title.slice(0,38))+';font:9pt "Times New Roman","DFKai-SB","標楷體",serif;color:#475b50}@bottom-left{content:'+cssString(disclaimer)+';font:7.3pt "Times New Roman","DFKai-SB","標楷體",serif;color:#475b50}}</style>';
+    const reportDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const cover='<div class="wr-headline">學靜技術顧問　工程計算書</div><h1>擋土牆穩定與側向土壓力</h1>'+
+      table(['案名','設計者','設計日期','報表日期（台灣）'],[[shown(p.project),shown(p.designer),shown(p.date),reportDate]])+par('規範依據　'+safeName(p.code))+par('分析模型　'+safeName(p.wallType)+'　／　'+safeName(p.foundationType)+'基礎　／　'+safeName(p.theory))+par('單位制　'+(unit==='tf'?'工程制 tf－m':'國際單位制 kN－m')+'，取每延米牆長。')+(p.note?par('工程備註　'+p.note):'');
+    if(errs.length) return headerStyle+'<article class="wr-report" lang="zh-Hant">'+section(1,'工程基本資料',cover)+note('輸入資料有待修正，暫停產出數值檢核。')+list(errs)+par(disclaimer)+'</article>';
+    const symbols=symbolic(f);
+    let studyBody='';
+    if(p.pressureStudy&&root.WallPressure){
+      const s=p.pressureStudy;
+      try{const a=root.WallPressure.solve(s);studyBody=lead('案例附存的獨立側壓試算')+par('方法 '+s.method+'，H = '+f.qty(s.H,'len')+'，φ′ = '+f.qty(s.phi,'angle')+'，β = '+f.qty(s.beta,'angle')+'，θ = '+f.qty(s.theta,'angle')+'，q = '+f.qty(s.q,'pressure')+'，水位深 '+f.qty(s.waterDepth,'len')+'。')+table(['K','土壓水平力','土壓垂直力','靜水水平力','土壓力臂'],[[f.num(a.k,'ratio',4),f.qty(a.h,'force'),f.qty(a.v,'force'),f.qty(a.water,'force'),f.qty(a.y,'len')]]);}catch(e){studyBody=note(e.message);}
+    }
+    let sensitivity='';
+    if(model.surchargeCases?.length){
+      const rows=model.surchargeCases.flatMap(c=>[['計入',c.with],['略去',c.without]].map(([label,b])=>[caseName(c.with),label,f.fs(b.slide),f.fs(b.overturn),f.qty(b.contact?.max,'pressure')]));
+      sensitivity=lead('踵上垂直超載比較')+par('保留兩情境的側向超載。主表依載重矩陣採計踵上垂直超載，此處另比較略去其穩定作用之結果。')+table(['工況','踵上垂直超載','抗滑 FSₛ','抗傾覆 FSₒ','最大基底壓力'],rows);
+    }
+    let coverBody=cover+par('座標以基底前趾為原點，x 正向指向牆踵，y 正向朝上。')+note(codeSummary(p));
+    if(warnings.length) coverBody+=lead('本案模型提醒')+list(warnings);
+    if(chartOn&&g.poly) coverBody+=chart('section',model,unit,'LC1','剖面尺寸與參考座標');
+    let seismicBody=!cases.seismic.length?note('本次未啟用地震分析。'):par('kₕ = '+f.num(p.kh,'ratio',4)+'，本次試算 kᵥ = '+branchText+'。');
+    for(const c of cases.seismic) seismicBody+=lead(caseName(c))+caseSection(c,p,g,f);
+    if(arr(model?.envelope).length) seismicBody+=lead('地震逐項不利控制')+checksTable(model.envelope,f,true);
+    else if(cases.seismic.some(c=>c.invalid)) seismicBody+=note('至少一個地震分支無法求解，兩方向的地震控制結果尚未建立。');
+    let pressureBody=pressureReport(cases,f);
+    if(chartOn&&cases.one&&!cases.one.invalid) pressureBody+=chart('pressure',model,unit,'LC1','計算面側壓力分布。圖例與作用點以圖中標註為準。');
+    let staticBody=caseSection(cases.one,p,g,f);
+    if(chartOn&&cases.one?.contact) staticBody+=chart('base',model,unit,'LC1','常時工況之壓縮接觸範圍與合力位置');
+    let highBody=caseSection(cases.high,p,g,f);
+    if(cases.high) highBody=par('最高水位工況獨立施加靜水與上浮力。此工況的水位及地表超載設定列在第 3 節。')+highBody;
+    const sourceLinks='<p><a href="'+normative.building+'" target="_blank" rel="noopener">內政部國土管理署｜建築物基礎構造設計規範</a>　<a href="'+normative.buildingPDF+'" target="_blank" rel="noopener">112 年版第七章</a></p><p><a href="'+normative.swc+'" target="_blank" rel="noopener">農業部｜水土保持技術規範第 73 條及第 117 至 121 條</a></p>';
+    const limits=note(disclaimer)+list([
+      '單平面結果只涵蓋選定的滑面、滑體與孔壓。複雜地層、弱層、岩盤弱面或高地下水須以地質資料及多滑面極限平衡分析複核。',
+      '承載壓力及極限承載力採輸入值，以本模型接觸壓力基準比較。土層沉陷量、差異沉陷與現地排水條件另行檢討。',
+      '牆身、底版與止滑榫的斷面強度、剪力、彎矩及配筋，地震液化與牆體變位，須於後續設計中另行核算。',
+      '加勁土、地錨、排樁及深開挖支撐等擋土系統應採對應的專案分析方法。'
+    ])+lead('規範來源')+sourceLinks;
+    return headerStyle+'<article class="wr-report" lang="zh-Hant">'+[
+      section(1,'工程基本資料',coverBody),section(2,'符號與單位',symbols,true),
+      section(3,'輸入參數彙總',inputReport(p,g,f)),section(4,'側向土壓係數與適用性',coeffSection(p,g,cases,f)+studyBody),
+      section(5,'土壓分層積分與靜水壓',pressureBody),section(6,'牆體與回填分塊重量',groupedBlocks(cases,f),true),
+      section(7,'有效垂直力與揚壓力矩',weightsAndMoments(cases,f)),
+      section(8,'LC1 常時穩定檢核',staticBody,true),section(9,'LC2 地震穩定檢核',seismicBody,!!cases.seismic.length),
+      section(10,'LC3 最高水位檢核',highBody,!!cases.high),section(11,'檢核結果總表',resultOverview(cases,model?.envelope,f)+sensitivity,true),
+      section(12,'模型範圍與設計複核',limits)
+    ].join('')+'</article>';
+  }
+  const api={render,css};
+  root.WallReport=api;
+  if(typeof module!=='undefined'&&module.exports) module.exports=api;
+})(typeof globalThis!=='undefined'?globalThis:window);
+
+</script>
+<script>
+'use strict';
+(()=>{
+  const S=WallSetup,$=id=>document.getElementById(id);
+  const esc=x=>String(x??'').replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]));
+  const paths={book:'M3 5q5-2 9 1 4-3 9-1v13q-5-2-9 1-4-3-9-1z M12 6v13',download:'M12 3v11m-5-5 5 5 5-5 M4 15v5h16v-5',
+    layers:'m12 3 9 5-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5',folder:'M3 6h7l2 2h9v11H3z',report:'M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7m-7 4h7',
+    sliders:'M4 6h7m4 0h5 M4 12h2m4 0h10 M4 18h9m4 0h3 M11 3v6 M6 9v6 M13 15v6',draft:'M4 20h16v-3H9V4H6v13H4z M13 8l4-4m-4 9 7-7',
+    pin:'m8 3 10 3-3 2-1 4 2 3-11-3 4-2 1-4z M10 13l-3 8',expand:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',table:'M3 4h18v16H3z M3 9h18 M9 9v11 M3 14h18',
+    close:'m6 6 12 12m0-12L6 18',chev:'m5 9 7 7 7-7',slide:'M4 17h16M6 13h9l2-6H8z M2 5h7m-2-2 2 2-2 2',
+    overturn:'M4 20h16 M8 16l4-9 5 2-4 9z M6 11a6 6 0 0 1 9-6 M11 3l4 2-2 3',
+    ecc:'M3 17h18 M5 14v6m14-6v6 M12 3v8m-3-3 3 3 3-3',pressure:'M3 20h18 M6 16v-5m6 5V7m6 9V3 M4 13l2 3 2-3m2 0 2 3 2-3m2 0 2 3 2-3',upload:'M12 17V4m-5 5 5-5 5 5 M4 16v5h16v-5'};
+  const ico=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(paths[k]||paths.layers)+'"/></svg>';
+  function icons(root=document){root.querySelectorAll('i[data-i]').forEach(i=>i.innerHTML=ico(i.dataset.i));}
+  const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+  const copy=p=>JSON.parse(JSON.stringify(p));
+  let p={...copy(S.examples[0].p),date:localDate()},r,lc='LC1',plot='section',detail='matrix',timer=0,toastTimer=0,saved=true;
+  const memory='xjtc.wall.stability.v2';try{const s=localStorage.getItem(memory);if(s)p=WallCases.importCase(JSON.parse(s)).p;}catch{}
+  const lcName={LC1:'常時',LC2:'地震',LC3:'最高水位'},plotNames={section:'斷面尺寸',pressure:'側壓分布',base:'基底反力'},detailNames={matrix:'工況比較',forces:'力與力矩',earth:'土壓積分',surcharge:'踵上超載比較',scope:'適用範圍'};
+  const stateName={ok:'✓ 通過',near:'△ 臨界',ng:'× 未通過',na:'— 不適用',info:'參考'};
+  const pill=st=>'<span class="pill '+esc(st)+'">'+esc(stateName[st]||'—')+'</span>';
+  const button=(attr,key,label,sel)=>'<button type="button" data-'+attr+'="'+esc(key)+'" aria-pressed="'+(key===sel)+'">'+esc(label)+'</button>';
+  const fmt=(v,d=2)=>Number.isFinite(v)?v.toFixed(d):'—';
+  function trunc(v,d=2){if(!Number.isFinite(v))return '—';const s=v*10**d,i=Math.round(s),n=Math.abs(s-i)<=3*Number.EPSILON*Math.max(1,Math.abs(s))?i:s;return (Math.trunc(n)/10**d).toFixed(d);}
+  const unit=t=>S.units[p.unit][t]||'';
+  const value=(v,t,d=2)=>Number.isFinite(v)?fmt(v/S.factor(t,p.unit),d):'—';
+  const unrounded=(v,t)=>Number.isFinite(v)?Number((v/S.factor(t,p.unit)).toPrecision(12)).toString():'';
+  const symbols={slide:'FSₛ',overturn:'FSₒ',ecc:'|e|',pressure:'qmax'};
+  const types={ratio:'ratio',pressure:'press',len:'len'};
+  function numberField(key){const [label,sym,typ]=S.fields[key];return '<label class="field" for="f-'+key+'"><span class="field-label">'+esc(label)+'<em>'+esc(sym)+'</em></span><span class="input-box"><input id="f-'+key+'" type="number" inputmode="decimal" step="any" data-key="'+key+'" value="'+unrounded(p[key],typ)+'"><small>'+unit(typ)+'</small></span></label>';}
+  function select(key,label,choices,wide=false){return '<label class="field '+(wide?'wide':'')+'"><span class="field-label">'+label+'</span><select id="f-'+key+'" data-opt="'+key+'">'+Object.entries(choices).map(([k,v])=>'<option value="'+esc(k)+'" '+(p[key]===k?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select></label>';}
+  const toggle=(k,title)=>'<label class="field-toggle"><input type="checkbox" data-check="'+k+'" '+(p[k]?'checked':'')+'>'+esc(title)+'</label>';
+  const note=t=>'<p class="group-note">'+t+'</p>';
+  const nums=(...ks)=>ks.map(numberField).join('');
+  const textInput=(k,label,type='text')=>'<label class="field wide"><span class="field-label">'+esc(label)+'</span><input class="text" data-meta="'+k+'" type="'+type+'" maxlength="1000" value="'+esc(p[k])+'"></label>';
+  const lawNames={building_foundation:'建築物基礎構造設計規範',swc:'水土保持技術規範'};
+  const theoryNames={rankine:'Rankine 主動土壓',coulomb:'Coulomb 主動土壓',k0:'K₀ 靜止土壓'};
+  function soilLayers(){return p.extraLayers.map((l,i)=>'<div class="subform"><div class="strip-head"><b>第 '+(i+2)+' 層土</b><button class="sm-btn" data-drop="'+i+'">移除此層</button></div><div class="fieldgrid">'+Object.entries({depth:'起始深度',gamma:'天然土單位重',sat:'飽和土單位重',phi:'內摩擦角',cohesion:'凝聚力'}).map(([k,n])=>{const t=S.fields[k]?.[2]||'len';return '<label class="field"><span class="field-label">'+n+'</span><span class="input-box"><input type="number" step="any" data-layer="'+i+'" data-lkey="'+k+'" value="'+unrounded(l[k],t)+'"><small>'+unit(t)+'</small></span></label>';}).join('')+'</div></div>').join('')+'<div class="group-note"><button class="sm-btn" data-add-layer="1">＋ 加入土層</button></div>';}
+  function groups(){
+    const opened=new Set([...document.querySelectorAll('.group[open]')].map(el=>el.dataset.group));
+    if(!document.querySelector('.group'))opened.add('geometry');
+    const cant=p.wallType==='cantilever';
+    const sets=[
+      ['geometry','牆型與斷面',select('wallType','擋土牆型式',{cantilever:'鋼筋混凝土懸臂式',gravity:'梯形重力式'})+select('foundationType','基礎地層',{soil:'土層基礎',rock:'岩盤基礎'})+(cant?nums('H','t','top','b','toe','heel'):nums('H','B','top','theta'))+(cant?nums('theta','Df'):nums('Df'))+nums('concrete')+'<div class="computed wide" style="grid-column:1/-1" id="geomSummary"></div>'],
+      ['analysis','規範與土壓理論',select('code','檢核規範',lawNames,true)+select('theory','常時側壓理論',theoryNames,true)+nums('beta','delta')+(p.theory==='k0'?nums('ocr'):'')+note('θ 由鉛直向趾側為正。懸臂牆以牆踵端鉛直面求外部穩定；重力牆採實體牆背。')],
+      ['soil','背填土與地表超載',nums('phi','cohesion','gamma','sat','q')+toggle('ignoreTension','張力區採零壓力')+soilLayers()+note('下層起點由分析面地表向下量。超載以廣域均佈載重輸入。')],
+      ['foundation','地基與止滑榫',select('frictionMode','基底摩擦輸入',{angle:'界面摩擦角 δb',mu:'摩擦係數 μ'},true)+nums('basePhi',p.frictionMode==='mu'?'mu':'deltaB','cb')+toggle('cbEvidence','採用有界面試驗依據的附著力')+nums('qa','qaE','qult')+(p.code==='swc'?nums('practiceFS'):'')+note('容許值與極限值須與程式的有效接觸壓力使用相同基準。請採用鑽探報告建議值。')+toggle('keyOn','設置止滑榫')+(p.keyOn?nums('dk','keyWidth','keyX','alphaP','frontPhi','frontGamma'):'')],
+      ['water','水位與基底揚壓',nums('waterDepth')+toggle('uplift','設計水位計入基底揚壓')+toggle('highOn','增列 LC3 最高水位')+(p.highOn?nums('maxDepth')+toggle('highQ','最高水位計入踵上垂直超載'):'')+note('水位深由實牆頂往下量。採水平水面、趾端水頭為零；踵至趾線性揚壓。LC3 強制計入揚壓。')],
+      ['earthquake','地震與動水壓',toggle('seismicOn','同時計算 LC2 地震工況')+(p.seismicOn?nums('kh','kv','armFactor','hydroFactor')+select('massMode','地震慣性質量',{composite:'牆體與隨動土體',wall:'僅混凝土分塊'},true)+textInput('khSource','地震係數資料來源')+note('kᵥ 同算正負號。地震土壓增量力臂預設 0.6H′；繞基底旋轉可填 0.666667。受限水動水壓比例預設 0，可依工址依據輸入。'):'')],
+      ['plane','假設深層滑面',nums('planeDepth','planeAngle','planePhi','planeC','planeGamma','planeHead')+note('向趾側下傾，趾與踵的滑面深度均須大於零。附加水頭為基底揚壓延伸以外、作用於此滑面的平均壓力水頭，請依地下水與滲流條件核定。')],
+      ['project','計算書資料',textInput('project','工程或案例名稱')+textInput('designer','設計者')+textInput('date','計算日期','date')+textInput('note','工程備註')]];
+    $('paramGroups').innerHTML=sets.map(([k,title,content])=>'<details class="group" data-group="'+k+'" '+(opened.has(k)?'open':'')+'><summary>'+title+'<i data-i="chev"></i></summary><div class="group-content fieldgrid">'+content+'</div></details>').join('');
+    icons($('paramGroups'));for(const el of document.querySelectorAll('[data-unit]'))el.setAttribute('aria-pressed',String(el.dataset.unit===p.unit));
+  }
+  function save(){
+    if(r.errors.length)return;
+    try{localStorage.setItem(memory,JSON.stringify(WallCases.exportCase(p)));saved=true;}catch{saved=false;}
+    $('saveState').textContent=saved?'本機已儲存目前案例':'本機儲存未啟用，可從案例管理匯出 JSON。';
+  }
+  function active(){return r.cases.find(c=>c.id===lc);}
+  function metric(c,key){return (lc==='LC2'?r.envelope:c?.checks||[]).find(x=>x.key===key);}
+  function draw(node=$('canvas'),expanded=false){
+    const c=active();node.classList.toggle('empty',!r.g||!c);
+    if(!r.g||!c){node.textContent=r.errors[0]||'請完成本工況設定。';return;}
+    const width=Math.min(expanded?1100:940,Math.max(320,node.getBoundingClientRect().width||650));
+    node.innerHTML=WallDraw.render(plot,r,{width,unit:p.unit,lc,print:false});
+  }
+  function sectionFooter(){
+    const c=active(),h=r.g?.hVirtual;
+    if(!r.g)return '請檢查輸入資料。';
+    if(c?.invalid)return esc(c.invalid);
+    if(plot==='section')return '<span>分析面高 <b>H′ = '+fmt(h,3)+' m</b></span><span>點選尺寸可編輯參數</span>';
+    if(plot==='pressure')return '<span>實線常時 · 虛線地震　<b>'+esc(unit('press'))+'</b></span><button class="sm-btn" data-study-open>獨立側壓試算</button>';
+    return '<span>有效承壓寬 <b>'+fmt(c?.contact?c.contact.right-c.contact.left:null,3)+' m</b></span><span>偏心由底版中心往趾側為正</span>';
+  }
+  function renders(){
+    if(!r.cases.some(c=>c.id===lc))lc='LC1';
+    $('caseLink').textContent=p.project||'未命名案例';$('basisLabel').textContent=lawNames[p.code]||'';
+    $('casePicker').innerHTML=(r.cases.length?r.cases:[{id:'LC1'}]).map(c=>button('lc',c.id,c.id+' '+lcName[c.id],lc)).join('');
+    const c=active();
+    $('metrics').innerHTML=['slide','overturn','ecc','pressure'].map(key=>{const m=metric(c,key),typ=types[m?.unit]||'ratio',name={slide:'抗滑安全係數',overturn:'抗傾覆安全係數',ecc:'合力偏心距',pressure:'最大基底壓力'}[key],digits=key==='ecc'?3:2;
+      const n=m?(typ==='ratio'?trunc(m.val):value(m.val,typ,digits)):'—';
+      return '<article class="metric"><div class="metric-head"><i data-i="'+key+'"></i>'+name+'</div><div class="metric-num"><strong>'+n+'</strong><small>'+esc(unit(typ)||symbols[key])+'</small></div><div class="metric-foot"><span>'+(m?esc(m.op)+' '+value(m.limit,typ,digits)+' '+esc(unit(typ)):'等待有效資料')+'</span>'+pill(m?.state||'na')+'</div></article>';}).join('');icons($('metrics'));
+    $('geomSummary').textContent=r.g?'底版總寬 B = '+fmt(r.g.B,3)+' m　｜　總高 H = '+fmt(r.g.H,3)+' m':'請檢查斷面尺寸';
+    $('plotTabs').innerHTML=Object.entries(plotNames).map(([k,n])=>button('plot',k,n,plot)).join('');draw();$('plotFoot').innerHTML=sectionFooter();
+    const errs=[...r.errors,...r.cases.filter(x=>x.invalid).map(c=>c.id+' '+c.invalid)];
+    $('notices').innerHTML=[...errs.map(x=>'<div class="notice error">'+esc(x)+'</div>'),...r.warnings.map(x=>'<div class="notice">'+esc(x)+'</div>'),...(c?.equilibrium?['<div class="notice error">'+esc(c.equilibrium)+'</div>']:[])].join('');
+    $('detailTabs').innerHTML=Object.entries(detailNames).map(([k,n])=>button('detail',k,n,detail)).join('');showDetails();
+    $('reportBtn').disabled=!!r.errors.length;
+    if($('dialog').open&&$('dialog').dataset.mode==='zoom')zoomBody();
+  }
+  function table(head,rows){return '<div class="scroll-table"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
+  function showDetails(){
+    const el=$('detailsContent'),c=active();
+    if(detail==='scope'){el.innerHTML=scopeText();return;}
+    if(r.errors.length){el.innerHTML='<p class="notice error">'+r.errors.map(esc).join(' ')+'</p>';return;}
+    if(detail==='surcharge'){
+      const pairs=r.surchargeCases||[];
+      if(!pairs.length){el.innerHTML='<p class="calc-note">此比較適用於有牆踵、地表超載大於零且土壓有解的工況。</p>';return;}
+      el.innerHTML=table(['工況','牆踵垂直超載','抗滑 FSₛ','抗傾覆 FSₒ','最大基底壓力 ('+unit('press')+')'],pairs.flatMap(pair=>[['計入',pair.with],['略去',pair.without]].map(([name,s])=>[pair.id+(pair.id==='LC2'?'　kᵥ '+fmt(pair.kv,3):''),name,trunc(s.slide),trunc(s.overturn),value(s.contact?.max,'press')])))+'<p class="calc-note">兩情境均保留地表超載的側壓。較小的安全係數與較大的接觸壓力分別控制；主工況使用載重矩陣設定。LC3 關閉踵上載重時兩列相同。</p>';return;
+    }
+    if(detail==='matrix'){
+      const source=r.cases.find(v=>!v.invalid);
+      if(!source){el.innerHTML='<p class="notice">各工況均無適用解，請查看上方原因。</p>';return;}
+      el.innerHTML=table(['檢核項目',...r.cases.map(v=>v.id+' '+lcName[v.id])],source.checks.map((it,i)=>[esc(it.label),...r.cases.map(v=>{const m=v.id==='LC2'?r.envelope[i]:v.checks[i];
+        if(!m)return pill('na')+' <small>'+esc(v.invalid)+'</small>';const t=types[m.unit];return pill(m.state)+'　'+(t==='ratio'?trunc(m.val):value(m.val,t,t==='len'?3:2))+' '+esc(unit(t))+'<small>門檻 '+esc(m.op)+' '+value(m.limit,t,t==='len'?3:2)+(v.id==='LC2'?'　kᵥ '+fmt(m.kv,3):'')+' · '+esc(m.clause)+'</small>';})]));
+      el.innerHTML+='<p class="calc-note">地震數值逐項取正、負 kᵥ 不利值。安全係數截斷顯示兩位，判定使用完整精度。通過門檻後，餘裕低於約 5% 以臨界標示。</p>';return;
+    }
+    if(!c||c.invalid){el.innerHTML='<p class="notice">'+esc(c?.invalid||'無可用工況。')+'</p>';return;}
+    const caption='<p class="calc-note">'+lc+' '+lcName[lc]+(lc==='LC2'?'　圖面與明細採抗滑控制 kᵥ = '+fmt(c.kv,3):'')+'</p>';
+    if(detail==='forces'){el.innerHTML=caption+table(['作用力','水平力 ('+unit('force')+')','垂直力 ('+unit('force')+')','x (m)','y (m)'],[...c.weights.map(w=>[esc(w.label),'—',value(w.value,'force'),fmt(w.arm,3),'—']),...c.components.filter(k=>k.h||k.v).map(k=>[esc(k.label),value(k.h,'force'),value(k.v,'force'),fmt(k.x,3),fmt(k.y,3)]),['基底揚壓','—',value(-c.U,'force'),fmt(c.Ux,3),'0.000']])+'<div class="key-values"><span>ΣV <b>'+value(c.N,'force')+' '+unit('force')+'</b></span><span>ΣMᵣ <b>'+value(c.Mr,'moment')+'</b></span><span>ΣMₒ <b>'+value(c.Mo,'moment')+' '+unit('moment')+'</b></span></div>';return;}
+    el.innerHTML=caption+'<div class="key-values"><span>Kₐ <b>'+fmt(c.ka,4)+'</b></span><span>Kₚ <b>'+fmt(c.kp,4)+'</b></span><span>K₀ <b>'+fmt(c.k0,4)+'</b></span><span>KAE <b>'+fmt(c.kae,4)+'</b></span><span>裂縫深度 zc <b>'+fmt(c.zc,3)+' m</b></span></div>'+table(['層','深度 z (m)','上／下土壓 ('+unit('press')+')','土壓合力 ('+unit('force')+')','力臂 y (m)'],c.segments.map(s=>[s.layer,fmt(s.z0,3)+' ～ '+fmt(s.z1,3),value(s.s0,'press')+' / '+value(s.s1,'press'),value(s.f,'force'),fmt(s.y,3)]))+'<p class="calc-note">表列靜態有效土壓分段，水壓獨立計入。地震分量及作用點見力與力矩頁籤。</p>';
+  }
+  function scopeText(){return '<p>適用於每延米的懸臂式或重力式擋土牆，以土壓、靜水壓與剛體平衡分析外部穩定。滑面檢核只計算使用者指定的單一平面；複雜地層應另作臨界滑面搜尋。</p><p class="calc-note">本工具輸出為整體穩定性初步檢核，不含結構斷面設計與液化評估，應由執業技師複核。沉陷、夯壓、雨水灌入裂縫及地震超額孔壓須依個案另行檢討。</p><p class="calc-note">規範依據　<a target="_blank" rel="noopener" href="https://www.nlma.gov.tw/ch/legislation/regsearch/962">建築物基礎構造設計規範（112 年版）</a>　<a target="_blank" rel="noopener" href="https://law.moa.gov.tw/LawContent.aspx?id=FL014521">水土保持技術規範（114.05.07）</a></p>';}
+  function recalc(){clearTimeout(timer);r=WallEngine.solve(p);renders();save();}
+  function queue(){clearTimeout(timer);$('reportBtn').disabled=true;$('saveState').textContent='正在更新計算…';timer=setTimeout(recalc,150);}
+  function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3600);}
+  const modal=$('dialog');
+  let study=null;
+  const studyKeys=['H','theta','beta','phi','gamma','sat','cohesion','delta','q','waterDepth','ocr','kh','kv','armFactor'];
+  function studyResult(){
+    const target=$('studyResult');if(!target)return;
+    try{const s=WallPressure.solve(study),t=unit('force');target.innerHTML='<div class="key-values"><span>採用 K <b>'+fmt(s.k,4)+'</b></span><span>土壓水平合力 <b>'+value(s.h,'force')+' '+t+'</b></span><span>獨立水壓水平力 <b>'+value(s.water,'force')+' '+t+'</b></span></div>'+table(['土壓合力 ('+t+')','向下分量 ('+t+')','土壓作用點距底 (m)','張力裂縫深 (m)'],[[value(s.force,'force'),value(s.v,'force'),fmt(s.y,3),fmt(s.zc,3)]])+'<p class="calc-note">單層土；地震採目前輸入的帶號 kᵥ。靜水水平力另計，含水地震採排水有效應力近似。</p>';$('storeStudy').disabled=false;}
+    catch(e){target.innerHTML='<p class="notice error">'+esc(e.message)+'</p>';$('storeStudy').disabled=true;}
+  }
+  function openStudy(){
+    study=p.pressureStudy?{...p.pressureStudy,code:p.code}:Object.assign(Object.fromEntries(studyKeys.map(k=>[k,p[k]])),{code:p.code,method:p.theory,ignoreTension:p.ignoreTension});
+    const drawFields=studyKeys.map(k=>{const [label,sym,typ]=S.fields[k];return '<label class="field"><span class="field-label">'+esc(k==='H'?'分析面高度':label)+'<em>'+esc(sym)+'</em></span><span class="input-box"><input type="number" step="any" data-study-key="'+k+'" value="'+unrounded(study[k],typ)+'"><small>'+unit(typ)+'</small></span></label>';}).join('');
+    open('study','獨立側向土壓力試算','<p class="calc-note">這組參數可隨案例儲存，與牆體斷面分開輸入。</p><div class="fieldgrid"><label class="field wide">計算方法<select id="studyTheory">'+Object.entries({...theoryNames,mo:'Mononobe–Okabe 地震土壓'}).map(([k,n])=>'<option value="'+k+'" '+(study.method===k?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+drawFields+'<label class="field-toggle"><input type="checkbox" id="studyTension" '+(study.ignoreTension?'checked':'')+'>張力區採零壓力</label></div><div id="studyResult"></div><div class="dialog-actions"><button class="btn primary" id="storeStudy">儲存此試算至案例</button></div>');studyResult();
+  }
+  function open(mode,title,body,wide=false){modal.dataset.mode=mode;modal.classList.toggle('dialog-wide',wide);$('dialogTitle').textContent=title;$('dialogBody').innerHTML=body;if(!modal.open)modal.showModal();$('dialogBody').scrollTop=0;}
+  function caseUI(){open('cases','案例管理','<div class="example-list">'+S.examples.map(e=>'<button class="example" data-example="'+e.id+'"><span>'+e.id+'</span><span><strong>'+e.name+'</strong><small>'+e.desc+'</small></span><span>載入</span></button>').join('')+'</div><h3>目前案例</h3><div class="fieldgrid">'+textInput('project','工程或案例名稱')+textInput('designer','設計者')+'</div><div class="dialog-actions"><button class="btn" data-import>匯入 JSON</button><button class="btn primary" data-export>匯出 JSON</button></div><p class="calc-note">載入範例會取代目前輸入。要保留這組數值，可先匯出 JSON。</p><div id="importError" role="alert"></div>');}
+  function zoomBody(){const box=$('zoomCanvas');if(box){$('zoomTabs').innerHTML=Object.entries(plotNames).map(([k,n])=>button('plot',k,n,plot)).join('');draw(box,true);}}
+  function report(){recalc();if(r.errors.length)return;open('report','工程計算書','<div class="dialog-actions" style="margin:0 0 12px"><button class="btn primary" data-print>列印／另存 PDF</button><span class="subtle">A4 直式・20 mm 邊界</span></div><div class="report-preview">'+WallReport.render(r,{unit:p.unit,charts:true})+'</div>',true);}
+  function printReport(){recalc();$('printout').innerHTML=r.errors.length?'<h1>輸入資料待修正</h1><p>'+r.errors.map(esc).join(' ')+'</p>':WallReport.render(r,{unit:p.unit,charts:true});}
+  function focusField(key){if(modal.open)modal.close();if(key==='B'&&p.wallType==='cantilever')key='heel';const el=$('f-'+key);if(!el)return;const group=el.closest('details');if(group)group.open=true;el.scrollIntoView({block:'center',behavior:'instant'});el.focus({preventScroll:true});el.select?.();}
+  function setCase(next){p=copy(next);if(!p.date)p.date=localDate();lc='LC1';groups();recalc();}
+  function downloadJSON(){
+    recalc();if(r.errors.length){$('importError').textContent=r.errors.join(' ');return;}
+    const blob=new Blob([JSON.stringify(WallCases.exportCase(p),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob);
+    const a=document.createElement('a');a.href=url;a.download=(p.project||'retaining-wall').replace(/[<>:"/\\|?*\x00-\x1F]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+  }
+  document.addEventListener('input',e=>{const n=e.target;
+    if(n.dataset.studyKey){const k=n.dataset.studyKey;study[k]=n.value===''?null:n.valueAsNumber*S.factor(S.fields[k][2],p.unit);studyResult();return;}
+    if(n.dataset.key){const k=n.dataset.key;p[k]=n.value.trim()===''?null:n.valueAsNumber*S.factor(S.fields[k][2],p.unit);queue();}
+    else if(n.dataset.lkey){const k=n.dataset.lkey;p.extraLayers[+n.dataset.layer][k]=n.value===''?null:n.valueAsNumber*S.factor(S.fields[k]?.[2],p.unit);queue();}
+    else if(n.dataset.meta){p[n.dataset.meta]=n.value;const other=[...document.querySelectorAll('[data-meta="'+n.dataset.meta+'"]')].find(el=>el!==n);if(other)other.value=n.value;queue();}
+  });
+  document.addEventListener('change',e=>{const n=e.target;if(n.id==='studyTheory'||n.id==='studyTension'){study.method=$('studyTheory').value;study.ignoreTension=$('studyTension').checked;studyResult();return;}if(n.dataset.opt||n.dataset.check){const k=n.dataset.opt||n.dataset.check;p[k]=n.dataset.opt?n.value:n.checked;
+    if(k==='keyOn'){p.alphaP=n.checked?.5:0;if(n.checked&&p.keyX>S.dims(p).B)p.keyX=S.dims(p).B/2;}
+    if(k==='wallType'){if(p.wallType==='gravity'){p.B=Math.max(p.b+p.toe+p.heel,p.top);}else if(p.t<=0){Object.assign(p,{b:.6,top:.3,t:.5,toe:.85,heel:2});}}
+    groups();recalc();$('f-'+k)?.focus({preventScroll:true});}});
+  document.addEventListener('click',e=>{const n=e.target.closest('button,[data-field]');if(!n)return;const d=n.dataset;
+    if(d.field){focusField(d.field);return;}
+    if(n.hasAttribute('data-study-open')){openStudy();return;}
+    if(n.id==='storeStudy'){p.pressureStudy={...study};modal.close();recalc();toast('獨立土壓試算已儲存至目前案例。');return;}
+    if(d.unit){p.unit=d.unit;groups();recalc();return;}
+    if(d.lc){lc=d.lc;recalc();return;}
+    if(d.plot){plot=d.plot;renders();return;}
+    if(d.detail){detail=d.detail;renders();return;}
+    if(d.example){setCase(S.examples.find(x=>x.id===d.example).p);modal.close();toast('已載入 '+d.example);return;}
+    if(n.hasAttribute('data-add-layer')){const low=p.extraLayers.at(-1)?.depth||0,ht=r.g?.hVirtual||p.H;p.extraLayers.push({depth:Number(((low+ht)/2).toFixed(3)),gamma:p.gamma,sat:p.sat,phi:p.phi,cohesion:p.cohesion});groups();recalc();return;}
+    if(n.hasAttribute('data-drop')){p.extraLayers.splice(+d.drop,1);groups();recalc();return;}
+    if(n.hasAttribute('data-export')){downloadJSON();return;}if(n.hasAttribute('data-import')){$('fileInput').click();return;}
+    if(n.hasAttribute('data-print')){modal.close();printReport();window.print();return;}
+    if(n.id==='caseBtn'||n.id==='caseLink')caseUI();
+    if(n.id==='reportBtn')report();
+    if(n.id==='help')open('help','使用說明','<ol><li>在「案例管理」載入符合牆型的範例，或匯入已儲存的 JSON。</li><li>設定規範、斷面及土層。H 從底版底面量至實牆頂，水位深由實牆頂向下量。</li><li>依鑽探報告輸入土壤、地基與水位，依工址資料填入地震係數。切換 tf、kN 只改變顯示單位。</li><li>選常時、地震或最高水位，查看剖面、土水壓與基底接觸。點圖上尺寸可跳至輸入欄。</li><li>在「工況比較」核對各門檻與控制工況。開啟「工程計算書」可另存為 PDF。</li></ol>'+scopeText());
+    if(n.id==='pin'){const active=n.getAttribute('aria-pressed')!=='true';n.setAttribute('aria-pressed',String(active));n.title=active?'取消釘選圖面':'釘選圖面';$('drawPanel').classList.toggle('pinned',active);}
+    if(n.id==='expand'){open('zoom','放大分析圖面','<div id="zoomTabs" class="plot-tabs"></div><div class="canvas" id="zoomCanvas"></div>',true);zoomBody();}
+    if(n.id==='closeDialog')modal.close();
+  });
+  document.addEventListener('keydown',e=>{const el=e.target.closest?.('[data-field]');if(el&&['Enter',' '].includes(e.key)){e.preventDefault();focusField(el.dataset.field);}});
+  $('fileInput').addEventListener('change',async e=>{const file=e.target.files[0];if(!file)return;try{if(file.size>2e6)throw Error('案例檔超過 2 MB。');const res=WallCases.importCase(JSON.parse(await file.text()));setCase(res.p);modal.close();toast(res.message);}catch(err){const msg='匯入失敗，'+err.message;const a=$('importError');if(a){a.className='notice error';a.textContent=msg;}else toast(msg);}finally{e.target.value='';}});
+  modal.addEventListener('click',e=>{if(e.target===modal){const b=modal.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close();}});
+  const reportStyle=document.createElement('style');reportStyle.textContent=WallReport.css;document.head.appendChild(reportStyle);
+  window.addEventListener('beforeprint',printReport);
+  window.addEventListener('afterprint',()=>{$('printout').replaceChildren();});
+  if(location.protocol==='file:')$('offline').href=location.href.split('#')[0];
+  $('drawPanel').classList.add('pinned');icons();groups();recalc();
+  let size=0;new ResizeObserver(entries=>{const width=entries[0].contentRect.width;if(Math.abs(width-size)>1){size=width;draw();}}).observe($('canvas'));
+})();
+
+</script>
+</body></html>
