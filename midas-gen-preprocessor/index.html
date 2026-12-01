@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; worker-src blob: 'self';">
 <meta name="theme-color" content="#101c2e">
-<title>MIDAS Gen 前處理工作台 R0.2.1｜XJTC</title>
+<title>MIDAS Gen 前處理工作台 R0.3｜XJTC</title>
 <style>:root {
   color-scheme: light;
   --navy:#101b2d; --navy-top:#142238; --gutter:#1b2b42; --panel:#fbfcfe;
@@ -372,6 +372,24 @@ select{cursor:pointer}
 }
 @media (max-width:365px){.workspace-hint,.offline{display:none}.metrics>div{padding:5px;flex-direction:column;align-items:flex-start}.canvas-note{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.joint-scan{padding:7px 8px;margin:6px 0;background:#fff;border:1px solid #d8e2eb;border-radius:5px;min-width:0}
+.joint-head{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.joint-head strong{color:#244660;font-size:12px}
+.joint-status{font-size:11px;font-weight:700;border-radius:4px;padding:3px 7px;color:#354d66;background:#e6edf4}
+.joint-status[data-state=complete]{color:#17574b;background:#dcf1e9}
+.joint-status[data-state=pending],.joint-status[data-state=running]{color:#144963;background:#e0f0f8}
+.joint-status[data-state=canceled],.joint-status[data-state=error]{color:#7d461f;background:#fff0d6}
+.joint-meta{margin:4px 0 0;color:#435a6b;font-size:11px;line-height:1.5;overflow-wrap:anywhere}
+.joint-scan progress{display:block;width:100%;height:8px;margin:6px 0 4px;accent-color:#147681;border-radius:4px}
+.joint-scan progress[hidden]{display:none}
+.joint-actions{display:flex;justify-content:flex-end;gap:7px}
+.joint-actions button:not([hidden]){min-height:27px;margin-top:5px}
+.code-preview-controls{display:flex;justify-content:space-between;align-items:center;gap:7px;background:#1c354f;color:#c4d7e5;padding:5px 7px;font-size:10px;line-height:1.4;border-top:1px solid #3a5871}
+.code-preview-controls[hidden]{display:none}
+.code-preview-switch{border:1px solid #7290a8;border-radius:4px;background:#213e5a;color:#e6f1f7;font-size:10px;padding:3px 6px;white-space:nowrap}
+.code-preview-switch:hover,.code-preview-switch:focus-visible{border-color:#aad8db;background:#274b62}
+@media(max-width:760px){.joint-actions button:not([hidden]){min-height:34px}.code-preview-switch{min-height:32px}}
 </style>
 </head>
 <body>
@@ -396,7 +414,7 @@ select{cursor:pointer}
     </a>
     <h1 id="workbenchTitle">MIDAS Gen 前處理工作台</h1>
     <div class="top-actions">
-      <span class="version">R0.2.1 試作版</span>
+      <span class="version">R0.3 試作版</span>
       <span class="offline"><i aria-hidden="true"></i>離線處理</span>
     </div>
   </div>
@@ -541,6 +559,12 @@ select{cursor:pointer}
       <div class="panel-content">
         <section class="checks" aria-labelledby="issues-title">
           <div class="check-heading"><h3 id="issues-title">前置檢核</h3><div class="check-actions"><span id="checkBadge" class="badge">待檢核</span><button id="qcReport" type="button" class="button small" disabled>下載檢核清單</button></div></div>
+          <div class="joint-scan" id="jointPanel" aria-labelledby="jointTitle">
+            <div class="joint-head"><strong id="jointTitle">T 接頭檢查</strong><span id="jointStatus" class="joint-status" data-state="idle" role="status" aria-live="polite">待建模</span></div>
+            <progress id="jointProgress" max="100" value="0" aria-label="T 接頭檢查進度" hidden></progress>
+            <p id="jointMeta" class="joint-meta">模型就緒後自動檢查，不會自動接合或切斷桿件。</p>
+            <div class="joint-actions"><button id="jointCancel" type="button" class="button small" hidden>取消檢查</button><button id="jointRescan" type="button" class="button small" hidden>重新檢查</button></div>
+          </div>
           <div id="issues" class="issues" aria-live="polite"></div>
         </section>
         <div id="outputPaneTitle" class="module-label output-module">指令預覽與匯出</div>
@@ -551,7 +575,7 @@ select{cursor:pointer}
           <button class="tab" type="button" role="tab" data-tab="combos" id="tab-combos" aria-selected="false" aria-controls="output-pane" tabindex="-1">載重草稿</button>
         </div>
         <div class="code-box" id="output-pane" role="tabpanel" aria-labelledby="tab-all">
-          <div class="code-head"><span id="codeTitle">MODEL.MGT</span><span id="lineCount">0 行</span></div>
+          <div class="code-head"><span id="codeTitle">MODEL.MGT</span><span id="lineCount">0 行</span></div><div id="codePreviewControls" class="code-preview-controls" hidden><span id="codePreviewNote"></span><button id="codeShowFull" class="code-preview-switch" type="button" aria-controls="code" aria-pressed="false">顯示全文</button></div>
           <textarea id="code" aria-label="MGT 指令" readonly spellcheck="false" wrap="off"></textarea>
         </div>
         <p id="outputDescription" class="help"></p>
@@ -968,7 +992,9 @@ SOFTWARE.
   const CASE_KEYS = Object.keys(DEFAULT_CASES);
   const AXES = ['x', 'y', 'z'];
   const MAX_ID = 2147483647;
-  const JOINT_BUDGET = 450000;
+  const JOINT_SAMPLE_LIMIT = 2500;
+  const JOINT_LEAF_SIZE = 12;
+  const JOINT_TREE_DEPTH = 32;
   const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
   const cmp = (a, b) => a === b ? 0 : a < b ? -1 : 1;
 
@@ -1412,64 +1438,263 @@ SOFTWARE.
     return components;
   }
 
-  function pointTree(nodes, depth = 0) {
-    if (!nodes.length) return null;
-    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-    for (const node of nodes) {
-      AXES.forEach((axis, i) => {
-        min[i] = Math.min(min[i], node[axis]);
-        max[i] = Math.max(max[i], node[axis]);
-      });
-    }
-    if (nodes.length <= 16 || depth > 24) return { min, max, nodes };
-    let index = 0;
-    for (let i = 1; i < 3; i += 1) if (max[i] - min[i] > max[index] - min[index]) index = i;
-    const axis = AXES[index];
-    nodes.sort((a, b) => a[axis] - b[axis] || a.id - b.id);
-    const middle = nodes.length >>> 1;
-    return { min, max, left: pointTree(nodes.slice(0, middle), depth + 1), right: pointTree(nodes.slice(middle), depth + 1) };
+  function pointBranch(points, depth) {
+    return {
+      points, depth, left: null, right: null,
+      minX: Infinity, minY: Infinity, minZ: Infinity,
+      maxX: -Infinity, maxY: -Infinity, maxZ: -Infinity
+    };
   }
 
-  function findSuspectJoints(nodes, elements, tol) {
-    if (nodes.length < 3 || !elements.length) return { joints: [], limited: false };
-    const nodeIndex = new Map(nodes.map((node) => [node.id, node]));
-    const tree = pointTree(nodes.slice());
-    const matches = [];
-    let checks = 0, total = 0, limited = false;
-    function walk(branch, min, max, visit) {
-      if (!branch || limited || min.some((n, i) => n > branch.max[i] || max[i] < branch.min[i])) return;
-      if (branch.nodes) {
-        for (const node of branch.nodes) {
-          if (++checks > JOINT_BUDGET) { limited = true; break; }
-          if (AXES.every((axis, i) => node[axis] >= min[i] && node[axis] <= max[i])) visit(node);
+  function addBranchPoint(branch, point) {
+    const { x, y, z } = point;
+    if (x < branch.minX) branch.minX = x;
+    if (y < branch.minY) branch.minY = y;
+    if (z < branch.minZ) branch.minZ = z;
+    if (x > branch.maxX) branch.maxX = x;
+    if (y > branch.maxY) branch.maxY = y;
+    if (z > branch.maxZ) branch.maxZ = z;
+  }
+
+  function branchSplit(branch) {
+    const x = branch.maxX - branch.minX;
+    const y = branch.maxY - branch.minY;
+    const z = branch.maxZ - branch.minZ;
+    const axis = x >= y && x >= z ? 'x' : y >= z ? 'y' : 'z';
+    const min = axis === 'x' ? branch.minX : axis === 'y' ? branch.minY : branch.minZ;
+    const max = axis === 'x' ? branch.maxX : axis === 'y' ? branch.maxY : branch.maxZ;
+    const midpoint = min * 0.5 + max * 0.5;
+    // Midpoint can round to min when an axis span is smaller than local precision.
+    return min < midpoint && midpoint <= max ? { axis, midpoint } : null;
+  }
+
+  function jointQuery(item, map, tol) {
+    const a = map.get(item.n1), b = map.get(item.n2);
+    if (!a || !b) throw new Error('T 接頭檢查遇到不存在的桿件端點。');
+    const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    const length = Math.hypot(dx, dy, dz);
+    if (length <= 2 * tol) return null;
+    if (!Number.isFinite(length)) throw new Error('T 接頭檢查遇到超出數值範圍的座標。');
+    return {
+      item, a, b, length, ux: dx / length, uy: dy / length, uz: dz / length,
+      minX: Math.min(a.x, b.x) - tol, maxX: Math.max(a.x, b.x) + tol,
+      minY: Math.min(a.y, b.y) - tol, maxY: Math.max(a.y, b.y) + tol,
+      minZ: Math.min(a.z, b.z) - tol, maxZ: Math.max(a.z, b.z) + tol
+    };
+  }
+
+  // Cooperative exact scan. A work unit is a point, a tree branch or a new
+  // element, not a full element traversal. It never drops remaining work.
+  // The branch stack and leaf cursor are retained even if one element hits
+  // every point. The index partitions by actual bounding-box midpoint rather
+  // than repeatedly sorting entire child arrays.
+  function createJointScan(model, input = {}) {
+    if (!model || !Array.isArray(model.nodes) || !Array.isArray(model.elements)) {
+      throw new Error('T 接頭檢查需要節點及桿件資料。');
+    }
+    const nodes = model.nodes, elements = model.elements;
+    const tol = finiteOption(model.options?.tol ?? input.tol, 0.001,
+      'T 接頭檢查的容差須為大於 0 的有限公尺值。', (n) => n > 0);
+    const sampleLimit = finiteOption(input.sampleLimit, JOINT_SAMPLE_LIMIT,
+      'T 接頭檢查的保留筆數無效。', (n) => Number.isSafeInteger(n) && n >= 0 && n <= JOINT_SAMPLE_LIMIT);
+    const totalElements = elements.length;
+    const totalNodes = nodes.length;
+    const sample = [];
+    let status = 'pending', phase = 'index';
+    let elapsedOps = 0, candidateChecks = 0, count = 0;
+    let processedElements = 0, indexedNodes = 0;
+    let root = null, nodeMap = null, building = null;
+    const buildPending = [];
+    const branchStack = [];
+    let query = null, leaf = null, leafCursor = 0;
+
+    function snapshot(includeSamples = true) {
+      const terminal = status === 'complete' || status === 'canceled';
+      const state = {
+        status, done: terminal, phase, processedElements, totalElements,
+        indexedNodes, totalNodes,
+        progress: totalElements ? processedElements / totalElements : (status === 'pending' ? 0 : 1),
+        candidateChecks, count, samplesTruncated: count > sample.length,
+        operations: elapsedOps
+      };
+      if (includeSamples) state.samples = sample.slice();
+      return state;
+    }
+
+    function finish(next) {
+      status = next;
+      phase = next === 'complete' ? 'done' : phase;
+      root = nodeMap = building = query = leaf = null;
+      buildPending.length = branchStack.length = 0;
+    }
+
+    function constructOne() {
+      if (indexedNodes < totalNodes) {
+        const p = nodes[indexedNodes++];
+        if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z)) {
+          throw new Error('T 接頭檢查遇到無效的節點座標。');
         }
-      } else {
-        walk(branch.left, min, max, visit);
-        walk(branch.right, min, max, visit);
+        nodeMap.set(p.id, p);
+        addBranchPoint(root, p);
+        if (indexedNodes === totalNodes) buildPending.push(root);
+        return;
       }
-    }
-    for (const item of elements) {
-      const a = nodeIndex.get(item.n1); const b = nodeIndex.get(item.n2);
-      const lo = AXES.map((axis) => Math.min(a[axis], b[axis]) - tol);
-      const hi = AXES.map((axis) => Math.max(a[axis], b[axis]) + tol);
-      const delta = AXES.map((axis) => b[axis] - a[axis]);
-      const length = Math.hypot(...delta);
-      if (length <= 2 * tol) continue;
-      const dir = delta.map((part) => part / length);
-      walk(tree, lo, hi, (node) => {
-        if (node.id === a.id || node.id === b.id) return;
-        const diff = AXES.map((axis) => node[axis] - a[axis]);
-        const projection = diff.reduce((sum, v, i) => sum + v * dir[i], 0);
-        if (projection <= tol || projection >= length - tol) return;
-        const distance = Math.hypot(...diff.map((v, i) => v - projection * dir[i]));
-        if (distance <= tol) {
-          total += 1;
-          if (matches.length < 2500) matches.push({ nodeId: node.id, elementId: item.id, distance });
+      const task = building;
+      if (task) {
+        const p = task.branch.points[task.cursor++];
+        const child = p[task.axis] < task.midpoint ? task.left : task.right;
+        child.points.push(p);
+        addBranchPoint(child, p);
+        if (task.cursor >= task.branch.points.length) {
+          // A split was attempted only with min < midpoint <= max.
+          if (task.left.points.length && task.right.points.length) {
+            task.branch.left = task.left;
+            task.branch.right = task.right;
+            task.branch.points = null;
+            buildPending.push(task.right, task.left);
+          }
+          building = null;
         }
-      });
-      if (limited) break;
+        return;
+      }
+      const branch = buildPending.pop();
+      if (branch) {
+        if (branch.points.length > JOINT_LEAF_SIZE && branch.depth < JOINT_TREE_DEPTH) {
+          const split = branchSplit(branch);
+          if (split) building = {
+            branch, ...split, cursor: 0,
+            left: pointBranch([], branch.depth + 1), right: pointBranch([], branch.depth + 1)
+          };
+        }
+        return;
+      }
+      phase = 'scan';
     }
-    return { joints: matches, total, limited: limited || total > matches.length };
+
+    function scanOne() {
+      if (leaf) {
+        const p = leaf.points[leafCursor++];
+        const q = query;
+        candidateChecks += 1;
+        if (p.id !== q.item.n1 && p.id !== q.item.n2 &&
+          p.x >= q.minX && p.x <= q.maxX && p.y >= q.minY && p.y <= q.maxY && p.z >= q.minZ && p.z <= q.maxZ) {
+          const dx = p.x - q.a.x, dy = p.y - q.a.y, dz = p.z - q.a.z;
+          const projection = dx * q.ux + dy * q.uy + dz * q.uz;
+          // Endpoints within the tolerance belong to the end-joint check,
+          // not the T-joint interior check.
+          if (projection > tol && projection < q.length - tol) {
+            const distance = Math.hypot(dx - projection * q.ux, dy - projection * q.uy, dz - projection * q.uz);
+            if (distance <= tol) {
+              count += 1;
+              if (sample.length < sampleLimit) sample.push({ nodeId: p.id, elementId: q.item.id, distance });
+            }
+          }
+        }
+        if (leafCursor >= leaf.points.length) leaf = null;
+        return;
+      }
+      if (query) {
+        const branch = branchStack.pop();
+        if (!branch) {
+          query = null;
+          processedElements += 1;
+        } else if (!(query.minX > branch.maxX || query.maxX < branch.minX ||
+          query.minY > branch.maxY || query.maxY < branch.minY ||
+          query.minZ > branch.maxZ || query.maxZ < branch.minZ)) {
+          if (branch.points) {
+            leaf = branch;
+            leafCursor = 0;
+          } else branchStack.push(branch.right, branch.left);
+        }
+        return;
+      }
+      if (processedElements === totalElements) { finish('complete'); return; }
+      query = jointQuery(elements[processedElements], nodeMap, tol);
+      if (query) branchStack.push(root);
+      else processedElements += 1;
+    }
+
+    function step(input = {}) {
+      if (status === 'complete' || status === 'canceled') return snapshot();
+      if (typeof input === 'number') input = { maxOps: input };
+      const maxOps = finiteOption(input.maxOps ?? input.maxWork, 20000,
+        'T 接頭掃描批次大小須為正整數。', (n) => Number.isSafeInteger(n) && n > 0);
+      const hasDeadline = input.deadlineMs !== undefined;
+      const now = typeof performance === 'object' && typeof performance.now === 'function'
+        ? () => performance.now() : () => Date.now();
+      const until = hasDeadline ? now() + finiteOption(input.deadlineMs, 8,
+        'T 接頭掃描批次時間須為非負有限值。', (n) => n >= 0) : Infinity;
+      if (status === 'pending') {
+        if (totalNodes < 3 || !totalElements) {
+          processedElements = totalElements;
+          finish('complete');
+          return snapshot();
+        }
+        status = 'running';
+        root = pointBranch(nodes, 0);
+        nodeMap = new Map();
+      }
+      for (let i = 0; i < maxOps && status === 'running'; i += 1) {
+        elapsedOps += 1;
+        if (phase === 'index') constructOne();
+        else scanOne();
+        // Throttle timer queries without making an element atomic.
+        if (hasDeadline && (i & 63) === 63 && now() >= until) break;
+      }
+      if (phase === 'scan' && !query && processedElements === totalElements) finish('complete');
+      return snapshot(status !== 'running');
+    }
+
+    return {
+      step, snapshot, getResult: snapshot,
+      cancel() {
+        if (status === 'running' || status === 'pending') finish('canceled');
+        return snapshot();
+      }
+    };
+  }
+
+  function applyJointScan(model, result) {
+    if (!model || !model.stats || !Array.isArray(model.elements) ||
+      !result || result.totalElements !== model.elements.length ||
+      !['pending', 'running', 'complete', 'canceled', 'failed'].includes(result.status)) {
+      throw new Error('T 接頭檢查結果無法套用到目前模型。');
+    }
+    const check = {
+      status: result.status, phase: result.phase,
+      totalElements: result.totalElements, processedElements: result.processedElements,
+      candidateChecks: result.candidateChecks, count: result.count,
+      samplesTruncated: result.samplesTruncated
+    };
+    const samples = result.samples || [];
+    const stale = new Set(['suspect_joints', 'joint_check_limited', 'joint_check_canceled',
+      'joint_check_failed', 'joint_check_samples_truncated']);
+    const warnings = (model.warnings || []).filter((warning) => !stale.has(warning.code));
+    if (check.count) warnings.push({
+      code: 'suspect_joints', count: check.count,
+      message: '發現節點靠近另一桿件內部，該桿件未自動斷開，請檢查 T 接頭。'
+    });
+    if (check.samplesTruncated) warnings.push({
+      code: 'joint_check_samples_truncated', count: 1,
+      message: 'T 接頭位置清單僅保留前 ' + samples.length + ' 筆，檢出總數不受清單上限影響。'
+    });
+    if (check.status === 'canceled') warnings.push({
+      code: 'joint_check_canceled', count: 1,
+      message: 'T 接頭檢查已取消，已檢查範圍不代表全模型。'
+    });
+    if (check.status === 'failed') warnings.push({
+      code: 'joint_check_failed', count: 1,
+      message: 'T 接頭檢查未完成，請重新執行後再判讀。'
+    });
+    return {
+      ...model, suspectJoints: samples, jointScan: check, warnings,
+      stats: {
+        ...model.stats, suspectJoints: check.count, jointCheckStatus: check.status,
+        jointCheckLimited: check.status === 'canceled' || check.status === 'failed',
+        jointCheckProcessed: check.processedElements, jointCheckTotal: check.totalElements,
+        jointCheckCandidateChecks: check.candidateChecks, jointCheckSamplesTruncated: check.samplesTruncated
+      }
+    };
   }
 
   function buildModel(parsed, input = {}) {
@@ -1612,20 +1837,20 @@ SOFTWARE.
     if (components.length > 1) {
       report.add('multiple_components', '檢出 ' + components.length + ' 個未連通的幾何群組，請確認未接合處。');
     }
-    const levels = options.jointCheck ? findSuspectJoints(nodes, elements, options.tol) : { joints: [], total: 0, limited: false };
-    const suspectJoints = levels.joints;
-    if (suspectJoints.length) report.add('suspect_joints', '發現節點靠近另一桿件內部，該桿件未自動斷開，請檢查 T 接頭。');
-    if (levels.limited) report.add('joint_check_limited', 'T 接頭檢查已達原型計算上限，結果僅涵蓋已掃描部分。');
     if (!elements.length) report.add('no_elements', '沒有可匯出的桿件，請檢查 DXF、容差與圖層設定。');
     Object.assign(stats, {
       nodes: nodes.length, elements: elements.length, duplicates: duplicates.length,
-      components: components.length, supports: supports.length,
-      suspectJoints: levels.total || 0, jointCheckLimited: levels.limited
+      components: components.length, supports: supports.length
     });
-    return {
-      nodes, elements, groups, supports, duplicates, components, suspectJoints,
+    const model = {
+      nodes, elements, groups, supports, duplicates, components,
       warnings: [...(parsed.warnings || []), ...report.list()], stats, options, canExport: parsed.canExport !== false
     };
+    const scanner = createJointScan(model);
+    if (!options.jointCheck) return applyJointScan(model, scanner.snapshot());
+    let result;
+    do { result = scanner.step(250000); } while (!result.done);
+    return applyJointScan(model, result);
   }
 
   function formatNum(value, allowableError = Infinity) {
@@ -1812,8 +2037,246 @@ SOFTWARE.
 
   return Object.freeze({
     parseDxf, buildModel, generateMgt, buildLoadCombos, formatLoadCombos,
+    createJointScan, applyJointScan, JOINT_SAMPLE_LIMIT,
     UNIT_SCALE, INS_UNITS, DEFAULT_CASES, DEMO_DXF: demoDxf(), formatNum
   });
+}));
+</script>
+<script>(function (root, factory) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory(root, require('./engine.js'));
+  } else {
+    root.MidasJointRunner = factory(root, root.MidasEngine);
+  }
+}(typeof self !== 'undefined' ? self : globalThis, function (root, engine) {
+  'use strict';
+  // build.cjs supplies the same engine source used by the workbench.
+  const WORKER_ENGINE_SOURCE = "(function (root, factory) {\n  'use strict';\n  const api = factory();\n  if (typeof module === 'object' && module.exports) module.exports = api;\n  else root.MidasEngine = api;\n}(typeof self !== 'undefined' ? self : this, function () {\n  'use strict';\n\n  const UNIT_SCALE = Object.freeze({ mm: 0.001, cm: 0.01, m: 1 });\n  const INS_UNITS = Object.freeze({ 4: 'mm', 5: 'cm', 6: 'm' });\n  const FORCE_UNITS = new Set(['TONF', 'KN', 'N', 'KGF']);\n  const DEFAULT_CASES = Object.freeze({\n    DL: 'DL', LL: 'LL', WX: 'WX', WY: 'WY',\n    'EX+': 'EX+', 'EX-': 'EX-', 'EY+': 'EY+', 'EY-': 'EY-',\n    'WX-': '', 'WY-': ''\n  });\n  const CASE_KEYS = Object.keys(DEFAULT_CASES);\n  const AXES = ['x', 'y', 'z'];\n  const MAX_ID = 2147483647;\n  const JOINT_SAMPLE_LIMIT = 2500;\n  const JOINT_LEAF_SIZE = 12;\n  const JOINT_TREE_DEPTH = 32;\n  const own = (object, key) =\u003e Object.prototype.hasOwnProperty.call(object, key);\n  const cmp = (a, b) =\u003e a === b ? 0 : a \u003c b ? -1 : 1;\n\n  function diagnostics() {\n    const entries = new Map();\n    return {\n      add(code, message, layer, extra) {\n        const key = JSON.stringify([code, layer]);\n        const found = entries.get(key);\n        if (found) found.count += 1;\n        else entries.set(key, Object.assign({ code, message, count: 1 }, layer === undefined ? {} : { layer }, extra));\n      },\n      list() { return Array.from(entries.values()); }\n    };\n  }\n\n  function pairsFromDxf(input) {\n    if (typeof input !== 'string' || !input.trim()) throw new Error('DXF 為空，請匯入 ASCII DXF。');\n    const raw = input.replace(/^\\uFEFF/, '');\n    if (raw.startsWith('AutoCAD Binary DXF') || raw.includes('\\u0000')) {\n      throw new Error('不支援二進位或 UTF-16 DXF，請重新另存為 ASCII DXF。');\n    }\n    const lines = raw.split(/\\r\\n?|\\n/);\n    while (lines.length % 2 && !lines[lines.length - 1].trim()) lines.pop();\n    if (lines.length % 2) throw new Error('DXF 群組碼與資料值未成對，請檢查檔案是否完整。');\n    const pairs = [];\n    for (let i = 0; i \u003c lines.length; i += 2) {\n      const code = lines[i].trim();\n      if (!/^\\d+$/.test(code)) {\n        if (lines.slice(i).every((part) =\u003e !part.trim())) break;\n        throw new Error('DXF 第 ' + (i + 1) + ' 行的群組碼不合法。');\n      }\n      pairs.push([Number(code), lines[i + 1].trim()]);\n    }\n    return pairs;\n  }\n\n  function first(pairs, code) {\n    const item = pairs.find((pair) =\u003e pair[0] === code);\n    return item && item[1];\n  }\n\n  function asNumber(value, fallback) {\n    if (value === undefined) return fallback;\n    if (!value || !/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:[eE][+-]?\\d+)?$/.test(value)) return NaN;\n    const n = Number(value);\n    return Number.isFinite(n) ? n : NaN;\n  }\n\n  function numeric(pairs, code, fallback) { return asNumber(first(pairs, code), fallback); }\n\n  function isWorldNormal(pairs) {\n    const values = [numeric(pairs, 210, 0), numeric(pairs, 220, 0), numeric(pairs, 230, 1)];\n    return Math.abs(values[0]) \u003c= 1e-10 && Math.abs(values[1]) \u003c= 1e-10 && Math.abs(values[2] - 1) \u003c= 1e-10;\n  }\n\n  function parseDxf(text, options = {}) {\n    const pairs = pairsFromDxf(text);\n    const report = diagnostics();\n    const segments = [];\n    const layers = new Set();\n    const stats = {\n      entities: 0, supportedEntities: 0, unsupportedEntities: 0,\n      invalidEntities: 0, segments: 0, ignoredPaperSpace: 0,\n      insertRefs: 0, expandedInserts: 0, skippedInserts: 0, expandedSegments: 0\n    };\n    const expandBlocks = options?.expandBlocks === true;\n    const bound = (n, max) =\u003e Number.isSafeInteger(n) && n \u003e= 1 ? Math.min(n, max) : max;\n    const depthBudget = bound(options?.maxBlockDepth, 16);\n    const workBudget = bound(options?.maxBlockWork, 100000);\n    const lineBudget = bound(options?.maxBlockSegments, 100000);\n    const definitionIndex = new Map();\n    let section = '';\n    let foundEntities = false;\n    let insUnits = null;\n    let blockWork = 0;\n    let globallyStopped = false;\n    let canExport = true;\n    const point = (p, base) =\u003e [numeric(p, base), numeric(p, base + 10), numeric(p, base + 20, 0)];\n    const readKind = (index) =\u003e pairs[index]?.[0] === 0 ? pairs[index][1].toUpperCase() : '';\n    const endRecord = (start) =\u003e {\n      let end = start + 1;\n      while (end \u003c pairs.length && pairs[end][0] !== 0) end += 1;\n      return end;\n    };\n    const entityRecord = (index) =\u003e {\n      const kind = readKind(index);\n      const end = endRecord(index);\n      const data = pairs.slice(index + 1, end);\n      const handle = first(data, 5) || null;\n      const layer = first(data, 8) || '0';\n      let next = end;\n      let terminated = true;\n      let vertexRecords = [];\n      if (kind === 'POLYLINE') {\n        while (readKind(next) === 'VERTEX') {\n          const stop = endRecord(next);\n          vertexRecords.push(pairs.slice(next + 1, stop));\n          next = stop;\n        }\n        if (readKind(next) === 'SEQEND') next = endRecord(next);\n        else terminated = false;\n      }\n      return { kind, data, handle, layer, next, terminated, vertexRecords };\n    };\n\n    function indexBlocks() {\n      let inBlocks = false;\n      for (let i = 0; i \u003c pairs.length;) {\n        const kind = readKind(i);\n        if (!kind) { i += 1; continue; }\n        if (kind === 'SECTION') {\n          inBlocks = pairs[i + 1]?.[0] === 2 && pairs[i + 1][1].toUpperCase() === 'BLOCKS';\n          i = endRecord(i);\n          continue;\n        }\n        if (kind === 'ENDSEC') inBlocks = false;\n        if (!inBlocks || kind !== 'BLOCK') { i = endRecord(i); continue; }\n        const start = entityRecord(i);\n        const name = first(start.data, 2);\n        const base = point(start.data, 10);\n        const flags = numeric(start.data, 70, 0);\n        const xref = Boolean(first(start.data, 1)) || Boolean(flags & (4 | 8 | 16 | 32 | 64));\n        const entries = [];\n        i = start.next;\n        while (i \u003c pairs.length && !['ENDBLK','BLOCK','SECTION','ENDSEC','EOF'].includes(readKind(i))) {\n          const record = entityRecord(i);\n          entries.push(record);\n          i = record.next;\n        }\n        const hasEnd = readKind(i) === 'ENDBLK';\n        if (hasEnd) i = endRecord(i);\n        if (!name) continue;\n        const key = name.toUpperCase();\n        const layoutBlock = /^\\*(?:MODEL_SPACE|PAPER_SPACE\\d*)$/.test(key);\n        const invalid = !hasEnd || !base.every(Number.isFinite) || !Number.isSafeInteger(flags) || flags \u003c 0 || flags \u003e 0x7fffffff || layoutBlock;\n        const previous = definitionIndex.get(key);\n        definitionIndex.set(key, { name, base, xref, invalid: invalid || Boolean(previous), entries });\n      }\n    }\n    if (expandBlocks) indexBlocks();\n\n    const applyTransform = (p, m) =\u003e [m[0] * p[0] + m[1] * p[1] + m[5], m[2] * p[0] + m[3] * p[1] + m[6], m[4] * p[2] + m[7]];\n    const composeTransform = (p, l) =\u003e p ? [\n      p[0] * l[0] + p[1] * l[2], p[0] * l[1] + p[1] * l[3],\n      p[2] * l[0] + p[3] * l[2], p[2] * l[1] + p[3] * l[3], p[4] * l[4],\n      p[0] * l[5] + p[1] * l[6] + p[5], p[2] * l[5] + p[3] * l[6] + p[6], p[4] * l[7] + p[7]\n    ] : l;\n    function transformForInsert(data, base) {\n      const insertion = point(data, 10);\n      const scale = [41, 42, 43].map((code) =\u003e numeric(data, code, 1));\n      const rawAngle = numeric(data, 50, 0);\n      if (![...insertion, ...scale, rawAngle].every(Number.isFinite) || scale.some((val) =\u003e val === 0)) return null;\n      const angle = rawAngle % 360;\n      const exact = angle % 90 === 0 ? ((angle / 90) + 4) % 4 : null;\n      const c = exact === null ? Math.cos(angle * Math.PI / 180) : [1, 0, -1, 0][exact];\n      const s = exact === null ? Math.sin(angle * Math.PI / 180) : [0, 1, 0, -1][exact];\n      const a = c * scale[0], b = -s * scale[1], d = s * scale[0], e = c * scale[1];\n      return [a, b, d, e, scale[2],\n        insertion[0] - a * base[0] - b * base[1],\n        insertion[1] - d * base[0] - e * base[1],\n        insertion[2] - scale[2] * base[2]];\n    }\n\n    function hitGlobalLimit(layer) {\n      if (!globallyStopped) report.add('block_expansion_limit', '圖塊展開超過幾何處理上限，結果可能不完整，請縮小 DXF 範圍後重試。', layer);\n      globallyStopped = true;\n      canExport = false;\n    }\n    function emitGeometry(kind, vertices, closed, layer, handle, context) {\n      if (vertices.length \u003c 2 || vertices.some((v) =\u003e v.some((n) =\u003e !Number.isFinite(n)))) {\n        report.add('invalid_polyline', kind + ' 的頂點缺漏或座標無效，整筆略過。', layer);\n        stats.invalidEntities += 1;\n        return;\n      }\n      const last = closed ? vertices.length : vertices.length - 1;\n      let metadata;\n      if (context) {\n        if (stats.expandedSegments + last \u003e lineBudget) { hitGlobalLimit(layer); return; }\n        vertices = vertices.map((p) =\u003e applyTransform(p, context.transform));\n        if (!vertices.every((v) =\u003e v.every(Number.isFinite))) {\n          report.add('block_transform', '圖塊轉換後座標無效，該圖元未匯入。', layer);\n          stats.invalidEntities += 1;\n          return;\n        }\n        metadata = {blockPath: context.path.map((x) =\u003e x.name), insertHandles: context.path.map((x) =\u003e x.handle)};\n        stats.expandedSegments += last;\n      }\n      for (let j = 0; j \u003c last; j += 1) segments.push({\n        a: vertices[j], b: vertices[(j + 1) % vertices.length], layer, source: kind, handle, ...metadata\n      });\n      layers.add(layer);\n      stats.supportedEntities += 1;\n    }\n    function omit(code, message, layer) {\n      report.add(code, message, layer);\n      stats.unsupportedEntities += 1;\n    }\n    function resolveEntity(entity, context = null) {\n      const { kind, data, handle, vertexRecords } = entity;\n      const layer = context && entity.layer === '0' ? context.layer : entity.layer;\n      if (kind === 'VERTEX' || kind === 'SEQEND') return;\n      if (!context) stats.entities += 1;\n      if (!entity.terminated) {\n        report.add('unterminated_polyline', 'POLYLINE 缺少 SEQEND，整筆略過。', layer);\n        stats.invalidEntities += 1;\n        return;\n      }\n      const layout = first(data, 410);\n      if (numeric(data, 67, 0) === 1 || (layout && layout.toLowerCase() !== 'model')) {\n        stats.ignoredPaperSpace += 1;\n        report.add('paper_space', '圖紙空間的圖元未匯入。', layer);\n        return;\n      }\n      if (kind === 'INSERT' && expandBlocks) {\n        expandInsert(entity, layer, context);\n        return;\n      }\n      if (kind === 'LINE') {\n        const a = point(data, 10);\n        const b = point(data, 11);\n        // DXF stores LINE endpoints in WCS even when an extrusion direction is present.\n        if (![...a, ...b].every(Number.isFinite)) {\n          report.add('invalid_line', 'LINE 端點缺漏或座標無效，整筆略過。', layer);\n          stats.invalidEntities += 1;\n          return;\n        }\n        emitGeometry(kind, [a, b], false, layer, handle, context);\n      } else if (kind === 'LWPOLYLINE' || kind === 'POLYLINE') {\n        const flags = numeric(data, 70, 0);\n        if (!Number.isInteger(flags)) {\n          report.add('invalid_polyline', kind + ' 的旗標無效，整筆略過。', layer);\n          stats.invalidEntities += 1;\n          return;\n        }\n        if (kind === 'POLYLINE' && (flags & (2 | 4 | 16 | 64))) {\n          omit('polyline_mode', '曲線擬合、網格或多面網格 POLYLINE 未匯入。', layer);\n          return;\n        }\n        const world3D = kind === 'POLYLINE' && (flags & 8);\n        if (!world3D && !isWorldNormal(data)) {\n          omit('ocs', kind + ' 使用非預設 OCS 法向，未轉換也未匯入。', layer);\n          return;\n        }\n        let vertices = [];\n        let bulges = [];\n        const elevation = numeric(data, kind === 'LWPOLYLINE' ? 38 : 30, 0);\n        if (kind === 'LWPOLYLINE') {\n          let vertex = null;\n          for (const [code, value] of data) {\n            if (code === 10) {\n              vertex = [asNumber(value), NaN, elevation];\n              vertices.push(vertex);\n            } else if (code === 20 && vertex) vertex[1] = asNumber(value);\n            else if (code === 42) bulges.push(asNumber(value));\n          }\n          const declaredCount = numeric(data, 90, vertices.length);\n          if (declaredCount !== vertices.length) {\n            report.add('invalid_polyline', 'LWPOLYLINE 宣告與實際頂點個數不同，整筆略過。', layer);\n            stats.invalidEntities += 1;\n            return;\n          }\n        } else {\n          vertices = vertexRecords.map((record) =\u003e [\n            numeric(record, 10), numeric(record, 20), world3D ? numeric(record, 30, 0) : elevation\n          ]);\n          bulges = vertexRecords.map((record) =\u003e numeric(record, 42, 0));\n        }\n        if (bulges.some((n) =\u003e !Number.isFinite(n) || Math.abs(n) \u003e 1e-12)) {\n          omit('bulge', kind + ' 含圓弧 bulge，為避免以直線代替圓弧，整筆未匯入。', layer);\n          return;\n        }\n        emitGeometry(kind, vertices, Boolean(flags & 1), layer, handle, context);\n      } else {\n        omit('unsupported_' + kind, kind + ' 圖元不在此版匯入範圍。', layer);\n      }\n    }\n\n    function expandInsert(entity, layer, context) {\n      stats.insertRefs += 1;\n      const { data, handle } = entity;\n      const name = first(data, 2) || '（無名稱）';\n      const blockKey = name.toUpperCase();\n      const path = context?.path || [];\n      const reject = (code, message) =\u003e {\n        stats.skippedInserts += 1;\n        omit(code, '圖塊 ' + name + '：' + message, layer);\n      };\n      if (globallyStopped) { stats.skippedInserts += 1; return; }\n      if (!context && ++blockWork \u003e workBudget) {\n        hitGlobalLimit(layer); stats.skippedInserts += 1; return;\n      }\n      const cols = numeric(data, 70, 1), rows = numeric(data, 71, 1);\n      if (!Number.isSafeInteger(cols) || !Number.isSafeInteger(rows) || cols \u003c 1 || rows \u003c 1) {\n        reject('block_transform', '陣列行列資訊無效，未匯入。'); return;\n      }\n      if (cols !== 1 || rows !== 1) {\n        reject('block_array', '目前不展開圖塊陣列 MINSERT，未匯入。'); return;\n      }\n      if (!isWorldNormal(data)) {\n        reject('block_ocs', '非預設 OCS 法向，未匯入。'); return;\n      }\n      const entry = definitionIndex.get(blockKey);\n      if (!entry) { reject('block_missing', '缺少可用的 BLOCK 定義，未匯入。'); return; }\n      if (entry.invalid) { reject('block_invalid', 'BLOCK 定義不完整、重複或為保留空間，未匯入。'); return; }\n      if (entry.xref) { reject('block_xref', '外部參考或相依圖塊，未匯入。'); return; }\n      if (path.some((x) =\u003e x.key === blockKey)) { reject('block_cycle', '偵測到循環引用，略過此分支。'); return; }\n      if (path.length \u003e= depthBudget) {\n        canExport = false; reject('block_depth_limit', '達圖塊巢狀深度上限，結果不完整。'); return;\n      }\n      const local = transformForInsert(data, entry.base);\n      const transform = local && composeTransform(context?.transform, local);\n      if (!transform || !transform.every(Number.isFinite) || transform[4] === 0 || (transform[0] === 0 && transform[2] === 0) || (transform[1] === 0 && transform[3] === 0)) {\n        reject('block_transform', '插入點、旋轉或縮放無效，未匯入。'); return;\n      }\n      const nextContext = { layer, transform, path: [...path, {key: blockKey, name: entry.name, handle}] };\n      stats.expandedInserts += 1;\n      for (const child of entry.entries) {\n        if (globallyStopped) break;\n        if (++blockWork \u003e workBudget) { hitGlobalLimit(layer); break; }\n        resolveEntity(child, nextContext);\n      }\n    }\n\n    for (let i = 0; i \u003c pairs.length;) {\n      const kind = readKind(i);\n      if (kind === 'SECTION') {\n        section = pairs[i + 1]?.[0] === 2 ? pairs[i + 1][1].toUpperCase() : '';\n        if (section === 'ENTITIES') foundEntities = true;\n        i += 1;\n        continue;\n      }\n      if (kind === 'ENDSEC') { section = ''; i += 1; continue; }\n      if (section === 'HEADER' && pairs[i][0] === 9 && pairs[i][1].toUpperCase() === '$INSUNITS') {\n        const item = pairs[i + 1];\n        if (item && item[0] === 70) {\n          const n = asNumber(item[1]);\n          if (Number.isInteger(n)) insUnits = n;\n        }\n      }\n      if (section !== 'ENTITIES' || !kind) { i += 1; continue; }\n      const record = entityRecord(i);\n      i = record.next;\n      resolveEntity(record);\n    }\n    if (!foundEntities) throw new Error('找不到 DXF 的 ENTITIES 區段。');\n    stats.segments = segments.length;\n    return {\n      segments, layers: Array.from(layers).sort(cmp), insUnits, canExport,\n      suggestedUnit: INS_UNITS[insUnits] || null, warnings: report.list(), stats\n    };\n  }\n\n  function finiteOption(value, fallback, message, valid) {\n    const n = value === undefined ? fallback :\n      (typeof value === 'number' || typeof value === 'string' && value.trim() ? Number(value) : NaN);\n    if (!Number.isFinite(n) || (valid && !valid(n))) throw new Error(message);\n    return n;\n  }\n\n  function optionsForModel(input) {\n    const s = input.supports || {};\n    const sourceUnit = input.sourceUnit || 'm';\n    const targetUnit = input.targetUnit || 'm';\n    const forceUnit = String(input.forceUnit || 'TONF').toUpperCase();\n    if (!own(UNIT_SCALE, sourceUnit) || !own(UNIT_SCALE, targetUnit)) {\n      throw new Error('來源及輸出長度單位只接受 mm、cm 和 m。');\n    }\n    if (!FORCE_UNITS.has(forceUnit)) throw new Error('不支援的 MIDAS 力單位。');\n    const positiveId = (n) =\u003e Number.isInteger(n) && n \u003e 0 && n \u003c= MAX_ID;\n    return {\n      sourceUnit, targetUnit, forceUnit,\n      tol: finiteOption(input.tol, 0.001, '節點合併容差須為大於 0 的有限公尺值。', (n) =\u003e n \u003e 0),\n      nodeStart: finiteOption(input.nodeStart, 1, '節點起始編號須為有效正整數。', positiveId),\n      elementStart: finiteOption(input.elementStart, 1, '元素起始編號須為有效正整數。', positiveId),\n      supports: {\n        enabled: s.enabled === true,\n        z: s.enabled === true ? finiteOption(s.z, 0, '支承標高須為有限公尺值。') : 0,\n        tol: s.enabled === true ?\n          finiteOption(s.tol, 0.001, '支承容差須為大於或等於 0 的有限公尺值。', (n) =\u003e n \u003e= 0) : 0.001\n      },\n      layers: input.layers && typeof input.layers === 'object' ? input.layers : {},\n      jointCheck: input.jointCheck !== false\n    };\n  }\n\n  function layerMapping(layer, options) {\n    const entry = own(options.layers, layer) ? options.layers[layer] || {} : {};\n    if (entry.enabled === false) return { enabled: false };\n    const type = String(entry.type === undefined ? 'BEAM' : entry.type).toUpperCase();\n    const goodId = (n) =\u003e Number.isInteger(n) && n \u003e 0 && n \u003c= MAX_ID;\n    if (type !== 'BEAM' && type !== 'TRUSS') throw new Error('元素類型僅接受 BEAM 或 TRUSS。');\n    const mat = finiteOption(entry.mat, 1, '材料 ID 須為有效正整數。', goodId);\n    const sec = finiteOption(entry.sec, 1, '斷面 ID 須為有效正整數。', goodId);\n    const angle = finiteOption(entry.angle, 0, '旋轉角須為有限數值。');\n    return { enabled: true, type, mat, sec, angle: type === 'TRUSS' ? 0 : angle };\n  }\n\n  function groupName(original, asciiOnly) {\n    const cleaned = (asciiOnly ?\n      original.normalize('NFKD').replace(/[\\u0300-\\u036f]/g, '').replace(/[^A-Za-z0-9_-]+/g, '_') :\n      original.replace(/[\\x00-\\x1f\\x7f,;=*:\u003c\u003e\\/\\\\|?\"]/g, '_'))\n      .trim().replace(/^[_. -]+|[_. -]+$/g, '');\n    return cleaned || 'LAYER';\n  }\n\n  function groupNames(groups, asciiOnly, maxLength) {\n    const used = new Set();\n    return groups.map((group) =\u003e {\n      const clean = groupName(group.layer, asciiOnly);\n      let name = Array.from(clean).slice(0, maxLength).join('');\n      let sequence = 1;\n      while (used.has(name.toUpperCase())) {\n        const suffix = '_' + ++sequence;\n        name = Array.from(clean).slice(0, maxLength - suffix.length).join('') + suffix;\n      }\n      used.add(name.toUpperCase());\n      return { ...group, name };\n    });\n  }\n\n  function connected(nodes, elements) {\n    const adj = new Map(nodes.map((node) =\u003e [node.id, []]));\n    for (const e of elements) { adj.get(e.n1).push(e.n2); adj.get(e.n2).push(e.n1); }\n    const visited = new Set();\n    const components = [];\n    for (const node of nodes) {\n      if (visited.has(node.id)) continue;\n      const part = [];\n      const stack = [node.id];\n      visited.add(node.id);\n      while (stack.length) {\n        const id = stack.pop();\n        part.push(id);\n        for (const neighbor of adj.get(id)) if (!visited.has(neighbor)) {\n          visited.add(neighbor); stack.push(neighbor);\n        }\n      }\n      components.push(part.sort((a, b) =\u003e a - b));\n    }\n    return components;\n  }\n\n  function pointBranch(points, depth) {\n    return {\n      points, depth, left: null, right: null,\n      minX: Infinity, minY: Infinity, minZ: Infinity,\n      maxX: -Infinity, maxY: -Infinity, maxZ: -Infinity\n    };\n  }\n\n  function addBranchPoint(branch, point) {\n    const { x, y, z } = point;\n    if (x \u003c branch.minX) branch.minX = x;\n    if (y \u003c branch.minY) branch.minY = y;\n    if (z \u003c branch.minZ) branch.minZ = z;\n    if (x \u003e branch.maxX) branch.maxX = x;\n    if (y \u003e branch.maxY) branch.maxY = y;\n    if (z \u003e branch.maxZ) branch.maxZ = z;\n  }\n\n  function branchSplit(branch) {\n    const x = branch.maxX - branch.minX;\n    const y = branch.maxY - branch.minY;\n    const z = branch.maxZ - branch.minZ;\n    const axis = x \u003e= y && x \u003e= z ? 'x' : y \u003e= z ? 'y' : 'z';\n    const min = axis === 'x' ? branch.minX : axis === 'y' ? branch.minY : branch.minZ;\n    const max = axis === 'x' ? branch.maxX : axis === 'y' ? branch.maxY : branch.maxZ;\n    const midpoint = min * 0.5 + max * 0.5;\n    // Midpoint can round to min when an axis span is smaller than local precision.\n    return min \u003c midpoint && midpoint \u003c= max ? { axis, midpoint } : null;\n  }\n\n  function jointQuery(item, map, tol) {\n    const a = map.get(item.n1), b = map.get(item.n2);\n    if (!a || !b) throw new Error('T 接頭檢查遇到不存在的桿件端點。');\n    const dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;\n    const length = Math.hypot(dx, dy, dz);\n    if (length \u003c= 2 * tol) return null;\n    if (!Number.isFinite(length)) throw new Error('T 接頭檢查遇到超出數值範圍的座標。');\n    return {\n      item, a, b, length, ux: dx / length, uy: dy / length, uz: dz / length,\n      minX: Math.min(a.x, b.x) - tol, maxX: Math.max(a.x, b.x) + tol,\n      minY: Math.min(a.y, b.y) - tol, maxY: Math.max(a.y, b.y) + tol,\n      minZ: Math.min(a.z, b.z) - tol, maxZ: Math.max(a.z, b.z) + tol\n    };\n  }\n\n  // Cooperative exact scan. A work unit is a point, a tree branch or a new\n  // element, not a full element traversal. It never drops remaining work.\n  // The branch stack and leaf cursor are retained even if one element hits\n  // every point. The index partitions by actual bounding-box midpoint rather\n  // than repeatedly sorting entire child arrays.\n  function createJointScan(model, input = {}) {\n    if (!model || !Array.isArray(model.nodes) || !Array.isArray(model.elements)) {\n      throw new Error('T 接頭檢查需要節點及桿件資料。');\n    }\n    const nodes = model.nodes, elements = model.elements;\n    const tol = finiteOption(model.options?.tol ?? input.tol, 0.001,\n      'T 接頭檢查的容差須為大於 0 的有限公尺值。', (n) =\u003e n \u003e 0);\n    const sampleLimit = finiteOption(input.sampleLimit, JOINT_SAMPLE_LIMIT,\n      'T 接頭檢查的保留筆數無效。', (n) =\u003e Number.isSafeInteger(n) && n \u003e= 0 && n \u003c= JOINT_SAMPLE_LIMIT);\n    const totalElements = elements.length;\n    const totalNodes = nodes.length;\n    const sample = [];\n    let status = 'pending', phase = 'index';\n    let elapsedOps = 0, candidateChecks = 0, count = 0;\n    let processedElements = 0, indexedNodes = 0;\n    let root = null, nodeMap = null, building = null;\n    const buildPending = [];\n    const branchStack = [];\n    let query = null, leaf = null, leafCursor = 0;\n\n    function snapshot(includeSamples = true) {\n      const terminal = status === 'complete' || status === 'canceled';\n      const state = {\n        status, done: terminal, phase, processedElements, totalElements,\n        indexedNodes, totalNodes,\n        progress: totalElements ? processedElements / totalElements : (status === 'pending' ? 0 : 1),\n        candidateChecks, count, samplesTruncated: count \u003e sample.length,\n        operations: elapsedOps\n      };\n      if (includeSamples) state.samples = sample.slice();\n      return state;\n    }\n\n    function finish(next) {\n      status = next;\n      phase = next === 'complete' ? 'done' : phase;\n      root = nodeMap = building = query = leaf = null;\n      buildPending.length = branchStack.length = 0;\n    }\n\n    function constructOne() {\n      if (indexedNodes \u003c totalNodes) {\n        const p = nodes[indexedNodes++];\n        if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y) || !Number.isFinite(p.z)) {\n          throw new Error('T 接頭檢查遇到無效的節點座標。');\n        }\n        nodeMap.set(p.id, p);\n        addBranchPoint(root, p);\n        if (indexedNodes === totalNodes) buildPending.push(root);\n        return;\n      }\n      const task = building;\n      if (task) {\n        const p = task.branch.points[task.cursor++];\n        const child = p[task.axis] \u003c task.midpoint ? task.left : task.right;\n        child.points.push(p);\n        addBranchPoint(child, p);\n        if (task.cursor \u003e= task.branch.points.length) {\n          // A split was attempted only with min \u003c midpoint \u003c= max.\n          if (task.left.points.length && task.right.points.length) {\n            task.branch.left = task.left;\n            task.branch.right = task.right;\n            task.branch.points = null;\n            buildPending.push(task.right, task.left);\n          }\n          building = null;\n        }\n        return;\n      }\n      const branch = buildPending.pop();\n      if (branch) {\n        if (branch.points.length \u003e JOINT_LEAF_SIZE && branch.depth \u003c JOINT_TREE_DEPTH) {\n          const split = branchSplit(branch);\n          if (split) building = {\n            branch, ...split, cursor: 0,\n            left: pointBranch([], branch.depth + 1), right: pointBranch([], branch.depth + 1)\n          };\n        }\n        return;\n      }\n      phase = 'scan';\n    }\n\n    function scanOne() {\n      if (leaf) {\n        const p = leaf.points[leafCursor++];\n        const q = query;\n        candidateChecks += 1;\n        if (p.id !== q.item.n1 && p.id !== q.item.n2 &&\n          p.x \u003e= q.minX && p.x \u003c= q.maxX && p.y \u003e= q.minY && p.y \u003c= q.maxY && p.z \u003e= q.minZ && p.z \u003c= q.maxZ) {\n          const dx = p.x - q.a.x, dy = p.y - q.a.y, dz = p.z - q.a.z;\n          const projection = dx * q.ux + dy * q.uy + dz * q.uz;\n          // Endpoints within the tolerance belong to the end-joint check,\n          // not the T-joint interior check.\n          if (projection \u003e tol && projection \u003c q.length - tol) {\n            const distance = Math.hypot(dx - projection * q.ux, dy - projection * q.uy, dz - projection * q.uz);\n            if (distance \u003c= tol) {\n              count += 1;\n              if (sample.length \u003c sampleLimit) sample.push({ nodeId: p.id, elementId: q.item.id, distance });\n            }\n          }\n        }\n        if (leafCursor \u003e= leaf.points.length) leaf = null;\n        return;\n      }\n      if (query) {\n        const branch = branchStack.pop();\n        if (!branch) {\n          query = null;\n          processedElements += 1;\n        } else if (!(query.minX \u003e branch.maxX || query.maxX \u003c branch.minX ||\n          query.minY \u003e branch.maxY || query.maxY \u003c branch.minY ||\n          query.minZ \u003e branch.maxZ || query.maxZ \u003c branch.minZ)) {\n          if (branch.points) {\n            leaf = branch;\n            leafCursor = 0;\n          } else branchStack.push(branch.right, branch.left);\n        }\n        return;\n      }\n      if (processedElements === totalElements) { finish('complete'); return; }\n      query = jointQuery(elements[processedElements], nodeMap, tol);\n      if (query) branchStack.push(root);\n      else processedElements += 1;\n    }\n\n    function step(input = {}) {\n      if (status === 'complete' || status === 'canceled') return snapshot();\n      if (typeof input === 'number') input = { maxOps: input };\n      const maxOps = finiteOption(input.maxOps ?? input.maxWork, 20000,\n        'T 接頭掃描批次大小須為正整數。', (n) =\u003e Number.isSafeInteger(n) && n \u003e 0);\n      const hasDeadline = input.deadlineMs !== undefined;\n      const now = typeof performance === 'object' && typeof performance.now === 'function'\n        ? () =\u003e performance.now() : () =\u003e Date.now();\n      const until = hasDeadline ? now() + finiteOption(input.deadlineMs, 8,\n        'T 接頭掃描批次時間須為非負有限值。', (n) =\u003e n \u003e= 0) : Infinity;\n      if (status === 'pending') {\n        if (totalNodes \u003c 3 || !totalElements) {\n          processedElements = totalElements;\n          finish('complete');\n          return snapshot();\n        }\n        status = 'running';\n        root = pointBranch(nodes, 0);\n        nodeMap = new Map();\n      }\n      for (let i = 0; i \u003c maxOps && status === 'running'; i += 1) {\n        elapsedOps += 1;\n        if (phase === 'index') constructOne();\n        else scanOne();\n        // Throttle timer queries without making an element atomic.\n        if (hasDeadline && (i & 63) === 63 && now() \u003e= until) break;\n      }\n      if (phase === 'scan' && !query && processedElements === totalElements) finish('complete');\n      return snapshot(status !== 'running');\n    }\n\n    return {\n      step, snapshot, getResult: snapshot,\n      cancel() {\n        if (status === 'running' || status === 'pending') finish('canceled');\n        return snapshot();\n      }\n    };\n  }\n\n  function applyJointScan(model, result) {\n    if (!model || !model.stats || !Array.isArray(model.elements) ||\n      !result || result.totalElements !== model.elements.length ||\n      !['pending', 'running', 'complete', 'canceled', 'failed'].includes(result.status)) {\n      throw new Error('T 接頭檢查結果無法套用到目前模型。');\n    }\n    const check = {\n      status: result.status, phase: result.phase,\n      totalElements: result.totalElements, processedElements: result.processedElements,\n      candidateChecks: result.candidateChecks, count: result.count,\n      samplesTruncated: result.samplesTruncated\n    };\n    const samples = result.samples || [];\n    const stale = new Set(['suspect_joints', 'joint_check_limited', 'joint_check_canceled',\n      'joint_check_failed', 'joint_check_samples_truncated']);\n    const warnings = (model.warnings || []).filter((warning) =\u003e !stale.has(warning.code));\n    if (check.count) warnings.push({\n      code: 'suspect_joints', count: check.count,\n      message: '發現節點靠近另一桿件內部，該桿件未自動斷開，請檢查 T 接頭。'\n    });\n    if (check.samplesTruncated) warnings.push({\n      code: 'joint_check_samples_truncated', count: 1,\n      message: 'T 接頭位置清單僅保留前 ' + samples.length + ' 筆，檢出總數不受清單上限影響。'\n    });\n    if (check.status === 'canceled') warnings.push({\n      code: 'joint_check_canceled', count: 1,\n      message: 'T 接頭檢查已取消，已檢查範圍不代表全模型。'\n    });\n    if (check.status === 'failed') warnings.push({\n      code: 'joint_check_failed', count: 1,\n      message: 'T 接頭檢查未完成，請重新執行後再判讀。'\n    });\n    return {\n      ...model, suspectJoints: samples, jointScan: check, warnings,\n      stats: {\n        ...model.stats, suspectJoints: check.count, jointCheckStatus: check.status,\n        jointCheckLimited: check.status === 'canceled' || check.status === 'failed',\n        jointCheckProcessed: check.processedElements, jointCheckTotal: check.totalElements,\n        jointCheckCandidateChecks: check.candidateChecks, jointCheckSamplesTruncated: check.samplesTruncated\n      }\n    };\n  }\n\n  function buildModel(parsed, input = {}) {\n    if (!parsed || !Array.isArray(parsed.segments)) throw new Error('請先解析 DXF 或匯入有效的幾何線段。');\n    const options = optionsForModel(input);\n    const report = diagnostics();\n    const scale = UNIT_SCALE[options.sourceUnit];\n    const candidateNodes = [];\n    const buckets = new Map();\n    const edges = new Map();\n    const groupsByLayer = new Map();\n    const mappingByLayer = new Map();\n    const duplicates = [];\n    const elements = [];\n    const stats = {\n      inputSegments: parsed.segments.length, nodes: 0, elements: 0, merged: 0,\n      reused: 0, zeroLength: 0, duplicates: 0, conflictingDuplicates: 0,\n      components: 0, supports: 0, ignoredSegments: 0, suspectJoints: 0, jointCheckLimited: false\n    };\n    if (parsed.suggestedUnit && parsed.suggestedUnit !== options.sourceUnit) {\n      report.add('source_unit_mismatch', '手動選用的來源單位與 DXF 的 $INSUNITS 不同，請確認 CAD 的模型比例。');\n    } else if (!parsed.suggestedUnit && parsed.insUnits != null && parsed.insUnits !== 0) {\n      report.add('source_unit_unrecognized', 'DXF $INSUNITS 不在 mm、cm、m 的範圍，請確認圖面單位。');\n    }\n    function assign(point) {\n      const bin = point.map((value) =\u003e Math.floor(value / options.tol));\n      if (bin.some((value) =\u003e !Number.isSafeInteger(value) || Math.abs(value) \u003e= Number.MAX_SAFE_INTEGER - 2)) {\n        throw new Error('座標與容差比例超出可靠數值範圍，請檢查來源單位、座標原點及容差。');\n      }\n      let best = null;\n      let bestDistance = Infinity;\n      for (let dx = -1; dx \u003c= 1; dx += 1) for (let dy = -1; dy \u003c= 1; dy += 1) for (let dz = -1; dz \u003c= 1; dz += 1) {\n        const hit = buckets.get([bin[0] + dx, bin[1] + dy, bin[2] + dz].join(','));\n        if (!hit) continue;\n        for (const index of hit) {\n          const existing = candidateNodes[index];\n          const distance = Math.hypot(point[0] - existing[0], point[1] - existing[1], point[2] - existing[2]);\n          const threshold = options.tol * (1 + 8 * Number.EPSILON);\n          if (distance \u003c= threshold && (distance \u003c bestDistance || (distance === bestDistance && index \u003c best))) {\n            best = index;\n            bestDistance = distance;\n          }\n        }\n      }\n      if (best !== null) {\n        stats.reused += 1;\n        if (bestDistance \u003e 0) stats.merged += 1;\n        return best;\n      }\n      const id = candidateNodes.length;\n      candidateNodes.push(point);\n      const key = bin.join(',');\n      if (!buckets.has(key)) buckets.set(key, []);\n      buckets.get(key).push(id);\n      return id;\n    }\n    for (const segment of parsed.segments) {\n      const layer = String(segment.layer || '0');\n      if (!mappingByLayer.has(layer)) {\n        try { mappingByLayer.set(layer, layerMapping(layer, options)); }\n        catch (error) {\n          mappingByLayer.set(layer, { enabled: false });\n          report.add('invalid_mapping', '圖層映射無效，該圖層未匯出。' + error.message, layer);\n        }\n      }\n      const mapping = mappingByLayer.get(layer);\n      if (!mapping.enabled) { stats.ignoredSegments += 1; continue; }\n      const a = segment.a?.map((n) =\u003e n * scale), b = segment.b?.map((n) =\u003e n * scale);\n      if (a?.length !== 3 || b?.length !== 3 || ![...a, ...b].every(Number.isFinite)) {\n        report.add('bad_segment', '線段端點座標無效，未匯入。', layer);\n        stats.ignoredSegments += 1;\n        continue;\n      }\n      // A segment shorter than the merge tolerance must not create a ghost node\n      // that could be reused by a subsequent, otherwise valid member.\n      if (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) \u003c= options.tol * (1 + 8 * Number.EPSILON)) {\n        stats.zeroLength += 1;\n        report.add('zero_length', '線段為零長度或不大於合併容差，未匯入。', layer);\n        continue;\n      }\n      const n1 = assign(a), n2 = assign(b);\n      if (n1 === n2) {\n        stats.zeroLength += 1;\n        report.add('zero_length', '線段端點合併成同一節點，未匯入。', layer);\n        continue;\n      }\n      const key = (n1 \u003c n2 ? n1 + ',' + n2 : n2 + ',' + n1);\n      const firstElement = edges.get(key);\n      if (firstElement) {\n        const conflict = ['type', 'mat', 'sec', 'angle'].some((property) =\u003e mapping[property] !== firstElement[property]) ||\n          (firstElement.layer !== layer);\n        duplicates.push({\n          n1, n2, layer, keptLayer: firstElement.layer, keptElementId: firstElement.id,\n          oppositeDirection: n1 === firstElement.n2, conflict\n        });\n        if (conflict) {\n          stats.conflictingDuplicates += 1;\n          report.add('duplicate_conflict', '重複線段的圖層或映射不同。暫保留檔案中第一筆，請確認。', layer);\n        } else {\n          report.add('duplicate', '重複線段已合併，端點相同但反向的線段也視為重複。', layer);\n        }\n        continue;\n      }\n      const id = options.elementStart + elements.length;\n      if (id \u003e MAX_ID) throw new Error('元素編號超出上限，請降低起始編號。');\n      const item = { id, n1, n2, layer, type: mapping.type, mat: mapping.mat, sec: mapping.sec, angle: mapping.angle };\n      elements.push(item);\n      edges.set(key, item);\n      if (!groupsByLayer.has(layer)) groupsByLayer.set(layer, { layer, nodeIds: new Set(), elementIds: [] });\n      const group = groupsByLayer.get(layer);\n      group.nodeIds.add(n1); group.nodeIds.add(n2); group.elementIds.push(id);\n    }\n    const used = new Set();\n    for (const e of elements) { used.add(e.n1); used.add(e.n2); }\n    const ids = new Map();\n    const nodes = [];\n    for (let i = 0; i \u003c candidateNodes.length; i += 1) {\n      if (!used.has(i)) continue;\n      const id = options.nodeStart + nodes.length;\n      if (id \u003e MAX_ID) throw new Error('節點編號超出上限，請降低起始編號。');\n      const [x, y, z] = candidateNodes[i];\n      ids.set(i, id);\n      nodes.push({ id, x, y, z });\n    }\n    for (const e of elements) { e.n1 = ids.get(e.n1); e.n2 = ids.get(e.n2); }\n    for (const e of duplicates) { e.n1 = ids.get(e.n1); e.n2 = ids.get(e.n2); }\n    const groups = groupNames(Array.from(groupsByLayer.values(), (group) =\u003e ({\n      layer: group.layer,\n      nodeIds: Array.from(group.nodeIds, (id) =\u003e ids.get(id)).sort((a, b) =\u003e a - b),\n      elementIds: group.elementIds\n    })), false, 40);\n    const components = connected(nodes, elements);\n    const supports = options.supports.enabled ?\n      nodes.filter((node) =\u003e Math.abs(node.z - options.supports.z) \u003c= options.supports.tol).map((node) =\u003e node.id) : [];\n    if (options.supports.enabled && !supports.length) {\n      report.add('no_support_matches', '所選標高與容差內沒有節點，未生成支承。');\n    } else if (supports.length && supports.length === nodes.length) {\n      report.add('all_nodes_supported', '所選標高涵蓋所有節點，請確認是否真的要全固定。');\n    }\n    if (components.length \u003e 1) {\n      report.add('multiple_components', '檢出 ' + components.length + ' 個未連通的幾何群組，請確認未接合處。');\n    }\n    if (!elements.length) report.add('no_elements', '沒有可匯出的桿件，請檢查 DXF、容差與圖層設定。');\n    Object.assign(stats, {\n      nodes: nodes.length, elements: elements.length, duplicates: duplicates.length,\n      components: components.length, supports: supports.length\n    });\n    const model = {\n      nodes, elements, groups, supports, duplicates, components,\n      warnings: [...(parsed.warnings || []), ...report.list()], stats, options, canExport: parsed.canExport !== false\n    };\n    const scanner = createJointScan(model);\n    if (!options.jointCheck) return applyJointScan(model, scanner.snapshot());\n    let result;\n    do { result = scanner.step(250000); } while (!result.done);\n    return applyJointScan(model, result);\n  }\n\n  function formatNum(value, allowableError = Infinity) {\n    if (!Number.isFinite(value)) throw new Error('無法輸出非有限數值。');\n    if (Object.is(value, -0) || !value) return '0';\n    // Use short, stable decimal output without rounding meaningful tiny coordinates to zero.\n    const compact = Number(value.toPrecision(15));\n    const rounded = Number.isFinite(compact) && Math.abs(compact - value) \u003c= allowableError ? compact : value;\n    const s = String(rounded);\n    if (!/[eE]/.test(s)) return s;\n    const sign = rounded \u003c 0 ? '-' : '';\n    const [mantissa, exponent] = s.replace(/^-/, '').split('e');\n    const [digits, fraction = ''] = mantissa.split('.');\n    const all = digits + fraction;\n    const index = digits.length + Number(exponent);\n    if (index \u003c= 0) return sign + '0.' + '0'.repeat(-index) + all;\n    if (index \u003e= all.length) return sign + all + '0'.repeat(index - all.length);\n    return sign + all.slice(0, index) + '.' + all.slice(index);\n  }\n\n  function block(name, lines) { return lines.length ? name + '\\n' + lines.join('\\n') + '\\n' : ''; }\n  function concat(...parts) {\n    const valid = parts.filter((part) =\u003e part && part.trim());\n    return valid.length ? valid.map((part) =\u003e part.trimEnd()).join('\\n\\n') + '\\n' : '';\n  }\n\n  function idList(values) {\n    if (values.length \u003c 18) return values.join(' ');\n    const parts = [];\n    for (let i = 0; i \u003c values.length;) {\n      const first = values[i];\n      const stride = values[i + 1] - first;\n      let j = i + 1;\n      if (stride \u003e 0) while (j \u003c values.length && values[j] - values[j - 1] === stride) j += 1;\n      if (j - i \u003e= (stride === 1 ? 3 : 5)) {\n        parts.push(first + 'to' + values[j - 1] + (stride === 1 ? '' : 'by' + stride));\n        i = j;\n      } else {\n        parts.push(first);\n        i += 1;\n      }\n    }\n    return parts.join(' ');\n  }\n\n  function generateMgt(model, input = {}) {\n    if (!model || !model.options || !Array.isArray(model.nodes) || !Array.isArray(model.elements)) {\n      throw new Error('沒有可用的模型資料。');\n    }\n    if (model.canExport === false) throw new Error('圖塊展開不完整，請縮小 DXF 範圍或降低巢狀層數後再匯出。');\n    const report = diagnostics();\n    const opts = model.options;\n    const isModern = input.compatibility === 'gen2023';\n    const ratio = UNIT_SCALE[opts.targetUnit];\n    const extendedUnits = isModern ? ', KCAL, C' : '';\n    const unit = block('*UNIT', [opts.forceUnit + ', ' + opts.targetUnit.toUpperCase() + extendedUnits]);\n    const coordinateError = opts.tol / ratio / 1024;\n    const nodes = block('*NODE', model.nodes.map((node) =\u003e\n      [node.id, formatNum(node.x / ratio, coordinateError), formatNum(node.y / ratio, coordinateError),\n        formatNum(node.z / ratio, coordinateError)].join(', ')));\n    const elements = block('*ELEMENT', model.elements.map((item) =\u003e\n      [item.id, item.type, item.mat, item.sec, item.n1, item.n2, formatNum(item.angle),\n        ...(isModern && item.type === 'BEAM' ? [0] : [])].join(', ')));\n    const constraints = input.includeConstraints === false ? '' :\n      block('*CONSTRAINT', model.supports.map((node) =\u003e node + ', 111111,'));\n    const nameMap = input.includeGroups === false ? [] : groupNames(model.groups, input.asciiGroups === true, 40);\n    for (const group of nameMap) if (group.name !== group.layer) {\n      report.add('group_renamed', 'MGT 群組名稱已轉寫為 ' + group.name + '。', group.layer, { name: group.name });\n    }\n    const groups = block('*GROUP', nameMap.map((group) =\u003e {\n      const line = group.name + ', ' + idList(group.nodeIds) + ', ' + idList(group.elementIds);\n      if (line.length \u003e 1000) report.add('large_group_row',\n        '群組的編號列較長，請核對所用 MIDAS 版本是否完整讀入。', group.layer);\n      return line;\n    }));\n    const geometry = concat(unit, nodes, elements);\n    const boundaries = concat(constraints, groups);\n    const combination = input.combos ?\n      (typeof input.combos === 'string' ? input.combos : formatLoadCombos(input.combos)) : '';\n    const all = concat(geometry, boundaries, combination, input.endData === true ? '*ENDDATA' : '');\n    return { all, geometry, nodes, elements, boundaries, constraints, groups, unit, nameMap, warnings: report.list() };\n  }\n\n  function buildLoadCombos(input = {}) {\n    const warnings = diagnostics();\n    const combos = [];\n    const skipped = [];\n    const families = new Set(input.families || ['LRFD', 'ASD']);\n    const directionMode = input.directionMode === 'separate' ? 'separate' : 'signed';\n    const customCases = input.cases || {};\n    const enabled = Array.isArray(input.enabled) ? new Set(input.enabled) : null;\n    const cases = {};\n    for (const key of CASE_KEYS) {\n      if (enabled && !enabled.has(key)) continue;\n      const value = String(own(customCases, key) ? customCases[key] ?? '' : DEFAULT_CASES[key]).trim();\n      if (!value) continue;\n      if (/[,;=\\x00-\\x1f\\x7f]|^[*]/.test(value)) {\n        warnings.add('invalid_case_name', '載重工況名稱不可包含逗號、等號、分號、控制字元或以星號開頭。', key);\n      } else cases[key] = value;\n    }\n    if (directionMode === 'separate') for (const [pos, neg] of [['EX+', 'EX-'], ['EY+', 'EY-'], ['WX', 'WX-'], ['WY', 'WY-']]) {\n      if (cases[pos] && cases[neg] && cases[pos].toUpperCase() === cases[neg].toUpperCase()) {\n        delete cases[neg];\n        warnings.add('ambiguous_direction_case', '獨立正負工況不得使用相同名稱，該負向組合未生成。', neg);\n      }\n    }\n    function add(family, name, terms) {\n      if (!families.has(family)) return;\n      const missing = terms.map(([key]) =\u003e key).filter((key) =\u003e !cases[key]);\n      if (missing.length) {\n        skipped.push({ name, family, missing: [...new Set(missing)] });\n        return;\n      }\n      const termsOut = terms.map(([key, factor]) =\u003e ({ key, caseName: cases[key], factor }));\n      if (new Set(termsOut.map((term) =\u003e term.caseName.toUpperCase())).size !== termsOut.length) {\n        warnings.add('repeated_combination_case', '同一組合引用相同工況名稱，該組合未生成。', name);\n        skipped.push({ name, family, missing: [], reason: 'repeated_case' });\n        return;\n      }\n      combos.push({ name, family, terms: termsOut });\n    }\n    const signed = (key, negative, sign, factor) =\u003e directionMode === 'separate' ?\n      [sign \u003c 0 ? negative : key, factor] : [key, sign * factor];\n    add('LRFD', 'R01_U_D', [['DL', 1.4]]);\n    add('LRFD', 'R01_U_DL', [['DL', 1.2], ['LL', 1.6]]);\n    for (const [axis, key, neg] of [['X', 'EX+', 'EX-'], ['Y', 'EY+', 'EY-']]) {\n      for (const sign of [1, -1]) {\n        const dir = axis + (sign \u003e 0 ? 'P' : 'N');\n        const e = signed(key, neg, sign, 1);\n        add('LRFD', 'R01_U_DLE' + dir, [['DL', 1.2], ['LL', 1], e]);\n        add('LRFD', 'R01_U_DE' + dir, [['DL', 0.9], e]);\n      }\n    }\n    for (const [axis, key, neg] of [['X', 'WX', 'WX-'], ['Y', 'WY', 'WY-']]) {\n      for (const sign of [1, -1]) {\n        const dir = axis + (sign \u003e 0 ? 'P' : 'N');\n        const w = signed(key, neg, sign, 1.6);\n        add('LRFD', 'R01_U_DLW' + dir, [['DL', 1.2], ['LL', 1], w]);\n        add('LRFD', 'R01_U_DW' + dir, [['DL', 0.9], w]);\n      }\n    }\n    add('ASD', 'R01_A_DL', [['DL', 1], ['LL', 1]]);\n    for (const [axis, key, neg] of [['X', 'EX+', 'EX-'], ['Y', 'EY+', 'EY-']]) {\n      for (const sign of [1, -1]) {\n        const dir = axis + (sign \u003e 0 ? 'P' : 'N');\n        add('ASD', 'R01_A_DE' + dir, [['DL', 1], signed(key, neg, sign, 0.7)]);\n        add('ASD', 'R01_A_DLE' + dir, [['DL', 1], ['LL', 0.75], signed(key, neg, sign, 0.525)]);\n      }\n    }\n    return { combos, skipped, warnings: warnings.list(), cases, directionMode };\n  }\n\n  function formatLoadCombos(result, input = {}) {\n    if (!result?.combos?.length) return '';\n    const lines = [];\n    if (input.includeWarning !== false) {\n      lines.push('; R0.1 DRAFT EXAMPLES ONLY. Verify code, analysis type, load cases and coefficients.');\n      lines.push('; ST means a pre-existing static load case. No load / case is created here.');\n    }\n    for (const combo of result.combos) {\n      lines.push('NAME=' + combo.name + ', GEN, 0, R01 Draft ' + combo.family);\n      lines.push(combo.terms.map((term) =\u003e\n        'ST, ' + term.caseName + ', ' + formatNum(term.factor)).join(', '));\n    }\n    return block('*LOADCOMB', lines);\n  }\n\n  function demoDxf() {\n    const pairs = [[0, 'SECTION'], [2, 'HEADER'], [9, '$INSUNITS'], [70, 4],\n      [0, 'ENDSEC'], [0, 'SECTION'], [2, 'ENTITIES']];\n    const outline = [[0, 0], [6000, 0], [6000, 4000], [0, 4000]];\n    function line(layer, a, b) {\n      pairs.push([0, 'LINE'], [8, layer], [10, a[0]], [20, a[1]], [30, a[2]], [11, b[0]], [21, b[1]], [31, b[2]]);\n    }\n    for (const [x, y] of outline) line('COLUMN', [x, y, 0], [x, y, 3200]);\n    pairs.push([0, 'LWPOLYLINE'], [8, 'BEAM'], [90, 4], [70, 1], [38, 3200]);\n    for (const [x, y] of outline) pairs.push([10, x], [20, y]);\n    line('BRACE', [0, 0, 3200], [6000.4, 4000, 3200]);\n    line('BEAM', [6000, 0, 3200], [0, 0, 3200]);\n    line('COLUMN', [0, 0, 0], [0, 0, 0]);\n    pairs.push([0, 'ENDSEC'], [0, 'EOF']);\n    return pairs.map((pair) =\u003e pair.join('\\n')).join('\\n') + '\\n';\n  }\n\n  return Object.freeze({\n    parseDxf, buildModel, generateMgt, buildLoadCombos, formatLoadCombos,\n    createJointScan, applyJointScan, JOINT_SAMPLE_LIMIT,\n    UNIT_SCALE, INS_UNITS, DEFAULT_CASES, DEMO_DXF: demoDxf(), formatNum\n  });\n}));\n";
+
+  // This function is serialized into an isolated, offline Blob worker.
+  // Every dependency inside its body is local to that worker.
+  function workerRuntime(scope) {
+    const tickOptions = { maxOps: 110000, deadlineMs: 18 };
+    const clock = () => scope.performance && typeof scope.performance.now === 'function'
+      ? scope.performance.now() : Date.now();
+    let running = false;
+    function modelFrom(data) {
+      if (!ArrayBuffer.isView(data.nodes) || data.nodes.length % 4 !== 0 ||
+          !ArrayBuffer.isView(data.elements) || data.elements.length % 3 !== 0) {
+        throw new TypeError('T 接頭圖形資料格式無效。');
+      }
+      const nodes = new Array(data.nodes.length / 4);
+      const elements = new Array(data.elements.length / 3);
+      for (let i = 0, j = 0; i < nodes.length; ++i, j += 4) {
+        nodes[i] = { id: data.nodes[j], x: data.nodes[j + 1], y: data.nodes[j + 2], z: data.nodes[j + 3] };
+      }
+      for (let i = 0, j = 0; i < elements.length; ++i, j += 3) {
+        elements[i] = { id: data.elements[j], n1: data.elements[j + 1], n2: data.elements[j + 2] };
+      }
+      return { nodes, elements, options: { tol: data.tol } };
+    }
+    scope.onmessage = ({ data }) => {
+      if (!data || data.type !== 'start' || running) return;
+      running = true;
+      scope.postMessage({ type: 'started' });
+      const fail = error => {
+        running = false;
+        scope.postMessage({ type: 'error', message: String(error?.message || error) });
+      };
+      try {
+        const scan = scope.MidasEngine.createJointScan(modelFrom(data), { sampleLimit: data.sampleLimit });
+        let sent = -Infinity;
+        let phase;
+        function run() {
+          try {
+            const status = scan.step(tickOptions);
+            if (status.done || status.status === 'complete' || status.status === 'canceled') {
+              running = false;
+              scope.postMessage({ type: 'done', value: scan.snapshot() });
+              return;
+            }
+            const at = clock();
+            if (at - sent >= 80 || phase !== status.phase) {
+              sent = at;
+              phase = status.phase;
+              scope.postMessage({ type: 'progress', value: status });
+            }
+            scope.setTimeout(run, 0);
+          } catch (error) {
+            fail(error);
+          }
+        }
+        run();
+      } catch (error) {
+        fail(error);
+      }
+    };
+  }
+
+  function pack(model, sampleLimit) {
+    const nodes = new Float64Array(model.nodes.length * 4);
+    const elements = new Float64Array(model.elements.length * 3);
+    for (let i = 0, j = 0; i < model.nodes.length; ++i, j += 4) {
+      const n = model.nodes[i];
+      nodes[j] = n.id; nodes[j + 1] = n.x; nodes[j + 2] = n.y; nodes[j + 3] = n.z;
+    }
+    for (let i = 0, j = 0; i < model.elements.length; ++i, j += 3) {
+      const e = model.elements[i];
+      elements[j] = e.id; elements[j + 1] = e.n1; elements[j + 2] = e.n2;
+    }
+    return { type: 'start', nodes, elements, tol: model.options?.tol, sampleLimit };
+  }
+
+  function start(model, options = {}) {
+    const onProgress = typeof options.onProgress === 'function' ? options.onProgress : () => {};
+    const onDone = typeof options.onDone === 'function' ? options.onDone : () => {};
+    const onError = typeof options.onError === 'function' ? options.onError : () => {};
+    const sampleLimit = options.sampleLimit;
+    const now = () => root.performance && typeof root.performance.now === 'function' ? root.performance.now() : Date.now();
+    // Binding through root also supports both the browser and CommonJS QA.
+    const setTimer = (fn, ms) => root.setTimeout(fn, ms);
+    const clearTimer = handle => { if (handle !== null) root.clearTimeout(handle); };
+    let active = true, scheduled = null, bootTimer = null, worker = null,
+      workerUrl = null, fallbackScan = null, useFallback = false;
+
+    function releaseUrl() {
+      if (workerUrl === null) return;
+      const url = workerUrl;
+      workerUrl = null;
+      try { root.URL.revokeObjectURL(url); } catch {}
+    }
+    function stopWorker() {
+      clearTimer(bootTimer); bootTimer = null;
+      if (worker !== null) {
+        const old = worker;
+        worker = null;
+        old.onmessage = old.onerror = old.onmessageerror = null;
+        old.terminate();
+      }
+      releaseUrl();
+    }
+    function stop() {
+      active = false;
+      clearTimer(scheduled); scheduled = null;
+      stopWorker();
+    }
+    function progress(value, mode) {
+      if (active) onProgress({ ...value, mode });
+    }
+    function final(value, mode) {
+      if (!active) return;
+      stop();
+      fallbackScan = null;
+      if (!value || value.status !== 'complete') {
+        onError(new Error('T 接頭檢查未完成。'));
+      } else {
+        onDone({ ...value, mode });
+      }
+    }
+    function fail(error) {
+      if (!active) return;
+      stop();
+      fallbackScan = null;
+      onError(error instanceof Error ? error : new Error(String(error?.message || error)));
+    }
+    function cancel() {
+      if (!active) return;
+      stop();
+      if (fallbackScan !== null) {
+        fallbackScan.cancel();
+        fallbackScan = null;
+      }
+    }
+    function schedule(fn) {
+      scheduled = setTimer(() => {
+        scheduled = null;
+        if (active) fn();
+      }, 0);
+    }
+    function fallback() {
+      if (!active || useFallback) return;
+      useFallback = true;
+      stopWorker();
+      let sent = -Infinity, phase;
+      schedule(() => {
+        try {
+          if (typeof engine?.createJointScan !== 'function') throw new Error('找不到 T 接頭檢查模組。');
+          fallbackScan = engine.createJointScan(model, { sampleLimit });
+        } catch (error) {
+          fail(error); return;
+        }
+        function tick() {
+          let value;
+          try {
+            value = fallbackScan.step({ maxOps: 20000, deadlineMs: 7 });
+            if (value.done || value.status === 'complete' || value.status === 'canceled') {
+              value = fallbackScan.snapshot();
+            }
+          } catch (error) {
+            fail(error); return;
+          }
+          if (value.done || value.status === 'complete' || value.status === 'canceled') {
+            final(value, 'fallback');
+            return;
+          }
+          const at = now();
+          const shouldEmit = at - sent >= 90 || phase !== value.phase;
+          if (shouldEmit) { sent = at; phase = value.phase; }
+          // Ensure options callbacks do not accidentally stop the scanner.
+          // cancel() clears this scheduled slice if called inside the callback.
+          schedule(tick);
+          if (shouldEmit) progress(value, 'fallback');
+        }
+        tick();
+      });
+    }
+    function launch() {
+      if (options.forceFallback || !WORKER_ENGINE_SOURCE ||
+          typeof root.Worker !== 'function' || typeof root.Blob !== 'function' ||
+          typeof root.URL?.createObjectURL !== 'function') {
+        fallback(); return;
+      }
+      try {
+        workerUrl = root.URL.createObjectURL(new root.Blob([
+          WORKER_ENGINE_SOURCE, '\n;(', workerRuntime.toString(), ')(self);\n'
+        ], { type: 'text/javascript' }));
+        const current = worker = new root.Worker(workerUrl);
+        const fallBackFromCurrent = () => {
+          if (active && worker === current) fallback();
+        };
+        current.onmessage = ({data}) => {
+          if (!active || worker !== current || !data) return;
+          if (data.type === 'started') {
+            clearTimer(bootTimer); bootTimer = null;
+            releaseUrl();
+          } else if (data.type === 'progress') {
+            progress(data.value, 'worker');
+          } else if (data.type === 'done') {
+            final(data.value, 'worker');
+          } else if (data.type === 'error') {
+            fallBackFromCurrent();
+          }
+        };
+        current.onerror = event => {
+          event?.preventDefault?.();
+          fallBackFromCurrent();
+        };
+        current.onmessageerror = fallBackFromCurrent;
+        // Some browsers don't emit an error when Blob workers are blocked.
+        // Fall back only for an unresponsive setup, not a long-running scan.
+        bootTimer = setTimer(fallBackFromCurrent, 4000);
+        const message = pack(model, sampleLimit);
+        current.postMessage(message, [message.nodes.buffer, message.elements.buffer]);
+      } catch {
+        fallback();
+      }
+    }
+    schedule(launch);
+    return Object.freeze({ cancel });
+  }
+
+  return Object.freeze({ start });
 }));
 </script>
 <script>/* Offline, dependency-free, orthographic DXF wireframe view for MIDAS Prep. */
@@ -1841,6 +2304,8 @@ SOFTWARE.
   const angleWrap = (x) => ((x + Math.PI) % TAU + TAU) % TAU - Math.PI;
   const numberText = (x) => Number(x.toPrecision(3)).toString();
   const PADDING = 44;
+  const MIN_CACHED_MEMBERS = 4000;
+  const MAX_PRESET_CACHE_BYTES = 16 * 1024 * 1024;
 
   function colorFor(name) {
     // FNV-1a over UTF-16 code units with a final avalanche. A small set of
@@ -1894,6 +2359,9 @@ SOFTWARE.
       this.hiddenLayers = new Set();
       this.visibleNodeMask = new Uint8Array(0);
       this.projected = new Float64Array(0);
+      this.presetFrames = new Map();
+      this.presetCacheBytes = 0;
+      this.frameStyleInitialized = false;
       this.display = { grid: true, nodes: true, supports: true, duplicates: true };
       this.center = [0, 0, 0];
       this.extents = null;
@@ -1942,11 +2410,13 @@ SOFTWARE.
       if (this.frame) cancelAnimationFrame(this.frame);
       this.frame = 0;
       this.pointers.clear();
+      this.invalidatePresetFrames();
     }
 
     setModel(model, options = {}) {
       const graph = model ?? {};
       const oldNames = this.layers;
+      this.invalidatePresetFrames();
       this.clearIssueFocus();
       this.nodes = [];
       this.nodeById.clear();
@@ -2015,6 +2485,7 @@ SOFTWARE.
     setLayerVisibility(name, visible) {
       name = String(name);
       if (!this.layers.has(name)) return this;
+      this.invalidatePresetFrames();
       if (visible) this.hiddenLayers.delete(name);
       else this.hiddenLayers.add(name);
       this.refreshVisibleNodes();
@@ -2025,6 +2496,7 @@ SOFTWARE.
 
     setLayerVisibilities(visibleLayers) {
       const visible = new Set(visibleLayers ?? []);
+      this.invalidatePresetFrames();
       this.hiddenLayers = new Set([...this.layers.keys()].filter((name) => !visible.has(name)));
       this.refreshVisibleNodes();
       this.clearHover();
@@ -2033,6 +2505,7 @@ SOFTWARE.
     }
 
     setDisplay(diff = {}) {
+      this.invalidatePresetFrames();
       for (const key of Object.keys(this.display)) {
         if (key in diff) this.display[key] = Boolean(diff[key]);
       }
@@ -2228,6 +2701,8 @@ SOFTWARE.
       this.width = width;
       this.height = height;
       this.dpr = dpr;
+      this.invalidatePresetFrames();
+      this.frameStyleInitialized = false;
       this.canvas.width = Math.max(1, Math.round(width * dpr));
       this.canvas.height = Math.max(1, Math.round(height * dpr));
 
@@ -2436,17 +2911,116 @@ SOFTWARE.
       ctx.restore();
     }
 
+    invalidatePresetFrames() {
+      this.presetFrames.clear();
+      this.presetCacheBytes = 0;
+    }
+
+    presetFrameKey(cam) {
+      if (!this.frameStyleInitialized || this.memberById.size < MIN_CACHED_MEMBERS || this.issueFocus ||
+          this.pointers.size || this.zoom !== 1 || this.panX || this.panY ||
+          typeof this.canvas.ownerDocument?.createElement !== 'function' ||
+          typeof this.context.drawImage !== 'function') return null;
+      for (const name of Object.keys(VIEWS)) {
+        if (this.yaw === VIEWS[name][0] && this.elevation === VIEWS[name][1]) {
+          // An unfitted camera can share the same exact angles and zoom.
+          return name + '|' + cam.cx + '|' + cam.cy + '|' + cam.cz + '|' + cam.scale;
+        }
+      }
+      return null;
+    }
+
+    createPresetFrame() {
+      // Include projected coordinates and bound total memory, even on HiDPI.
+      const bytes = this.canvas.width * this.canvas.height * 4 + this.projected.byteLength;
+      if (bytes > MAX_PRESET_CACHE_BYTES) return null;
+      while (this.presetCacheBytes + bytes > MAX_PRESET_CACHE_BYTES && this.presetFrames.size) {
+        const first = this.presetFrames.keys().next().value;
+        this.presetCacheBytes -= this.presetFrames.get(first).bytes;
+        this.presetFrames.delete(first);
+      }
+      try {
+        const canvas = this.canvas.ownerDocument.createElement('canvas');
+        canvas.width = this.canvas.width;
+        canvas.height = this.canvas.height;
+        const context = canvas.getContext('2d');
+        return context ? { canvas, context, bytes } : null;
+      } catch (_) {
+        // Saving a preset is optional. Rendering remains available.
+        return null;
+      }
+    }
+
     draw() {
       if (!this.width || !this.height) return;
       const ctx = this.context;
-      ctx.setTransform(this.canvas.width / this.width, 0, 0, this.canvas.height / this.height, 0, 0);
+      const scaleX = this.canvas.width / this.width;
+      const scaleY = this.canvas.height / this.height;
+      const cam = this.camera();
+      const key = this.presetFrameKey(cam);
+      const frame = key ? this.presetFrames.get(key) : null;
+      if (frame) {
+        this.presetFrames.delete(key);
+        this.presetFrames.set(key, frame);
+        this.projected.set(frame.projected);
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.drawImage(frame.canvas, 0, 0);
+        ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+      } else {
+        ctx.setTransform(scaleX, 0, 0, scaleY, 0, 0);
+        this.drawScene(ctx, cam);
+        const pending = key ? this.createPresetFrame() : null;
+        if (pending) {
+          // Snapshot the actual canvas before drawing hover/issue controls.
+          // First paint keeps the same rasterization and stroke state as a
+          // canvas without caching.
+          pending.context.drawImage(this.canvas, 0, 0);
+          pending.projected = this.projected.slice();
+          this.presetFrames.set(key, pending);
+          this.presetCacheBytes += pending.bytes;
+        }
+      }
+      if (this.pendingHover) {
+        const cursor = this.pendingHover;
+        this.pendingHover = null;
+        this.updateHover(cursor.x, cursor.y);
+      }
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      const p = this.projected;
+      const hover = this.hoverSent;
+      if (hover) {
+        ctx.strokeStyle = 'rgba(237, 248, 255, .92)';
+        ctx.lineWidth = 2.7;
+        ctx.beginPath();
+        if (hover.line) this.traceLine(ctx, hover.line);
+        else if (hover.index !== undefined) ctx.arc(p[hover.index * 3], p[hover.index * 3 + 1], 6.5, 0, TAU);
+        ctx.stroke();
+      }
+      this.drawIssueFocus(ctx);
+      this.drawAxis(ctx, cam);
+      this.drawScale(ctx, cam);
+      // The first paint after a canvas resize uses browser-default stroke
+      // state. Do not persist it as the warm preset image.
+      this.frameStyleInitialized = true;
+
+      if (!this.issueFocus && (!this.nodes.length || (this.layers.size && this.hiddenLayers.size >= this.layers.size))) {
+        ctx.fillStyle = '#a4b9d0';
+        ctx.font = '500 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.nodes.length ? '目前所有圖層已隱藏' : this.options.emptyText, this.width / 2, this.height / 2);
+      }
+    }
+
+    drawScene(ctx, cam) {
       const bg = ctx.createLinearGradient(0, 0, this.width * .8, this.height);
       bg.addColorStop(0, '#0c1b30');
       bg.addColorStop(.56, '#0a1728');
       bg.addColorStop(1, '#071221');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, this.width, this.height);
-      const cam = this.camera();
       if (this.display.grid) this.drawGrid(ctx, cam);
       const p = this.projected;
       const { scale, cx, cy, cz, ox, oy, rx, ry, ux, uy, uz, dx, dy, dz } = cam;
@@ -2460,11 +3034,6 @@ SOFTWARE.
         p[j] = ox + (rx * x + ry * y) * scale;
         p[j + 1] = oy - (ux * x + uy * y + uz * z) * scale;
         p[j + 2] = dx * x + dy * y + dz * z;
-      }
-      if (this.pendingHover) {
-        const cursor = this.pendingHover;
-        this.pendingHover = null;
-        this.updateHover(cursor.x, cursor.y);
       }
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
@@ -2524,27 +3093,6 @@ SOFTWARE.
         }
         ctx.fill();
         ctx.stroke();
-      }
-
-      const hover = this.hoverSent;
-      if (hover) {
-        ctx.strokeStyle = 'rgba(237, 248, 255, .92)';
-        ctx.lineWidth = 2.7;
-        ctx.beginPath();
-        if (hover.line) this.traceLine(ctx, hover.line);
-        else if (hover.index !== undefined) ctx.arc(p[hover.index * 3], p[hover.index * 3 + 1], 6.5, 0, TAU);
-        ctx.stroke();
-      }
-      this.drawIssueFocus(ctx);
-      this.drawAxis(ctx, cam);
-      this.drawScale(ctx, cam);
-
-      if (!this.issueFocus && (!this.nodes.length || (this.layers.size && this.hiddenLayers.size >= this.layers.size))) {
-        ctx.fillStyle = '#a4b9d0';
-        ctx.font = '500 13px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(this.nodes.length ? '目前所有圖層已隱藏' : this.options.emptyText, this.width / 2, this.height / 2);
       }
     }
 
@@ -2751,7 +3299,8 @@ SOFTWARE.
   const $ = id => document.getElementById(id);
   const E = window.MidasEngine;
   const XLS = window.MidasXlsx;
-  const version = 'R021';
+  const Runner=window.MidasJointRunner;
+  const version = 'R03';
   const loaded = { parsed: null, dxfText:'', encoding:'', filename: '', note: '', error: '', model: null, demo: false, tab: 'all', settings: Object.create(null), shown: new Map(), mgt: null, combo: null, formatError: '', modelError: '', timer: null, importing: false, toastTimer: null, fileJob: 0 };
   const fieldGroups = ['srcUnit','targetUnit','forceUnit','tol','supportOn','supportZ','supportTol','nodeStart','elemStart','format','includeGroups','asciiGroups'];
   const units = {4:'mm',5:'cm',6:'m'};
@@ -2762,6 +3311,8 @@ SOFTWARE.
     return defaultMap();
   };
   const controls = Object.create(null);
+  let jointSlot=null;
+  let outputText='',codeCache=null,showFullCode=false;
   const ux = {pane:'setup',step:'source',layerRows:[],emptyRow:null,issue:null,issues:{critical:0,warnings:0}};
   const paneIds={setup:'setupPanel',preview:'previewPanel',output:'outputPanel'};
   const stepRoutes={source:['setup','setupPanel'],mapping:['setup','mappingDetails'],inspect:['preview','previewPanel'],export:['output','outputPaneTitle']};
@@ -2836,6 +3387,8 @@ SOFTWARE.
     if(loaded.importing||loaded.timer)stepStatus('inspect','wait','更新中');
     else if(ux.issues.critical||loaded.modelError||loaded.formatError)stepStatus('inspect','blocked','需修正');
     else if(!m?.elements?.length)stepStatus('inspect','wait','待建立模型');
+    else if(jointStatus()==='running'||jointStatus()==='pending')stepStatus('inspect','wait','T 接頭檢查中');
+    else if(jointStatus()!=='complete')stepStatus('inspect','warning','T 接頭未完成');
     else if(ux.issues.warnings)stepStatus('inspect','warning',count(ux.issues.warnings)+' 項提醒');
     else stepStatus('inspect','ready','已檢查');
     let hint='', state='wait', short='待建立模型';
@@ -2856,6 +3409,8 @@ SOFTWARE.
       hint=loaded.demo?'範例片段可下載。正式模型仍需重新核對。':'已確認，可複製或下載這個片段。';
       short=loaded.demo?'範例可匯出':'可匯出';state='ready';
     }
+    if(!info.isCombo&&info.geometryReady&&!loaded.timer&&!loaded.importing&&jointStatus()!=='complete')
+      hint+=' T 接頭檢查尚未完成。';
     stepStatus('export',state,short);
     writeText('uxConfirmHint',hint);
     let next=hint;
@@ -3114,6 +3669,7 @@ SOFTWARE.
   async function importDxf(file) {
     if (!file) return;
     const job = ++loaded.fileJob;
+    invalidateJointScan();
     loaded.importing = true; if ($('expandBlocks')) $('expandBlocks').disabled=true; resetConfirm(); clearExcelPreview('正在更換 DXF，Excel 映射預覽已清除。'); updateOutput();
     try {
       if (!/\.dxf$/i.test(file.name)) throw new Error('請選擇副檔名為 .dxf 的檔案。');
@@ -3139,6 +3695,134 @@ SOFTWARE.
       layers:mapping()
     };
   }
+  function jointStatus(){return jointSlot?.report?.status||'idle';}
+  function jointReport() {
+    const q=jointSlot?.report;
+    return q ? {
+      status:q.status,processedElements:q.processedElements||0,totalElements:q.totalElements||0,
+      candidateChecks:q.candidateChecks||0,count:q.status==='complete'?(q.count||0):null,
+      samplesTruncated:q.status==='complete'&&!!q.samplesTruncated,mode:q.mode||null,
+      error:q.status==='error'?(q.error||'T 接頭檢查出錯'):null
+    } : {status:'idle',processedElements:0,totalElements:0,candidateChecks:0,count:null,samplesTruncated:false,mode:null,error:null};
+  }
+  function renderJointPanel(){
+    const q=jointReport(), status=q.status;
+    const label=$('jointStatus'); if(!label)return;
+    label.dataset.state=status;
+    const active=status==='pending'||status==='running';
+    const labels={idle:'待建模',pending:'準備中',running:'檢查中',complete:'已完整檢查',canceled:'已取消，未完成',error:'檢查未完成'};
+    const range=count(q.processedElements)+' / '+count(q.totalElements)+' 根';
+    writeText('jointStatus',labels[status]||labels.idle);
+    let msg='模型就緒後自動檢查，不會自動接合或切斷桿件。';
+    if(active)msg=(q.mode==='fallback'?'分段處理 · ':q.mode==='worker'?'背景處理 · ':'')+'已掃描 '+range;
+    else if(status==='complete')msg='已掃描 '+range+'，疑似接頭 '+count(q.count)+' 筆。'+(q.samplesTruncated?'定位清單僅保留部分樣本，總數仍完整。':'');
+    else if(status==='canceled')msg='停止時已掃描 '+range+'。未完成，不代表沒有接頭。';
+    else if(status==='error')msg=q.error+'。可重新檢查。';
+    writeText('jointMeta',msg);
+    const progress=$('jointProgress');
+    progress.hidden=!active;
+    progress.value=q.totalElements?Math.min(100,100*q.processedElements/q.totalElements):0;
+    progress.setAttribute('aria-valuetext',range);
+    $('jointCancel').hidden=!active;
+    $('jointRescan').hidden=!(status==='canceled'||status==='error');
+  }
+  function invalidateJointScan() {
+    const previous=jointSlot;
+    jointSlot=null;
+    previous?.handle?.cancel();
+    renderJointPanel();
+  }
+  function failJointScan(slot,error) {
+    if(jointSlot!==slot||slot.report.status==='canceled')return;
+    slot.handle=null;
+    slot.report={...slot.report,status:'error',error:error?.message||'無法完成 T 接頭檢查'};
+    renderJointPanel();renderDiagnostics();updateOutput();
+  }
+  function trackJointScan(model,key,force=false) {
+    if(!model?.elements?.length){invalidateJointScan();return model;}
+    if(!force&&jointSlot?.parsed===loaded.parsed&&jointSlot.key===key){
+      return jointSlot.report.status==='complete'?E.applyJointScan(model,jointSlot.report):model;
+    }
+    invalidateJointScan();
+    const slot={parsed:loaded.parsed,key,handle:null,report:{status:'pending',processedElements:0,totalElements:model.elements.length,candidateChecks:0,mode:null}};
+    jointSlot=slot;
+    renderJointPanel();
+    const run=()=>{
+      if(jointSlot!==slot||slot.report.status==='canceled')return;
+      if(!Runner)return failJointScan(slot,new Error('未載入分批檢查元件'));
+      try {
+        slot.handle=Runner.start(model,{
+          onProgress(q){
+            if(jointSlot!==slot||slot.report.status==='canceled')return;
+            const prior=slot.report.status;
+            slot.report={...slot.report,...q};
+            renderJointPanel();
+            if(prior!==slot.report.status)updateOutput();
+          },
+          onDone(q){
+            if(jointSlot!==slot||slot.report.status==='canceled')return;
+            if(q?.status!=='complete'||q.processedElements!==model.elements.length||q.totalElements!==model.elements.length)
+              return failJointScan(slot,new Error('檢查回傳未覆蓋全部桿件'));
+            try {
+              loaded.model=E.applyJointScan(loaded.model,q);
+              slot.handle=null;slot.report=q;
+              renderJointPanel();renderDiagnostics();updateOutput();
+            } catch(e) { failJointScan(slot,e); }
+          },
+          onError(e){failJointScan(slot,e);}
+        });
+      } catch(e){failJointScan(slot,e);}
+    };
+    setTimeout(run,0);
+    return model;
+  }
+  function cancelJointScan(){
+    const q=jointSlot;
+    if(!q||!['pending','running'].includes(q.report.status))return;
+    q.report={...q.report,status:'canceled'};
+    q.handle?.cancel();q.handle=null;
+    renderJointPanel();renderDiagnostics();updateOutput();
+    showToast('已取消 T 接頭檢查，所有模型和指令保持不變。');
+  }
+  function rescanJoints(){
+    if(!loaded.model||!jointSlot||!['canceled','error'].includes(jointStatus()))return;
+    clearIssueFocus();
+    loaded.model=trackJointScan(loaded.model,jointSlot.key,true);
+    renderDiagnostics();updateOutput();
+  }
+  function updateCodePreview(text){
+    const code=$('code');
+    if(codeCache?.text!==text){
+      const lines=text.trimEnd()?text.trimEnd().split('\n'):[];
+      let brief=text;
+      if(lines.length>600){
+        const chunks=[];let cur=null;
+        for(const line of lines){
+          if(line.startsWith('*')){cur={head:line,body:[]};chunks.push(cur);}
+          else if(cur)cur.body.push(line);
+        }
+        if(chunks.length){
+          brief=chunks.map(c=>{
+            const cap=c.head==='*NODE'?120:c.head==='*ELEMENT'?180:60;
+            const rest=c.body.length-cap;
+            return [c.head,...c.body.slice(0,cap),...(rest>0?['; 介面摘要已省略 '+rest+' 行（下載檔不受影響）']:[])].join('\n');
+          }).join('\n\n');
+        }else brief=lines.slice(0,600).join('\n');
+      }
+      codeCache={text,brief,lines:lines.length,capped:lines.length>600};
+      showFullCode=false;
+    }
+    const preview=showFullCode?text:codeCache.brief;
+    if(code.value!==preview)code.value=preview;
+    writeText('lineCount',count(codeCache.lines)+' 行');
+    const toggle=$('codeShowFull');
+    if(toggle){
+      $('codePreviewControls').hidden=!codeCache.capped;
+      toggle.setAttribute('aria-pressed',String(showFullCode));
+      writeText('codeShowFull',showFullCode?'切回摘要':'顯示全文');
+      writeText('codePreviewNote',showFullCode?'顯示完整指令。':'摘要預覽。複製與下載保留全文。');
+    }
+  }
   function updateOutput() {
     const [name,desc] = outputInfo[loaded.tab];
     const isCombo = loaded.tab === 'combos';
@@ -3146,9 +3830,8 @@ SOFTWARE.
     const geometryReady = !!(loaded.model?.elements?.length);
     const exportable = isCombo ? !!loaded.combo?.combos?.length : geometryReady && $('confirmModel').checked && !loaded.formatError && !loaded.modelError && !loaded.timer && !loaded.importing;
     const hasBoundaries = loaded.tab !== 'boundaries' || /\*(?:CONSTRAINT|GROUP)\b/.test(text);
-    if ($('code').value!==text) $('code').value = text;
-    $('codeTitle').textContent = name;
-    $('lineCount').textContent = (text.trimEnd() ? text.trimEnd().split('\n').length : 0)+' 行';
+    outputText=text; updateCodePreview(text);
+    writeText('codeTitle',name);
     $('output-pane').setAttribute('aria-labelledby','tab-'+loaded.tab);
     $('outputDescription').textContent = !isCombo && loaded.formatError ? loaded.formatError : desc;
     $('confirmWrap').hidden = isCombo;
@@ -3157,6 +3840,7 @@ SOFTWARE.
     $('downloadBtn').disabled = !text || !exportable || !hasBoundaries;
     $('downloadBtn').textContent = isCombo ? '下載草稿 TXT' : '下載片段';
     if ($('ribbonExport')) $('ribbonExport').disabled = $('downloadBtn').disabled;
+    $('qcReport').disabled=!loaded.model||!!loaded.timer||loaded.importing;
     updateWorkflow({isCombo,text,geometryReady,hasBoundaries,canDownload:!$('downloadBtn').disabled});
     for (const b of document.querySelectorAll('[data-tab]')) {
       const selected = b.dataset.tab === loaded.tab;
@@ -3181,7 +3865,7 @@ SOFTWARE.
   function locateIssue(item,btn,description){
     clearIssueFocus();
     setNavigation('preview','inspect','previewPanel',true);
-    ux.issue={button:btn};
+    ux.issue={button:btn,description};
     const perform=()=>{
       if(ux.issue?.button!==btn) return;
       if(!viewer.focusIssue?.(item)){clearIssueFocus();showToast('找不到這個問題在目前模型的位置。');return;}
@@ -3222,7 +3906,12 @@ SOFTWARE.
         legend.append(button);
       }
     }
+    renderDiagnostics();
+  }
+  function renderDiagnostics(){
+    const model=loaded.model,s=model?.stats,showStats=!!s;
     const list = $('issues');
+    const openBefore=new Set([...(list.querySelectorAll?.('details[data-issue-title][open]')||[])].map(x=>x.dataset.issueTitle));
     list.textContent = '';
     let critical = 0, warns = 0;
     const add = (message,kind='warn') => {
@@ -3239,7 +3928,7 @@ SOFTWARE.
       if (label) add((w.layer ? w.layer+' ｜ ' : '')+label+(w.count > 1 ? '（'+count(w.count)+' 筆）' : ''));
     }
     if (s && !critical && !warns) {
-      if (model.elements.length) add('未發現目前版本涵蓋的幾何異常。','good');
+      if (model.elements.length) add(jointStatus()==='complete'?'未發現目前版本涵蓋的幾何異常。':'目前未發現基本幾何異常，T 接頭檢查狀態請另看上方。',jointStatus()==='complete'?'good':'plain');
       else add('沒有可輸出的桿件，請檢查圖層勾選及 DXF 內容。');
     }
     if (!s && !critical && !warns) add('匯入後會檢查零長、重複桿件與連通性。','plain');
@@ -3247,11 +3936,14 @@ SOFTWARE.
     const showItems = (title,items,describe,focus) => {
       if (!items?.length) return;
       const d = make('details',undefined,'issue-details'), ul = make('ul');
+      d.dataset.issueTitle=title;d.open=openBefore.has(title);
       d.append(make('summary',title+'（'+count(items.length)+' 筆）'),ul);
       for (const item of items.slice(0,12)){
         const desc=describe(item), entry=make('li',undefined,'issue-focus-item');
         const button=make('button','定位','issue-locate'); button.type='button';
-        button.setAttribute('aria-label','定位 '+desc);button.setAttribute('aria-pressed','false');
+        const refocused=ux.issue?.description===desc&&ux.issue.button?.getAttribute?.('aria-pressed')==='true';
+        button.setAttribute('aria-label','定位 '+desc);button.setAttribute('aria-pressed',String(refocused));
+        if(refocused)ux.issue.button=button;
         button.addEventListener('click',()=>locateIssue(focus(item),button,desc));
         entry.append(make('span',desc),button);ul.append(entry);
       }
@@ -3261,15 +3953,17 @@ SOFTWARE.
     showItems('重複桿件位置',model?.duplicates,x=>'N'+x.n1+'–N'+x.n2+' ｜ 保留桿件 E'+x.keptElementId+' ｜ '+x.keptLayer+(x.layer!==x.keptLayer?' / '+x.layer:''),x=>({elementId:x.keptElementId,n1:x.n1,n2:x.n2,layer:x.keptLayer}));
     showItems('疑似 T 接頭位置',model?.suspectJoints,x=>'N'+x.nodeId+' → E'+x.elementId+' ｜ 距離 '+(x.distance*1000).toFixed(3)+' mm',x=>({nodeId:x.nodeId,elementId:x.elementId}));
     ux.issues={critical,warnings:warns};
-    const badge = $('checkBadge');
-    badge.className = 'badge'+(critical||warns?' warn':showStats?' good':'');
-    badge.textContent = critical ? '需修正' : warns ? warns+' 項提醒' : showStats ? '檢核完成' : '待檢核';
+    const badge = $('checkBadge'), joint=jointStatus();
+    const pending=['pending','running'].includes(joint), missing=['canceled','error'].includes(joint);
+    badge.className = 'badge'+(critical||warns||missing?' warn':showStats&&!pending?' good':'');
+    badge.textContent = critical ? '需修正' : pending ? 'T 檢查中' : missing ? 'T 檢查未完成' : warns ? warns+' 項提醒' : showStats ? '檢核完成' : '待檢核';
   }
   function rebuild(newFile=false) {
     clearTimeout(loaded.timer); loaded.timer = null;
     $('supportZ').disabled = $('supportTol').disabled = !$('supportOn').checked;
     if ($('expandBlocks')) $('expandBlocks').disabled = loaded.importing;
     loaded.model = null; loaded.mgt = null; loaded.formatError = ''; loaded.modelError = '';
+    let jointKey='';
     if (loaded.parsed) {
       try {
         if (!$('srcUnit').value) throw new Error('請先確認 DXF 來源單位。');
@@ -3279,7 +3973,9 @@ SOFTWARE.
           invalid.push(name);
           config.layers[name] = {...m,mat:1,sec:1,angle:0};
         }
-        loaded.model = E.buildModel(loaded.parsed,config);
+        const activeLayers=Object.keys(config.layers).filter(k=>config.layers[k].enabled).sort();
+        jointKey=JSON.stringify([config.sourceUnit,config.tol,config.nodeStart,config.elementStart,activeLayers]);
+        loaded.model = E.buildModel(loaded.parsed,{...config,jointCheck:false});
         if (invalid.length) loaded.formatError = '以下圖層的材料、斷面或 β 角無效，請修正後再輸出：'+invalid.join('、')+'。';
         const conflict = (loaded.model.duplicates || []).some(x => x.conflict || x.conflicting || x.conflictingMapping) || (loaded.model.warnings || []).some(x=>/duplicate.*conflict|conflict.*duplicate/i.test(x.code || ''));
         if (conflict) loaded.formatError = '有重複桿件使用不同映射，請停用衝突圖層或修正 DXF。';
@@ -3292,6 +3988,7 @@ SOFTWARE.
         }
       } catch(e) { loaded.modelError = e.message || '無法建立模型。'; }
     }
+    loaded.model=trackJointScan(loaded.model,jointKey);
     clearIssueFocus();
     viewer.setModel(loaded.model || {nodes:[],elements:[],duplicates:[],supports:[]},{fit:newFile || !loaded.hadModel});
     loaded.hadModel = !!loaded.model?.elements?.length;
@@ -3358,17 +4055,24 @@ SOFTWARE.
     return stem+'-'+outputInfo[loaded.tab][2];
   }
   async function copyOutput() {
-    const output = $('code');
-    try {
-      if (!navigator.clipboard) throw new Error();
-      await navigator.clipboard.writeText(output.value);
-      showToast('已複製目前片段。');
-    } catch {
-      output.focus(); output.select();
-      try {
-        if (!document.execCommand('copy')) throw new Error();
-        showToast('已複製目前片段。');
-      } catch { showToast('指令已選取，請按 Ctrl+C 或使用系統複製。'); }
+    const output=$('code'), full=outputText;
+    if(!full||$('copyBtn').disabled)return;
+    try{
+      if(!navigator.clipboard)throw new Error();
+      await navigator.clipboard.writeText(full);
+      showToast('已複製完整片段。');
+    }catch{
+      let target=output, needsProxy=output.value!==full;
+      if(needsProxy){
+        target=make('textarea',undefined,'sr-only');target.value=full;target.readOnly=true;document.body.append(target);
+      }
+      try{
+        target.focus(); target.select();
+        if(!document.execCommand('copy'))throw new Error();
+        showToast('已複製完整片段。');
+      }catch{
+        showToast(needsProxy?'未能複製全文，請使用下載片段或切到全文後複製。':'指令已選取，請按 Ctrl+C 或使用系統複製。');
+      }finally{if(needsProxy){target.remove();$('copyBtn')?.focus();}}
     }
   }
   function exportSettings() {
@@ -3460,20 +4164,28 @@ SOFTWARE.
   }
   for (const id of ['loadsOn','lrfd','asd','directionMode']) $(id).addEventListener('change',rebuildCombos);
   $('copyBtn').addEventListener('click',copyOutput);
-  $('downloadBtn').addEventListener('click',() => download($('code').value.replace(/\r?\n/g,'\r\n'),filename(),'text/plain;charset=utf-8'));
+  $('downloadBtn').addEventListener('click',() => {
+    if(outputText&&!$('downloadBtn').disabled)download(outputText.replace(/\r?\n/g,'\r\n'),filename(),'text/plain;charset=utf-8');
+  });
+  $('jointCancel')?.addEventListener('click',cancelJointScan);
+  $('jointRescan')?.addEventListener('click',rescanJoints);
+  $('codeShowFull')?.addEventListener('click',()=>{showFullCode=!showFullCode;updateCodePreview(outputText);});
   $('qcReport').addEventListener('click',() => {
     const m = loaded.model;
-    if (!m) return;
-    const report = {schema:'xjtc.midas-r02.preflight',source:loaded.filename,
+    if(!m||loaded.timer||loaded.importing)return;
+    const scan=jointReport();
+    const stats={...m.stats,jointCheckStatus:scan.status,jointCheckLimited:scan.status!=='complete',
+      suspectJoints:scan.status==='complete'?m.stats.suspectJoints:null};
+    const report = {schema:'xjtc.midas-r03.preflight',source:loaded.filename,
       coordinatesUnit:'m',sourceUnit:m.options.sourceUnit,targetUnit:m.options.targetUnit,
-      mergeToleranceM:m.options.tol,statistics:m.stats,modelError:loaded.modelError || null,
+      mergeToleranceM:m.options.tol,statistics:stats,jointScan:scan,modelError:loaded.modelError || null,
       exportBlock:loaded.formatError || null,warnings:[...m.warnings,...(loaded.mgt?.warnings || [])],
       blockExpansion:{enabled:$('expandBlocks')?.checked===true,canExport:loaded.parsed?.canExport!==false,
         insertRefs:loaded.parsed?.stats?.insertRefs || 0, expandedInserts:loaded.parsed?.stats?.expandedInserts || 0,
         skippedInserts:loaded.parsed?.stats?.skippedInserts || 0, expandedSegments:loaded.parsed?.stats?.expandedSegments || 0},
       duplicates:m.duplicates,suspectJoints:m.suspectJoints,
       connectedGroups:m.components.map(x=>({nodeCount:x.length,firstNodeId:x[0]}))};
-    download(JSON.stringify(report,null,2)+'\n','Midas_R02_Preflight.json','application/json;charset=utf-8');
+    download(JSON.stringify(report,null,2)+'\n','Midas_R03_Preflight.json','application/json;charset=utf-8');
     showToast('已下載檢核清單。');
   });
   $('exportJson').addEventListener('click',exportSettings);
