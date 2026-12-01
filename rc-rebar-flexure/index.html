@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#174953"><title>雙筋梁版植筋彎矩檢核｜工程計算工具中心</title><link rel="stylesheet" href="style.css"></head>
+<body><a class="skip" href="#work">跳至計算工作區</a>
+<header class="top"><div class="brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M7 7h26v26H7zM12 12h16v16H12z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 16h10M15 24h10" stroke="#ffcf80" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 4"/></svg></span><a href="../" class="home" id="hub">工程計算工具中心</a><span class="crumb">／ 構材分析設計</span></div>
+<div class="toolset"><button id="save">儲存專案</button><button id="load">載入</button><input type="file" id="jsonFile" accept=".json,application/json" hidden><button class="solid" id="toReport">計算書 ↗</button></div></header>
+<main id="work"><div class="intro"><div><h1>雙筋梁版植筋彎矩檢核</h1><p>比較原設計、僅既有筋與植筋後的斷面強度。</p></div><div class="pickers"><label>案例<select id="preset"></select></label><label>受力方向<select id="direction"><option value="pos">正彎矩 · 下緣受拉</option><option value="neg">負彎矩 · 上緣受拉</option></select></label></div></div>
+<div id="restoreNote" class="notice" hidden>有上次編輯的暫存專案。 <button id="restore">復原工作</button> <button id="skipRestore">略過</button></div>
+<section id="kpis" class="kpis" aria-label="即時計算結果"></section>
+<nav class="tabs" aria-label="工作區"><button data-tab="edit" aria-current="page">斷面工作台</button><button data-tab="compare">方案比較</button><button data-tab="report">計算書</button></nav>
+<section id="tab-edit"><div class="workgrid">
+<aside class="inputs card" id="inputs"><div class="panehead"><h2>設計輸入</h2><span class="muted">斷面參數</span></div><div id="fields"></div></aside>
+<div class="drawcol"><section class="card drawing"><div class="panehead"><div><h2>斷面與內力圖</h2><span id="drawInfo" class="muted"></span></div><button id="expand" title="放大或還原圖面" aria-pressed="false">放大圖面</button></div>
+<div class="drawtools"><div class="segment"><button data-mode="V" aria-pressed="true">選取 <kbd>V</kbd></button><button data-mode="E" aria-pressed="false">＋既有筋 <kbd>E</kbd></button><button data-mode="P" aria-pressed="false">＋植筋 <kbd>P</kbd></button></div><div class="minitools"><label>號數 <select id="barSize" aria-label="新增鋼筋號數"></select></label><button id="undo" title="復原 Ctrl+Z">↶</button><button id="redo" title="重做 Ctrl+Y">↷</button></div></div>
+<div id="canvas" tabindex="0" aria-label="斷面編輯區，方向鍵移動選取鋼筋，Delete 刪除"></div>
+<div class="plotfoot"><span id="modeHint"></span><label>吸附 <select id="grid"><option value=".5">0.5 cm</option><option value="1">1 cm</option><option value="0">關閉</option></select></label></div>
+<div id="selection" class="selection"></div></section>
+<section class="card"><div class="panehead"><h2>植筋前後比較</h2><span id="compareUnit" class="muted"></span></div><div id="barsChart" class="barsChart"></div></section>
+<section class="card"><div class="panehead"><h2>計算摘要</h2><span id="solver" class="muted"></span></div><div id="summary"></div></section></div>
+<aside class="reviewcol"><section class="card"><div class="panehead"><h2>檢核結果</h2></div><div id="checkList" class="pad"></div></section>
+<section class="card"><div class="panehead"><h2>植筋折減敏感度</h2></div><div id="sensitivity" class="pad"></div></section></aside>
+</div><section class="card bartable"><div class="panehead"><h2>逐支鋼筋明細</h2><span class="muted">x 自左緣、y 自頂緣量起</span></div><div class="tabletools"><label>批次號數 <select id="multiSize"></select></label><select id="multiType" aria-label="批次類型"><option value="">保留類型</option><option value="E">既有筋</option><option value="P">植筋</option></select><button id="multiApply">套用至勾選鋼筋</button></div><div id="barTable" class="tablewrap"></div></section></section>
+<section id="tab-compare" hidden><div class="card"><div class="panehead"><div><h2>方案比較總表</h2><span class="muted">勾選最多三個斷面並排查看，點欄名可排序。</span></div><button id="capture" class="solid">＋ 加入目前方案</button></div><div class="tablewrap" id="caseTable"></div><div id="thumbs"></div></div></section>
+<section id="tab-report" hidden><div class="reportbar"><label><input id="detailed" type="checkbox" checked> 完整計算過程</label><div class="toolset"><button id="svgBtn">SVG</button><button id="pngBtn">PNG</button><button id="htmlBtn">單檔 HTML</button><button id="docBtn">相容 .doc</button><button id="pdfBtn">列印／PDF</button><button id="wordBtn" class="solid">匯出 Word .docx</button></div></div><article id="report" class="paper"></article></section>
+<footer><a href="https://www.nlma.gov.tw/ch/legislation/law%26regusw/6874" target="_blank" rel="noopener">內政部混凝土設計規範 ↗</a><a href="tests.html" target="_blank" rel="noopener">計算自測 ↗</a><a id="offlineLink" href="../rc-rebar-flexure-offline.zip" download>下載離線版 ↓</a><span>版本 1.0.0</span></footer></main>
+<dialog id="genDialog"><h2>配筋重排預覽</h2><p>將按上、下端指定支數與排數重建鋼筋座標，可用「復原」回到原配置。</p><div id="previewGen"></div><div class="toolset"><button id="cancelGen">取消</button><button id="applyGen" class="solid">套用配置</button></div></dialog>
+<div role="status" id="toast"></div><script src="model.js"></script><script src="export.js"></script><script src="diagram.js"></script><script src="report.js"></script><script src="app.js"></script></body></html>

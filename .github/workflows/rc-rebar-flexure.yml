@@ -1,0 +1,45 @@
+name: RC rebar flexure verification
+on:
+  push:
+    branches: [main, work/rc-rebar-flexure-v1]
+    paths:
+      - 'rc-rebar-flexure/**'
+      - '.github/workflows/rc-rebar-flexure.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run numerical regression
+        run: |
+          node -e "const fs=require('fs'),vm=require('vm');for(const f of ['model.js','tests.js'])vm.runInThisContext(fs.readFileSync('rc-rebar-flexure/'+f,'utf8'));const xs=flexRegression();console.log(xs.filter(x=>!x.pass),xs.length+' numerical checks');if(xs.some(x=>!x.pass))process.exit(1)"
+      - name: Check offline interaction and report exports in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/rc-flexure-qa" --no-audit --no-fund playwright-core@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/rc-flexure-qa/node_modules"
+          export CHROME_BIN="$(command -v google-chrome)"
+          export FLEX_OUTPUT="$RUNNER_TEMP/rc-flexure-output"
+          node rc-rebar-flexure/qa/browser.cjs
+          python3 - <<'PY'
+          import os, zipfile, xml.etree.ElementTree as ET, pathlib
+          d=pathlib.Path(os.environ['FLEX_OUTPUT'])
+          with zipfile.ZipFile(d/'report.docx') as z:
+              assert z.testzip() is None and z.namelist()[0]=='[Content_Types].xml'
+              assert all(i.compress_type==0 for i in z.infolist())
+              for n in z.namelist():
+                  if n.endswith(('.xml','.rels')): ET.fromstring(z.read(n))
+              assert z.read('word/media/section.png').startswith(b'\x89PNG')
+          assert (d/'report.pdf').stat().st_size>10000
+          PY
+      - name: Retain QA outputs
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rc-flexure-browser-check
+          path: ${{ runner.temp }}/rc-flexure-output/
+          retention-days: 3
+
