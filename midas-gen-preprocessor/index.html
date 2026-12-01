@@ -1,0 +1,2114 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none';">
+<meta name="theme-color" content="#101c2e">
+<title>MIDAS Gen 前處理工作台 R0.1｜XJTC</title>
+<style>:root{--bg:#f1f4f6;--panel:#fff;--ink:#152539;--muted:#52637a;--line:#dae2e8;--navy:#101d30;--navy2:#14263b;--accent:#176669;--accent-dark:#104e55;--mint:#adf4d6;--radius:14px;font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--bg);font-size:14px;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}a{color:inherit}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled,input:disabled{cursor:not-allowed;opacity:.56}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,canvas:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #16a293;outline-offset:2px}h1,h2,h3,p{margin:0}code,.index,.eyebrow,.metrics strong,.code-head,.top small,footer>span:first-child{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.top{background:var(--navy);color:#f5fbfd;border-bottom:3px solid #68cdb2}.top-inner{max-width:1680px;margin:auto;padding:12px clamp(16px,3vw,44px);display:flex;justify-content:space-between;align-items:center;gap:14px}.brand{text-decoration:none;display:flex;align-items:center;gap:11px}.brand b{display:block;font-size:14px;letter-spacing:.05em}.brand small{display:block;margin-top:2px;font-size:9px;letter-spacing:.13em;color:#a4b9cd}.mark{display:grid;place-items:center;background:#243b4f;color:var(--mint);border:1px solid #405a6c;border-radius:8px;width:37px;height:37px}.mark svg{width:27px}.top-actions{display:flex;align-items:center;gap:10px;font-size:12px}.offline,.version{padding:5px 9px;border-radius:5px;white-space:nowrap}.offline{color:#b8f8e1;background:#20443f}.offline i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#82f0c5;margin-inline-end:4px;vertical-align:2px}.version{color:#d3dfec;border:1px solid #495c71}
+main{max-width:1680px;margin:auto;padding:24px clamp(16px,3vw,44px) 13px}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:19px}.intro h1{font-size:clamp(25px,3vw,40px);line-height:1.19;letter-spacing:-.035em;margin:6px 0}.intro p{color:var(--muted);font-size:clamp(12px,1.2vw,15px);line-height:1.65}.eyebrow{color:#216763;font-size:11px;font-weight:750;letter-spacing:.1em}.eyebrow span{display:inline-block;width:14px;height:2px;background:#249984;vertical-align:3px;margin-inline-end:4px}.intro-actions,.inline-actions{display:flex;gap:7px;flex-wrap:wrap}.button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;border:1px solid #bdccd6;border-radius:7px;background:#fff;color:var(--ink);padding:6px 11px;font-weight:700;white-space:nowrap;font-size:12px}.button:hover:not(:disabled){background:#ecf6f4;border-color:#68a79d}.button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.button.primary:hover:not(:disabled){background:var(--accent-dark);border-color:var(--accent-dark)}.button.small{font-size:11px;min-height:30px}
+.flow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;padding:0;margin:0 0 10px}.flow span{padding:7px 10px;color:#3c5265;background:#e7eef0;border:1px solid #d1dfe4;border-radius:6px;font-size:11px;font-weight:720;white-space:nowrap}.flow b{color:#16746c;margin-right:5px;font-family:ui-monospace,monospace}
+.workbench{display:grid;grid-template-columns:minmax(0,295px) minmax(0,1.7fr) minmax(0,1fr);gap:11px;align-items:start}.panel{min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);overflow:hidden;box-shadow:0 3px 12px #17314b08}.panel-head{height:48px;padding:0 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:5px}.panel-head h2{font-size:15px;white-space:nowrap}.index{color:#647387;font-size:9px;letter-spacing:.025em;white-space:nowrap}.panel-content,.preview-content{padding:11px 12px 13px}.dropzone{border:1px dashed #75a7a8;background:#eff8f7;color:#184c56;border-radius:9px;padding:10px;display:flex;align-items:center;gap:9px;width:100%;text-align:left}.dropzone:hover,.dropzone.drag{background:#d9f5ed;border-color:#167e78}.dropzone b,.dropzone small{display:block}.dropzone small{color:#486878;font-size:11px;margin-top:3px}.upload-icon{width:27px;height:27px;border-radius:8px;background:#d5ece7;display:grid;place-items:center;font-size:21px}.file-info{font-size:11px;line-height:1.5;color:var(--muted);margin:6px 0 9px;overflow-wrap:anywhere;min-height:17px}.file-info.error{color:#a3342d}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.form-grid>label,.select-label{display:grid;gap:3px;font-size:11px;color:#394f64;font-weight:720;min-width:0}.form-grid input,.form-grid select,.select-label select,.map-table input[type=number],.map-table select,.case-list input[type=text]{min-width:0;width:100%;height:31px;border:1px solid #c7d4df;border-radius:6px;color:var(--ink);background:#fbfdfe;padding:3px 5px;font-size:12px}.form-grid select,.select-label select{padding-left:6px}.block{margin-top:10px;border-top:1px solid var(--line)}.block summary{cursor:pointer;font-size:12px;font-weight:780;padding:9px 1px 2px;color:#233a52}.block summary>.badge{margin-left:3px}.block-content{padding:6px 0 0}.help{font-size:11px;line-height:1.55;color:var(--muted);margin-bottom:6px}.badge{white-space:nowrap;background:#edf2f6;border-radius:6px;padding:3px 6px;color:#3b586d;font-size:10px;font-weight:750}.badge.warn{background:#fff2d9;color:#704715}.badge.good{background:#e5f6ef;color:#215e46}.table-wrap{overflow:auto;max-height:246px}.map-table{border-collapse:collapse;width:100%;font-size:10px;table-layout:fixed}.map-table th{text-align:left;color:#536479;padding:3px 1px}.map-table th:first-child{width:29%}.map-table th:nth-child(2){width:23%}.map-table th:nth-child(n+3){width:16%}.map-table td{border-top:1px solid #e8edf1;padding:3px 1px}.map-table td:first-child label{display:flex;align-items:center;gap:2px;min-width:0}.map-table td:first-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.map-table input[type=checkbox]{margin:0;flex:none}.map-table input[type=number],.map-table select{padding:2px 1px;font-size:10px;height:26px}.toggle{display:flex;align-items:flex-start;gap:5px;color:#324a5e;font-size:11px;line-height:1.45;margin:5px 0 7px}.toggle input,.map-table input[type=checkbox],.case-list input[type=checkbox]{accent-color:var(--accent);flex:none}.toggle input{margin:2px 1px 0 0}.inline-actions{margin-top:7px}
+.visual{position:relative;overflow:hidden;background:#101d30;color:#c6d5e8}.viewbar{position:absolute;top:9px;left:9px;z-index:1;display:flex;gap:4px;flex-wrap:wrap}.view-button{min-height:27px;font-size:10px;font-weight:700;color:#cfdeea;background:#152b41;border:1px solid #496479;padding:3px 7px;border-radius:5px}.view-button.active{border-color:#7de0c5;color:#adfbdf;background:#1a4947}.view-button:hover{background:#28516a}.view-button.fit{margin-left:4px}#modelCanvas{display:block;width:100%;height:clamp(295px,36vw,495px);touch-action:none;outline-offset:-4px}.canvas-note{position:absolute;pointer-events:none;bottom:0;left:0;right:0;padding:6px 9px;background:#0b1729e6;color:#b8cde2;font-size:10px;display:flex;justify-content:space-between;gap:7px}.canvas-empty{position:absolute;left:11%;right:11%;top:50%;text-align:center;pointer-events:none;color:#c8d8e8}.hover-info{position:absolute;left:9px;bottom:30px;max-width:90%;border:1px solid #477184;color:#c9f5ee;background:#102b3d;padding:4px 6px;border-radius:4px;pointer-events:none;font-size:10px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.metrics>div{padding:5px 6px;background:#f2f7f8;border:1px solid #e1ebef;border-radius:6px}.metrics span{display:block;font-size:10px;color:#4f6377}.metrics strong{font-size:clamp(16px,1.7vw,24px);color:#174c54}.legend{display:flex;gap:4px;flex-wrap:wrap;margin:7px 0 0}.legend button{display:flex;align-items:center;gap:4px;border-radius:5px;border:1px solid #d3dfe6;background:#f4f8fa;color:#233a53;padding:2px 5px;font-size:10px;overflow-wrap:anywhere}.legend button[aria-pressed=false]{opacity:.55;text-decoration:line-through}.legend i{border:1px solid #234455;width:8px;height:8px;border-radius:50%;background:var(--swatch);flex:none}
+.checks{margin-top:9px;border-top:1px solid var(--line);padding-top:7px}.check-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.check-heading h3{font-size:12px}.issues{margin-top:4px;max-height:172px;overflow:auto}.issue{font-size:11px;line-height:1.45;color:#465a6c;padding:4px 1px 4px 11px;position:relative;overflow-wrap:anywhere}.issue:before{content:'';position:absolute;left:1px;top:9px;width:5px;height:5px;background:#8398aa;border-radius:50%}.issue.warn:before{background:#be7a22}.issue.error:before{background:#bc4c40}.issue.good:before{background:#248568}
+.tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;border:1px solid #cfdde4;border-radius:7px;background:#f1f5f7;padding:3px;margin-bottom:8px}.tab{min-width:0;padding:4px 1px;color:#42556a;border:1px solid transparent;border-radius:5px;background:transparent;font-size:clamp(9px,.92vw,12px);font-weight:730;line-height:1.3}.tab.active{border-color:#9fc4c2;color:#105c60;background:#fff}.tab:hover{color:#105c60}.code-box{border:1px solid #263b4e;border-radius:8px;background:#122237;overflow:hidden;margin-bottom:7px}.code-head{display:flex;justify-content:space-between;align-items:center;background:#1d354b;color:#c1d6e9;font-size:10px;letter-spacing:.025em;padding:6px 8px}.code-box textarea{display:block;width:100%;min-height:227px;height:clamp(240px,25vw,370px);padding:8px;resize:vertical;border:0;background:#122237;color:#c8f2dd;font:11px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;outline-offset:-2px}.review{padding:6px;background:#fff5e3;border:1px solid #eed7ad;border-radius:5px;margin:6px 0}.load-block fieldset{border:none;margin:0;padding:0;min-inline-size:0}.load-block fieldset:disabled{opacity:.66}.families{margin:0 0 2px}.case-list{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:5px 0}.case-row{display:flex;align-items:center;gap:3px;min-width:0}.case-row[hidden]{display:none}.case-row label{font-size:10px;color:#435a6e;min-width:30px;white-space:nowrap}.case-row input[type=checkbox]{margin:0}.case-list input[type=text]{height:26px;font-size:10px}.select-label{margin-bottom:6px}
+footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-size:10px;padding:12px 1px 0}footer>span:first-child{letter-spacing:.07em}
+.toast{position:fixed;z-index:5;right:15px;bottom:15px;color:#fff;background:#173852;padding:9px 12px;font-size:12px;border-radius:7px;box-shadow:0 3px 15px #20374f60;max-width:calc(100vw - 30px);overflow-wrap:anywhere}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}[hidden]{display:none!important}
+@media(max-width:1110px){.workbench{grid-template-columns:minmax(0,240px) minmax(0,1.3fr) minmax(0,1fr)}.panel-content,.preview-content{padding-inline:9px}.panel-head{padding-inline:9px}}
+@media(max-width:900px){.workbench{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}.output{grid-column:1/-1}.code-box textarea{height:225px}.flow{display:none}}
+@media(max-width:600px){main{padding:15px 12px}.intro{display:block}.intro-actions{margin-top:10px}.workbench{display:flex;flex-direction:column;gap:9px}.panel{width:100%}.panel-head{height:41px}.metrics strong{font-size:20px}.tab{font-size:11px}.case-list{grid-template-columns:repeat(2,1fr)}footer{flex-direction:column}#modelCanvas{height:315px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+.check-actions{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.check-actions .button{min-height:25px;padding:2px 6px}.issue-details{margin:5px 0;color:#4d6074;font-size:11px;line-height:1.5}.issue-details summary{cursor:pointer;font-weight:700}.issue-details ul{margin:2px 0 5px;padding-left:19px}.issue-details li{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <a class="brand" href="#" aria-label="XJTC 工程工具首頁"><span class="mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="M3 14 14 4l11 10-11 10L3 14Zm0 0h22M14 4v20" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span><b>XJTC 工程工具</b><small>STRUCTURAL WORKBENCH</small></span></a>
+    <div class="top-actions"><span class="offline"><i></i> 離線處理</span><span class="version">R0.1 試作版</span></div>
+  </div>
+</header>
+<main>
+  <section class="intro">
+    <div><div class="eyebrow"><span></span> CAD → ANALYTICAL MODEL</div>
+    <h1>MIDAS Gen 前處理工作台</h1>
+    <p>把 DXF 中心線轉成 <code>.mgt</code> 指令。先核對圖層、單位與節點，再送進 MIDAS Gen。</p></div>
+    <div class="intro-actions"><button id="demoBtn" class="button primary" type="button">載入範例</button><button id="demoDxf" class="button" type="button">下載範例 DXF</button></div>
+  </section>
+  <div class="flow" aria-label="工作流程"><span><b>01</b> 匯入與設定</span><span><b>02</b> 預覽與檢核</span><span><b>03</b> 預覽與輸出</span></div>
+  <div class="workbench">
+    <section class="panel setup" aria-labelledby="setup-title">
+      <div class="panel-head"><h2 id="setup-title">模型設定</h2><span class="index">01 / INPUT</span></div>
+      <div class="panel-content">
+        <input type="file" class="sr-only" id="dxfInput" accept=".dxf">
+        <button id="dropzone" class="dropzone" type="button"><span aria-hidden="true" class="upload-icon">↑</span><span><b>匯入 DXF</b><small>點選或拖曳 ASCII DXF 至此</small></span></button>
+        <div id="fileInfo" class="file-info" aria-live="polite"></div>
+        <div class="form-grid">
+          <label>DXF 來源單位<select id="srcUnit"><option value="">請選擇</option><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option></select></label>
+          <label>MGT 輸出長度<select id="targetUnit"><option value="m">m</option><option value="cm">cm</option><option value="mm">mm</option></select></label>
+          <label>MGT 輸出力<select id="forceUnit"><option>TONF</option><option>KN</option><option>N</option><option>KGF</option></select></label>
+          <label>端點合併容差（m）<input id="tol" type="number" value="0.001" min="0.000000000001" step="any"></label>
+        </div>
+        <details id="mappingDetails" class="block" open>
+          <summary>圖層與桿件映射 <span id="layerCount" class="badge">0</span></summary>
+          <div class="block-content">
+            <p class="help">勾選才會輸出。Mat / Sec 必須對應目標 MIDAS 模型已有的編號。</p>
+            <div class="table-wrap"><table class="map-table"><thead><tr><th scope="col">圖層</th><th scope="col">型式</th><th scope="col">Mat</th><th scope="col">Sec</th><th scope="col">β°</th></tr></thead><tbody id="layerRows"></tbody></table></div>
+          </div>
+        </details>
+        <details class="block">
+          <summary>固定支承與起始編號</summary>
+          <div class="block-content">
+            <label class="toggle"><input id="supportOn" type="checkbox">在指定標高加入六向固定支承</label>
+            <div class="form-grid">
+              <label>支承 Z（m）<input id="supportZ" type="number" value="0" step="any" disabled></label>
+              <label>標高容差（m）<input id="supportTol" type="number" value="0.001" min="0" step="any" disabled></label>
+              <label>起始節點 ID<input id="nodeStart" type="number" value="1" min="1" step="1"></label>
+              <label>起始桿件 ID<input id="elemStart" type="number" value="1" min="1" step="1"></label>
+            </div>
+          </div>
+        </details>
+        <details class="block">
+          <summary>輸出格式與設定檔</summary>
+          <div class="block-content">
+            <label class="select-label">MGT 欄位設定<select id="format"><option value="classic">Quick Reference 基本欄位</option><option value="gen2023">2023 匯出樣式（試驗）</option></select></label>
+            <label class="toggle"><input id="includeGroups" type="checkbox" checked>輸出依圖層建立的群組</label>
+            <label class="toggle"><input id="asciiGroups" type="checkbox" checked>群組名稱使用 ASCII（非 ASCII 字元轉換）</label>
+            <div class="inline-actions"><button id="exportJson" type="button" class="button small">下載設定 JSON</button><button id="importJson" type="button" class="button small">匯入設定 JSON</button><input id="jsonInput" class="sr-only" type="file" accept=".json,application/json"></div>
+          </div>
+        </details>
+      </div>
+    </section>
+    <section class="panel preview" aria-labelledby="preview-title">
+      <div class="panel-head"><h2 id="preview-title">三維模型檢核</h2><span class="index">02 / INSPECT</span></div>
+      <div class="visual">
+        <div class="viewbar" aria-label="視角">
+          <button class="view-button active" data-view="iso" aria-pressed="true" type="button">等角</button><button class="view-button" data-view="plan" aria-pressed="false" type="button">平面</button><button class="view-button" data-view="front" aria-pressed="false" type="button">正視</button><button id="fitBtn" class="view-button fit" type="button">置中</button>
+        </div>
+        <canvas id="modelCanvas" tabindex="0" aria-label="三維線架模型，可拖曳轉動或使用方向鍵">瀏覽器未支援 Canvas。</canvas>
+        <div id="canvasEmpty" class="canvas-empty" hidden>匯入 DXF 並確認單位後，即可預覽。</div>
+        <div id="hoverInfo" class="hover-info" hidden></div>
+        <div class="canvas-note"><span>拖曳旋轉　⇧ 拖曳平移　滾輪縮放</span><span>座標以 m 顯示</span></div>
+      </div>
+      <div class="preview-content">
+        <div class="metrics" aria-label="模型統計">
+          <div><span>有效節點</span><strong id="nodeVal">–</strong></div><div><span>有效桿件</span><strong id="elemVal">–</strong></div><div><span>連通群</span><strong id="componentVal">–</strong></div><div><span>固定支承</span><strong id="supportVal">–</strong></div>
+        </div>
+        <div id="layerLegend" class="legend" aria-label="預覽圖層顯示"></div>
+        <section class="checks" aria-labelledby="issues-title">
+          <div class="check-heading"><h3 id="issues-title">前置檢核</h3><div class="check-actions"><span id="checkBadge" class="badge">待檢核</span><button id="qcReport" type="button" class="button small" disabled>下載檢核清單</button></div></div>
+          <div id="issues" class="issues" aria-live="polite"></div>
+        </section>
+      </div>
+    </section>
+    <section class="panel output" aria-labelledby="output-title">
+      <div class="panel-head"><h2 id="output-title">MGT 指令輸出</h2><span class="index">03 / EXPORT</span></div>
+      <div class="panel-content">
+        <div class="tabbar" role="tablist" aria-label="指令片段">
+          <button class="tab active" type="button" role="tab" data-tab="all" id="tab-all" aria-selected="true" aria-controls="output-pane">模型</button>
+          <button class="tab" type="button" role="tab" data-tab="geometry" id="tab-geometry" aria-selected="false" aria-controls="output-pane" tabindex="-1">節點／桿件</button>
+          <button class="tab" type="button" role="tab" data-tab="boundaries" id="tab-boundaries" aria-selected="false" aria-controls="output-pane" tabindex="-1">支承／群組</button>
+          <button class="tab" type="button" role="tab" data-tab="combos" id="tab-combos" aria-selected="false" aria-controls="output-pane" tabindex="-1">載重草稿</button>
+        </div>
+        <div class="code-box" id="output-pane" role="tabpanel" aria-labelledby="tab-all">
+          <div class="code-head"><span id="codeTitle">MODEL.MGT</span><span id="lineCount">0 行</span></div>
+          <textarea id="code" aria-label="MGT 指令" readonly spellcheck="false" wrap="off"></textarea>
+        </div>
+        <p id="outputDescription" class="help"></p>
+        <label id="confirmWrap" class="toggle review"><input id="confirmModel" type="checkbox">已核對來源單位、材料／斷面與目標模型的編號</label>
+        <div class="inline-actions"><button id="copyBtn" type="button" class="button">複製片段</button><button id="downloadBtn" type="button" class="button primary">下載片段</button></div>
+        <details class="block load-block" id="loadDetails">
+          <summary>載重組合草稿設定 <span class="badge">選用</span></summary>
+          <div class="block-content">
+            <p class="help">來源規劃書的試算組合。只引用已勾選且已在 MIDAS 建立的靜力工況，不建立實際載重，也不代表完整設計規範。</p>
+            <label class="toggle"><input id="loadsOn" type="checkbox">啟用載重組合草稿</label>
+            <fieldset id="loadsSettings" disabled>
+              <div class="inline-actions families"><label class="toggle"><input id="lrfd" type="checkbox" checked>LRFD</label><label class="toggle"><input id="asd" type="checkbox" checked>ASD</label></div>
+              <label class="select-label">方向定義<select id="directionMode"><option value="signed">正向工況 × 正／負係數</option><option value="separate">正負向各自建工況</option></select></label>
+              <div id="caseRows" class="case-list"></div>
+            </fieldset>
+            <div id="comboStatus" class="help" aria-live="polite"></div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+  <footer><span>XJTC · MODEL PREPARATION</span><span>試作版供建模前核對，MGT 請先在目標版本的測試模型驗證。</span></footer>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>(function (root, factory) {
+  'use strict';
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.MidasEngine = api;
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  const UNIT_SCALE = Object.freeze({ mm: 0.001, cm: 0.01, m: 1 });
+  const INS_UNITS = Object.freeze({ 4: 'mm', 5: 'cm', 6: 'm' });
+  const FORCE_UNITS = new Set(['TONF', 'KN', 'N', 'KGF']);
+  const DEFAULT_CASES = Object.freeze({
+    DL: 'DL', LL: 'LL', WX: 'WX', WY: 'WY',
+    'EX+': 'EX+', 'EX-': 'EX-', 'EY+': 'EY+', 'EY-': 'EY-',
+    'WX-': '', 'WY-': ''
+  });
+  const CASE_KEYS = Object.keys(DEFAULT_CASES);
+  const AXES = ['x', 'y', 'z'];
+  const MAX_ID = 2147483647;
+  const JOINT_BUDGET = 450000;
+  const own = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+  const cmp = (a, b) => a === b ? 0 : a < b ? -1 : 1;
+
+  function diagnostics() {
+    const entries = new Map();
+    return {
+      add(code, message, layer, extra) {
+        const key = JSON.stringify([code, layer]);
+        const found = entries.get(key);
+        if (found) found.count += 1;
+        else entries.set(key, Object.assign({ code, message, count: 1 }, layer === undefined ? {} : { layer }, extra));
+      },
+      list() { return Array.from(entries.values()); }
+    };
+  }
+
+  function pairsFromDxf(input) {
+    if (typeof input !== 'string' || !input.trim()) throw new Error('DXF 為空，請匯入 ASCII DXF。');
+    const raw = input.replace(/^\uFEFF/, '');
+    if (raw.startsWith('AutoCAD Binary DXF') || raw.includes('\u0000')) {
+      throw new Error('不支援二進位或 UTF-16 DXF，請重新另存為 ASCII DXF。');
+    }
+    const lines = raw.split(/\r\n?|\n/);
+    while (lines.length % 2 && !lines[lines.length - 1].trim()) lines.pop();
+    if (lines.length % 2) throw new Error('DXF 群組碼與資料值未成對，請檢查檔案是否完整。');
+    const pairs = [];
+    for (let i = 0; i < lines.length; i += 2) {
+      const code = lines[i].trim();
+      if (!/^\d+$/.test(code)) {
+        if (lines.slice(i).every((part) => !part.trim())) break;
+        throw new Error('DXF 第 ' + (i + 1) + ' 行的群組碼不合法。');
+      }
+      pairs.push([Number(code), lines[i + 1].trim()]);
+    }
+    return pairs;
+  }
+
+  function first(pairs, code) {
+    const item = pairs.find((pair) => pair[0] === code);
+    return item && item[1];
+  }
+
+  function asNumber(value, fallback) {
+    if (value === undefined) return fallback;
+    if (!value || !/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(value)) return NaN;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : NaN;
+  }
+
+  function numeric(pairs, code, fallback) { return asNumber(first(pairs, code), fallback); }
+
+  function isWorldNormal(pairs) {
+    const values = [numeric(pairs, 210, 0), numeric(pairs, 220, 0), numeric(pairs, 230, 1)];
+    return Math.abs(values[0]) <= 1e-10 && Math.abs(values[1]) <= 1e-10 && Math.abs(values[2] - 1) <= 1e-10;
+  }
+
+  function parseDxf(text) {
+    const pairs = pairsFromDxf(text);
+    const report = diagnostics();
+    const segments = [];
+    const layers = new Set();
+    const stats = {
+      entities: 0, supportedEntities: 0, unsupportedEntities: 0,
+      invalidEntities: 0, segments: 0, ignoredPaperSpace: 0
+    };
+    let section = '';
+    let foundEntities = false;
+    let insUnits = null;
+    const point = (p, base) => [numeric(p, base), numeric(p, base + 10), numeric(p, base + 20, 0)];
+    const readKind = (index) => pairs[index]?.[0] === 0 ? pairs[index][1].toUpperCase() : '';
+    const endRecord = (start) => {
+      let end = start + 1;
+      while (end < pairs.length && pairs[end][0] !== 0) end += 1;
+      return end;
+    };
+    function emitPolyline(kind, vertices, closed, layer, handle) {
+      if (vertices.length < 2 || vertices.some((v) => v.some((n) => !Number.isFinite(n)))) {
+        report.add('invalid_polyline', kind + ' 的頂點缺漏或座標無效，整筆略過。', layer);
+        stats.invalidEntities += 1;
+        return;
+      }
+      const last = closed ? vertices.length : vertices.length - 1;
+      for (let j = 0; j < last; j += 1) segments.push({
+        a: vertices[j], b: vertices[(j + 1) % vertices.length], layer, source: kind, handle
+      });
+      layers.add(layer);
+      stats.supportedEntities += 1;
+    }
+    function omit(code, message, layer) {
+      report.add(code, message, layer);
+      stats.unsupportedEntities += 1;
+    }
+    for (let i = 0; i < pairs.length;) {
+      const kind = readKind(i);
+      if (kind === 'SECTION') {
+        section = pairs[i + 1]?.[0] === 2 ? pairs[i + 1][1].toUpperCase() : '';
+        if (section === 'ENTITIES') foundEntities = true;
+        i += 1;
+        continue;
+      }
+      if (kind === 'ENDSEC') { section = ''; i += 1; continue; }
+      if (section === 'HEADER' && pairs[i][0] === 9 && pairs[i][1].toUpperCase() === '$INSUNITS') {
+        const item = pairs[i + 1];
+        if (item && item[0] === 70) {
+          const n = asNumber(item[1]);
+          if (Number.isInteger(n)) insUnits = n;
+        }
+      }
+      if (section !== 'ENTITIES' || !kind) { i += 1; continue; }
+      const innerEnd = endRecord(i);
+      const data = pairs.slice(i + 1, innerEnd);
+      let next = innerEnd;
+      const layer = first(data, 8) || '0';
+      const handle = first(data, 5) || null;
+      if (kind === 'VERTEX' || kind === 'SEQEND') { i = next; continue; }
+      stats.entities += 1;
+      let vertexRecords = [];
+      if (kind === 'POLYLINE') {
+        while (readKind(next) === 'VERTEX') {
+          const end = endRecord(next);
+          vertexRecords.push(pairs.slice(next + 1, end));
+          next = end;
+        }
+        if (readKind(next) === 'SEQEND') next = endRecord(next);
+        else {
+          report.add('unterminated_polyline', 'POLYLINE 缺少 SEQEND，整筆略過。', layer);
+          stats.invalidEntities += 1;
+          i = next;
+          continue;
+        }
+      }
+      i = next;
+      const layout = first(data, 410);
+      if (numeric(data, 67, 0) === 1 || (layout && layout.toLowerCase() !== 'model')) {
+        stats.ignoredPaperSpace += 1;
+        report.add('paper_space', '圖紙空間的圖元未匯入。', layer);
+        continue;
+      }
+      if (kind === 'LINE') {
+        const a = point(data, 10);
+        const b = point(data, 11);
+        // DXF stores LINE endpoints in WCS even when an extrusion direction is present.
+        if (![...a, ...b].every(Number.isFinite)) {
+          report.add('invalid_line', 'LINE 端點缺漏或座標無效，整筆略過。', layer);
+          stats.invalidEntities += 1;
+          continue;
+        }
+        layers.add(layer);
+        stats.supportedEntities += 1;
+        segments.push({ a, b, layer, source: kind, handle });
+      } else if (kind === 'LWPOLYLINE' || kind === 'POLYLINE') {
+        const flags = numeric(data, 70, 0);
+        if (!Number.isInteger(flags)) {
+          report.add('invalid_polyline', kind + ' 的旗標無效，整筆略過。', layer);
+          stats.invalidEntities += 1;
+          continue;
+        }
+        if (kind === 'POLYLINE' && (flags & (2 | 4 | 16 | 64))) {
+          omit('polyline_mode', '曲線擬合、網格或多面網格 POLYLINE 未匯入。', layer);
+          continue;
+        }
+        const world3D = kind === 'POLYLINE' && (flags & 8);
+        if (!world3D && !isWorldNormal(data)) {
+          omit('ocs', kind + ' 使用非預設 OCS 法向，未轉換也未匯入。', layer);
+          continue;
+        }
+        let vertices = [];
+        let bulges = [];
+        const elevation = numeric(data, kind === 'LWPOLYLINE' ? 38 : 30, 0);
+        if (kind === 'LWPOLYLINE') {
+          let vertex = null;
+          for (const [code, value] of data) {
+            if (code === 10) {
+              vertex = [asNumber(value), NaN, elevation];
+              vertices.push(vertex);
+            } else if (code === 20 && vertex) vertex[1] = asNumber(value);
+            else if (code === 42) bulges.push(asNumber(value));
+          }
+          const declaredCount = numeric(data, 90, vertices.length);
+          if (declaredCount !== vertices.length) {
+            report.add('invalid_polyline', 'LWPOLYLINE 宣告與實際頂點個數不同，整筆略過。', layer);
+            stats.invalidEntities += 1;
+            continue;
+          }
+        } else {
+          vertices = vertexRecords.map((record) => [
+            numeric(record, 10), numeric(record, 20), world3D ? numeric(record, 30, 0) : elevation
+          ]);
+          bulges = vertexRecords.map((record) => numeric(record, 42, 0));
+        }
+        if (bulges.some((n) => !Number.isFinite(n) || Math.abs(n) > 1e-12)) {
+          omit('bulge', kind + ' 含圓弧 bulge，為避免以直線代替圓弧，整筆未匯入。', layer);
+          continue;
+        }
+        emitPolyline(kind, vertices, Boolean(flags & 1), layer, handle);
+      } else {
+        omit('unsupported_' + kind, kind + ' 圖元不在 R0.1 匯入範圍。', layer);
+      }
+    }
+    if (!foundEntities) throw new Error('找不到 DXF 的 ENTITIES 區段。');
+    stats.segments = segments.length;
+    return {
+      segments, layers: Array.from(layers).sort(cmp), insUnits,
+      suggestedUnit: INS_UNITS[insUnits] || null, warnings: report.list(), stats
+    };
+  }
+
+  function finiteOption(value, fallback, message, valid) {
+    const n = value === undefined ? fallback :
+      (typeof value === 'number' || typeof value === 'string' && value.trim() ? Number(value) : NaN);
+    if (!Number.isFinite(n) || (valid && !valid(n))) throw new Error(message);
+    return n;
+  }
+
+  function optionsForModel(input) {
+    const s = input.supports || {};
+    const sourceUnit = input.sourceUnit || 'm';
+    const targetUnit = input.targetUnit || 'm';
+    const forceUnit = String(input.forceUnit || 'TONF').toUpperCase();
+    if (!own(UNIT_SCALE, sourceUnit) || !own(UNIT_SCALE, targetUnit)) {
+      throw new Error('來源及輸出長度單位只接受 mm、cm 和 m。');
+    }
+    if (!FORCE_UNITS.has(forceUnit)) throw new Error('不支援的 MIDAS 力單位。');
+    const positiveId = (n) => Number.isInteger(n) && n > 0 && n <= MAX_ID;
+    return {
+      sourceUnit, targetUnit, forceUnit,
+      tol: finiteOption(input.tol, 0.001, '節點合併容差須為大於 0 的有限公尺值。', (n) => n > 0),
+      nodeStart: finiteOption(input.nodeStart, 1, '節點起始編號須為有效正整數。', positiveId),
+      elementStart: finiteOption(input.elementStart, 1, '元素起始編號須為有效正整數。', positiveId),
+      supports: {
+        enabled: s.enabled === true,
+        z: s.enabled === true ? finiteOption(s.z, 0, '支承標高須為有限公尺值。') : 0,
+        tol: s.enabled === true ?
+          finiteOption(s.tol, 0.001, '支承容差須為大於或等於 0 的有限公尺值。', (n) => n >= 0) : 0.001
+      },
+      layers: input.layers && typeof input.layers === 'object' ? input.layers : {},
+      jointCheck: input.jointCheck !== false
+    };
+  }
+
+  function layerMapping(layer, options) {
+    const entry = own(options.layers, layer) ? options.layers[layer] || {} : {};
+    if (entry.enabled === false) return { enabled: false };
+    const type = String(entry.type === undefined ? 'BEAM' : entry.type).toUpperCase();
+    const goodId = (n) => Number.isInteger(n) && n > 0 && n <= MAX_ID;
+    if (type !== 'BEAM' && type !== 'TRUSS') throw new Error('元素類型僅接受 BEAM 或 TRUSS。');
+    const mat = finiteOption(entry.mat, 1, '材料 ID 須為有效正整數。', goodId);
+    const sec = finiteOption(entry.sec, 1, '斷面 ID 須為有效正整數。', goodId);
+    const angle = finiteOption(entry.angle, 0, '旋轉角須為有限數值。');
+    return { enabled: true, type, mat, sec, angle: type === 'TRUSS' ? 0 : angle };
+  }
+
+  function groupName(original, asciiOnly) {
+    const cleaned = (asciiOnly ?
+      original.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9_-]+/g, '_') :
+      original.replace(/[\x00-\x1f\x7f,;=*:<>\/\\|?"]/g, '_'))
+      .trim().replace(/^[_. -]+|[_. -]+$/g, '');
+    return cleaned || 'LAYER';
+  }
+
+  function groupNames(groups, asciiOnly, maxLength) {
+    const used = new Set();
+    return groups.map((group) => {
+      const clean = groupName(group.layer, asciiOnly);
+      let name = Array.from(clean).slice(0, maxLength).join('');
+      let sequence = 1;
+      while (used.has(name.toUpperCase())) {
+        const suffix = '_' + ++sequence;
+        name = Array.from(clean).slice(0, maxLength - suffix.length).join('') + suffix;
+      }
+      used.add(name.toUpperCase());
+      return { ...group, name };
+    });
+  }
+
+  function connected(nodes, elements) {
+    const adj = new Map(nodes.map((node) => [node.id, []]));
+    for (const e of elements) { adj.get(e.n1).push(e.n2); adj.get(e.n2).push(e.n1); }
+    const visited = new Set();
+    const components = [];
+    for (const node of nodes) {
+      if (visited.has(node.id)) continue;
+      const part = [];
+      const stack = [node.id];
+      visited.add(node.id);
+      while (stack.length) {
+        const id = stack.pop();
+        part.push(id);
+        for (const neighbor of adj.get(id)) if (!visited.has(neighbor)) {
+          visited.add(neighbor); stack.push(neighbor);
+        }
+      }
+      components.push(part.sort((a, b) => a - b));
+    }
+    return components;
+  }
+
+  function pointTree(nodes, depth = 0) {
+    if (!nodes.length) return null;
+    const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (const node of nodes) {
+      AXES.forEach((axis, i) => {
+        min[i] = Math.min(min[i], node[axis]);
+        max[i] = Math.max(max[i], node[axis]);
+      });
+    }
+    if (nodes.length <= 16 || depth > 24) return { min, max, nodes };
+    let index = 0;
+    for (let i = 1; i < 3; i += 1) if (max[i] - min[i] > max[index] - min[index]) index = i;
+    const axis = AXES[index];
+    nodes.sort((a, b) => a[axis] - b[axis] || a.id - b.id);
+    const middle = nodes.length >>> 1;
+    return { min, max, left: pointTree(nodes.slice(0, middle), depth + 1), right: pointTree(nodes.slice(middle), depth + 1) };
+  }
+
+  function findSuspectJoints(nodes, elements, tol) {
+    if (nodes.length < 3 || !elements.length) return { joints: [], limited: false };
+    const nodeIndex = new Map(nodes.map((node) => [node.id, node]));
+    const tree = pointTree(nodes.slice());
+    const matches = [];
+    let checks = 0, total = 0, limited = false;
+    function walk(branch, min, max, visit) {
+      if (!branch || limited || min.some((n, i) => n > branch.max[i] || max[i] < branch.min[i])) return;
+      if (branch.nodes) {
+        for (const node of branch.nodes) {
+          if (++checks > JOINT_BUDGET) { limited = true; break; }
+          if (AXES.every((axis, i) => node[axis] >= min[i] && node[axis] <= max[i])) visit(node);
+        }
+      } else {
+        walk(branch.left, min, max, visit);
+        walk(branch.right, min, max, visit);
+      }
+    }
+    for (const item of elements) {
+      const a = nodeIndex.get(item.n1); const b = nodeIndex.get(item.n2);
+      const lo = AXES.map((axis) => Math.min(a[axis], b[axis]) - tol);
+      const hi = AXES.map((axis) => Math.max(a[axis], b[axis]) + tol);
+      const delta = AXES.map((axis) => b[axis] - a[axis]);
+      const length = Math.hypot(...delta);
+      if (length <= 2 * tol) continue;
+      const dir = delta.map((part) => part / length);
+      walk(tree, lo, hi, (node) => {
+        if (node.id === a.id || node.id === b.id) return;
+        const diff = AXES.map((axis) => node[axis] - a[axis]);
+        const projection = diff.reduce((sum, v, i) => sum + v * dir[i], 0);
+        if (projection <= tol || projection >= length - tol) return;
+        const distance = Math.hypot(...diff.map((v, i) => v - projection * dir[i]));
+        if (distance <= tol) {
+          total += 1;
+          if (matches.length < 2500) matches.push({ nodeId: node.id, elementId: item.id, distance });
+        }
+      });
+      if (limited) break;
+    }
+    return { joints: matches, total, limited: limited || total > matches.length };
+  }
+
+  function buildModel(parsed, input = {}) {
+    if (!parsed || !Array.isArray(parsed.segments)) throw new Error('請先解析 DXF 或匯入有效的幾何線段。');
+    const options = optionsForModel(input);
+    const report = diagnostics();
+    const scale = UNIT_SCALE[options.sourceUnit];
+    const candidateNodes = [];
+    const buckets = new Map();
+    const edges = new Map();
+    const groupsByLayer = new Map();
+    const mappingByLayer = new Map();
+    const duplicates = [];
+    const elements = [];
+    const stats = {
+      inputSegments: parsed.segments.length, nodes: 0, elements: 0, merged: 0,
+      reused: 0, zeroLength: 0, duplicates: 0, conflictingDuplicates: 0,
+      components: 0, supports: 0, ignoredSegments: 0, suspectJoints: 0, jointCheckLimited: false
+    };
+    if (parsed.suggestedUnit && parsed.suggestedUnit !== options.sourceUnit) {
+      report.add('source_unit_mismatch', '手動選用的來源單位與 DXF 的 $INSUNITS 不同，請確認 CAD 的模型比例。');
+    } else if (!parsed.suggestedUnit && parsed.insUnits != null && parsed.insUnits !== 0) {
+      report.add('source_unit_unrecognized', 'DXF $INSUNITS 不在 mm、cm、m 的範圍，請確認圖面單位。');
+    }
+    function assign(point) {
+      const bin = point.map((value) => Math.floor(value / options.tol));
+      if (bin.some((value) => !Number.isSafeInteger(value) || Math.abs(value) >= Number.MAX_SAFE_INTEGER - 2)) {
+        throw new Error('座標與容差比例超出可靠數值範圍，請檢查來源單位、座標原點及容差。');
+      }
+      let best = null;
+      let bestDistance = Infinity;
+      for (let dx = -1; dx <= 1; dx += 1) for (let dy = -1; dy <= 1; dy += 1) for (let dz = -1; dz <= 1; dz += 1) {
+        const hit = buckets.get([bin[0] + dx, bin[1] + dy, bin[2] + dz].join(','));
+        if (!hit) continue;
+        for (const index of hit) {
+          const existing = candidateNodes[index];
+          const distance = Math.hypot(point[0] - existing[0], point[1] - existing[1], point[2] - existing[2]);
+          const threshold = options.tol * (1 + 8 * Number.EPSILON);
+          if (distance <= threshold && (distance < bestDistance || (distance === bestDistance && index < best))) {
+            best = index;
+            bestDistance = distance;
+          }
+        }
+      }
+      if (best !== null) {
+        stats.reused += 1;
+        if (bestDistance > 0) stats.merged += 1;
+        return best;
+      }
+      const id = candidateNodes.length;
+      candidateNodes.push(point);
+      const key = bin.join(',');
+      if (!buckets.has(key)) buckets.set(key, []);
+      buckets.get(key).push(id);
+      return id;
+    }
+    for (const segment of parsed.segments) {
+      const layer = String(segment.layer || '0');
+      if (!mappingByLayer.has(layer)) {
+        try { mappingByLayer.set(layer, layerMapping(layer, options)); }
+        catch (error) {
+          mappingByLayer.set(layer, { enabled: false });
+          report.add('invalid_mapping', '圖層映射無效，該圖層未匯出。' + error.message, layer);
+        }
+      }
+      const mapping = mappingByLayer.get(layer);
+      if (!mapping.enabled) { stats.ignoredSegments += 1; continue; }
+      const a = segment.a?.map((n) => n * scale), b = segment.b?.map((n) => n * scale);
+      if (a?.length !== 3 || b?.length !== 3 || ![...a, ...b].every(Number.isFinite)) {
+        report.add('bad_segment', '線段端點座標無效，未匯入。', layer);
+        stats.ignoredSegments += 1;
+        continue;
+      }
+      // A segment shorter than the merge tolerance must not create a ghost node
+      // that could be reused by a subsequent, otherwise valid member.
+      if (Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) <= options.tol * (1 + 8 * Number.EPSILON)) {
+        stats.zeroLength += 1;
+        report.add('zero_length', '線段為零長度或不大於合併容差，未匯入。', layer);
+        continue;
+      }
+      const n1 = assign(a), n2 = assign(b);
+      if (n1 === n2) {
+        stats.zeroLength += 1;
+        report.add('zero_length', '線段端點合併成同一節點，未匯入。', layer);
+        continue;
+      }
+      const key = (n1 < n2 ? n1 + ',' + n2 : n2 + ',' + n1);
+      const firstElement = edges.get(key);
+      if (firstElement) {
+        const conflict = ['type', 'mat', 'sec', 'angle'].some((property) => mapping[property] !== firstElement[property]) ||
+          (firstElement.layer !== layer);
+        duplicates.push({
+          n1, n2, layer, keptLayer: firstElement.layer, keptElementId: firstElement.id,
+          oppositeDirection: n1 === firstElement.n2, conflict
+        });
+        if (conflict) {
+          stats.conflictingDuplicates += 1;
+          report.add('duplicate_conflict', '重複線段的圖層或映射不同。暫保留檔案中第一筆，請確認。', layer);
+        } else {
+          report.add('duplicate', '重複線段已合併，端點相同但反向的線段也視為重複。', layer);
+        }
+        continue;
+      }
+      const id = options.elementStart + elements.length;
+      if (id > MAX_ID) throw new Error('元素編號超出上限，請降低起始編號。');
+      const item = { id, n1, n2, layer, type: mapping.type, mat: mapping.mat, sec: mapping.sec, angle: mapping.angle };
+      elements.push(item);
+      edges.set(key, item);
+      if (!groupsByLayer.has(layer)) groupsByLayer.set(layer, { layer, nodeIds: new Set(), elementIds: [] });
+      const group = groupsByLayer.get(layer);
+      group.nodeIds.add(n1); group.nodeIds.add(n2); group.elementIds.push(id);
+    }
+    const used = new Set();
+    for (const e of elements) { used.add(e.n1); used.add(e.n2); }
+    const ids = new Map();
+    const nodes = [];
+    for (let i = 0; i < candidateNodes.length; i += 1) {
+      if (!used.has(i)) continue;
+      const id = options.nodeStart + nodes.length;
+      if (id > MAX_ID) throw new Error('節點編號超出上限，請降低起始編號。');
+      const [x, y, z] = candidateNodes[i];
+      ids.set(i, id);
+      nodes.push({ id, x, y, z });
+    }
+    for (const e of elements) { e.n1 = ids.get(e.n1); e.n2 = ids.get(e.n2); }
+    for (const e of duplicates) { e.n1 = ids.get(e.n1); e.n2 = ids.get(e.n2); }
+    const groups = groupNames(Array.from(groupsByLayer.values(), (group) => ({
+      layer: group.layer,
+      nodeIds: Array.from(group.nodeIds, (id) => ids.get(id)).sort((a, b) => a - b),
+      elementIds: group.elementIds
+    })), false, 40);
+    const components = connected(nodes, elements);
+    const supports = options.supports.enabled ?
+      nodes.filter((node) => Math.abs(node.z - options.supports.z) <= options.supports.tol).map((node) => node.id) : [];
+    if (options.supports.enabled && !supports.length) {
+      report.add('no_support_matches', '所選標高與容差內沒有節點，未生成支承。');
+    } else if (supports.length && supports.length === nodes.length) {
+      report.add('all_nodes_supported', '所選標高涵蓋所有節點，請確認是否真的要全固定。');
+    }
+    if (components.length > 1) {
+      report.add('multiple_components', '檢出 ' + components.length + ' 個未連通的幾何群組，請確認未接合處。');
+    }
+    const levels = options.jointCheck ? findSuspectJoints(nodes, elements, options.tol) : { joints: [], total: 0, limited: false };
+    const suspectJoints = levels.joints;
+    if (suspectJoints.length) report.add('suspect_joints', '發現節點靠近另一桿件內部，該桿件未自動斷開，請檢查 T 接頭。');
+    if (levels.limited) report.add('joint_check_limited', 'T 接頭檢查已達原型計算上限，結果僅涵蓋已掃描部分。');
+    if (!elements.length) report.add('no_elements', '沒有可匯出的桿件，請檢查 DXF、容差與圖層設定。');
+    Object.assign(stats, {
+      nodes: nodes.length, elements: elements.length, duplicates: duplicates.length,
+      components: components.length, supports: supports.length,
+      suspectJoints: levels.total || 0, jointCheckLimited: levels.limited
+    });
+    return {
+      nodes, elements, groups, supports, duplicates, components, suspectJoints,
+      warnings: [...(parsed.warnings || []), ...report.list()], stats, options
+    };
+  }
+
+  function formatNum(value, allowableError = Infinity) {
+    if (!Number.isFinite(value)) throw new Error('無法輸出非有限數值。');
+    if (Object.is(value, -0) || !value) return '0';
+    // Use short, stable decimal output without rounding meaningful tiny coordinates to zero.
+    const compact = Number(value.toPrecision(15));
+    const rounded = Number.isFinite(compact) && Math.abs(compact - value) <= allowableError ? compact : value;
+    const s = String(rounded);
+    if (!/[eE]/.test(s)) return s;
+    const sign = rounded < 0 ? '-' : '';
+    const [mantissa, exponent] = s.replace(/^-/, '').split('e');
+    const [digits, fraction = ''] = mantissa.split('.');
+    const all = digits + fraction;
+    const index = digits.length + Number(exponent);
+    if (index <= 0) return sign + '0.' + '0'.repeat(-index) + all;
+    if (index >= all.length) return sign + all + '0'.repeat(index - all.length);
+    return sign + all.slice(0, index) + '.' + all.slice(index);
+  }
+
+  function block(name, lines) { return lines.length ? name + '\n' + lines.join('\n') + '\n' : ''; }
+  function concat(...parts) {
+    const valid = parts.filter((part) => part && part.trim());
+    return valid.length ? valid.map((part) => part.trimEnd()).join('\n\n') + '\n' : '';
+  }
+
+  function idList(values) {
+    if (values.length < 18) return values.join(' ');
+    const parts = [];
+    for (let i = 0; i < values.length;) {
+      const first = values[i];
+      const stride = values[i + 1] - first;
+      let j = i + 1;
+      if (stride > 0) while (j < values.length && values[j] - values[j - 1] === stride) j += 1;
+      if (j - i >= (stride === 1 ? 3 : 5)) {
+        parts.push(first + 'to' + values[j - 1] + (stride === 1 ? '' : 'by' + stride));
+        i = j;
+      } else {
+        parts.push(first);
+        i += 1;
+      }
+    }
+    return parts.join(' ');
+  }
+
+  function generateMgt(model, input = {}) {
+    if (!model || !model.options || !Array.isArray(model.nodes) || !Array.isArray(model.elements)) {
+      throw new Error('沒有可用的模型資料。');
+    }
+    const report = diagnostics();
+    const opts = model.options;
+    const isModern = input.compatibility === 'gen2023';
+    const ratio = UNIT_SCALE[opts.targetUnit];
+    const extendedUnits = isModern ? ', KCAL, C' : '';
+    const unit = block('*UNIT', [opts.forceUnit + ', ' + opts.targetUnit.toUpperCase() + extendedUnits]);
+    const coordinateError = opts.tol / ratio / 1024;
+    const nodes = block('*NODE', model.nodes.map((node) =>
+      [node.id, formatNum(node.x / ratio, coordinateError), formatNum(node.y / ratio, coordinateError),
+        formatNum(node.z / ratio, coordinateError)].join(', ')));
+    const elements = block('*ELEMENT', model.elements.map((item) =>
+      [item.id, item.type, item.mat, item.sec, item.n1, item.n2, formatNum(item.angle),
+        ...(isModern && item.type === 'BEAM' ? [0] : [])].join(', ')));
+    const constraints = input.includeConstraints === false ? '' :
+      block('*CONSTRAINT', model.supports.map((node) => node + ', 111111,'));
+    const nameMap = input.includeGroups === false ? [] : groupNames(model.groups, input.asciiGroups === true, 40);
+    for (const group of nameMap) if (group.name !== group.layer) {
+      report.add('group_renamed', 'MGT 群組名稱已轉寫為 ' + group.name + '。', group.layer, { name: group.name });
+    }
+    const groups = block('*GROUP', nameMap.map((group) => {
+      const line = group.name + ', ' + idList(group.nodeIds) + ', ' + idList(group.elementIds);
+      if (line.length > 1000) report.add('large_group_row',
+        '群組的編號列較長，請核對所用 MIDAS 版本是否完整讀入。', group.layer);
+      return line;
+    }));
+    const geometry = concat(unit, nodes, elements);
+    const boundaries = concat(constraints, groups);
+    const combination = input.combos ?
+      (typeof input.combos === 'string' ? input.combos : formatLoadCombos(input.combos)) : '';
+    const all = concat(geometry, boundaries, combination, input.endData === true ? '*ENDDATA' : '');
+    return { all, geometry, nodes, elements, boundaries, constraints, groups, unit, nameMap, warnings: report.list() };
+  }
+
+  function buildLoadCombos(input = {}) {
+    const warnings = diagnostics();
+    const combos = [];
+    const skipped = [];
+    const families = new Set(input.families || ['LRFD', 'ASD']);
+    const directionMode = input.directionMode === 'separate' ? 'separate' : 'signed';
+    const customCases = input.cases || {};
+    const enabled = Array.isArray(input.enabled) ? new Set(input.enabled) : null;
+    const cases = {};
+    for (const key of CASE_KEYS) {
+      if (enabled && !enabled.has(key)) continue;
+      const value = String(own(customCases, key) ? customCases[key] ?? '' : DEFAULT_CASES[key]).trim();
+      if (!value) continue;
+      if (/[,;=\x00-\x1f\x7f]|^[*]/.test(value)) {
+        warnings.add('invalid_case_name', '載重工況名稱不可包含逗號、等號、分號、控制字元或以星號開頭。', key);
+      } else cases[key] = value;
+    }
+    if (directionMode === 'separate') for (const [pos, neg] of [['EX+', 'EX-'], ['EY+', 'EY-'], ['WX', 'WX-'], ['WY', 'WY-']]) {
+      if (cases[pos] && cases[neg] && cases[pos].toUpperCase() === cases[neg].toUpperCase()) {
+        delete cases[neg];
+        warnings.add('ambiguous_direction_case', '獨立正負工況不得使用相同名稱，該負向組合未生成。', neg);
+      }
+    }
+    function add(family, name, terms) {
+      if (!families.has(family)) return;
+      const missing = terms.map(([key]) => key).filter((key) => !cases[key]);
+      if (missing.length) {
+        skipped.push({ name, family, missing: [...new Set(missing)] });
+        return;
+      }
+      const termsOut = terms.map(([key, factor]) => ({ key, caseName: cases[key], factor }));
+      if (new Set(termsOut.map((term) => term.caseName.toUpperCase())).size !== termsOut.length) {
+        warnings.add('repeated_combination_case', '同一組合引用相同工況名稱，該組合未生成。', name);
+        skipped.push({ name, family, missing: [], reason: 'repeated_case' });
+        return;
+      }
+      combos.push({ name, family, terms: termsOut });
+    }
+    const signed = (key, negative, sign, factor) => directionMode === 'separate' ?
+      [sign < 0 ? negative : key, factor] : [key, sign * factor];
+    add('LRFD', 'R01_U_D', [['DL', 1.4]]);
+    add('LRFD', 'R01_U_DL', [['DL', 1.2], ['LL', 1.6]]);
+    for (const [axis, key, neg] of [['X', 'EX+', 'EX-'], ['Y', 'EY+', 'EY-']]) {
+      for (const sign of [1, -1]) {
+        const dir = axis + (sign > 0 ? 'P' : 'N');
+        const e = signed(key, neg, sign, 1);
+        add('LRFD', 'R01_U_DLE' + dir, [['DL', 1.2], ['LL', 1], e]);
+        add('LRFD', 'R01_U_DE' + dir, [['DL', 0.9], e]);
+      }
+    }
+    for (const [axis, key, neg] of [['X', 'WX', 'WX-'], ['Y', 'WY', 'WY-']]) {
+      for (const sign of [1, -1]) {
+        const dir = axis + (sign > 0 ? 'P' : 'N');
+        const w = signed(key, neg, sign, 1.6);
+        add('LRFD', 'R01_U_DLW' + dir, [['DL', 1.2], ['LL', 1], w]);
+        add('LRFD', 'R01_U_DW' + dir, [['DL', 0.9], w]);
+      }
+    }
+    add('ASD', 'R01_A_DL', [['DL', 1], ['LL', 1]]);
+    for (const [axis, key, neg] of [['X', 'EX+', 'EX-'], ['Y', 'EY+', 'EY-']]) {
+      for (const sign of [1, -1]) {
+        const dir = axis + (sign > 0 ? 'P' : 'N');
+        add('ASD', 'R01_A_DE' + dir, [['DL', 1], signed(key, neg, sign, 0.7)]);
+        add('ASD', 'R01_A_DLE' + dir, [['DL', 1], ['LL', 0.75], signed(key, neg, sign, 0.525)]);
+      }
+    }
+    return { combos, skipped, warnings: warnings.list(), cases, directionMode };
+  }
+
+  function formatLoadCombos(result, input = {}) {
+    if (!result?.combos?.length) return '';
+    const lines = [];
+    if (input.includeWarning !== false) {
+      lines.push('; R0.1 DRAFT EXAMPLES ONLY. Verify code, analysis type, load cases and coefficients.');
+      lines.push('; ST means a pre-existing static load case. No load / case is created here.');
+    }
+    for (const combo of result.combos) {
+      lines.push('NAME=' + combo.name + ', GEN, 0, R01 Draft ' + combo.family);
+      lines.push(combo.terms.map((term) =>
+        'ST, ' + term.caseName + ', ' + formatNum(term.factor)).join(', '));
+    }
+    return block('*LOADCOMB', lines);
+  }
+
+  function demoDxf() {
+    const pairs = [[0, 'SECTION'], [2, 'HEADER'], [9, '$INSUNITS'], [70, 4],
+      [0, 'ENDSEC'], [0, 'SECTION'], [2, 'ENTITIES']];
+    const outline = [[0, 0], [6000, 0], [6000, 4000], [0, 4000]];
+    function line(layer, a, b) {
+      pairs.push([0, 'LINE'], [8, layer], [10, a[0]], [20, a[1]], [30, a[2]], [11, b[0]], [21, b[1]], [31, b[2]]);
+    }
+    for (const [x, y] of outline) line('COLUMN', [x, y, 0], [x, y, 3200]);
+    pairs.push([0, 'LWPOLYLINE'], [8, 'BEAM'], [90, 4], [70, 1], [38, 3200]);
+    for (const [x, y] of outline) pairs.push([10, x], [20, y]);
+    line('BRACE', [0, 0, 3200], [6000.4, 4000, 3200]);
+    line('BEAM', [6000, 0, 3200], [0, 0, 3200]);
+    line('COLUMN', [0, 0, 0], [0, 0, 0]);
+    pairs.push([0, 'ENDSEC'], [0, 'EOF']);
+    return pairs.map((pair) => pair.join('\n')).join('\n') + '\n';
+  }
+
+  return Object.freeze({
+    parseDxf, buildModel, generateMgt, buildLoadCombos, formatLoadCombos,
+    UNIT_SCALE, INS_UNITS, DEFAULT_CASES, DEMO_DXF: demoDxf(), formatNum
+  });
+}));
+</script>
+<script>/* Offline, dependency-free, orthographic DXF wireframe view for MIDAS Prep. */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.MidasViewer = factory();
+})(typeof globalThis === 'object' ? globalThis : this, function () {
+  'use strict';
+
+  const TAU = Math.PI * 2;
+  const VIEWS = Object.freeze({
+    iso: [-Math.PI * 0.225, Math.PI * 0.17],
+    plan: [0, Math.PI / 2],
+    front: [0, 0]
+  });
+  const COLORS = Object.freeze({
+    text: '#6786a6', grid: 'rgba(108, 148, 185, .115)',
+    primaryGrid: 'rgba(113, 159, 205, .25)', support: '#6db7ff',
+    duplicate: '#ff6f7d', node: 'rgba(163, 191, 220, .62)'
+  });
+  const LIMITS = Object.freeze({ minZoom: 0.08, maxZoom: 250, maxDpr: 2.5 });
+  const NOOP = () => {};
+  const clamp = (x, low, high) => Math.min(high, Math.max(low, x));
+  const angleWrap = (x) => ((x + Math.PI) % TAU + TAU) % TAU - Math.PI;
+  const numberText = (x) => Number(x.toPrecision(3)).toString();
+  const PADDING = 44;
+
+  function colorFor(name) {
+    // FNV-1a over UTF-16 code units with a final avalanche. A small set of
+    // tones is easily distinguishable but avoids the collisions in a short palette.
+    const str = String(name ?? '');
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h = Math.imul(h ^ str.charCodeAt(i), 16777619);
+    }
+    h ^= h >>> 13;
+    h = Math.imul(h, 0x85ebca6b);
+    const hue = (h >>> 0) % 360;
+    const hueShift = hue >= 5 && hue <= 27 ? hue + 32 : hue;
+    return 'hsl(' + hueShift + ' 76% 67%)';
+  }
+
+  function niceStep(n) {
+    if (!(n > 0) || !Number.isFinite(n)) return 1;
+    const q = 10 ** Math.floor(Math.log10(n));
+    const f = n / q;
+    return q * (f < 1.5 ? 1 : f < 3.2 ? 2 : f < 7.5 ? 5 : 10);
+  }
+
+  function segmentDistanceSquared(x, y, ax, ay, bx, by) {
+    const dx = bx - ax;
+    const dy = by - ay;
+    const length2 = dx * dx + dy * dy;
+    const t = length2 ? clamp(((x - ax) * dx + (y - ay) * dy) / length2, 0, 1) : 0;
+    return (x - (ax + t * dx)) ** 2 + (y - (ay + t * dy)) ** 2;
+  }
+
+  class MidasViewer {
+    static layerColor(name) {
+      return colorFor(name);
+    }
+
+    constructor(canvas, options = {}) {
+      if (!canvas || typeof canvas.getContext !== 'function') {
+        throw new TypeError('MidasViewer requires a canvas.');
+      }
+      this.canvas = canvas;
+      this.context = canvas.getContext('2d');
+      if (!this.context) throw new Error('Canvas 2D is unavailable.');
+      this.options = { onHover: NOOP, emptyText: '匯入 DXF 或載入示範模型', ...options };
+      this.nodes = [];
+      this.layers = new Map();
+      this.supports = [];
+      this.duplicates = [];
+      this.hiddenLayers = new Set();
+      this.visibleNodeMask = new Uint8Array(0);
+      this.projected = new Float64Array(0);
+      this.display = { grid: true, nodes: true, supports: true, duplicates: true };
+      this.center = [0, 0, 0];
+      this.extents = null;
+      [this.yaw, this.elevation] = VIEWS.iso;
+      this.baseScale = 1;
+      this.zoom = 1;
+      this.panX = 0;
+      this.panY = 0;
+      this.width = 0;
+      this.height = 0;
+      this.dpr = 1;
+      this.pointers = new Map();
+      this.panning = false;
+      this.pendingHover = null;
+      this.hoverSent = null;
+      this.frame = 0;
+      this.removers = [];
+      canvas.style.touchAction = 'none';
+      if (!canvas.hasAttribute('tabindex')) canvas.tabIndex = 0;
+      if (!canvas.hasAttribute('aria-label') && !canvas.hasAttribute('aria-labelledby')) {
+        canvas.setAttribute('aria-label', '模型線架預覽。方向鍵旋轉，Shift 加方向鍵平移，加減鍵縮放，0 適合視窗。');
+      }
+      this.setCursor('grab');
+      this.bind();
+      if (typeof ResizeObserver === 'function') {
+        const ro = new ResizeObserver(() => this.resize());
+        ro.observe(canvas);
+        this.removers.push(() => ro.disconnect());
+      }
+      if (typeof window !== 'undefined') this.on(window, 'resize', () => this.resize());
+      this.resize();
+    }
+
+    setCursor(name) {
+      this.canvas.style.cursor = name;
+    }
+
+    on(target, event, fn, opts) {
+      target.addEventListener(event, fn, opts);
+      this.removers.push(() => target.removeEventListener(event, fn, opts));
+    }
+
+    destroy() {
+      for (const remove of this.removers.splice(0)) remove();
+      if (this.frame) cancelAnimationFrame(this.frame);
+      this.frame = 0;
+      this.pointers.clear();
+    }
+
+    setModel(model, options = {}) {
+      const graph = model ?? {};
+      const oldNames = this.layers;
+      this.nodes = [];
+      this.layers = new Map();
+      this.supports = [];
+      this.duplicates = [];
+      const nodeMap = new Map();
+
+      for (const node of graph.nodes ?? []) {
+        if (!node || !Number.isFinite(node.x) || !Number.isFinite(node.y) || !Number.isFinite(node.z)) continue;
+        nodeMap.set(node.id, this.nodes.length);
+        this.nodes.push(node);
+      }
+      const ref = (id) => nodeMap.has(id) ? nodeMap.get(id) : nodeMap.get(Number(id));
+
+      for (const member of graph.elements ?? []) {
+        if (!member) continue;
+        const a = ref(member.n1);
+        const b = ref(member.n2);
+        if (a === undefined || b === undefined) continue;
+        const name = String(member.layer ?? '0');
+        let layer = this.layers.get(name);
+        if (!layer) {
+          layer = { color: colorFor(name), members: [] };
+          this.layers.set(name, layer);
+        }
+        layer.members.push({ a, b, name, item: member });
+      }
+
+      for (const support of graph.supports ?? []) {
+        const id = typeof support === 'object' ? support?.id ?? support?.nodeId : support;
+        const index = ref(id);
+        if (index !== undefined) this.supports.push({ index, item: this.nodes[index] });
+      }
+
+      for (const duplicate of graph.duplicates ?? []) {
+        if (!duplicate) continue;
+        const a = ref(duplicate.n1);
+        const b = ref(duplicate.n2);
+        if (a !== undefined && b !== undefined) {
+          this.duplicates.push({ a, b, name: String(duplicate.keptLayer ?? duplicate.layer ?? '0'), item: duplicate });
+        }
+      }
+
+      // Keep a user's hidden layers through mapper edits, not when that layer
+      // was absent in the preceding model.
+      for (const name of this.hiddenLayers) {
+        if (!oldNames.has(name) || !this.layers.has(name)) this.hiddenLayers.delete(name);
+      }
+
+      this.visibleNodeMask = new Uint8Array(this.nodes.length);
+      this.projected = new Float64Array(this.nodes.length * 3);
+      this.refreshVisibleNodes();
+      this.extents = this.getBounds(false);
+
+      const shouldFit = options.fit !== false || !this.nodes.length;
+      if (shouldFit) this.fit();
+      else this.schedule();
+      this.clearHover();
+      return this;
+    }
+
+    setLayerVisibility(name, visible) {
+      name = String(name);
+      if (!this.layers.has(name)) return this;
+      if (visible) this.hiddenLayers.delete(name);
+      else this.hiddenLayers.add(name);
+      this.refreshVisibleNodes();
+      this.clearHover();
+      this.schedule();
+      return this;
+    }
+
+    setLayerVisibilities(visibleLayers) {
+      const visible = new Set(visibleLayers ?? []);
+      this.hiddenLayers = new Set([...this.layers.keys()].filter((name) => !visible.has(name)));
+      this.refreshVisibleNodes();
+      this.clearHover();
+      this.schedule();
+      return this;
+    }
+
+    setDisplay(diff = {}) {
+      for (const key of Object.keys(this.display)) {
+        if (key in diff) this.display[key] = Boolean(diff[key]);
+      }
+      this.clearHover();
+      this.schedule();
+      return this;
+    }
+
+    setView(name, useFit = true) {
+      if (!Object.prototype.hasOwnProperty.call(VIEWS, name)) return this;
+      [this.yaw, this.elevation] = VIEWS[name];
+      if (useFit) this.fit();
+      else {
+        this.clearHover();
+        this.schedule();
+      }
+      return this;
+    }
+
+    reset() {
+      return this.setView('iso');
+    }
+
+    /**
+     * Fit nodes from the visible layers. If layers are all hidden the camera
+     * keeps an origin based on the entire model so toggling a layer is stable.
+     */
+    fit() {
+      this.zoom = 1;
+      this.panX = 0;
+      this.panY = 0;
+      const bounds = this.getBounds(true) ?? this.extents;
+      if (!bounds || !this.width || !this.height) {
+        this.baseScale = 1;
+        this.center = [0, 0, 0];
+        this.schedule();
+        return this;
+      }
+      const [min, max] = bounds;
+      this.center = min.map((v, i) => v + (max[i] - v) / 2);
+      const b = this.basis();
+      let minX = Infinity;
+      let maxX = -Infinity;
+      let minY = Infinity;
+      let maxY = -Infinity;
+
+      for (let k = 0; k < 8; k++) {
+        const x = (k & 1 ? max[0] : min[0]) - this.center[0];
+        const y = (k & 2 ? max[1] : min[1]) - this.center[1];
+        const z = (k & 4 ? max[2] : min[2]) - this.center[2];
+        const px = x * b.rx + y * b.ry;
+        const py = x * b.ux + y * b.uy + z * b.uz;
+        minX = Math.min(minX, px);
+        maxX = Math.max(maxX, px);
+        minY = Math.min(minY, py);
+        maxY = Math.max(maxY, py);
+      }
+
+      const marginX = Math.min(PADDING, this.width * .115);
+      const marginY = Math.min(PADDING, this.height * .115);
+      const dx = maxX - minX;
+      const dy = maxY - minY;
+      const span = Math.max(...max.map((x, i) => x - min[i]), 1e-20);
+      const sX = dx > span * 1e-10 ? (this.width - marginX * 2) / dx : Infinity;
+      const sY = dy > span * 1e-10 ? (this.height - marginY * 2) / dy : Infinity;
+      this.baseScale = Math.min(sX, sY);
+      if (!Number.isFinite(this.baseScale) || this.baseScale <= 0) {
+        this.baseScale = Math.max(this.width, this.height) * .7 / (span > 1e-20 ? span : 1);
+      }
+      this.clearHover();
+      this.schedule();
+      return this;
+    }
+
+    refreshVisibleNodes() {
+      this.visibleNodeMask.fill(0);
+      if (!this.layers.size) {
+        this.visibleNodeMask.fill(1);
+        return;
+      }
+      for (const [name, layer] of this.layers) {
+        if (this.hiddenLayers.has(name)) continue;
+        for (const member of layer.members) {
+          this.visibleNodeMask[member.a] = 1;
+          this.visibleNodeMask[member.b] = 1;
+        }
+      }
+    }
+
+    getBounds(visibleOnly) {
+      let hasNode = false;
+      const min = [Infinity, Infinity, Infinity];
+      const max = [-Infinity, -Infinity, -Infinity];
+      for (let i = 0; i < this.nodes.length; i++) {
+        if (visibleOnly && !this.visibleNodeMask[i]) continue;
+        hasNode = true;
+        const { x, y, z } = this.nodes[i];
+        if (x < min[0]) min[0] = x;
+        if (y < min[1]) min[1] = y;
+        if (z < min[2]) min[2] = z;
+        if (x > max[0]) max[0] = x;
+        if (y > max[1]) max[1] = y;
+        if (z > max[2]) max[2] = z;
+      }
+      return hasNode ? [min, max] : null;
+    }
+
+    resize() {
+      const rect = this.canvas.getBoundingClientRect();
+      const width = Math.max(0, Math.round(rect.width));
+      const height = Math.max(0, Math.round(rect.height));
+      const dpr = clamp(typeof window !== 'undefined' ? Number(window.devicePixelRatio) || 1 : 1, 1, LIMITS.maxDpr);
+      if (width === this.width && height === this.height && dpr === this.dpr) return;
+      const previousWidth = this.width;
+      const previousHeight = this.height;
+      this.width = width;
+      this.height = height;
+      this.dpr = dpr;
+      this.canvas.width = Math.max(1, Math.round(width * dpr));
+      this.canvas.height = Math.max(1, Math.round(height * dpr));
+
+      if (!previousWidth || !previousHeight || (this.zoom === 1 && !this.panX && !this.panY)) {
+        this.fit();
+      } else {
+        const ratio = Math.min(width / previousWidth, height / previousHeight);
+        if (ratio > 0 && this.width && this.height) {
+          this.baseScale *= ratio;
+          this.panX *= ratio;
+          this.panY *= ratio;
+        }
+        this.schedule();
+      }
+    }
+
+    schedule() {
+      if (!this.frame) this.frame = requestAnimationFrame(() => {
+        this.frame = 0;
+        this.draw();
+      });
+    }
+
+    basis() {
+      const cy = Math.cos(this.yaw);
+      const sy = Math.sin(this.yaw);
+      const ce = Math.cos(this.elevation);
+      const se = Math.sin(this.elevation);
+      return { rx: cy, ry: sy, ux: -sy * se, uy: cy * se, uz: ce, dx: sy * ce, dy: -cy * ce, dz: se };
+    }
+
+    camera() {
+      return {
+        ...this.basis(), scale: this.baseScale * this.zoom,
+        ox: this.width / 2 + this.panX, oy: this.height / 2 + this.panY,
+        cx: this.center[0], cy: this.center[1], cz: this.center[2]
+      };
+    }
+
+    project(cam, x, y, z) {
+      x -= cam.cx;
+      y -= cam.cy;
+      z -= cam.cz;
+      return [
+        cam.ox + (cam.rx * x + cam.ry * y) * cam.scale,
+        cam.oy - (cam.ux * x + cam.uy * y + cam.uz * z) * cam.scale
+      ];
+    }
+
+    drawGrid(ctx, cam) {
+      const min = this.extents?.[0] ?? [-6, -6, 0];
+      const max = this.extents?.[1] ?? [6, 6, 0];
+      const xMid = min[0] + (max[0] - min[0]) / 2;
+      const yMid = min[1] + (max[1] - min[1]) / 2;
+      const total = Math.max(max[0] - min[0], max[1] - min[1], (max[2] - min[2]) / 2, this.extents ? 1e-16 : 1);
+      if (!Number.isFinite(total)) return;
+      const step = niceStep(Math.max(total / 13, 27 / Math.max(cam.scale, 1e-20)));
+      const margin = Math.max(step, total / 11);
+      const halfX = Math.max((max[0] - min[0]) / 2 + margin, step * 2);
+      const halfY = Math.max((max[1] - min[1]) / 2 + margin, step * 2);
+      const nx = clamp(Math.ceil(halfX / step), 2, 28);
+      const ny = clamp(Math.ceil(halfY / step), 2, 28);
+      const ax = Math.round(xMid / step) * step;
+      const ay = Math.round(yMid / step) * step;
+      const z = min[2];
+      const y1 = ay - ny * step;
+      const y2 = ay + ny * step;
+      const x1 = ax - nx * step;
+      const x2 = ax + nx * step;
+      const line = (x0, y0, x1p, y1p) => {
+        const a = this.project(cam, x0, y0, z);
+        const b = this.project(cam, x1p, y1p, z);
+        ctx.moveTo(a[0], a[1]);
+        ctx.lineTo(b[0], b[1]);
+      };
+      ctx.lineWidth = .75;
+      ctx.strokeStyle = COLORS.grid;
+      ctx.beginPath();
+      for (let i = -nx; i <= nx; i++) line(ax + i * step, y1, ax + i * step, y2);
+      for (let j = -ny; j <= ny; j++) line(x1, ay + j * step, x2, ay + j * step);
+      ctx.stroke();
+      ctx.strokeStyle = COLORS.primaryGrid;
+      ctx.beginPath();
+      line(ax, y1, ax, y2);
+      line(x1, ay, x2, ay);
+      ctx.stroke();
+    }
+
+    drawAxis(ctx, cam) {
+      const cx = 33;
+      const cy = this.height - 31;
+      const axisLen = 22;
+      const vectors = [
+        ['X', cam.rx, -cam.ux, '#f4858d'],
+        ['Y', cam.ry, -cam.uy, '#75d9ae'],
+        ['Z', 0, -cam.uz, '#83b6ff']
+      ].filter((a) => Math.hypot(a[1], a[2]) > .07);
+      ctx.font = '700 10px ui-monospace, monospace';
+      ctx.lineCap = 'round';
+      for (const [label, dx, dy, color] of vectors) {
+        const x = cx + axisLen * dx;
+        const y = cy + axisLen * dy;
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.45;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = color;
+        ctx.fillText(label, x + dx * 7 + 1, y + dy * 8);
+      }
+      ctx.fillStyle = '#94abc5';
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2.3, 0, TAU);
+      ctx.fill();
+    }
+
+    drawScale(ctx, cam) {
+      if (!this.nodes.length || this.width < 200) return;
+      const world = niceStep(55 / cam.scale);
+      const size = world * cam.scale;
+      if (!Number.isFinite(size) || size < 5 || size > this.width / 2) return;
+      const y = this.height - 19;
+      const right = this.width - 17;
+      const left = right - size;
+      ctx.strokeStyle = '#68849f';
+      ctx.fillStyle = '#90a9c3';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(left, y - 3);
+      ctx.lineTo(left, y + 1);
+      ctx.lineTo(right, y + 1);
+      ctx.lineTo(right, y - 3);
+      ctx.stroke();
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(numberText(world) + ' m', (left + right) / 2, y - 5);
+    }
+
+    draw() {
+      if (!this.width || !this.height) return;
+      const ctx = this.context;
+      ctx.setTransform(this.canvas.width / this.width, 0, 0, this.canvas.height / this.height, 0, 0);
+      const bg = ctx.createLinearGradient(0, 0, this.width * .8, this.height);
+      bg.addColorStop(0, '#0c1b30');
+      bg.addColorStop(.56, '#0a1728');
+      bg.addColorStop(1, '#071221');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, this.width, this.height);
+      const cam = this.camera();
+      if (this.display.grid) this.drawGrid(ctx, cam);
+      const p = this.projected;
+      const { scale, cx, cy, cz, ox, oy, rx, ry, ux, uy, uz, dx, dy, dz } = cam;
+
+      for (let i = 0; i < this.nodes.length; i++) {
+        const node = this.nodes[i];
+        const x = node.x - cx;
+        const y = node.y - cy;
+        const z = node.z - cz;
+        const j = i * 3;
+        p[j] = ox + (rx * x + ry * y) * scale;
+        p[j + 1] = oy - (ux * x + uy * y + uz * z) * scale;
+        p[j + 2] = dx * x + dy * y + dz * z;
+      }
+      if (this.pendingHover) {
+        const cursor = this.pendingHover;
+        this.pendingHover = null;
+        this.updateHover(cursor.x, cursor.y);
+      }
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      for (const [name, layer] of this.layers) {
+        if (this.hiddenLayers.has(name)) continue;
+        ctx.strokeStyle = layer.color;
+        ctx.lineWidth = this.nodes.length > 2500 ? 1.15 : 1.75;
+        ctx.beginPath();
+        for (const member of layer.members) this.traceLine(ctx, member);
+        ctx.stroke();
+      }
+
+      if (this.display.nodes && this.nodes.length <= 2500) {
+        ctx.fillStyle = COLORS.node;
+        const r = this.nodes.length > 1000 ? 1.35 : 1.9;
+        ctx.beginPath();
+        for (let i = 0; i < this.nodes.length; i++) {
+          if (!this.visibleNodeMask[i]) continue;
+          const x = p[3 * i];
+          const y = p[3 * i + 1];
+          if (x < -r || y < -r || x > this.width + r || y > this.height + r) continue;
+          ctx.moveTo(x + r, y);
+          ctx.arc(x, y, r, 0, TAU);
+        }
+        ctx.fill();
+      }
+
+      if (this.display.duplicates) {
+        ctx.strokeStyle = COLORS.duplicate;
+        ctx.lineWidth = 2.8;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (const duplicate of this.duplicates) {
+          if (!this.hiddenLayers.has(duplicate.name)) this.traceLine(ctx, duplicate);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      if (this.display.supports) {
+        const radius = this.supports.length > 350 ? 3.4 : 5;
+        ctx.fillStyle = '#183c63';
+        ctx.strokeStyle = COLORS.support;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (const support of this.supports) {
+          if (!this.visibleNodeMask[support.index]) continue;
+          const x = p[3 * support.index];
+          const y = p[3 * support.index + 1];
+          if (!this.isVisiblePoint(x, y, radius)) continue;
+          ctx.moveTo(x, y - radius);
+          ctx.lineTo(x + radius, y);
+          ctx.lineTo(x, y + radius);
+          ctx.lineTo(x - radius, y);
+          ctx.closePath();
+        }
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      const hover = this.hoverSent;
+      if (hover) {
+        ctx.strokeStyle = 'rgba(237, 248, 255, .92)';
+        ctx.lineWidth = 2.7;
+        ctx.beginPath();
+        if (hover.line) this.traceLine(ctx, hover.line);
+        else if (hover.index !== undefined) ctx.arc(p[hover.index * 3], p[hover.index * 3 + 1], 6.5, 0, TAU);
+        ctx.stroke();
+      }
+      this.drawAxis(ctx, cam);
+      this.drawScale(ctx, cam);
+
+      if (!this.nodes.length || (this.layers.size && this.hiddenLayers.size >= this.layers.size)) {
+        ctx.fillStyle = '#a4b9d0';
+        ctx.font = '500 13px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(this.nodes.length ? '目前所有圖層已隱藏' : this.options.emptyText, this.width / 2, this.height / 2);
+      }
+    }
+
+    isVisiblePoint(x, y, margin = 0) {
+      return x >= -margin && y >= -margin && x <= this.width + margin && y <= this.height + margin;
+    }
+
+    traceLine(ctx, line) {
+      const p = this.projected;
+      const i = line.a * 3;
+      const j = line.b * 3;
+      const l = p[i];
+      const t = p[i + 1];
+      const r = p[j];
+      const b = p[j + 1];
+      if ((l < -5 && r < -5) || (l > this.width + 5 && r > this.width + 5) ||
+          (t < -5 && b < -5) || (t > this.height + 5 && b > this.height + 5)) return;
+      ctx.moveTo(l, t);
+      ctx.lineTo(r, b);
+    }
+
+    localPoint(event) {
+      const r = this.canvas.getBoundingClientRect();
+      return { x: event.clientX - r.left, y: event.clientY - r.top };
+    }
+
+    clearHover() {
+      this.pendingHover = null;
+      if (this.hoverSent) {
+        this.hoverSent = null;
+        this.options.onHover(null);
+        this.schedule();
+      }
+    }
+
+    updateHover(x, y) {
+      let best = null;
+      let bestPriority = -1;
+      let bestScore = Infinity;
+      const p = this.projected;
+      const hit = (kind, item, d2, depth, priority, line, index) => {
+        // A small priority boost at overlaps lets the user read red and blue
+        // diagnostics rather than the regular member underneath.
+        const score = d2 - priority * 4;
+        if (score > bestScore || (score === bestScore &&
+            (priority < bestPriority || (priority === bestPriority && best && depth <= best.depth)))) return;
+        bestScore = score;
+        bestPriority = priority;
+        best = { kind, item, x, y, distance: Math.sqrt(d2), depth, line, index };
+      };
+      const hitLine = (line, kind, priority) => {
+        const a = line.a * 3;
+        const b = line.b * 3;
+        const ax = p[a];
+        const ay = p[a + 1];
+        const bx = p[b];
+        const by = p[b + 1];
+        const radius = 8;
+        if (x < Math.min(ax, bx) - radius || x > Math.max(ax, bx) + radius ||
+            y < Math.min(ay, by) - radius || y > Math.max(ay, by) + radius) return;
+        const d2 = segmentDistanceSquared(x, y, ax, ay, bx, by);
+        if (d2 <= radius * radius) hit(kind, line.item, d2, (p[a + 2] + p[b + 2]) * .5, priority, line);
+      };
+
+      for (const [name, layer] of this.layers) {
+        if (!this.hiddenLayers.has(name)) for (const member of layer.members) hitLine(member, 'member', 0);
+      }
+      if (this.display.duplicates) {
+        for (const duplicate of this.duplicates) {
+          if (!this.hiddenLayers.has(duplicate.name)) hitLine(duplicate, 'duplicate', 2);
+        }
+      }
+      if (this.display.nodes && this.nodes.length <= 2500) {
+        for (let i = 0; i < this.nodes.length; i++) {
+          if (!this.visibleNodeMask[i]) continue;
+          const j = i * 3;
+          const d2 = (x - p[j]) ** 2 + (y - p[j + 1]) ** 2;
+          if (d2 <= 20) hit('node', this.nodes[i], d2, p[j + 2], 1, undefined, i);
+        }
+      }
+      if (this.display.supports) {
+        for (const support of this.supports) {
+          if (!this.visibleNodeMask[support.index]) continue;
+          const j = support.index * 3;
+          const d2 = (x - p[j]) ** 2 + (y - p[j + 1]) ** 2;
+          if (d2 <= 64) hit('support', support.item, d2, p[j + 2], 3, undefined, support.index);
+        }
+      }
+
+      if (best || this.hoverSent) {
+        this.hoverSent = best;
+        const { kind, item, distance } = best ?? {};
+        this.options.onHover(best ? { kind, item, x, y, distance } : null);
+      }
+    }
+
+    zoomAt(factor, x, y, priorX = x, priorY = y) {
+      const old = this.zoom;
+      this.zoom = clamp(this.zoom * factor, LIMITS.minZoom, LIMITS.maxZoom);
+      const ratio = this.zoom / old;
+      this.panX = x - this.width / 2 - (priorX - this.width / 2 - this.panX) * ratio;
+      this.panY = y - this.height / 2 - (priorY - this.height / 2 - this.panY) * ratio;
+      this.clearHover();
+      this.schedule();
+      return this;
+    }
+
+    bind() {
+      const c = this.canvas;
+      this.on(c, 'pointerdown', (ev) => {
+        if (ev.pointerType === 'mouse' && ev.button !== 0 && ev.button !== 1 && ev.button !== 2) return;
+        if (this.pointers.size >= 2) return;
+        const at = this.localPoint(ev);
+        this.pointers.set(ev.pointerId, at);
+        c.setPointerCapture?.(ev.pointerId);
+        if (this.pointers.size === 1) this.panning = ev.button > 0 || ev.shiftKey;
+        this.setCursor(this.panning ? 'move' : 'grabbing');
+        this.clearHover();
+      });
+      this.on(c, 'pointermove', (ev) => {
+        const at = this.localPoint(ev);
+        const before = this.pointers.get(ev.pointerId);
+        if (!before) {
+          if (!this.pointers.size && ev.pointerType !== 'touch') {
+            this.pendingHover = at;
+            this.schedule();
+          }
+          return;
+        }
+
+        this.pointers.set(ev.pointerId, at);
+        if (this.pointers.size === 2) {
+          const others = [...this.pointers.entries()].find(([id]) => id !== ev.pointerId);
+          const other = others[1];
+          const d = Math.hypot(before.x - other.x, before.y - other.y);
+          const next = Math.hypot(at.x - other.x, at.y - other.y);
+          this.zoomAt(d > 2 && next > 2 ? next / d : 1, (at.x + other.x) / 2, (at.y + other.y) / 2,
+            (before.x + other.x) / 2, (before.y + other.y) / 2);
+        } else if (this.panning || ev.shiftKey) {
+          this.panX += at.x - before.x;
+          this.panY += at.y - before.y;
+          this.schedule();
+        } else {
+          this.yaw = angleWrap(this.yaw - (at.x - before.x) * .0095);
+          this.elevation = clamp(this.elevation + (at.y - before.y) * .0095, -Math.PI / 2, Math.PI / 2);
+          this.schedule();
+        }
+      });
+      const release = (ev) => {
+        this.pointers.delete(ev.pointerId);
+        if (!this.pointers.size) this.setCursor('grab');
+      };
+      this.on(c, 'pointerup', release);
+      this.on(c, 'pointercancel', release);
+      this.on(c, 'lostpointercapture', release);
+      this.on(c, 'pointerleave', () => this.clearHover());
+      this.on(c, 'contextmenu', (ev) => ev.preventDefault());
+      this.on(c, 'wheel', (ev) => {
+        if (ev.ctrlKey || ev.metaKey) return;
+        ev.preventDefault();
+        const at = this.localPoint(ev);
+        const unit = ev.deltaMode === 1 ? 16 : ev.deltaMode === 2 ? this.height : 1;
+        const dy = clamp(ev.deltaY * unit, -280, 280);
+        this.zoomAt(Math.exp(-dy * .002), at.x, at.y);
+      }, { passive: false });
+      this.on(c, 'keydown', (ev) => {
+        const key = ev.key;
+        if (key === '+' || key === '=' || key === '-' || key === '_') {
+          this.zoomAt(key === '-' || key === '_' ? .82 : 1.22, this.width / 2, this.height / 2);
+        } else if (key === '0') {
+          this.fit();
+        } else if (key === 'Home') {
+          this.reset();
+        } else if (key === 'Escape') {
+          this.clearHover();
+        } else if (key.startsWith('Arrow')) {
+          const left = key === 'ArrowLeft';
+          const right = key === 'ArrowRight';
+          const up = key === 'ArrowUp';
+          const down = key === 'ArrowDown';
+          if (ev.shiftKey) {
+            this.panX += (Number(right) - Number(left)) * 18;
+            this.panY += (Number(down) - Number(up)) * 18;
+          } else {
+            this.yaw = angleWrap(this.yaw + (Number(left) - Number(right)) * .12);
+            this.elevation = clamp(this.elevation + (Number(down) - Number(up)) * .12, -Math.PI / 2, Math.PI / 2);
+          }
+          this.clearHover();
+          this.schedule();
+        } else {
+          return;
+        }
+        ev.preventDefault();
+      });
+    }
+  }
+
+  return MidasViewer;
+});
+</script>
+<script>(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const E = window.MidasEngine;
+  const loaded = { parsed: null, filename: '', note: '', error: '', model: null, demo: false, tab: 'all', settings: Object.create(null), shown: new Map(), mgt: null, combo: null, formatError: '', modelError: '', timer: null, importing: false, toastTimer: null, fileJob: 0 };
+  const fieldGroups = ['srcUnit','targetUnit','forceUnit','tol','supportOn','supportZ','supportTol','nodeStart','elemStart','format','includeGroups','asciiGroups'];
+  const units = {4:'mm',5:'cm',6:'m'};
+  const defaultMap = () => ({enabled:true,type:'BEAM',mat:1,sec:1,angle:0});
+  const demoMap = layer => {
+    if (/brace|truss|diag|斜撐/i.test(layer)) return {...defaultMap(),type:'TRUSS',sec:2};
+    if (/col|柱/i.test(layer)) return {...defaultMap(),sec:2};
+    return defaultMap();
+  };
+  const controls = Object.create(null);
+  const outputInfo = {
+    all:['MODEL.MGT','包含節點、桿件與已啟用的支承／群組。搭配已有材料、斷面的測試模型使用。','model.mgt'],
+    geometry:['GEOMETRY.MGT','只輸出節點與桿件。','geometry.mgt'],
+    boundaries:['BOUNDARIES.MGT','只有支承與群組，請先建立對應的節點和桿件。','boundaries.mgt'],
+    combos:['LOADCOMB-DRAFT.TXT','載重草稿獨立下載。係數、適用性與 MGT 欄位須另核對。','loadcomb-draft.txt']
+  };
+  const caseKeys = ['DL','LL','WX','WX-','WY','WY-','EX+','EX-','EY+','EY-'];
+  const negCaseKeys = ['WX-','WY-','EX-','EY-'];
+  const safeCaseName = /^(?!\*)[^,;=\r\n\x00-\x1f\x7f]{1,64}$/u;
+  const defaultCase = k => E.DEFAULT_CASES?.[k] || k;
+  const make = (tag, text, cls) => {
+    const x = document.createElement(tag);
+    if (text !== undefined) x.textContent = text;
+    if (cls) x.className = cls;
+    return x;
+  };
+  const count = n => Number.isFinite(n) ? n.toLocaleString('zh-TW') : '–';
+  const showToast = msg => {
+    $('toast').hidden = false;
+    $('toast').textContent = msg;
+    clearTimeout(loaded.toastTimer);
+    loaded.toastTimer = setTimeout(() => { $('toast').hidden = true; }, 2900);
+  };
+  const viewer = new window.MidasViewer($('modelCanvas'),{onHover:hit => {
+    const label = $('hoverInfo');
+    if (!hit) { label.hidden = true; return; }
+    const a = hit.item || {};
+    if (hit.kind === 'member') label.textContent = '桿件 '+a.id+' ｜ '+a.layer+' ｜ N'+a.n1+' → N'+a.n2;
+    else if (hit.kind === 'duplicate') label.textContent = '重複桿件 ｜ '+a.layer+' ｜ N'+a.n1+' → N'+a.n2;
+    else if (Number.isFinite(a.x)) label.textContent = (hit.kind === 'support'?'固定支承 ':'節點 ')+a.id+' ｜ '+[a.x,a.y,a.z].map(x=>x.toFixed(3)).join(', ')+' m';
+    else label.textContent = '固定支承';
+    label.hidden = false;
+  }});
+  const setView = key => {
+    viewer.setView(key);
+    for (const b of document.querySelectorAll('[data-view]')) {
+      b.classList.toggle('active',b.dataset.view===key);
+      b.setAttribute('aria-pressed',b.dataset.view===key?'true':'false');
+    }
+  };
+  const storeSetting = () => {
+    try { localStorage.setItem('xjtc-midas-r01-preferences', JSON.stringify({targetUnit:$('targetUnit').value,forceUnit:$('forceUnit').value,format:$('format').value})); } catch {}
+  };
+  const loadSetting = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('xjtc-midas-r01-preferences') || '{}');
+      if (['m','cm','mm'].includes(saved.targetUnit)) $('targetUnit').value = saved.targetUnit;
+      if (['TONF','KN','N','KGF'].includes(saved.forceUnit)) $('forceUnit').value = saved.forceUnit;
+      if (['classic','gen2023'].includes(saved.format)) $('format').value = saved.format;
+    } catch {}
+  };
+  function resetConfirm() { $('confirmModel').checked = false; }
+  function mapping() {
+    const output = Object.create(null);
+    for (const layer of (loaded.parsed?.layers || [])) output[layer] = loaded.settings[layer] || defaultMap();
+    return output;
+  }
+  function makeMapRows() {
+    const root = $('layerRows');
+    root.replaceChildren();
+    const layers = loaded.parsed?.layers || [];
+    $('layerCount').textContent = count(layers.length);
+    if (!layers.length) {
+      const tr = make('tr'); const td = make('td','沒有可映射的直線圖層','help');
+      td.colSpan = 5; tr.append(td); root.append(tr); return;
+    }
+    const frag = document.createDocumentFragment();
+    for (const layer of layers) {
+      const value = loaded.settings[layer] ?? (loaded.settings[layer] = defaultMap());
+      const tr = make('tr');
+      const name = make('td');
+      const chkLabel = make('label');
+      const chk = make('input');
+      chk.type = 'checkbox'; chk.checked = value.enabled;
+      chk.setAttribute('aria-label','輸出圖層 '+layer);
+      const title = make('span',layer); title.title = layer;
+      chkLabel.append(chk,title); name.append(chkLabel); tr.append(name);
+      const type = make('select');
+      type.setAttribute('aria-label',layer+' 型式');
+      for (const t of ['BEAM','TRUSS']) { const opt = make('option',t); opt.value = t; type.append(opt); }
+      type.value = value.type;
+      const td = make('td'); td.append(type); tr.append(td);
+      chk.addEventListener('change',() => { value.enabled = chk.checked; resetConfirm(); scheduleBuild(); });
+      type.addEventListener('change',() => { value.type = type.value; resetConfirm(); scheduleBuild(); });
+      for (const [key,label,min,step] of [['mat','Mat',1,1],['sec','Sec',1,1],['angle','β角',null,'any']]) {
+        const cell = make('td');
+        const field = make('input');
+        field.type = 'number'; field.step = step; if (min !== null) field.min = min;
+        field.value = Number.isFinite(value[key]) ? value[key] : '';
+        field.setAttribute('aria-label',layer+' '+label);
+        field.addEventListener('input',() => { value[key] = field.valueAsNumber; resetConfirm(); scheduleBuild(); });
+        cell.append(field); tr.append(cell);
+      }
+      frag.append(tr);
+    }
+    root.append(frag);
+  }
+  function showFile() {
+    const t = $('fileInfo');
+    t.classList.toggle('error',!!loaded.error);
+    t.textContent = loaded.error || (loaded.parsed ? loaded.filename+' ｜ '+loaded.note : '尚未匯入 DXF');
+  }
+  function applyParsed(text,name,demo,encoding = '') {
+    const parsed = E.parseDxf(text);
+    if (!parsed || !Array.isArray(parsed.segments)) throw new Error('無法辨識 DXF 內容。');
+    if (!parsed.segments.length && !parsed.warnings?.length) throw new Error('找不到 DXF 的 ENTITIES 或可轉換的直線。');
+    loaded.parsed = parsed;
+    loaded.filename = name;
+    loaded.error = '';
+    loaded.demo = demo;
+    loaded.settings = Object.create(null);
+    loaded.shown.clear();
+    for (const layer of parsed.layers) loaded.settings[layer] = demo ? demoMap(layer) : defaultMap();
+    $('srcUnit').value = demo ? (units[parsed.insUnits] || 'mm') : (units[parsed.insUnits] || '');
+    $('supportOn').checked = false;
+    $('supportZ').value = '0';
+    $('supportTol').value = '0.001';
+    const unitNote = units[parsed.insUnits] ? 'DXF 單位 '+units[parsed.insUnits]+'，請核對' : 'DXF 未提供可辨識的單位，請選擇';
+    loaded.note = (demo ? '內建試作範例 · ' : '') + unitNote + (encoding === 'big5'?' · Big5':'');
+    resetConfirm();
+    $('confirmModel').checked = demo;
+    showFile(); makeMapRows(); rebuild(true);
+  }
+  function showFileError(name,e) {
+    loaded.parsed = null; loaded.demo = false; loaded.filename = name; loaded.settings = Object.create(null);
+    loaded.shown.clear(); loaded.error = name+' ｜ '+(e.message || '無法載入。');
+    $('srcUnit').value = ''; resetConfirm(); showFile(); makeMapRows(); rebuild(true);
+  }
+  function canDecode(buffer) {
+    if (new TextDecoder().decode(buffer.slice(0,24)).startsWith('AutoCAD Binary DXF')) throw new Error('不支援二進位 DXF，請另存為 ASCII DXF。');
+    try { return { data:new TextDecoder('utf-8',{fatal:true}).decode(buffer), enc:'utf8' }; }
+    catch {
+      const header = new TextDecoder().decode(buffer.slice(0,64000));
+      if (!/ANSI_950|BIG5/i.test(header)) throw new Error('無法辨識文字編碼，請改存 UTF-8 ASCII DXF，或使用宣告 ANSI_950 的繁中 DXF。');
+      return { data:new TextDecoder('big5',{fatal:true}).decode(buffer), enc:'big5' };
+    }
+  }
+  async function importDxf(file) {
+    if (!file) return;
+    const job = ++loaded.fileJob;
+    loaded.importing = true; resetConfirm(); updateOutput();
+    try {
+      if (!/\.dxf$/i.test(file.name)) throw new Error('請選擇副檔名為 .dxf 的檔案。');
+      if (file.size > 20*1024*1024) throw new Error('試作版上限 20 MiB，請依結構區域或圖層分檔。');
+      const buffer = await file.arrayBuffer();
+      if (job !== loaded.fileJob) return;
+      const {data,enc}=canDecode(buffer);
+      loaded.importing = false; applyParsed(data,file.name,false,enc);
+    } catch(e) { if (job===loaded.fileJob) { loaded.importing = false; showFileError(file.name,e); } }
+  }
+  function number(id,label,min,max=Infinity,integer=false) {
+    const n = $(id).valueAsNumber;
+    if (!Number.isFinite(n) || n < min || n > max || (integer && !Number.isSafeInteger(n))) throw new Error(label+'數值無效。');
+    return n;
+  }
+  function options() {
+    const isOn = $('supportOn').checked;
+    return {
+      sourceUnit:$('srcUnit').value, targetUnit:$('targetUnit').value, forceUnit:$('forceUnit').value,
+      tol:number('tol','端點合併容差',1e-12,100), nodeStart:number('nodeStart','起始節點 ID',1,2147483647,true),
+      elementStart:number('elemStart','起始桿件 ID',1,2147483647,true),
+      supports:{enabled:isOn,z:isOn?number('supportZ','支承 Z',-1e9,1e9):0,tol:isOn?number('supportTol','支承標高容差',0,100):0.001},
+      layers:mapping()
+    };
+  }
+  function updateOutput() {
+    const [name,desc] = outputInfo[loaded.tab];
+    const isCombo = loaded.tab === 'combos';
+    const text = (isCombo ? loaded.combo?.text : loaded.mgt?.[loaded.tab]) || '';
+    const geometryReady = !!(loaded.model?.elements?.length);
+    const exportable = isCombo ? !!loaded.combo?.combos?.length : geometryReady && $('confirmModel').checked && !loaded.formatError && !loaded.modelError && !loaded.timer && !loaded.importing;
+    const hasBoundaries = loaded.tab !== 'boundaries' || /\*(?:CONSTRAINT|GROUP)\b/.test(text);
+    $('code').value = text;
+    $('codeTitle').textContent = name;
+    $('lineCount').textContent = (text.trimEnd() ? text.trimEnd().split('\n').length : 0)+' 行';
+    $('output-pane').setAttribute('aria-labelledby','tab-'+loaded.tab);
+    $('outputDescription').textContent = !isCombo && loaded.formatError ? loaded.formatError : desc;
+    $('confirmWrap').hidden = isCombo;
+    $('confirmModel').disabled = isCombo || !geometryReady || !!loaded.formatError || !!loaded.modelError || !!loaded.timer || loaded.importing;
+    $('copyBtn').disabled = !text || !exportable || !hasBoundaries;
+    $('downloadBtn').disabled = !text || !exportable || !hasBoundaries;
+    $('downloadBtn').textContent = isCombo ? '下載草稿 TXT' : '下載片段';
+    for (const b of document.querySelectorAll('[data-tab]')) {
+      const selected = b.dataset.tab === loaded.tab;
+      b.classList.toggle('active',selected);
+      b.setAttribute('aria-selected',String(selected));
+      b.tabIndex = selected ? 0 : -1;
+    }
+  }
+  function renderModel() {
+    const model = loaded.model, s = model?.stats;
+    const showStats = !!s;
+    $('nodeVal').textContent = count(s?.nodes);
+    $('elemVal').textContent = count(s?.elements);
+    $('componentVal').textContent = count(s?.components);
+    $('supportVal').textContent = count(s?.supports);
+    $('canvasEmpty').hidden = !!model?.elements?.length;
+    $('canvasEmpty').textContent = !loaded.parsed ? '匯入 DXF 或載入範例後，即可預覽。' : loaded.modelError || '沒有可顯示的有效桿件。';
+    const legend = $('layerLegend');
+    legend.replaceChildren();
+    $('qcReport').disabled = !showStats;
+    if (showStats) {
+      for (const layer of [...new Set(model.elements.map(x=>x.layer))]) {
+        const button = make('button'); const dot = make('i');
+        button.type = 'button'; button.setAttribute('aria-pressed',String(loaded.shown.get(layer)!==false));
+        button.title = '切換預覽顯示，這不會改變輸出';
+        dot.style.setProperty('--swatch',window.MidasViewer.layerColor(layer));
+        button.append(dot,make('span',layer));
+        button.addEventListener('click',() => {
+          const visible = loaded.shown.get(layer)===false;
+          loaded.shown.set(layer,visible);
+          button.setAttribute('aria-pressed',String(visible));
+          viewer.setLayerVisibility(layer,visible);
+        });
+        legend.append(button);
+      }
+    }
+    const list = $('issues');
+    list.replaceChildren();
+    let critical = 0, warns = 0;
+    const add = (message,kind='warn') => {
+      list.append(make('div',message,'issue '+kind));
+      if (kind==='warn') warns++;
+      if (kind==='error') critical++;
+    };
+    if (loaded.error) add(loaded.error,'error');
+    if (loaded.modelError) add(loaded.modelError,'error');
+    if (loaded.formatError && loaded.formatError!==loaded.modelError) add(loaded.formatError,'error');
+    const msgs = model?.warnings || loaded.parsed?.warnings || [];
+    for (const w of [...msgs,...(loaded.mgt?.warnings || [])]) {
+      let label = typeof w==='string'?w:w.message||w.code;
+      if (label) add((w.layer ? w.layer+' ｜ ' : '')+label+(w.count > 1 ? '（'+count(w.count)+' 筆）' : ''));
+    }
+    if (s && !critical && !warns) {
+      if (model.elements.length) add('未發現目前版本涵蓋的幾何異常。','good');
+      else add('沒有可輸出的桿件，請檢查圖層勾選及 DXF 內容。');
+    }
+    if (!s && !critical && !warns) add('匯入後會檢查零長、重複桿件與連通性。','plain');
+    if (showStats && !model.supports.length && !$('supportOn').checked) add('未自動配置支承，可依模型需要手動啟用。','plain');
+    const showItems = (title,items,describe) => {
+      if (!items?.length) return;
+      const d = make('details',undefined,'issue-details'), ul = make('ul');
+      d.append(make('summary',title+'（'+count(items.length)+' 筆）'),ul);
+      for (const item of items.slice(0,12)) ul.append(make('li',describe(item)));
+      if (items.length>12) ul.append(make('li','畫面只列前 12 筆。請下載檢核清單。'));
+      list.append(d);
+    };
+    showItems('重複桿件位置',model?.duplicates,x=>'N'+x.n1+'–N'+x.n2+' ｜ 保留桿件 E'+x.keptElementId+' ｜ '+x.keptLayer+(x.layer!==x.keptLayer?' / '+x.layer:''));
+    showItems('疑似 T 接頭位置',model?.suspectJoints,x=>'N'+x.nodeId+' → E'+x.elementId+' ｜ 距離 '+(x.distance*1000).toFixed(3)+' mm');
+    const badge = $('checkBadge');
+    badge.className = 'badge'+(critical||warns?' warn':showStats?' good':'');
+    badge.textContent = critical ? '需修正' : warns ? warns+' 項提醒' : showStats ? '檢核完成' : '待檢核';
+  }
+  function rebuild(newFile=false) {
+    clearTimeout(loaded.timer); loaded.timer = null;
+    $('supportZ').disabled = $('supportTol').disabled = !$('supportOn').checked;
+    loaded.model = null; loaded.mgt = null; loaded.formatError = ''; loaded.modelError = '';
+    if (loaded.parsed) {
+      try {
+        if (!$('srcUnit').value) throw new Error('請先確認 DXF 來源單位。');
+        const config = options();
+        const invalid = [];
+        for (const [name,m] of Object.entries(config.layers)) if (m.enabled && (!Number.isSafeInteger(m.mat) || m.mat < 1 || !Number.isSafeInteger(m.sec) || m.sec < 1 || !Number.isFinite(m.angle))) {
+          invalid.push(name);
+          config.layers[name] = {...m,mat:1,sec:1,angle:0};
+        }
+        loaded.model = E.buildModel(loaded.parsed,config);
+        if (invalid.length) loaded.formatError = '以下圖層的材料、斷面或 β 角無效，請修正後再輸出：'+invalid.join('、')+'。';
+        const conflict = (loaded.model.duplicates || []).some(x => x.conflict || x.conflicting || x.conflictingMapping) || (loaded.model.warnings || []).some(x=>/duplicate.*conflict|conflict.*duplicate/i.test(x.code || ''));
+        if (conflict) loaded.formatError = '有重複桿件使用不同映射，請停用衝突圖層或修正 DXF。';
+        if (loaded.model.elements.length) {
+          loaded.mgt = E.generateMgt(loaded.model,{
+            compatibility:$('format').value, includeGroups:$('includeGroups').checked,
+            asciiGroups:$('asciiGroups').checked, includeConstraints:true
+          });
+        }
+      } catch(e) { loaded.modelError = e.message || '無法建立模型。'; }
+    }
+    viewer.setModel(loaded.model || {nodes:[],elements:[],duplicates:[],supports:[]},{fit:newFile || !loaded.hadModel});
+    loaded.hadModel = !!loaded.model?.elements?.length;
+    for (const [layer,visible] of loaded.shown) viewer.setLayerVisibility(layer,visible);
+    renderModel(); updateOutput();
+  }
+  function scheduleBuild() {
+    clearTimeout(loaded.timer);
+    loaded.timer = setTimeout(() => rebuild(),105);
+    updateOutput();
+  }
+  function renderCases() {
+    for (const k of caseKeys) {
+      const id = 'case-'+k, row = make('div',undefined,'case-row');
+      const mark = make('input'); mark.type='checkbox'; mark.id=id;
+      mark.setAttribute('aria-label','MIDAS 已建立工況 '+k);
+      const label = make('label',k); label.htmlFor=id;
+      const name = make('input'); name.type='text'; name.maxLength=64; name.value=defaultCase(k);
+      name.setAttribute('aria-label',k+' 在 MIDAS 的工況名稱');
+      row.append(mark,label,name);
+      mark.addEventListener('change',rebuildCombos);
+      name.addEventListener('input',rebuildCombos);
+      controls[k] = {row, mark, name};
+      $('caseRows').append(row);
+    }
+  }
+  function rebuildCombos() {
+    const on = $('loadsOn').checked;
+    $('loadsSettings').disabled = !on;
+    const mode = $('directionMode').value;
+    const cases = {}, enabled = [], bad = [];
+    for (const [key,ctl] of Object.entries(controls)) {
+      const hidden = mode==='signed' && negCaseKeys.includes(key);
+      ctl.row.hidden = hidden;
+      cases[key] = ctl.name.value.trim();
+      if (!hidden && ctl.mark.checked) {
+        if (safeCaseName.test(cases[key])) enabled.push(key);
+        else bad.push(key);
+      }
+    }
+    if (!on) {
+      loaded.combo = null;
+      $('comboStatus').textContent = '草稿目前未啟用。';
+    } else {
+      const families = [$('lrfd').checked?'LRFD':null,$('asd').checked?'ASD':null].filter(Boolean);
+      try {
+        const draft = E.buildLoadCombos({families, directionMode:mode, cases, enabled});
+        const formatted = E.formatLoadCombos(draft);
+        loaded.combo = {...draft,text:formatted};
+        const missing = [...new Set((draft.skipped || []).flatMap(x=>x.missing || []))];
+        $('comboStatus').textContent = '已產生 '+draft.combos.length+' 組，略過 '+draft.skipped.length+' 組。'+(missing.length?'缺工況 '+missing.join('、')+'。':'')+(bad.length?'名稱無效 '+bad.join('、')+'。':'')+(draft.warnings?.length?' '+draft.warnings.map(w=>w.message).join(' '):'');
+      } catch(e) { loaded.combo=null; $('comboStatus').textContent = e.message || '無法產生草稿。'; }
+    }
+    updateOutput();
+  }
+  function download(data,name,type) {
+    const blob = new Blob([data],{type});
+    const url = URL.createObjectURL(blob);
+    const a = make('a'); a.href=url; a.download=name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url),1500);
+  }
+  function filename() {
+    const stem = (loaded.filename || 'xjtc').replace(/\.dxf$/i,'').replace(/[^\p{L}\p{N}._-]/gu,'_');
+    return stem+'-'+outputInfo[loaded.tab][2];
+  }
+  async function copyOutput() {
+    const output = $('code');
+    try {
+      if (!navigator.clipboard) throw new Error();
+      await navigator.clipboard.writeText(output.value);
+      showToast('已複製目前片段。');
+    } catch {
+      output.focus(); output.select();
+      try {
+        if (!document.execCommand('copy')) throw new Error();
+        showToast('已複製目前片段。');
+      } catch { showToast('指令已選取，請按 Ctrl+C 或使用系統複製。'); }
+    }
+  }
+  function exportSettings() {
+    const values = {};
+    for (const id of fieldGroups) {
+      const c=$(id);
+      values[id] = c.type==='checkbox'?c.checked:c.value;
+    }
+    const cases = {};
+    for (const [k,c] of Object.entries(controls)) cases[k] = {name:c.name.value, enabled:c.mark.checked};
+    download(JSON.stringify({schema:'xjtc.midas-r01.settings',values,layers:mapping(),
+      loads:{enabled:$('loadsOn').checked, mode:$('directionMode').value, lrfd:$('lrfd').checked, asd:$('asd').checked,cases}},null,2)+'\n','Midas_R01_settings.json','application/json;charset=utf-8');
+    showToast('已下載設定檔。');
+  }
+  async function importSettings(file) {
+    if (!file) return;
+    try {
+      if (file.size>512*1024) throw new Error('設定檔超過 512 KiB。');
+      const obj = JSON.parse(await file.text());
+      if (obj?.schema!=='xjtc.midas-r01.settings' || !obj.values || typeof obj.values!=='object') throw new Error('這不是 R0.1 的設定檔。');
+      for (const id of fieldGroups) {
+        const c=$(id), v=obj.values[id];
+        if (c.type==='checkbox' && typeof v==='boolean') c.checked=v;
+        else if (typeof v==='string') {
+          if (c.tagName==='SELECT' && [...c.options].some(o=>o.value===v)) c.value=v;
+          if (c.type==='number' && v.trim() && Number.isFinite(Number(v))) c.value=v;
+        }
+      }
+      for (const key of (loaded.parsed?.layers || [])) {
+        if (!Object.hasOwn(obj.layers || {},key)) continue;
+        const m = obj.layers[key];
+        if (!m || typeof m!=='object' || !['BEAM','TRUSS'].includes(m.type) || !Number.isSafeInteger(m.mat) || m.mat<1 || !Number.isSafeInteger(m.sec) || m.sec<1 || !Number.isFinite(m.angle)) continue;
+        loaded.settings[key] = {enabled:m.enabled!==false,type:m.type,mat:m.mat,sec:m.sec,angle:m.angle};
+      }
+      if (obj.loads && typeof obj.loads==='object') {
+        if (typeof obj.loads.enabled==='boolean') $('loadsOn').checked=obj.loads.enabled;
+        if (['signed','separate'].includes(obj.loads.mode)) $('directionMode').value=obj.loads.mode;
+        if (typeof obj.loads.lrfd==='boolean') $('lrfd').checked=obj.loads.lrfd;
+        if (typeof obj.loads.asd==='boolean') $('asd').checked=obj.loads.asd;
+        for (const [k,c] of Object.entries(controls)) {
+          const x=obj.loads.cases?.[k];
+          if (typeof x?.enabled==='boolean') c.mark.checked=x.enabled;
+          if (typeof x?.name==='string') c.name.value=x.name.slice(0,64);
+        }
+      }
+      storeSetting(); resetConfirm(); makeMapRows(); rebuild(); rebuildCombos();
+      showToast('已套用設定，請重新核對輸出。');
+    } catch(e) { showToast(e.message || '無法匯入設定檔。'); }
+  }
+  function loadDemo() {
+    ++loaded.fileJob; loaded.importing = false;
+    applyParsed(E.DEMO_DXF,'Midas_R01_Demo.dxf',true);
+    setView('iso');
+  }
+  $('demoBtn').addEventListener('click',loadDemo);
+  $('demoDxf').addEventListener('click',() => download(E.DEMO_DXF,'Midas_R01_Demo.dxf','application/dxf'));
+  $('dropzone').addEventListener('click',() => $('dxfInput').click());
+  $('dxfInput').addEventListener('change',e => { importDxf(e.target.files?.[0]); e.target.value=''; });
+  $('dropzone').addEventListener('dragover',e => {e.preventDefault(); $('dropzone').classList.add('drag');});
+  $('dropzone').addEventListener('dragleave',() => $('dropzone').classList.remove('drag'));
+  $('dropzone').addEventListener('drop',e => {e.preventDefault(); $('dropzone').classList.remove('drag'); importDxf(e.dataTransfer.files?.[0]);});
+  document.addEventListener('dragover', e => { if (e.dataTransfer?.types.includes('Files')) e.preventDefault(); });
+  document.addEventListener('drop', e => { if (e.dataTransfer?.files.length) e.preventDefault(); });
+  for (const id of fieldGroups) {
+    const c=$(id); c.addEventListener(c.type==='number'?'input':'change',() => {
+      resetConfirm(); if (['targetUnit','forceUnit','format'].includes(id)) storeSetting();
+      if (id==='format') rebuildCombos();
+      $('supportZ').disabled = $('supportTol').disabled = !$('supportOn').checked;
+      scheduleBuild();
+    });
+  }
+  $('confirmModel').addEventListener('change',updateOutput);
+  for (const b of document.querySelectorAll('[data-view]')) b.addEventListener('click',() => setView(b.dataset.view));
+  $('fitBtn').addEventListener('click',() => viewer.fit());
+  const tabs=[...document.querySelectorAll('[data-tab]')];
+  for (const [i,b] of tabs.entries()) {
+    b.addEventListener('click',() => { loaded.tab=b.dataset.tab; if (loaded.tab==='combos') $('loadDetails').open=true; updateOutput(); });
+    b.addEventListener('keydown',e => {
+      if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+      e.preventDefault();
+      const j = e.key==='Home'?0:e.key==='End'?tabs.length-1:(i+tabs.length+(e.key==='ArrowRight'?1:-1))%tabs.length;
+      tabs[j].click(); tabs[j].focus();
+    });
+  }
+  for (const id of ['loadsOn','lrfd','asd','directionMode']) $(id).addEventListener('change',rebuildCombos);
+  $('copyBtn').addEventListener('click',copyOutput);
+  $('downloadBtn').addEventListener('click',() => download($('code').value.replace(/\r?\n/g,'\r\n'),filename(),'text/plain;charset=utf-8'));
+  $('qcReport').addEventListener('click',() => {
+    const m = loaded.model;
+    if (!m) return;
+    const report = {schema:'xjtc.midas-r01.preflight',source:loaded.filename,
+      coordinatesUnit:'m',sourceUnit:m.options.sourceUnit,targetUnit:m.options.targetUnit,
+      mergeToleranceM:m.options.tol,statistics:m.stats,modelError:loaded.modelError || null,
+      exportBlock:loaded.formatError || null,warnings:[...m.warnings,...(loaded.mgt?.warnings || [])],
+      duplicates:m.duplicates,suspectJoints:m.suspectJoints,
+      connectedGroups:m.components.map(x=>({nodeCount:x.length,firstNodeId:x[0]}))};
+    download(JSON.stringify(report,null,2)+'\n','Midas_R01_Preflight.json','application/json;charset=utf-8');
+    showToast('已下載檢核清單。');
+  });
+  $('exportJson').addEventListener('click',exportSettings);
+  $('importJson').addEventListener('click',() => $('jsonInput').click());
+  $('jsonInput').addEventListener('change',e => {importSettings(e.target.files?.[0]);e.target.value='';});
+  renderCases(); loadSetting(); rebuildCombos(); loadDemo();
+})();
+</script>
+</body>
+</html>

@@ -442,6 +442,15 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}.skip-link{position:fixed;l
     "url": "https://jerry597640-droid.github.io/engineering-calculator-hub/tools/pdf-toolbox/index.html",
     "code": "PDF",
     "favorite": false
+  },
+  {
+    "id": "midas-gen-preprocessor",
+    "name": "MIDAS Gen 前處理工作台 R0.1",
+    "category": "工程輔助工具",
+    "description": "DXF 中心線轉 MGT，含三維線架、圖層映射、支承與節點連通檢核，另可產生載重組合草稿。",
+    "url": "https://jerry597640-droid.github.io/engineering-calculator-hub/midas-gen-preprocessor/",
+    "code": "MGT",
+    "favorite": false
   }
 ]</script>
 <script>
@@ -668,6 +677,25 @@ try{const marker='engineering-calculator-hub.aluminum-formwork.v1';if(!localStor
   if(addon&&!tools.some(t=>t.id===addon.id||canonical(t.url)===canonical(addon.url)))tools.push(structuredClone(addon));
   try{localStorage.setItem(KEY,JSON.stringify({version:1,tools}));localStorage.setItem(marker,'1')}catch{startupWarning='PDF 工具已載入；請匯出清單保存新增項目。'}
  }
+}
+// Add the MIDAS Gen preprocessor without changing any existing personal entry.
+{
+  const marker = KEY + '.midas-gen-preprocessor.v1';
+  const item = SEED.find(t => t.id === 'midas-gen-preprocessor');
+  let installed = false;
+  try { installed = localStorage.getItem(marker) === '1'; } catch {}
+  if (item && !installed) {
+    const canonical = url => {
+      try { const u = new URL(url, location.href); return u.origin + u.pathname.replace(/\/index\.html$/i,'').replace(/\/$/,''); }
+      catch { return url; }
+    };
+    const exists = tools.some(t => t.id === item.id || canonical(t.url) === canonical(item.url));
+    if (!exists) tools.push(structuredClone(item));
+    try {
+      if (!exists) localStorage.setItem(KEY, JSON.stringify({version:1,tools}));
+      localStorage.setItem(marker, '1');
+    } catch { startupWarning = 'MIDAS Gen 工具已載入，可匯出清單保存本次變更。'; }
+  }
 }
 render();if(startupWarning)notify(startupWarning);
 </script>
