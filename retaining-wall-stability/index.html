@@ -307,10 +307,32 @@ dialog{border:1px solid #adbbb0;border-radius:12px;padding:0;color:var(--ink);wi
   #workModes button{width:100%;min-height:38px;padding:4px}
 }
 @media print{#moduleRail,#workModes,#workSplit,#toggleParams{display:none!important}}
+
+.tutorial-layout{display:grid;grid-template-columns:minmax(0,3fr) minmax(195px,1fr);gap:18px;align-items:start}
+#dialog[data-mode=tutorial]{width:min(1160px,calc(100% - 28px));max-height:94dvh}
+.tutorial-screen{min-width:0}.tutorial-screen video{display:block;width:100%;max-height:65dvh;aspect-ratio:16/9;border-radius:7px;background:#152624}
+.tutorial-screen video::cue{background:#14201eda;color:#fff;font-family:inherit}
+.tutorial-meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:#50675f;font-size:13px;margin:8px 0;line-height:1.5}
+.tutorial-parts{border:1px solid #c9d6cd;border-radius:7px;overflow:hidden;background:#fbfcfa}
+#dialog .tutorial-parts h3{margin:0;padding:9px 12px;font-size:15px;color:#254c40;background:#edf3ed;border-bottom:1px solid #d0dcd3}
+.tutorial-parts ol{margin:0;padding:0;list-style:none}#dialog .tutorial-parts li{margin:0}
+.tutorial-parts li+li{border-top:1px solid #e4eae4}
+.tutorial-chapter{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:41px;padding:8px 12px;border:0;border-radius:0;background:transparent;text-align:start;line-height:1.4;color:#293d34;font-size:14px}
+.tutorial-chapter time{color:#64746d;font-size:12px;font-variant-numeric:tabular-nums}
+.tutorial-chapter:hover{background:#eef4ef}.tutorial-chapter[aria-current=true]{color:#184d3c;background:#e5efe6;box-shadow:inset 3px 0 #488867;font-weight:700}
+.tutorial-chapter:focus-visible{outline:2px solid #48755d;outline-offset:-3px}
+.tutorial-transcript{border-top:1px solid #cbd9ce;padding-top:10px;margin-top:14px}
+.tutorial-transcript summary{cursor:pointer;font-weight:650;color:#305b49;padding:6px 0}
+.tutorial-transcript h4{margin:12px 0 3px;font-size:15px}.tutorial-transcript p{margin:0;line-height:1.65}
+.tutorial-download{display:flex;gap:8px;flex-wrap:wrap}.tutorial-help{margin:0 0 12px}
+.tutorial-missing{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:9px 12px;border:1px solid #e1c9ac;background:#fff8ee;border-radius:6px}.tutorial-missing[hidden]{display:none}#dialog .tutorial-missing p{margin:0;font-size:14px}
+@media(max-width:740px){.tutorial-layout{display:block}.tutorial-parts{margin-top:12px}.tutorial-chapter{min-height:44px}#dialog[data-mode=tutorial]{width:calc(100% - 12px)}}
+@media(max-width:530px){.topbar .utility{gap:2px}.topbar .utility .text-btn{font-size:13px;padding:6px 4px;gap:3px}.topbar .utility .text-btn svg{width:15px;height:15px}}
+@media(max-width:370px){.topbar .utility .text-btn i{display:none}}
 </style></head><body><div id="app">
 <a class="skip" href="#parameters">跳至設計參數</a>
 <header class="topbar"><div class="bar-in"><a class="brand" href="https://jerry597640-droid.github.io/engineering-calculator-hub/" title="返回工程計算工具中心"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 32h28v-5H18V8h-5v19H6z" fill="currentColor"/><path d="m22 11 4-4m-4 11L32 8m-10 17 12-12m-7 12 7-7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><b class="wordmark">XJTC</b><span class="brand-line"></span><span>工程計算工具中心</span></a>
-<nav class="utility"><button id="help" class="text-btn"><i data-i="book"></i>使用說明</button><a id="offline" class="text-btn" href="./index.html" download="XJTC_Retaining_Wall_v2.2.html"><i data-i="download"></i>離線版</a></nav></div></header>
+<nav class="utility" aria-label="說明與下載"><button type="button" id="tutorialBtn" class="text-btn" aria-haspopup="dialog"><i data-i="video"></i>教學影片</button><button id="help" class="text-btn"><i data-i="book"></i>使用說明</button><button type="button" id="offline" class="text-btn" aria-haspopup="dialog"><i data-i="download"></i>離線版</button></nav></div></header>
 <nav id="moduleRail" aria-label="工作台模組"><button type="button" data-jump="parameters"><i data-i="sliders"></i><span>設計參數</span></button><button type="button" data-workview="drawing"><i data-i="draft"></i><span>分析圖面</span></button><button type="button" data-workview="compare"><i data-i="compare"></i><span>方案比較</span></button><button type="button" data-workview="sensitivity"><i data-i="sweep"></i><span>參數敏感度</span></button><button type="button" data-workview="rc"><i data-i="rebar"></i><span>斷面配筋</span></button><button type="button" data-jump="details"><i data-i="table"></i><span>檢核明細</span></button></nav><main class="shell"><div class="crumb"><i data-i="layers"></i><a href="https://jerry597640-droid.github.io/engineering-calculator-hub/">工具中心</a><span>/</span>大地與基礎</div>
 <section class="intro"><div><h1>擋土牆分析工作台</h1><p>側向土壓力與外部穩定檢核 <span>·</span> 每延米牆長</p></div><div class="actions"><button class="btn" id="caseBtn"><i data-i="folder"></i>案例管理</button><button id="reportBtn" class="btn primary"><i data-i="report"></i>工程計算書</button></div></section>
 <section aria-label="分析結果"><div class="strip-head"><div class="overview-title"><h2>工況總覽</h2><a class="stage-link" href="#f-designStage" id="activeStage" title="變更檢核模式"></a></div><div class="case-picker" id="casePicker"></div></div><div id="metrics" class="metrics"></div></section>
@@ -322,7 +344,7 @@ dialog{border:1px solid #adbbb0;border-radius:12px;padding:0;color:var(--ink);wi
 <nav id="workModes" aria-label="切換分析模組"><button type="button" data-workview="drawing"><i data-i="draft"></i><span>分析圖面</span></button><button type="button" data-workview="compare"><i data-i="compare"></i><span>方案比較</span></button><button type="button" data-workview="sensitivity"><i data-i="sweep"></i><span>參數敏感度</span></button><button type="button" data-workview="rc"><i data-i="rebar"></i><span>斷面配筋</span></button></nav><div class="drawing-body" id="drawingView"><div class="plot-tabs" id="plotTabs" aria-label="圖面選擇"></div><div class="canvas" id="canvas"></div><div id="plotFoot" class="drawing-foot"></div></div><div id="compareView" hidden></div><div id="sensitivityView" hidden></div><div id="rcView" hidden></div></section></div>
 <div id="notices" aria-live="polite"></div>
 <section class="panel details" id="details"><div class="panel-head"><div class="title-pair"><span class="block-icon"><i data-i="table"></i></span><h2>檢核明細</h2></div><span class="subtle" id="basisLabel"></span></div><div class="details-body"><div id="detailTabs" class="detail-tabs"></div><div id="detailsContent"></div></div></section>
-<footer><span>學靜技術顧問有限公司</span><span>擋土牆穩定與側向土壓力 <b>v2.2</b></span></footer></main>
+<footer><span>學靜技術顧問有限公司</span><span>擋土牆穩定與側向土壓力 <b>v2.2.1</b></span></footer></main>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="icon-btn" id="closeDialog" aria-label="關閉視窗"><i data-i="close"></i></button></div><div id="dialogBody" class="dialog-body"></div></dialog>
 <input id="fileInput" type="file" accept=".json,application/json" hidden><div id="toast" role="status"></div></div><div id="printout"></div><noscript>請啟用 JavaScript 以使用擋土牆計算工具。</noscript>
 <script>
@@ -2913,11 +2935,185 @@ if (typeof window !== 'undefined') window.WallDesktop = WallDesktop;
 
 </script>
 <script>
+window.WallTutorialData={"title":"擋土牆分析工作台操作教學","language":"zh-TW","burnedCaptions":true,"poster":"media/tutorial-poster.jpg","chapters":[{"title":"認識分析工作台","start":0.0,"end":10.833,"cues":[{"start":0.416,"end":2.336,"text":"先開啟擋土牆分析工作台。"},{"start":2.805,"end":6.56,"text":"左邊是設計參數，右邊是可以點選的剖面圖。"},{"start":6.944,"end":10.229,"text":"上方的工況總覽會指出哪些檢核未通過。"}]},{"title":"從剖面修改牆踵","start":10.833,"end":21.417,"cues":[{"start":11.228,"end":14.163,"text":"要修改牆踵，直接點剖面圖上的後踵長。"},{"start":14.547,"end":16.723,"text":"游標會跳到對應的尺寸欄位。"},{"start":17.064,"end":20.776,"text":"輸入新長度後，核對圖上的總寬和基底壓力。"}]},{"title":"短期臨時檢核","start":21.417,"end":36.5,"cues":[{"start":21.822,"end":25.492,"text":"施工期間，請在檢核模式選擇短期臨時。"},{"start":25.876,"end":29.46,"text":"依施工步驟填入回填高度、水位和超載。"},{"start":29.954,"end":35.885,"text":"契約另訂安全係數時，填入門檻與文件依據，分別查看規範和專案判定。"}]},{"title":"比較兩個方案","start":36.5,"end":50.167,"cues":[{"start":36.916,"end":40.116,"text":"接著打開方案比較，將原斷面固定為方案 A。"},{"start":40.482,"end":43.896,"text":"改變牆踵長度，目前斷面就成為方案 B。"},{"start":44.322,"end":49.57,"text":"選擇同一個工況，逐項對照抗滑、偏心距和基底壓力的差值。"}]},{"title":"試算參數敏感度","start":50.167,"end":65.083,"cues":[{"start":50.561,"end":54.828,"text":"如果想知道超載增加會有什麼影響，請切到參數敏感度。"},{"start":55.169,"end":59.435,"text":"選地表均佈超載和抗滑安全係數，再設定範圍。"},{"start":59.819,"end":64.416,"text":"沿著曲線找出接近門檻的位置，並在下方表格核對數值。"}]},{"title":"檢核牆身配筋","start":65.083,"end":86.833,"cues":[{"start":65.52,"end":69.488,"text":"斷面配筋可以分別檢核牆身、牆趾和牆踵。"},{"start":69.945,"end":76.558,"text":"這個牆身範例，每米牆長的設計彎矩為一百七十千牛頓米，剪力為一百千牛頓。"},{"start":76.985,"end":82.873,"text":"正彎矩對應回填側受拉。請確認實配鋼筋、撓曲與剪力強度。"},{"start":83.27,"end":86.257,"text":"這兩項設計內力須由結構分析提供。"}]},{"title":"保存案例與計算書","start":86.833,"end":102.5,"cues":[{"start":87.249,"end":91.43,"text":"最後，在案例管理匯出案例檔，保留可以編修的參數。"},{"start":91.925,"end":96.747,"text":"接著打開工程計算書，第十三節列出斷面檢核與配筋圖。"},{"start":97.216,"end":101.781,"text":"核對案名、單位和工況後，選擇列印或另存為 PDF。"}]}],"duration":102.5};
+
+</script>
+<script>
+'use strict';
+const WallTutorial = (() => {
+  const videoPath = './media/tutorial.mp4';
+  let dispose = null;
+
+  const safe = value => String(value ?? '').replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function time(seconds) {
+    const n = Math.max(0, Math.floor(seconds));
+    return Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+  }
+
+  function captionsURL(data) {
+    if (location.protocol!=='file:') return './media/tutorial.vtt';
+    const stamp = seconds => new Date(Math.round(seconds * 1000)).toISOString().slice(11,23);
+    const cues = data.chapters.flatMap(c => c.cues.map(q =>
+      stamp(q.start)+' --> '+stamp(q.end)+'\n'+q.text));
+    return 'data:text/vtt;charset=utf-8,'+encodeURIComponent('WEBVTT\n\n'+cues.join('\n\n')+'\n');
+  }
+
+  function playerHTML() {
+    const data = window.WallTutorialData;
+    const chapters = data.chapters;
+    const chapterList = chapters.map((c,i) =>
+      '<li><button type="button" class="tutorial-chapter" data-chapter="'+i+'">'+
+      '<span>'+safe(c.title)+'</span><time>'+time(c.start)+'</time></button></li>').join('');
+    const transcript = chapters.map(c =>
+      '<section><h4>'+safe(c.title)+'</h4><p>'+c.cues.map(q => safe(q.text).replace(/\s*\n\s*/g,'')).join(' ')+'</p></section>').join('');
+    const poster = data.poster ? ' poster="'+safe(data.poster)+'"' : '';
+    return '<div class="tutorial-layout"><div class="tutorial-screen"><video controls playsinline preload="metadata" aria-label="擋土牆操作教學影片"'+poster+
+      '>請使用支援 HTML5 影片的瀏覽器。</video><div class="tutorial-meta"><span>台灣華語女聲</span><span>繁體中文字幕</span><span>全長 '+time(data.duration)+'</span>'+
+      '<a href="'+videoPath+'" data-mp4 download="tutorial.mp4">下載 MP4</a><a href="'+safe(captionsURL(data))+'" download="tutorial.vtt">下載字幕 VTT</a><span role="status" data-seek-state></span></div>'+
+      '<div class="tutorial-missing" hidden><p role="status"></p><button type="button" class="btn" data-pick-video>選取本機影片</button><input type="file" hidden accept="video/mp4,.mp4"></div></div>'+
+      '<nav class="tutorial-parts" aria-label="影片章節"><h3>影片章節</h3><ol>'+chapterList+'</ol></nav></div>'+
+      '<details class="tutorial-transcript"><summary>教學逐字稿</summary>'+transcript+'</details>';
+  }
+
+  function offlineHTML() {
+    if (location.protocol==='file:') return '<p>目前開啟的是離線工作台。要移至另一台電腦，請一併複製網頁與裝有教學影片的 <code>media</code> 資料夾。</p>'+
+      '<p>也可將 <code>tutorial.mp4</code> 放在網頁的同一層。程式會自動尋找影片。</p>'+
+      '<button type="button" class="btn" data-open-tutorial>開啟教學影片</button>';
+    return '<p>將下列兩個檔案存入同一個資料夾，開啟 <code>index.html</code> 即可離線計算與播放教學。</p>'+
+      '<div class="tutorial-download"><a class="btn primary" href="./index.html" download="index.html">下載工作台 HTML</a>'+
+      '<a class="btn" href="'+videoPath+'" download="tutorial.mp4">下載教學影片 MP4</a></div>'+
+      '<p class="calc-note">若瀏覽器已為檔名加上序號，可在教學播放器中選取已下載的影片。</p>';
+  }
+
+  function mount(body) {
+    stop();
+    const data = window.WallTutorialData;
+    const video = body.querySelector('video');
+    const buttons = [...body.querySelectorAll('[data-chapter]')];
+    const missing = body.querySelector('.tutorial-missing');
+    const videoDownload = body.querySelector('[data-mp4]');
+    const seekState = body.querySelector('[data-seek-state]');
+    const picker = missing.querySelector('input');
+    const events = new AbortController();
+    const options = {signal:events.signal};
+    const local = location.protocol==='file:';
+    let objectURL = '', triedSibling = false, bufferingFile = false, requested = null, selected = -1;
+
+    function active(t) {
+      const current = data.chapters.findLastIndex(c => c.start <= t+0.01);
+      if (selected===current) return;
+      buttons[selected]?.removeAttribute('aria-current');
+      selected = current;
+      buttons[selected]?.setAttribute('aria-current','true');
+    }
+    async function prepareSeekableVideo() {
+      bufferingFile = true;
+      seekState.textContent = '正在載入章節…';
+      video.pause();
+      try {
+        // Some static servers send 200 to range requests; Chromium then clamps every seek to zero.
+        const response = await fetch(videoPath,options);
+        if (!response.ok) throw Error();
+        const file = await response.blob();
+        if (events.signal.aborted) return;
+        objectURL = URL.createObjectURL(file.type==='video/mp4'?file:new Blob([file],{type:'video/mp4'}));
+        video.src = objectURL;
+      } catch {
+        if (!events.signal.aborted) {
+          requested = null;
+          missing.hidden = false;
+          missing.querySelector('p').textContent = '無法載入完整影片供章節跳播。可選取已下載的 tutorial.mp4。';
+          active(video.currentTime);
+        }
+      } finally {
+        bufferingFile = false;
+        seekState.textContent = '';
+      }
+    }
+    function startRequested() {
+      if (requested===null || bufferingFile || video.readyState < HTMLMediaElement.HAVE_METADATA) return;
+      const lastSeek = video.seekable.length ? video.seekable.end(video.seekable.length-1) : 0;
+      if (!local && !objectURL && requested > lastSeek + 0.05) {
+        prepareSeekableVideo();
+        return;
+      }
+      const stamp = requested;
+      requested = null;
+      video.currentTime = Math.min(stamp, Number.isFinite(video.duration) ? video.duration : stamp);
+      video.play().catch(()=>{ /* Native play remains available if the browser requires another tap. */ });
+    }
+
+    for (const [i,button] of buttons.entries()) button.addEventListener('click', () => {
+      requested = data.chapters[i].start;
+      active(requested);
+      startRequested();
+    },options);
+    video.addEventListener('timeupdate',()=>active(video.currentTime),options);
+    video.addEventListener('loadedmetadata',()=>{
+      missing.hidden = true;
+      videoDownload.hidden = false;
+      videoDownload.href = video.currentSrc || videoPath;
+      startRequested();
+    },options);
+    video.addEventListener('error',()=>{
+      if (local && !triedSibling && !objectURL) {
+        triedSibling = true;
+        video.removeAttribute('poster');
+        video.src = './tutorial.mp4';
+        return;
+      }
+      missing.hidden = false;
+      videoDownload.hidden = true;
+      missing.querySelector('p').textContent = local
+        ? '這裡找不到可播放的影片。請選取交付包內的 tutorial.mp4。'
+        : '影片讀取失敗。可先閱讀逐字稿，或選取已下載的 tutorial.mp4。';
+    },options);
+    missing.querySelector('button').addEventListener('click',()=>picker.click(),options);
+    picker.addEventListener('change',()=>{
+      const file = picker.files[0];
+      if (!file) return;
+      if (objectURL) URL.revokeObjectURL(objectURL);
+      objectURL = URL.createObjectURL(file);
+      video.src = objectURL;
+      picker.value = '';
+    },options);
+
+    // Programmatic cues work over file:// without a separate caption file request.
+    if ('VTTCue' in window && video.addTextTrack) {
+      const track = video.addTextTrack('captions','繁體中文','zh-TW');
+      for (const c of data.chapters) for (const q of c.cues) {
+        if (q.end > q.start && q.text) track.addCue(new VTTCue(q.start,q.end,q.text));
+      }
+      track.mode = data.burnedCaptions ? 'disabled' : 'showing';
+    }
+    active(0);
+    video.src = videoPath;
+    dispose = () => {
+      events.abort();
+      video.pause();
+      video.removeAttribute('src');
+      video.load();
+      if (objectURL) URL.revokeObjectURL(objectURL);
+    };
+  }
+
+  function stop() {
+    if (dispose) dispose();
+    dispose = null;
+  }
+
+  return {playerHTML,offlineHTML,mount,stop};
+})();
+
+</script>
+<script>
 'use strict';
 (()=>{
   const S=WallSetup,$=id=>document.getElementById(id);
   const esc=x=>String(x??'').replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]));
-  const paths={compare:'M3 4h7v16H3z M14 4h7v16h-7z',sweep:'M3 3v17h18 M5 15l5-5 4 2 6-8',rebar:'M3 5h18v14H3z M7 9h2m6 0h2M7 15h2m6 0h2',sidebar:'M2 4h20v16H2z M9 4v16',search:'M16 10a6 6 0 1 1-12 0a6 6 0 0 1 12 0 M14 15l7 6',book:'M3 5q5-2 9 1 4-3 9-1v13q-5-2-9 1-4-3-9-1z M12 6v13',download:'M12 3v11m-5-5 5 5 5-5 M4 15v5h16v-5',
+  const paths={video:'M3 4h18v16H3z M10 8l6 4-6 4z',compare:'M3 4h7v16H3z M14 4h7v16h-7z',sweep:'M3 3v17h18 M5 15l5-5 4 2 6-8',rebar:'M3 5h18v14H3z M7 9h2m6 0h2M7 15h2m6 0h2',sidebar:'M2 4h20v16H2z M9 4v16',search:'M16 10a6 6 0 1 1-12 0a6 6 0 0 1 12 0 M14 15l7 6',book:'M3 5q5-2 9 1 4-3 9-1v13q-5-2-9 1-4-3-9-1z M12 6v13',download:'M12 3v11m-5-5 5 5 5-5 M4 15v5h16v-5',
     layers:'m12 3 9 5-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5',folder:'M3 6h7l2 2h9v11H3z',report:'M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7m-7 4h7',
     sliders:'M4 6h7m4 0h5 M4 12h2m4 0h10 M4 18h9m4 0h3 M11 3v6 M6 9v6 M13 15v6',draft:'M4 20h16v-3H9V4H6v13H4z M13 8l4-4m-4 9 7-7',
     pin:'m8 3 10 3-3 2-1 4 2 3-11-3 4-2 1-4z M10 13l-3 8',expand:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',table:'M3 4h18v16H3z M3 9h18 M9 9v11 M3 14h18',
@@ -3105,7 +3301,7 @@ if (typeof window !== 'undefined') window.WallDesktop = WallDesktop;
     const drawFields=studyKeys.map(k=>{const [label,sym,typ]=S.fields[k];return '<label class="field"><span class="field-label">'+esc(k==='H'?'分析面高度':label)+'<em>'+esc(sym)+'</em></span><span class="input-box"><input type="number" step="any" data-study-key="'+k+'" value="'+unrounded(study[k],typ)+'"><small>'+unit(typ)+'</small></span></label>';}).join('');
     open('study','獨立側向土壓力試算','<p class="calc-note">這組參數可隨案例儲存，與牆體斷面分開輸入。</p><div class="fieldgrid"><label class="field wide">計算方法<select id="studyTheory">'+Object.entries({...theoryNames,mo:'Mononobe–Okabe 地震土壓'}).map(([k,n])=>'<option value="'+k+'" '+(study.method===k?'selected':'')+'>'+n+'</option>').join('')+'</select></label>'+drawFields+'<label class="field-toggle"><input type="checkbox" id="studyTension" '+(study.ignoreTension?'checked':'')+'>張力區採零壓力</label></div><div id="studyResult"></div><div class="dialog-actions"><button class="btn primary" id="storeStudy">儲存此試算至案例</button></div>');studyResult();
   }
-  function open(mode,title,body,wide=false){modal.dataset.mode=mode;modal.classList.toggle('dialog-wide',wide);$('dialogTitle').textContent=title;$('dialogBody').innerHTML=body;if(!modal.open)modal.showModal();$('dialogBody').scrollTop=0;}
+  function open(mode,title,body,wide=false){if(modal.dataset.mode==='tutorial')WallTutorial.stop();modal.dataset.mode=mode;modal.classList.toggle('dialog-wide',wide);$('dialogTitle').textContent=title;$('dialogBody').innerHTML=body;if(!modal.open)modal.showModal();$('dialogBody').scrollTop=0;}
   function caseUI(){open('cases','案例管理','<div class="example-list">'+S.examples.map(e=>'<button class="example" data-example="'+e.id+'"><span>'+e.id+'</span><span><strong>'+e.name+'</strong><small>'+e.desc+'</small></span><span>載入</span></button>').join('')+'</div><h3>目前案例</h3><div class="fieldgrid">'+textInput('project','工程或案例名稱')+textInput('designer','設計者')+'</div><div class="dialog-actions"><button class="btn" data-import>匯入 JSON</button><button class="btn primary" data-export>匯出 JSON</button></div><p class="calc-note">載入範例會取代目前輸入。要保留這組數值，可先匯出 JSON。</p><div id="importError" role="alert"></div>');}
   function zoomBody(){const box=$('zoomCanvas');if(box){$('zoomTabs').innerHTML=Object.entries(plotNames).map(([k,n])=>button('plot',k,n,plot)).join('');draw(box,true);}}
   function report(){recalc();if(r.errors.length||rcProblems().length)return;open('report','工程計算書','<div class="dialog-actions" style="margin:0 0 12px"><button class="btn primary" data-print>列印／另存 PDF</button><span class="subtle">A4 直式・20 mm 邊界</span></div><div class="report-preview">'+WallReport.render(r,{unit:p.unit,charts:true})+'</div>',true);}
@@ -3150,7 +3346,17 @@ if (typeof window !== 'undefined') window.WallDesktop = WallDesktop;
     if(n.hasAttribute('data-print')){modal.close();printReport();window.print();return;}
     if(n.id==='caseBtn'||n.id==='caseLink')caseUI();
     if(n.id==='reportBtn')report();
-    if(n.id==='help')open('help','使用說明','<ol><li>在「案例管理」載入符合牆型的範例，或匯入已儲存的 JSON。</li><li>在設計參數選擇「檢核模式」及規範。施工階段可在「短期臨時」模式選填 LC1 專案門檻與依據。水保第 73 條的暴雨門檻需先啟用 LC3 並確認暴雨水位。</li><li>設定斷面與土層。H 從底版底面量至實牆頂，水位深由實牆頂向下量。</li><li>依鑽探報告輸入土壤、地基與水位，依工址資料填入地震係數。切換 tf、kN 只改變顯示單位。</li><li>選擇工況，查看剖面、土水壓與基底接觸。點圖上尺寸可跳至輸入欄。</li><li>在「方案比較」固定基準，調整一項尺寸後回看兩案差異。「參數敏感度」可用同一個案例試算多個水位或超載值。</li><li>選擇「斷面配筋」並填入係數化斷面需求，檢視每米牆長的局部配筋結果。</li><li>在「工況比較」核對各門檻與控制工況。開啟「工程計算書」可另存為 PDF。</li></ol>'+scopeText());
+    if(n.id==='tutorialBtn'||n.hasAttribute('data-open-tutorial')){
+      open('tutorial','擋土牆操作教學',WallTutorial.playerHTML(),true);
+      WallTutorial.mount($('dialogBody'));
+      if(n.id!=='tutorialBtn')$('closeDialog').focus({preventScroll:true});
+      return;
+    }
+    if(n.id==='offline'){
+      open('offline','下載離線版',WallTutorial.offlineHTML());
+      return;
+    }
+    if(n.id==='help')open('help','使用說明','<div class="tutorial-help"><button type="button" class="btn" data-open-tutorial>觀看教學影片</button></div><ol><li>在「案例管理」載入符合牆型的範例，或匯入已儲存的 JSON。</li><li>在設計參數選擇「檢核模式」及規範。施工階段可在「短期臨時」模式選填 LC1 專案門檻與依據。水保第 73 條的暴雨門檻需先啟用 LC3 並確認暴雨水位。</li><li>設定斷面與土層。H 從底版底面量至實牆頂，水位深由實牆頂向下量。</li><li>依鑽探報告輸入土壤、地基與水位，依工址資料填入地震係數。切換 tf、kN 只改變顯示單位。</li><li>選擇工況，查看剖面、土水壓與基底接觸。點圖上尺寸可跳至輸入欄。</li><li>在「方案比較」固定基準，調整一項尺寸後回看兩案差異。「參數敏感度」可用同一個案例試算多個水位或超載值。</li><li>選擇「斷面配筋」並填入係數化斷面需求，檢視每米牆長的局部配筋結果。</li><li>在「工況比較」核對各門檻與控制工況。開啟「工程計算書」可另存為 PDF。</li></ol>'+scopeText());
     if(n.id==='pin'){const active=n.getAttribute('aria-pressed')!=='true';n.setAttribute('aria-pressed',String(active));n.title=active?'取消釘選圖面':'釘選圖面';$('drawPanel').classList.toggle('pinned',active);}
     if(n.id==='expand'){open('zoom','放大分析圖面','<div id="zoomTabs" class="plot-tabs"></div><div class="canvas" id="zoomCanvas"></div>',true);zoomBody();}
     if(n.id==='closeDialog')modal.close();
@@ -3161,7 +3367,7 @@ if (typeof window !== 'undefined') window.WallDesktop = WallDesktop;
   const reportStyle=document.createElement('style');reportStyle.textContent=WallReport.css;document.head.appendChild(reportStyle);
   window.addEventListener('beforeprint',printReport);
   window.addEventListener('afterprint',()=>{$('printout').replaceChildren();});
-  if(location.protocol==='file:')$('offline').href=location.href.split('#')[0];
+  modal.addEventListener('close',()=>{if(!modal.open)WallTutorial.stop();});
   $('drawPanel').classList.add('pinned');
   WallDesktop.init();
   $('activeStage').addEventListener('click',()=>WallDesktop.showParameters());
