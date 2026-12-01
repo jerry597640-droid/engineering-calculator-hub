@@ -15,13 +15,26 @@ dialog{border:1px solid #adbbb0;border-radius:12px;padding:0;color:var(--ink);wi
 @media(max-width:630px){.bar-in,.shell{padding-left:13px;padding-right:13px}.bar-in{height:53px}.brand{gap:7px}.brand>span:last-child,.brand-line{display:none}.utility{gap:10px}.text-btn{font-size:14px}.text-btn i svg{width:16px}.crumb{padding-top:12px}.intro{display:block;margin:8px 0 15px}.intro h1{font-size:34px}.intro p{font-size:15px}.actions{margin-top:11px}.btn{min-height:36px;padding:6px 11px;font-size:14px}.strip-head{flex-wrap:wrap}.metrics{grid-template-columns:repeat(2,1fr)}.metric{padding:8px 11px}.metric-head{font-size:14px}.metric-num{margin:2px 0}.metric-num strong{font-size:28px}.workspace{margin-top:12px;gap:12px}.panel-head{padding:9px 12px;min-height:45px}.panel-head h2,.dialog-head h2{font-size:19px}.drawing-body{padding:8px 8px 0}.drawing-foot{font-size:13px}.plot-tabs button,.detail-tabs button{font-size:14px;padding:5px 9px}.details{margin-top:12px}.details-body{padding:8px 10px}.group-content .fieldgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.group-content{padding:0 12px 12px}.group>summary{padding:10px 12px}.case-picker{gap:1px}.case-picker button{padding:4px 6px;font-size:13px}.dialog-body{padding:12px}.subtle{font-size:12px}.scroll-table table{min-width:520px}footer{gap:12px;font-size:13px}.wide-mobile{grid-column:1/-1}}
 @media print{@page{size:A4 portrait;margin:20mm}html,body{background:white!important}#app,noscript,dialog,#toast{display:none!important}#printout{display:block!important}body{font-family:var(--kai)}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;animation:none!important}}
+.overview-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.stage-link{font-size:14px;color:var(--deep);text-underline-offset:3px}
+.stage-controls{display:grid;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line);background:#f8faf6}
+.stage-controls .field{display:grid;grid-template-columns:4.1em minmax(0,1fr);gap:10px;align-items:center}
+.stage-controls .field-label{font-weight:700;margin:0}
+.criteria-fields{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}
+.criteria-fields h3{font-size:16px}
+.criteria-fields .fieldgrid{margin-top:9px}
+.criteria-fields [aria-invalid=true]{outline:1px solid var(--bad);outline-offset:-1px}
+.criteria-error{margin-top:6px;font-size:14px;color:var(--bad)}
+.criteria-error:empty{display:none}
+.project-check,.metric-project{border-top:1px dashed var(--line);margin-top:6px;padding-top:5px}
+@media(max-width:630px){.stage-controls{padding:10px 12px}.details .panel-head{align-items:flex-start}.details .panel-head .title-pair{flex-shrink:0}.details .panel-head .subtle{text-align:right;align-self:center}.stage-link{font-size:13px}}
 </style></head><body><div id="app">
 <a class="skip" href="#parameters">跳至設計參數</a>
 <header class="topbar"><div class="bar-in"><a class="brand" href="https://jerry597640-droid.github.io/engineering-calculator-hub/" title="返回工程計算工具中心"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 32h28v-5H18V8h-5v19H6z" fill="currentColor"/><path d="m22 11 4-4m-4 11L32 8m-10 17 12-12m-7 12 7-7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><b class="wordmark">XJTC</b><span class="brand-line"></span><span>工程計算工具中心</span></a>
-<nav class="utility"><button id="help" class="text-btn"><i data-i="book"></i>使用說明</button><a id="offline" class="text-btn" href="./index.html" download="XJTC_Retaining_Wall_v2.0.html"><i data-i="download"></i>離線版</a></nav></div></header>
+<nav class="utility"><button id="help" class="text-btn"><i data-i="book"></i>使用說明</button><a id="offline" class="text-btn" href="./index.html" download="XJTC_Retaining_Wall_v2.1.html"><i data-i="download"></i>離線版</a></nav></div></header>
 <main class="shell"><div class="crumb"><i data-i="layers"></i><a href="https://jerry597640-droid.github.io/engineering-calculator-hub/">工具中心</a><span>/</span>大地與基礎</div>
 <section class="intro"><div><h1>擋土牆分析工作台</h1><p>側向土壓力與外部穩定檢核 <span>·</span> 每延米牆長</p></div><div class="actions"><button class="btn" id="caseBtn"><i data-i="folder"></i>案例管理</button><button id="reportBtn" class="btn primary"><i data-i="report"></i>工程計算書</button></div></section>
-<section aria-label="分析結果"><div class="strip-head"><h2>工況總覽</h2><div class="case-picker" id="casePicker"></div></div><div id="metrics" class="metrics"></div></section>
+<section aria-label="分析結果"><div class="strip-head"><div class="overview-title"><h2>工況總覽</h2><a class="stage-link" href="#f-designStage" id="activeStage" title="變更檢核模式"></a></div><div class="case-picker" id="casePicker"></div></div><div id="metrics" class="metrics"></div></section>
 <div class="workspace"><aside class="params panel" id="parameters">
 <div class="panel-head"><div class="title-pair"><span class="block-icon"><i data-i="sliders"></i></span><h2>設計參數</h2></div><div class="unit-seg" aria-label="顯示單位"><button data-unit="tf">tf · m</button><button data-unit="si">kN · m</button></div></div>
 <div class="case-line"><i data-i="folder"></i><span>案例</span><button id="caseLink"></button></div><div id="paramGroups"></div>
@@ -30,14 +43,16 @@ dialog{border:1px solid #adbbb0;border-radius:12px;padding:0;color:var(--ink);wi
 <div class="drawing-body"><div class="plot-tabs" id="plotTabs" aria-label="圖面選擇"></div><div class="canvas" id="canvas"></div><div id="plotFoot" class="drawing-foot"></div></div></section></div>
 <div id="notices" aria-live="polite"></div>
 <section class="panel details" id="details"><div class="panel-head"><div class="title-pair"><span class="block-icon"><i data-i="table"></i></span><h2>檢核明細</h2></div><span class="subtle" id="basisLabel"></span></div><div class="details-body"><div id="detailTabs" class="detail-tabs"></div><div id="detailsContent"></div></div></section>
-<footer><span>學靜技術顧問有限公司</span><span>擋土牆穩定與側向土壓力 <b>v2.0</b></span></footer></main>
+<footer><span>學靜技術顧問有限公司</span><span>擋土牆穩定與側向土壓力 <b>v2.1</b></span></footer></main>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="icon-btn" id="closeDialog" aria-label="關閉視窗"><i data-i="close"></i></button></div><div id="dialogBody" class="dialog-body"></div></dialog>
 <input id="fileInput" type="file" accept=".json,application/json" hidden><div id="toast" role="status"></div></div><div id="printout"></div><noscript>請啟用 JavaScript 以使用擋土牆計算工具。</noscript>
 <script>
 'use strict';
 const WallSetup=(()=>{
   const G=9.80665;
-  const baseline={project:'EX-A｜砂土懸臂牆',designer:'',date:'',note:'',khSource:'範例假設值，實案依工址耐震資料核定',
+  const temporaryFields={slide:'tempSlide',overturn:'tempOverturn',bearing:'tempBearing',global:'tempGlobal'};
+  const stageDefaults={designStage:'permanent',rainConfirmed:false,tempBasis:'',tempSlide:null,tempOverturn:null,tempBearing:null,tempGlobal:null};
+  const baseline={...stageDefaults,project:'EX-A｜砂土懸臂牆',designer:'',date:'',note:'',khSource:'範例假設值，實案依工址耐震資料核定',
     code:'building_foundation',unit:'tf',wallType:'cantilever',foundationType:'soil',theory:'rankine',seismicOn:true,massMode:'composite',
     H:6,t:0.6,top:0.3,b:0.6,toe:1.25,heel:3.05,B:4.9,theta:0,beta:0,Df:0,concrete:2.4*G,keyOn:false,dk:0.4,keyWidth:0.3,keyX:1.6,alphaP:0,
     gamma:1.8*G,sat:2*G,phi:30,cohesion:0,delta:0,ocr:1,extraLayers:[],basePhi:30,deltaB:20,mu:Math.tan(Math.PI/9),frictionMode:'angle',cb:0,cbEvidence:false,frontPhi:30,frontGamma:1.8*G,
@@ -52,18 +67,27 @@ const WallSetup=(()=>{
     q:['地表均佈超載','q','press'],waterDepth:['設計水位深','dw','len'],maxDepth:['最高水位深','dw,max','len'],hydroFactor:['受限水動水壓比例','ηw','ratio'],
     kh:['水平地震係數','kh','ratio'],kv:['垂直地震係數絕對值','|kv|','ratio'],armFactor:['地震增量力臂比','yΔ/H′','ratio'],
     qa:['常時容許基底壓力','qa','press'],qaE:['地震容許基底壓力','qa,E','press'],qult:['地盤極限承載力','qult','press'],practiceFS:['地震實務比較門檻','FSb,ref','ratio'],
+    tempSlide:['專案抗滑門檻','FSₛ','ratio'],tempOverturn:['專案抗傾覆門檻','FSₒ','ratio'],tempBearing:['專案支承力門檻','FSᵦ','ratio'],tempGlobal:['專案滑面門檻','FSg','ratio'],
     planeAngle:['向趾側下傾角','ι','deg'],planeDepth:['滑面在趾下深度','dₛ','len'],planePhi:['滑面摩擦角','φₛ','deg'],planeC:['滑面凝聚力','cₛ','press'],planeGamma:['滑面上土單位重','γₛ','dens'],planeHead:['趾下滑面附加平均壓力水頭','hₛ','len']};
   const units={si:{len:'m',deg:'°',ratio:'',dens:'kN/m³',press:'kPa',force:'kN/m',moment:'kN·m/m'},
     tf:{len:'m',deg:'°',ratio:'',dens:'tf/m³',press:'tf/m²',force:'tf/m',moment:'tf·m/m'}};
-  const enums={code:['building_foundation','swc'],unit:['si','tf'],wallType:['cantilever','gravity'],foundationType:['soil','rock'],theory:['rankine','coulomb','k0'],frictionMode:['angle','mu'],massMode:['composite','wall']};
-  const bools=['seismicOn','keyOn','cbEvidence','highOn','uplift','highQ','ignoreTension'];
+  const enums={code:['building_foundation','swc'],designStage:['permanent','temporary'],unit:['si','tf'],wallType:['cantilever','gravity'],foundationType:['soil','rock'],theory:['rankine','coulomb','k0'],frictionMode:['angle','mu'],massMode:['composite','wall']};
+  const bools=['seismicOn','keyOn','cbEvidence','highOn','uplift','highQ','ignoreTension','rainConfirmed'];
   function factor(type,u){return u==='tf'&&['dens','press','force','moment'].includes(type)?G:1;}
   const dims=p=>({B:p.wallType==='gravity'?p.B:p.toe+p.b+p.heel,t:p.wallType==='gravity'?0:p.t,heel:p.wallType==='gravity'?0:p.heel});
   function validate(p){
+    p={...stageDefaults,...p};
     const err=[];
     for(const k in enums)if(!enums[k].includes(p[k]))err.push('選項 '+k+' 無效。');
     for(const k of bools)if(typeof p[k]!=='boolean')err.push('設定 '+k+' 須為布林值。');
-    for(const k in fields)if(!Number.isFinite(p[k])||Math.abs(p[k])>1e7)err.push(fields[k][0]+'須為有效工程數值。');
+    const optionalLimits=Object.values(temporaryFields);
+    for(const k in fields){
+      if(optionalLimits.includes(k)){
+        if(p.designStage==='temporary'&&p[k]!==null&&(!Number.isFinite(p[k])||p[k]<1))err.push(fields[k][0]+'須為大於等於 1 的有限數值，或留空。');
+      }else if(!Number.isFinite(p[k])||Math.abs(p[k])>1e7)err.push(fields[k][0]+'須為有效工程數值。');
+    }
+    if(typeof p.tempBasis!=='string'||p.tempBasis.length>10000)err.push('專案門檻依據須為一萬字以內的文字。');
+    else if(p.designStage==='temporary'&&optionalLimits.some(k=>p[k]!==null)&&!p.tempBasis.trim())err.push('請填入短期專案門檻的採用依據。');
     if(err.length)return err;
     const {B,t}=dims(p);
     if(p.H<=0||B<=0||p.top<=0||p.Df<0||p.Df>p.H)err.push('牆高、底寬、頂寬須為正，埋深須介於零與牆高之間。');
@@ -89,7 +113,7 @@ const WallSetup=(()=>{
     else {let prev=0;for(const l of p.extraLayers){if(!l||!['depth','gamma','sat','phi','cohesion'].every(k=>Number.isFinite(l[k]))||l.depth<=prev||l.depth>=hv||l.gamma<=0||l.sat<=G||l.sat<l.gamma||l.phi<0||l.phi>=90||l.cohesion<0)err.push('下層土的起始深度須嚴格遞增且位於分析高度內，請確認各層重度與強度。');prev=l?.depth;}}
     return [...new Set(err)];
   }
-  return {G,baseline,examples,fields,units,enums,bools,factor,dims,validate};
+  return {G,baseline,examples,fields,units,enums,bools,factor,dims,validate,stageDefaults,temporaryFields};
 })();
 if(typeof module!=='undefined'&&module.exports)module.exports=WallSetup;
 
@@ -303,6 +327,11 @@ const WallEngine=(()=>{
       const gs=planeOK&&normal>0&&down>0?resist/down:null;
       const plane={normal,tangent:down,length:L,weight:wSoil,pore,resist,drive:down};
       const building=p.code==='building_foundation',ge=building?'>':'≥';
+      const temporarySlope=!building&&p.designStage==='temporary';
+      const slopeLimits=temporarySlope?{LC1:1.2,LC2:1.0,LC3:1.1}:{LC1:1.5,LC2:1.1,LC3:1.2};
+      const slopeClause=building?'基礎 §7.4.4':temporarySlope?'水保 §73 臨時性邊坡':'水保 §73 永久性邊坡';
+      let slopeNote='僅檢核指定的單一平面滑面。';
+      if(!building&&high)slopeNote+=temporarySlope?(p.rainConfirmed?'本工況採已確認的暴雨水位。':'請確認最高水位是否代表施工期暴雨水位，再判定暴雨門檻。'):'本工況以最高水位代理暴雨水位。';
       const eccLim=g.B/(building||p.foundationType==='soil'?6:4);
       const checks=[
         check('slide',slide,eq?1.2:1.5,ge,'ratio',building?'基礎 §7.4.1':'水保 §120 一'),
@@ -310,21 +339,36 @@ const WallEngine=(()=>{
         check('ecc',e===null?null:Math.abs(e),eccLim,'≤','len',building?'專案中三分之一參考':'水保 §120 二',building?'本項為另列工程參考條件。':''),
         check('pressure',contact?.max??null,qa,'≤','pressure',building?'構造編 §121-3':'水保 §120 三','有效接觸壓力，容許值須採相同總覆土與孔壓基準。'),
         check('bearing',fsb,building&&eq?2:3,building?'>':'≥','ratio',building?'基礎 §7.4.3':'水保 §120 三'),
-        check('global',gs,high?1.2:eq?1.1:1.5,building?'>':'≥','ratio',building?'基礎 §7.4.4':'水保 §73 永久性邊坡',planeOK?'單一指定滑面；水保最高水位以暴雨水位作為代理條件。':'選定滑面切入止滑榫，請加深滑面。')
+        check('global',gs,slopeLimits[id],ge,'ratio',slopeClause,slopeNote)
       ];
       // Positive support or an overturning equilibrium cannot be inferred from a missing denominator.
       if(N<=0||!contact){for(const c of checks){if(c.key!=='global')c.state='ng';} }
       if(p.theory==='rankine'&&!p.ignoreTension&&drive<=0){checks[0].state='na';checks[0].note='含拉力時驅動分母非正。';}
-      if(!planeOK){checks[5].state='na';checks[5].note='指定滑面穿越底版或止滑榫，請加深滑面或減小傾角。';}
+      if(temporarySlope&&high&&!p.rainConfirmed)checks[5].state='na';
+      if(!planeOK){checks[5].state='na';checks[5].note+='指定滑面穿越底版或止滑榫，請加深滑面或減小傾角。';}
       if(contact&&drive<=0){checks[0].state='na';checks[0].note='水平驅動力非正，抗滑安全係數無適用分母。';}
       if(contact&&Mo<=0){checks[1].state='na';checks[1].note='無傾覆力矩，本項沒有可比較的安全係數。';}
+      if(p.designStage==='temporary'&&id==='LC1'&&typeof p.tempBasis==='string'&&p.tempBasis.trim()){
+        for(const result of checks){
+          const field=S.temporaryFields[result.key];
+          if(!field)continue;
+          const limit=p[field];
+          if(!Number.isFinite(limit)||limit<1)continue;
+          const project=check(result.key,result.val,limit,'≥','ratio','LC1 短期專案比較',p.tempBasis);
+          if(result.state==='na'||(result.key!=='global'&&(N<=0||!contact))){
+            project.state=result.state;
+            project.note+='。'+(result.note||'基底無壓縮平衡。');
+          }
+          result.project=project;
+        }
+      }
       return {id,kv,waterHead:head,ka:k.ka,kp:k.kp,k0:k.k0,k0Raw:k.k0Raw,kae,psi,angle,zc:stat.zc,segments:stat.segments,blocks,weights,components:comp,
         pressure:stat.profile,seismicProfile,W:sum(blocks,r=>r.w),U,Ux,N,Mr,Mo,x,e,contact,staticForce:stat.force,soilForce,waterForce,inertia,hydro,passive,kfront,friction,adhesion,drive,slide,overturn,qa,fsb,gs,plane,checks,baseLimit:eccLim,
         equilibrium:N<=0?'有效垂直力為零或負，基底無壓縮平衡。':!contact?'合力落於底版以外，基底無壓縮平衡。':contact.left>0||contact.right<g.B?'基底局部脫開，採三角形壓縮接觸。':''};
     }catch(err){return invalid(err.message);}
   }
   function solve(input){
-    const p={massMode:'composite',...input};
+    const p={...S.stageDefaults,massMode:'composite',...input};
     const errors=S.validate(p);const warnings=[];
     if(errors.length)return {p,g:null,cases:[],envelope:[],seismicBranches:[],warnings,errors};
     const g=M.geometry(p);
@@ -368,7 +412,15 @@ const WallCases=(()=>{
     const out=k=>typeof p[k]==='number'?p[k]/S.factor(S.fields[k]?.[2],p.unit):p[k];
     const pick=(keys)=>Object.fromEntries(keys.split(' ').map(k=>[k,out(k)]));
     const soilLayer=(l,depth)=>({depth,gamma:l.gamma/S.factor('dens',p.unit),sat:l.sat/S.factor('dens',p.unit),phi:l.phi,cohesion:l.cohesion/S.factor('press',p.unit)});
-    return {schemaVersion:'2.0',meta:pick('project designer date note'),config:{code:p.code,unit:p.unit==='tf'?'tf_m':'si',wallType:p.wallType,foundationType:p.foundationType,theory:{static:p.theory,seismic:p.seismicOn?'mononobe_okabe':'none'}},
+    const safety=Object.fromEntries(Object.entries(S.stageDefaults).map(([k,defaultValue])=>[k,p[k]===undefined?defaultValue:p[k]]));
+    if(safety.designStage==='permanent'){
+      for(const k of Object.values(S.temporaryFields)){
+        if(!Number.isFinite(safety[k])||safety[k]<1)safety[k]=null;
+      }
+    }
+    // Older tools must reject a case that carries stage-specific criteria instead of silently assessing it as permanent.
+    const hasStageData=Object.entries(S.stageDefaults).some(([k,defaultValue])=>safety[k]!==defaultValue);
+    return {schemaVersion:hasStageData?'2.1':'2.0',meta:pick('project designer date note'),config:{code:p.code,unit:p.unit==='tf'?'tf_m':'si',wallType:p.wallType,foundationType:p.foundationType,theory:{static:p.theory,seismic:p.seismicOn?'mononobe_okabe':'none'},...(hasStageData?{safety}:{})},
       geometry:{...pick('H B t top b toe heel theta beta Df'),B:S.dims(p).B,shearKey:{enabled:p.keyOn,depth:p.dk,width:p.keyWidth,x:p.keyX},blocks:[]},
       soil:{backfill:[soilLayer(p,0),...p.extraLayers.map(l=>soilLayer(l,l.depth))],base:pick('basePhi deltaB frictionMode mu cb cbEvidence qa qaE qult'),front:pick('frontPhi frontGamma'),concrete:out('concrete')},
       water:{designLevel:p.waterDepth,maxLevel:p.maxDepth,upliftIncluded:p.uplift,highOn:p.highOn,hydroFactor:p.hydroFactor},
@@ -397,9 +449,17 @@ const WallCases=(()=>{
   function importCase(d){
     if(!d||typeof d!=='object'||Array.isArray(d))throw Error('案例根節點須為 JSON 物件。');
     if(!own(d,'schemaVersion')||/^1(?:\.|$)/.test(String(d.schemaVersion))){const r=legacy(d),e=S.validate(r.p);if(e.length)throw Error(e.join(' '));return r;}
-    if(d.schemaVersion!=='2.0')throw Error('不支援 schemaVersion '+String(d.schemaVersion)+'。');
+    if(!['2.0','2.1'].includes(d.schemaVersion))throw Error('不支援 schemaVersion '+String(d.schemaVersion)+'。');
     const p={...S.baseline},get=(o,k,path)=>{if(!own(o,k))throw Error('缺少 '+path+'.'+k+'。');return o[k];};
     const config=get(d,'config','root'),u=get(config,'unit','config');if(!['si','tf_m'].includes(u))throw Error('config.unit 須為 si 或 tf_m。');
+    if(d.schemaVersion==='2.1'){
+      const safety=get(config,'safety','config');
+      if(!safety||typeof safety!=='object'||Array.isArray(safety))throw Error('config.safety 須為短期設定物件。');
+      for(const k of Object.keys(S.stageDefaults))p[k]=get(safety,k,'config.safety');
+      for(const k of Object.values(S.temporaryFields)){
+        if(p[k]!==null&&(!Number.isFinite(p[k])||p[k]<1))throw Error('config.safety.'+k+' 須為大於等於 1 的數值或 null。');
+      }
+    }else if(own(config,'safety'))throw Error('含 config.safety 設定的案例須採用 schemaVersion 2.1。');
     p.unit=u==='tf_m'?'tf':'si';
     function set(k,v,path){if(own(S.fields,k)){if(typeof v!=='number'||!Number.isFinite(v))throw Error(path+' 須為數值。');v*=S.factor(S.fields[k][2],p.unit);}p[k]=v;}
     function group(o,keys,path){for(const k of keys.split(' '))set(k,get(o,k,path),path+'.'+k);}
@@ -965,7 +1025,7 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
   };
   const normative={
     building:'https://www.nlma.gov.tw/ch/legislation/regsearch/962',
-    buildingPDF:'https://www.nlma.gov.tw/uploads/files/53651dae74223e6599e20838bb8c4f2a.pdf#page=222',
+    buildingPDF:'https://www.nlma.gov.tw/uploads/files/53651dae74223e6599e20838bb8c4f2a.pdf#page=239',
     swc:'https://law.moa.gov.tw/LawContent.aspx?id=FL014521'
   };
   const disclaimer='本工具輸出為整體穩定性初步檢核，不含結構斷面設計與液化評估，應由執業技師複核。';
@@ -1062,6 +1122,8 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
   const section=(n,title,body,newPage=false)=>'<section class="wr-section'+(newPage?' wr-page-start':'')+'"><h2>'+n+'　'+esc(title)+'</h2>'+body+'</section>';
   const arr=v=>Array.isArray(v)?v:[];
   const shown=v=>v==null||String(v).trim()===''?'未填':String(v);
+  const stageName=p=>p.designStage==='temporary'?'短期臨時（施工階段）':'永久性';
+  const limitText=v=>Number.isFinite(v)?(Number(v.toFixed(2))===v?v.toFixed(2):String(v)):'—';
   const list=rows=>'<ul>'+rows.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
   function chart(mode,model,unit,id,label) {
     const api=(typeof WallDraw!=='undefined'&&WallDraw)||root.WallDraw;
@@ -1127,8 +1189,11 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
     return output+formulaTable([['計算斷面總寬','B = '+f.qty(g.B,'len')],['計算面高度','H′ = '+f.qty(g.hVirtual,'len')],['水單位重','γ𝑤 = '+f.qty(G,'density',5)],['地震係數來源',shown(p.khSource)]]);
   }
   function codeSummary(p) {
-    if(p.code==='swc') return '《水土保持技術規範》第 118 至 120 條。第 120 條對滑動與傾倒使用含等號門檻。岩盤及土層的合力核心分別為 |e| ≤ B/4、|e| ≤ B/6，基礎應力安全係數須達 3。地震慣例值另列做專案比較。單一滑面參照第 73 條永久性邊坡門檻，平時、地震、暴雨依序為 ≥1.5、≥1.1、≥1.2。';
-    return '《建築物基礎構造設計規範》第 7.4.1 至 7.4.4 節。常時／地震的抗滑安全係數須大於 1.5／1.2，抗傾覆須大於 2.0／1.5，基礎支承力須大於 3.0／2.0。第 7.4.4 節單列整體穩定門檻，常時、地震、最高水位依序須大於 1.5、1.1、1.2。';
+    if(p.code==='swc') {
+      const slope=p.designStage==='temporary'?'指定滑面依第 73 條臨時性邊坡門檻，平時 ≥1.2、地震 ≥1.0、暴雨 ≥1.1。':'指定滑面依第 73 條永久性邊坡門檻，平時 ≥1.5、地震 ≥1.1、暴雨 ≥1.2。';
+      return slope+' 牆體依第 120 條檢核，常時／地震的抗滑動門檻為 ≥1.5／≥1.2，抗傾倒為 ≥2.0／≥1.5，支承力安全係數為 ≥3。岩盤及土層的合力偏心限值分別為 B/4 及 B/6。';
+    }
+    return '《建築物基礎構造設計規範》第 7.4.1 至 7.4.4 節。常時／地震的抗滑安全係數須大於 1.5／1.2，抗傾覆須大於 2.0／1.5，基礎支承力須大於 3.0／2.0。第 7.4.4 節單列整體穩定門檻，常時、地震、最高水位依序須大於 1.5、1.1、1.2。'+(p.designStage==='temporary'?'施工階段仍依本節各工況門檻判定，另列 LC1 專案補充檢核。':'');
   }
   function coeffSection(p,g,cases,f) {
     const alpha=90-(p.wallType==='cantilever'?0:p.theta);
@@ -1227,9 +1292,17 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
       let type=ch.unit||'ratio';
       if(type==='length') type='len';
       const value=type==='ratio'?f.fs(ch.val):f.qty(ch.val,type);
-      const limit=ch.limit==null?'—':(ch.op||'')+' '+(type==='ratio'?f.num(ch.limit,'ratio',2):f.qty(ch.limit,type));
+      const limit=ch.limit==null?'—':(ch.op||'')+' '+(type==='ratio'?limitText(ch.limit):f.qty(ch.limit,type));
       return [ch.label,value,limit,badge(ch.state),...(showBranch?[Number.isFinite(ch.kv)?sign(ch.kv):'—']:[]),[ch.clause,ch.note].filter(Boolean).join('。')||'—'];
     }),{nums:[1],chunk:7});
+  }
+  function projectTable(checks,p,f) {
+    const compared=arr(checks).filter(ch=>ch.project);
+    if(!compared.length) return small('本案未指定 LC1 專案補充門檻。');
+    const rows=compared.map(ch=>[ch.label,f.fs(ch.val),ch.op+' '+limitText(ch.limit),badge(ch.state),
+      ch.project.op+' '+limitText(ch.project.limit),badge(ch.project.state)]);
+    return lead('LC1 專案補充檢核')+par('專案依據　'+p.tempBasis)+
+      table(['項目','計算值','規範門檻','規範判定','專案門檻','專案判定'],rows,{nums:[1]});
   }
   function caseMath(c,p,g,f) {
     const B=g.B,x=c.x;
@@ -1306,6 +1379,7 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
       }
     }
     out+=lead('平衡與基底接觸')+caseMath(c,p,g,f)+lead('檢核結果')+checksTable(c.checks,f,false);
+    if(c.id==='LC1'&&p.designStage==='temporary') out+=projectTable(c.checks,p,f);
     if(c.equilibrium) out+=note(c.equilibrium);
     if(arr(c.warnings).length) out+=list(c.warnings);
     return out+'</div>';
@@ -1326,9 +1400,16 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
     if(ng.length) summary='有未通過項目。請回查工況表之控制數值與條號。';
     else if(na.length||branches.length) summary='有不適用或無解項目，須補足適用的驗證。';
     else if(near.length) summary='可判定項目位於門檻內，部分安全係數接近門檻。';
-    else if(flat.some(c=>c.state==='ok')) summary='本次列入且可判定的項目均通過。完整設計另須完成第 12 節所列工作。';
+    else if(flat.some(c=>c.state==='ok')) summary='本節工況表列出的規範與基底條件均通過。完整設計另須完成第 12 節所列工作。';
     else summary='尚無可供判定的工況。';
-    return out+note(summary);
+    out+=note('工況檢核總結　'+summary);
+    const projectChecks=arr(cases.one?.checks).filter(ch=>ch.project);
+    if(projectChecks.length) {
+      const byState=state=>projectChecks.filter(ch=>ch.project.state===state).map(ch=>ch.label);
+      const groups=['ng','na','near','ok'].map(state=>[state,byState(state)]).filter(([,labels])=>labels.length);
+      out+=note('LC1 專案補充檢核　'+groups.map(([state,labels])=>stateText[state]+'（'+labels.join('、')+'）').join('，')+'。專案門檻及依據詳第 8 節。');
+    }
+    return out;
   }
   function render(model,options={}) {
     const p=model?.p||{},g=model?.g||{},cases=allCases(model||{}),unit=options.unit==='si'||options.unit==='tf'?options.unit:p.unit==='tf'?'tf':'si';
@@ -1340,7 +1421,7 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
     const headerStyle='<style media="print">@page wallReport{@top-left{content:'+cssString(title.slice(0,38))+';font:9pt "Times New Roman","DFKai-SB","標楷體",serif;color:#475b50}@bottom-left{content:'+cssString(disclaimer)+';font:7.3pt "Times New Roman","DFKai-SB","標楷體",serif;color:#475b50}}</style>';
     const reportDate=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const cover='<div class="wr-headline">學靜技術顧問　工程計算書</div><h1>擋土牆穩定與側向土壓力</h1>'+
-      table(['案名','設計者','設計日期','報表日期（台灣）'],[[shown(p.project),shown(p.designer),shown(p.date),reportDate]])+par('規範依據　'+safeName(p.code))+par('分析模型　'+safeName(p.wallType)+'　／　'+safeName(p.foundationType)+'基礎　／　'+safeName(p.theory))+par('單位制　'+(unit==='tf'?'工程制 tf－m':'國際單位制 kN－m')+'，取每延米牆長。')+(p.note?par('工程備註　'+p.note):'');
+      table(['案名','設計者','設計日期','報表日期（台灣）'],[[shown(p.project),shown(p.designer),shown(p.date),reportDate]])+par('檢核模式　'+stageName(p))+par('規範依據　'+safeName(p.code))+par('分析模型　'+safeName(p.wallType)+'　／　'+safeName(p.foundationType)+'基礎　／　'+safeName(p.theory))+par('單位制　'+(unit==='tf'?'工程制 tf－m':'國際單位制 kN－m')+'，取每延米牆長。')+(p.note?par('工程備註　'+p.note):'');
     if(errs.length) return headerStyle+'<article class="wr-report" lang="zh-Hant">'+section(1,'工程基本資料',cover)+note('輸入資料有待修正，暫停產出數值檢核。')+list(errs)+par(disclaimer)+'</article>';
     const symbols=symbolic(f);
     let studyBody='';
@@ -1366,6 +1447,7 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
     if(chartOn&&cases.one?.contact) staticBody+=chart('base',model,unit,'LC1','常時工況之壓縮接觸範圍與合力位置');
     let highBody=caseSection(cases.high,p,g,f);
     if(cases.high) highBody=par('最高水位工況獨立施加靜水與上浮力。此工況的水位及地表超載設定列在第 3 節。')+highBody;
+    if(cases.high&&p.designStage==='temporary'&&p.code==='swc') highBody=note(p.rainConfirmed?'本案已確認 LC3 水位代表施工階段暴雨。指定滑面採第 73 條暴雨門檻 FS ≥ 1.1。':'本案尚未確認 LC3 水位代表施工階段暴雨。第 73 條暴雨滑面檢核列為不適用，牆體仍按此水位計算。')+highBody;
     const sourceLinks='<p><a href="'+normative.building+'" target="_blank" rel="noopener">內政部國土管理署｜建築物基礎構造設計規範</a>　<a href="'+normative.buildingPDF+'" target="_blank" rel="noopener">112 年版第七章</a></p><p><a href="'+normative.swc+'" target="_blank" rel="noopener">農業部｜水土保持技術規範第 73 條及第 117 至 121 條</a></p>';
     const limits=note(disclaimer)+list([
       '單平面結果只涵蓋選定的滑面、滑體與孔壓。複雜地層、弱層、岩盤弱面或高地下水須以地質資料及多滑面極限平衡分析複核。',
@@ -1425,26 +1507,38 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
   const nums=(...ks)=>ks.map(numberField).join('');
   const textInput=(k,label,type='text')=>'<label class="field wide"><span class="field-label">'+esc(label)+'</span><input class="text" data-meta="'+k+'" type="'+type+'" maxlength="1000" value="'+esc(p[k])+'"></label>';
   const lawNames={building_foundation:'建築物基礎構造設計規範',swc:'水土保持技術規範'};
+  const stageNames={permanent:'永久使用',temporary:'短期臨時（施工階段）'};
+  const projectTargets={tempSlide:'抗滑',tempOverturn:'抗傾覆',tempBearing:'支承力',tempGlobal:'指定滑面'};
+  function temporarySettings(){
+    const swc=p.code==='swc';
+    const explanation=swc?'依水保第 73 條，臨時性邊坡指定滑面的最低安全係數為平時 1.2、地震 1.0、暴雨 1.1。牆體仍採第 120 條。':'建築物基礎構造設計規範第 7.4 節按載重工況判定。選用施工階段時，牆體及指定滑面沿用該節門檻。';
+    const rain=swc&&p.highOn?'<label class="field-toggle"><input id="f-rainConfirmed" type="checkbox" data-check="rainConfirmed" '+(p.rainConfirmed?'checked':'')+'>LC3 最高水位採用本案暴雨設計條件</label>'+note('勾選後，LC3 指定滑面採暴雨門檻。未勾選時仍計算該水位下的牆體穩定。'):'';
+    const targets=Object.entries(projectTargets).map(([key,label])=>
+      '<label class="field"><span class="field-label">'+label+' <em>FS ≥</em></span><span class="input-box"><input type="number" id="f-'+key+'" data-temp-key="'+key+'" min="1" step="any" inputmode="decimal" placeholder="選填" value="'+unrounded(p[key],'ratio')+'"></span></label>').join('');
+    return note(explanation)+rain+'<div class="criteria-fields"><h3>LC1 常時專案比對</h3><p class="group-note">可依施工計畫填入一項或多項安全係數（至少 1），並註明條文或文件。結果會與規範判定並列。</p><div class="fieldgrid">'+targets+'<label class="field wide"><span class="field-label">門檻採用依據</span><input class="text" id="f-tempBasis" data-meta="tempBasis" type="text" maxlength="1000" placeholder="例如：施工計畫書第 4.2 節" value="'+esc(p.tempBasis)+'"></label></div><p class="criteria-error" id="criteriaError" aria-live="polite"></p></div>';
+  }
   const theoryNames={rankine:'Rankine 主動土壓',coulomb:'Coulomb 主動土壓',k0:'K₀ 靜止土壓'};
   function soilLayers(){return p.extraLayers.map((l,i)=>'<div class="subform"><div class="strip-head"><b>第 '+(i+2)+' 層土</b><button class="sm-btn" data-drop="'+i+'">移除此層</button></div><div class="fieldgrid">'+Object.entries({depth:'起始深度',gamma:'天然土單位重',sat:'飽和土單位重',phi:'內摩擦角',cohesion:'凝聚力'}).map(([k,n])=>{const t=S.fields[k]?.[2]||'len';return '<label class="field"><span class="field-label">'+n+'</span><span class="input-box"><input type="number" step="any" data-layer="'+i+'" data-lkey="'+k+'" value="'+unrounded(l[k],t)+'"><small>'+unit(t)+'</small></span></label>';}).join('')+'</div></div>').join('')+'<div class="group-note"><button class="sm-btn" data-add-layer="1">＋ 加入土層</button></div>';}
-  function groups(){
+  function groups(openTemporary=false){
     const opened=new Set([...document.querySelectorAll('.group[open]')].map(el=>el.dataset.group));
     if(!document.querySelector('.group'))opened.add('geometry');
+    if(openTemporary||!document.querySelector('[data-group="temporary"]'))opened.add('temporary');
     const cant=p.wallType==='cantilever';
     const sets=[
+      ...(p.designStage==='temporary'?[['temporary','施工階段條件',temporarySettings()]]:[]),
       ['geometry','牆型與斷面',select('wallType','擋土牆型式',{cantilever:'鋼筋混凝土懸臂式',gravity:'梯形重力式'})+select('foundationType','基礎地層',{soil:'土層基礎',rock:'岩盤基礎'})+(cant?nums('H','t','top','b','toe','heel'):nums('H','B','top','theta'))+(cant?nums('theta','Df'):nums('Df'))+nums('concrete')+'<div class="computed wide" style="grid-column:1/-1" id="geomSummary"></div>'],
-      ['analysis','規範與土壓理論',select('code','檢核規範',lawNames,true)+select('theory','常時側壓理論',theoryNames,true)+nums('beta','delta')+(p.theory==='k0'?nums('ocr'):'')+note('θ 由鉛直向趾側為正。懸臂牆以牆踵端鉛直面求外部穩定；重力牆採實體牆背。')],
+      ['analysis','土壓理論',select('theory','常時側壓理論',theoryNames,true)+nums('beta','delta')+(p.theory==='k0'?nums('ocr'):'')+note('θ 由鉛直向趾側為正。懸臂牆以牆踵端鉛直面求外部穩定；重力牆採實體牆背。')],
       ['soil','背填土與地表超載',nums('phi','cohesion','gamma','sat','q')+toggle('ignoreTension','張力區採零壓力')+soilLayers()+note('下層起點由分析面地表向下量。超載以廣域均佈載重輸入。')],
       ['foundation','地基與止滑榫',select('frictionMode','基底摩擦輸入',{angle:'界面摩擦角 δb',mu:'摩擦係數 μ'},true)+nums('basePhi',p.frictionMode==='mu'?'mu':'deltaB','cb')+toggle('cbEvidence','採用有界面試驗依據的附著力')+nums('qa','qaE','qult')+(p.code==='swc'?nums('practiceFS'):'')+note('容許值與極限值須與程式的有效接觸壓力使用相同基準。請採用鑽探報告建議值。')+toggle('keyOn','設置止滑榫')+(p.keyOn?nums('dk','keyWidth','keyX','alphaP','frontPhi','frontGamma'):'')],
       ['water','水位與基底揚壓',nums('waterDepth')+toggle('uplift','設計水位計入基底揚壓')+toggle('highOn','增列 LC3 最高水位')+(p.highOn?nums('maxDepth')+toggle('highQ','最高水位計入踵上垂直超載'):'')+note('水位深由實牆頂往下量。採水平水面、趾端水頭為零；踵至趾線性揚壓。LC3 強制計入揚壓。')],
       ['earthquake','地震與動水壓',toggle('seismicOn','同時計算 LC2 地震工況')+(p.seismicOn?nums('kh','kv','armFactor','hydroFactor')+select('massMode','地震慣性質量',{composite:'牆體與隨動土體',wall:'僅混凝土分塊'},true)+textInput('khSource','地震係數資料來源')+note('kᵥ 同算正負號。地震土壓增量力臂預設 0.6H′；繞基底旋轉可填 0.666667。受限水動水壓比例預設 0，可依工址依據輸入。'):'')],
       ['plane','假設深層滑面',nums('planeDepth','planeAngle','planePhi','planeC','planeGamma','planeHead')+note('向趾側下傾，趾與踵的滑面深度均須大於零。附加水頭為基底揚壓延伸以外、作用於此滑面的平均壓力水頭，請依地下水與滲流條件核定。')],
       ['project','計算書資料',textInput('project','工程或案例名稱')+textInput('designer','設計者')+textInput('date','計算日期','date')+textInput('note','工程備註')]];
-    $('paramGroups').innerHTML=sets.map(([k,title,content])=>'<details class="group" data-group="'+k+'" '+(opened.has(k)?'open':'')+'><summary>'+title+'<i data-i="chev"></i></summary><div class="group-content fieldgrid">'+content+'</div></details>').join('');
+    $('paramGroups').innerHTML='<div class="stage-controls">'+select('designStage','檢核模式',stageNames,true)+select('code','檢核規範',lawNames,true)+'</div>'+sets.map(([k,title,content])=>'<details class="group" data-group="'+k+'" '+(opened.has(k)?'open':'')+'><summary>'+title+'<i data-i="chev"></i></summary><div class="group-content fieldgrid">'+content+'</div></details>').join('');
     icons($('paramGroups'));for(const el of document.querySelectorAll('[data-unit]'))el.setAttribute('aria-pressed',String(el.dataset.unit===p.unit));
   }
   function save(){
-    if(r.errors.length)return;
+    if(r.errors.length){$('saveState').textContent='輸入資料待修正，目前變更尚未儲存。';return;}
     try{localStorage.setItem(memory,JSON.stringify(WallCases.exportCase(p)));saved=true;}catch{saved=false;}
     $('saveState').textContent=saved?'本機已儲存目前案例':'本機儲存未啟用，可從案例管理匯出 JSON。';
   }
@@ -1466,12 +1560,25 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
   }
   function renders(){
     if(!r.cases.some(c=>c.id===lc))lc='LC1';
-    $('caseLink').textContent=p.project||'未命名案例';$('basisLabel').textContent=lawNames[p.code]||'';
+    const stage=stageNames[p.designStage]||stageNames.permanent;
+    $('caseLink').textContent=p.project||'未命名案例';$('basisLabel').textContent=stage+' · '+(lawNames[p.code]||'');
+    $('activeStage').textContent=stage+' ↗';$('activeStage').setAttribute('aria-label','目前檢核模式為'+stage+'，跳至設定');
+    const basisField=$('f-tempBasis');
+    if(basisField){
+      const filled=Object.keys(projectTargets).filter(key=>p[key]!=null);
+      const bad=filled.filter(key=>!Number.isFinite(p[key])||p[key]<1);
+      const missing=filled.length>0&&!p.tempBasis?.trim();
+      basisField.setAttribute('aria-invalid',String(missing));
+      for(const key of Object.keys(projectTargets))$('f-'+key).setAttribute('aria-invalid',String(bad.includes(key)));
+      $('criteriaError').textContent=bad.length?'請將'+bad.map(k=>projectTargets[k]).join('、')+'安全係數設為至少 1，或清空欄位。':missing?'請填寫專案門檻採用依據，或清空專案數值。':'';
+    }
     $('casePicker').innerHTML=(r.cases.length?r.cases:[{id:'LC1'}]).map(c=>button('lc',c.id,c.id+' '+lcName[c.id],lc)).join('');
     const c=active();
     $('metrics').innerHTML=['slide','overturn','ecc','pressure'].map(key=>{const m=metric(c,key),typ=types[m?.unit]||'ratio',name={slide:'抗滑安全係數',overturn:'抗傾覆安全係數',ecc:'合力偏心距',pressure:'最大基底壓力'}[key],digits=key==='ecc'?3:2;
       const n=m?(typ==='ratio'?trunc(m.val):value(m.val,typ,digits)):'—';
-      return '<article class="metric"><div class="metric-head"><i data-i="'+key+'"></i>'+name+'</div><div class="metric-num"><strong>'+n+'</strong><small>'+esc(unit(typ)||symbols[key])+'</small></div><div class="metric-foot"><span>'+(m?esc(m.op)+' '+value(m.limit,typ,digits)+' '+esc(unit(typ)):'等待有效資料')+'</span>'+pill(m?.state||'na')+'</div></article>';}).join('');icons($('metrics'));
+      const project=m?.project;
+      const secondary=project?'<div class="metric-foot metric-project"><span>專案 '+esc(project.op)+' '+esc(project.limit)+'</span>'+pill(project.state)+'</div>':'';
+      return '<article class="metric"><div class="metric-head"><i data-i="'+key+'"></i>'+name+'</div><div class="metric-num"><strong>'+n+'</strong><small>'+esc(unit(typ)||symbols[key])+'</small></div><div class="metric-foot"><span>'+(project?'規範 ':'')+(m?esc(m.op)+' '+value(m.limit,typ,digits)+' '+esc(unit(typ)):'等待有效資料')+'</span>'+pill(m?.state||'na')+'</div>'+secondary+'</article>';}).join('');icons($('metrics'));
     $('geomSummary').textContent=r.g?'底版總寬 B = '+fmt(r.g.B,3)+' m　｜　總高 H = '+fmt(r.g.H,3)+' m':'請檢查斷面尺寸';
     $('plotTabs').innerHTML=Object.entries(plotNames).map(([k,n])=>button('plot',k,n,plot)).join('');draw();$('plotFoot').innerHTML=sectionFooter();
     const errs=[...r.errors,...r.cases.filter(x=>x.invalid).map(c=>c.id+' '+c.invalid)];
@@ -1494,7 +1601,16 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
       const source=r.cases.find(v=>!v.invalid);
       if(!source){el.innerHTML='<p class="notice">各工況均無適用解，請查看上方原因。</p>';return;}
       el.innerHTML=table(['檢核項目',...r.cases.map(v=>v.id+' '+lcName[v.id])],source.checks.map((it,i)=>[esc(it.label),...r.cases.map(v=>{const m=v.id==='LC2'?r.envelope[i]:v.checks[i];
-        if(!m)return pill('na')+' <small>'+esc(v.invalid)+'</small>';const t=types[m.unit];return pill(m.state)+'　'+(t==='ratio'?trunc(m.val):value(m.val,t,t==='len'?3:2))+' '+esc(unit(t))+'<small>門檻 '+esc(m.op)+' '+value(m.limit,t,t==='len'?3:2)+(v.id==='LC2'?'　kᵥ '+fmt(m.kv,3):'')+' · '+esc(m.clause)+'</small>';})]));
+        if(!m)return pill('na')+' <small>'+esc(v.invalid)+'</small>';
+        const t=types[m.unit],project=m.project;
+        const pendingRain=p.designStage==='temporary'&&p.code==='swc'&&v.id==='LC3'&&m.key==='global'&&!p.rainConfirmed;
+        const mainStatus=pendingRain?'<span class="pill na">待確認暴雨條件</span>':pill(m.state);
+        const primary=(project?'規範　':'')+mainStatus+'　'+(t==='ratio'?trunc(m.val):value(m.val,t,t==='len'?3:2))+' '+esc(unit(t));
+        const criterion=pendingRain?'':('門檻 '+esc(m.op)+' '+value(m.limit,t,t==='len'?3:2)+(v.id==='LC2'?'　kᵥ '+fmt(m.kv,3):'')+' · ');
+        const notes=m.state==='na'&&m.note?'<small>'+esc(m.note)+'</small>':'';
+        const comparison=project?'<div class="project-check"><span>專案　'+pill(project.state)+'</span><small>專案門檻 '+esc(project.op)+' '+esc(project.limit)+'</small></div>':'';
+        return primary+'<small>'+criterion+esc(m.clause)+'</small>'+notes+comparison;})]));
+      if(p.designStage==='temporary'&&source.checks.some(ch=>ch.project)){el.innerHTML+='<p class="calc-note">LC1 專案門檻採用依據　'+esc(p.tempBasis)+'</p>';}
       el.innerHTML+='<p class="calc-note">地震數值逐項取正、負 kᵥ 不利值。安全係數截斷顯示兩位，判定使用完整精度。通過門檻後，餘裕低於約 5% 以臨界標示。</p>';return;
     }
     if(!c||c.invalid){el.innerHTML='<p class="notice">'+esc(c?.invalid||'無可用工況。')+'</p>';return;}
@@ -1533,6 +1649,7 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
   }
   document.addEventListener('input',e=>{const n=e.target;
     if(n.dataset.studyKey){const k=n.dataset.studyKey;study[k]=n.value===''?null:n.valueAsNumber*S.factor(S.fields[k][2],p.unit);studyResult();return;}
+    if(n.dataset.tempKey){p[n.dataset.tempKey]=n.value===''&&!n.validity.badInput?null:n.valueAsNumber;queue();return;}
     if(n.dataset.key){const k=n.dataset.key;p[k]=n.value.trim()===''?null:n.valueAsNumber*S.factor(S.fields[k][2],p.unit);queue();}
     else if(n.dataset.lkey){const k=n.dataset.lkey;p.extraLayers[+n.dataset.layer][k]=n.value===''?null:n.valueAsNumber*S.factor(S.fields[k]?.[2],p.unit);queue();}
     else if(n.dataset.meta){p[n.dataset.meta]=n.value;const other=[...document.querySelectorAll('[data-meta="'+n.dataset.meta+'"]')].find(el=>el!==n);if(other)other.value=n.value;queue();}
@@ -1540,7 +1657,7 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
   document.addEventListener('change',e=>{const n=e.target;if(n.id==='studyTheory'||n.id==='studyTension'){study.method=$('studyTheory').value;study.ignoreTension=$('studyTension').checked;studyResult();return;}if(n.dataset.opt||n.dataset.check){const k=n.dataset.opt||n.dataset.check;p[k]=n.dataset.opt?n.value:n.checked;
     if(k==='keyOn'){p.alphaP=n.checked?.5:0;if(n.checked&&p.keyX>S.dims(p).B)p.keyX=S.dims(p).B/2;}
     if(k==='wallType'){if(p.wallType==='gravity'){p.B=Math.max(p.b+p.toe+p.heel,p.top);}else if(p.t<=0){Object.assign(p,{b:.6,top:.3,t:.5,toe:.85,heel:2});}}
-    groups();recalc();$('f-'+k)?.focus({preventScroll:true});}});
+    groups(k==='designStage'&&p.designStage==='temporary');recalc();$('f-'+k)?.focus({preventScroll:true});}});
   document.addEventListener('click',e=>{const n=e.target.closest('button,[data-field]');if(!n)return;const d=n.dataset;
     if(d.field){focusField(d.field);return;}
     if(n.hasAttribute('data-study-open')){openStudy();return;}
@@ -1556,7 +1673,7 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
     if(n.hasAttribute('data-print')){modal.close();printReport();window.print();return;}
     if(n.id==='caseBtn'||n.id==='caseLink')caseUI();
     if(n.id==='reportBtn')report();
-    if(n.id==='help')open('help','使用說明','<ol><li>在「案例管理」載入符合牆型的範例，或匯入已儲存的 JSON。</li><li>設定規範、斷面及土層。H 從底版底面量至實牆頂，水位深由實牆頂向下量。</li><li>依鑽探報告輸入土壤、地基與水位，依工址資料填入地震係數。切換 tf、kN 只改變顯示單位。</li><li>選常時、地震或最高水位，查看剖面、土水壓與基底接觸。點圖上尺寸可跳至輸入欄。</li><li>在「工況比較」核對各門檻與控制工況。開啟「工程計算書」可另存為 PDF。</li></ol>'+scopeText());
+    if(n.id==='help')open('help','使用說明','<ol><li>在「案例管理」載入符合牆型的範例，或匯入已儲存的 JSON。</li><li>在設計參數選擇「檢核模式」及規範。施工階段可在「短期臨時」模式選填 LC1 專案門檻與依據。水保第 73 條的暴雨門檻需先啟用 LC3 並確認暴雨水位。</li><li>設定斷面與土層。H 從底版底面量至實牆頂，水位深由實牆頂向下量。</li><li>依鑽探報告輸入土壤、地基與水位，依工址資料填入地震係數。切換 tf、kN 只改變顯示單位。</li><li>選擇工況，查看剖面、土水壓與基底接觸。點圖上尺寸可跳至輸入欄。</li><li>在「工況比較」核對各門檻與控制工況。開啟「工程計算書」可另存為 PDF。</li></ol>'+scopeText());
     if(n.id==='pin'){const active=n.getAttribute('aria-pressed')!=='true';n.setAttribute('aria-pressed',String(active));n.title=active?'取消釘選圖面':'釘選圖面';$('drawPanel').classList.toggle('pinned',active);}
     if(n.id==='expand'){open('zoom','放大分析圖面','<div id="zoomTabs" class="plot-tabs"></div><div class="canvas" id="zoomCanvas"></div>',true);zoomBody();}
     if(n.id==='closeDialog')modal.close();
