@@ -28,22 +28,301 @@ dialog{border:1px solid #adbbb0;border-radius:12px;padding:0;color:var(--ink);wi
 .criteria-error:empty{display:none}
 .project-check,.metric-project{border-top:1px dashed var(--line);margin-top:6px;padding-top:5px}
 @media(max-width:630px){.stage-controls{padding:10px 12px}.details .panel-head{align-items:flex-start}.details .panel-head .title-pair{flex-shrink:0}.details .panel-head .subtle{text-align:right;align-self:center}.stage-link{font-size:13px}}
+
+[hidden]{display:none!important}
+.lookup{border-bottom:1px solid var(--line);padding:0 16px;background:#f7f9f6}
+.lookup summary{display:flex;align-items:center;gap:.5rem;font-size:14px;padding:8px 0;color:var(--green)}
+.lookup summary::after{content:'⌄';margin-left:auto}
+.lookup label{display:block;font-size:.84em}
+.lookup input{width:100%;min-height:36px;border:1px solid var(--line);border-radius:4px;padding:.3em .55em;margin:4px 0 8px}
+#paramMatches button{display:flex;align-items:center;justify-content:space-between;width:100%;padding:6px;text-align:left}
+#paramMatches button:hover{background:#e4efe5}
+#paramMatches small{color:var(--muted)}
+#paramMatches p{font-size:.85em;padding-bottom:8px}
+#details td:focus{outline:3px solid #aa7718;outline-offset:-3px;background:#fff5d8}
+.drawing.pinned:not([data-workview="drawing"]){position:static}
+
+.wcmp{--cmp-stroke:var(--line,#cfdad3);color:var(--ink,#17382d);min-width:0}
+.wcmp-header,.wcmp-toolbar,.wcmp-actions,.wcmp-reading{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+.wcmp-header,.wcmp-toolbar{justify-content:space-between}
+.wcmp h3{font-size:1.17rem;font-weight:700;letter-spacing:.035em}
+.wcmp-header p,.wcmp-muted,.wcmp-header small{color:var(--muted,#50675c)}
+.wcmp-header p{font-size:.94rem;margin-top:.17rem}
+.wcmp-actions .btn,.wcmp-toolbar .btn{min-height:38px;padding:5px 12px}
+.wcmp-cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.wcmp-caption{display:grid;align-content:start;gap:2px;padding:10px 14px;border-left:3px solid #879e92;background:#f2f5f2;overflow-wrap:anywhere}
+.wcmp-caption:nth-child(2){background:#eef5e9;border-left-color:#508166}
+.wcmp-caption span{color:#456050;font-size:.82rem;font-weight:700}
+.wcmp-caption strong{font-size:1.02rem}
+.wcmp-caption small,.wcmp small{font-size:.84rem;color:var(--muted,#50675c)}
+.wcmp-toolbar{margin-bottom:8px}
+.wcmp-toolbar label{display:flex;align-items:center;gap:.5rem;font-size:.95rem}
+.wcmp-toolbar select{min-height:36px;padding:4px 8px;color:inherit;background:#fff;border:1px solid var(--cmp-stroke);border-radius:6px}
+.wcmp-tablewrap{max-width:100%;overflow-x:auto}
+.wcmp table{width:100%;min-width:0;border-collapse:collapse;font-size:.93rem;margin:0}
+.wcmp table th,.wcmp table td{padding:9px 11px;border-bottom:1px solid var(--cmp-stroke);text-align:left;vertical-align:top;white-space:normal;overflow-wrap:anywhere}
+.wcmp .wcmp-table th:first-child{width:24%}
+.wcmp .wcmp-table td:last-child{font-variant-numeric:tabular-nums;color:#345344}
+.wcmp .wcmp-table td small{display:block}
+.wcmp .wcmp-table .wcmp-project{color:#3e544e}
+.wcmp-reading b{font-variant-numeric:tabular-nums}
+.wcmp-state{display:inline-block;border-radius:3px;padding:0 6px;font-size:.78rem;font-weight:700}
+.wcmp-ok{color:#145438;background:#e2efe6}
+.wcmp-near{color:#674000;background:#ffedc3}
+.wcmp-ng{color:#87271e;background:#fae8e3}
+.wcmp-na{color:#4c5750;background:#edf0ed}
+.wcmp details{background:white;margin-top:10px;border:1px solid var(--cmp-stroke);border-radius:7px}
+.wcmp summary{padding:8px 12px;color:var(--deep,#194f3e);font-weight:700}
+.wcmp details p{padding:2px 12px 10px}
+.wcmp .wcmp-message,.wcmp .wcmp-alert{font-size:.91rem;margin:8px 0;padding:6px 9px;border-left:3px solid #789783;background:#f3f6f2}
+.wcmp .wcmp-alert{border-color:#977844;background:#faf4e6}
+@media(max-width:640px){
+  .wcmp-cases{gap:5px}.wcmp-caption{padding:7px 9px}.wcmp-toolbar select{max-width:100%}
+  .wcmp .wcmp-table thead{position:absolute;clip:rect(0 0 0 0);clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  .wcmp .wcmp-table tbody{display:block}
+  .wcmp .wcmp-table tr{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--cmp-stroke);border-radius:6px;margin:5px 0}
+  .wcmp .wcmp-table th:first-child{grid-column:1/-1;width:auto;background:#f3f6f1}
+  .wcmp .wcmp-table td{padding:6px 9px;border-bottom:0}
+  .wcmp .wcmp-table td:before{display:block;content:attr(data-mobile);font-size:.8rem;color:var(--muted,#50675c)}
+  .wcmp .wcmp-table td:last-child{grid-column:1/-1;display:flex;gap:.5rem;align-items:center;border-top:1px dashed var(--cmp-stroke);font-size:.85rem}
+  .wcmp .wcmp-inputs th,.wcmp .wcmp-inputs td{padding:6px}
+}
+
+.wall-sensitivity { min-width:0; color:var(--ink); }
+.wall-sensitivity .ws-intro { margin:0 0 14px; font-size:.96rem; color:var(--muted); }
+.ws-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px 15px; }
+.ws-controls label { display:grid; gap:4px; align-content:start; font-weight:650; font-size:.85rem; }
+.ws-controls input,.ws-controls select { box-sizing:border-box; width:100%; min-width:0; min-height:42px; border:1px solid #b8c9be; border-radius:6px; background:#fff; padding:6px 9px; font:inherit; font-weight:400; }
+.ws-chart { margin:16px 0 12px; padding:13px clamp(5px,1.8vw,18px); border:1px solid var(--line); border-radius:9px; background:#fafcf8; }
+.ws-chart figcaption { font-weight:700; padding:0 4px; color:var(--deep); }
+.ws-chart figcaption span { font-weight:400; color:var(--muted); font-size:.88rem; }
+.ws-chart svg { width:100%; height:auto; max-height:245px; display:block; overflow:visible; }
+.ws-chart text { fill:#4c6357; font:13px Arial,sans-serif; }
+.ws-grid { stroke:#d6e2d7; stroke-dasharray:2 3; }
+.ws-line,.ws-limit,.ws-current,.ws-gap { fill:none; stroke-width:2; vector-effect:non-scaling-stroke; }
+.ws-line,.ws-current { stroke:#236748; }
+.ws-limit { stroke:#97631e; stroke-dasharray:5 4; }
+.ws-dot { fill:#28694f; stroke:white; stroke-width:1; }
+.ws-dot.ng { fill:#a04128; }.ws-dot.near { fill:#977016; }
+.ws-gap { stroke:#854f3b; }
+.ws-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:0 17px; color:var(--muted); font-size:.8rem; }
+.ws-legend span:nth-child(2) { color:#805615; }
+.ws-hint,.ws-empty,.ws-error { margin:.7rem 0; font-size:.9rem; color:var(--muted); }
+.ws-error { color:var(--bad); }
+.ws-subhead { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:5px; margin:13px 0 5px; }
+.ws-subhead h4 { font-size:1rem; margin:0; }.ws-subhead span,.ws-note { font-size:.84rem; color:var(--muted); }
+.ws-table { overflow-x:auto; max-width:100%; }
+.ws-table table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+.ws-table th,.ws-table td { padding:7px 9px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+.ws-table thead { background:#f4f7f1; }
+.ws-table tbody th { font-weight:500; }
+.ws-table .ws-baseline { background:#eef5e8; }
+.ws-baseline small { color:var(--deep); font-weight:bold; white-space:nowrap; }
+.ws-status { white-space:nowrap; font-size:.85rem; font-weight:700; color:var(--ok); }
+.ws-status.ng,.ws-status.invalid { color:var(--bad); }.ws-status.na { color:var(--muted); }.ws-status.near { color:var(--warn); }
+.ws-note { display:block; max-width:28em; font-weight:normal; }
+@media(max-width:680px){
+  .ws-controls { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .ws-chart { padding:9px 3px; }.ws-table th,.ws-table td { padding:6px 4px; font-size:.85rem; }
+  .ws-chart svg text { font-size:16px; }
+}
+
+.wo-panel,.wo-empty{margin:12px 0 0;border:1px solid var(--line);border-radius:10px;background:white}
+.wo-toggle{display:flex;align-items:center;gap:12px;padding:9px 14px;min-height:46px;list-style:none}
+.wo-toggle::-webkit-details-marker{display:none}
+.wo-heading{font-size:16px;font-weight:700;color:var(--deep)}
+.wo-counts{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.wo-count{padding:2px 8px;border-radius:4px;font-size:13px;white-space:nowrap;color:#46564d;background:#f0f3ef}
+.wo-count[data-state="ng"]:not([data-count="0"]),.wo-ng{color:#893a23;background:#fae8e1}
+.wo-count[data-state="near"]:not([data-count="0"]),.wo-near{color:#755018;background:#fff0ce}
+.wo-count b{margin-inline-start:2px;font-variant-numeric:tabular-nums}
+.wo-chevron{margin-left:auto;color:var(--deep);font:700 21px/1 Arial,sans-serif}
+.wo-panel[open] .wo-chevron{transform:rotate(180deg)}
+.wo-body{border-top:1px solid var(--line);padding:12px 16px 15px}
+.wo-filters{display:flex;gap:6px;flex-wrap:wrap}
+.wo-filters button{border:1px solid var(--line);color:var(--deep);border-radius:5px;padding:4px 10px;font-size:14px}
+.wo-filters [aria-pressed="true"]{border-color:var(--deep);color:white;background:var(--deep)}
+.wo-issues{list-style:none;padding:0;margin:6px 0 16px}
+.wo-issues li{border-bottom:1px solid var(--line)}
+.wo-issue-link{display:grid;grid-template-columns:minmax(115px,.75fr) minmax(130px,2fr) auto;align-items:center;gap:12px;width:100%;padding:7px 4px;min-height:38px;text-align:left;font-size:14px}
+.wo-issue-link:hover,.wo-control-link:hover{background:#f3f6ef}
+.wo-issue-name{font-weight:700}.wo-issue-name small,.wo-control small{font-size:12px;color:#586b60}
+.wo-issue-value,.wo-reason,.wo-explain{color:var(--muted);font-size:14px}
+.wo-case{color:var(--deep);font-weight:700;white-space:nowrap}
+.wo-body h3{font-size:16px}.wo-explain{margin:2px 0 9px}
+.wo-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(206px,1fr));gap:6px}
+.wo-control{background:#f6f8f3;border:1px solid var(--line);border-radius:6px;padding:7px 9px;min-width:0}
+.wo-control>span{font-size:14px;font-weight:700}.wo-control>div{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+.wo-control-link{display:inline-flex;align-items:center;gap:7px;padding:3px 1px;font-size:14px;color:var(--deep);text-decoration:underline;text-underline-offset:3px}
+.wo-control-case{min-width:0;flex-basis:100%}.wo-control-case small{display:block}
+.wo-state{padding:0 5px;border-radius:3px;font-size:12px}
+.wo-ok{color:#23563b;background:#e6efe2}
+.wo-empty{padding:8px 14px;color:var(--muted);font-size:14px}
+.wo-empty a{margin-inline-start:8px}
+.wo-mobile-nav{display:none}
+@media(max-width:630px){
+  .wo-toggle{flex-wrap:wrap;gap:5px 9px;padding:8px 10px}.wo-heading{font-size:15px}
+  .wo-counts{gap:4px}.wo-count{padding:2px 5px;font-size:12px}
+  .wo-body{padding:10px}.wo-controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .wo-issue-link{grid-template-columns:1fr auto;gap:2px 7px}.wo-issue-value{grid-column:1/-1;grid-row:2}
+  .wo-control-link{min-height:34px}.wo-filters button{min-height:36px}
+  .wo-mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:6;justify-content:center;gap:8px;padding:2px 8px calc(2px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid var(--line)}
+  .wo-mobile-nav a{display:grid;place-items:center;min-height:42px;flex:1;max-width:150px;text-decoration:none;color:var(--deep);font-weight:700;font-size:14px}
+  .wo-mobile-nav a:hover,.wo-mobile-nav a:focus-visible{background:#ecf2e9}
+  html:has(.wo-mobile-nav){scroll-padding-bottom:60px}
+  body:has(.wo-mobile-nav) .shell{padding-bottom:calc(46px + env(safe-area-inset-bottom,0px))}
+  body:has(input:focus,textarea:focus,dialog[open]) .wo-mobile-nav{display:none}
+  body:has(.wo-mobile-nav) #toast{bottom:calc(53px + env(safe-area-inset-bottom,0px))}
+}
+@media print{.wo-mobile-nav,.wo-panel,.wo-empty{display:none!important}}
+
+.rc-work{min-width:0;color:var(--ink,#18392e);--rc-rule:var(--line,#d0dcd4)}
+.rc-heading,.rc-actions,.rc-result-head,.rc-members,.rc-members button{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.rc-heading h3{font-size:1.17rem}.rc-heading p,.rc-help,.rc-inline-data{color:var(--muted,#526a5d)}
+.rc-heading p,.rc-help,.rc-inline-data,.rc-notes,.rc-transfer p,.rc-scope p{font-size:.91rem;line-height:1.55}
+.rc-members{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0}
+.rc-members button{justify-content:space-between;min-height:41px;border:1px solid var(--rc-rule);border-radius:5px;padding:6px 10px;background:#fafcf9}
+.rc-members button:hover,.rc-members button[aria-pressed=true]{border-color:#597c69;background:#eaf2e7}
+.rc-members button[aria-pressed=true]{box-shadow:inset 0 -2px #497057;font-weight:bold}
+.rc-chip{display:inline-block;font-size:.8rem;line-height:1.5em;padding:1px 7px;border-radius:4px;white-space:nowrap;margin:0 2px}
+.rc-ok{background:#e2efe6;color:#165039}.rc-ng,.rc-invalid{background:#fae5df;color:#862a20}.rc-na,.rc-pending{background:#edf0ed;color:#485950}
+.rc-design-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:12px}
+.rc-group,.rc-result{min-width:0;border:1px solid var(--rc-rule);padding:12px 15px;border-radius:6px;background:#fff}
+.rc-work h4{font-size:1rem;margin:0 0 7px}.rc-work h4 small,.rc-work legend small{font-size:.82rem;font-weight:normal;color:var(--muted,#526a5d);padding-left:5px}
+.rc-form-grid,.rc-layer-grid{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.rc-layer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rc-field{display:grid;align-content:start;min-width:0;gap:3px;font-size:.9rem}
+.rc-field>span:last-child{position:relative;display:flex;align-items:center;gap:3px;border:1px solid var(--rc-rule);border-radius:4px;background:#fff;padding:0 5px}
+.rc-field input,.rc-field select{width:100%;min-width:0;height:33px;color:inherit;background:#fff}
+.rc-field input{border:0;padding:2px 3px}.rc-field select{border:1px solid var(--rc-rule);border-radius:4px;padding-left:5px}
+.rc-field small{font-size:.75rem;white-space:nowrap;color:var(--muted,#526a5d);pointer-events:none}
+.rc-layer{border:0;margin:0 0 9px;padding:0}.rc-layer legend{font-weight:700;font-size:.91rem;color:#355440;margin:0 0 4px;padding:0}
+.rc-help{margin:7px 0 12px}.rc-layer+.rc-help,.rc-group .rc-help:last-child{margin-bottom:0}
+.rc-result{margin-top:10px;background:#f7f9f5}.rc-result-head h4{margin-bottom:0}.rc-inline-data{margin-top:5px;overflow-wrap:anywhere}.rc-inline-data b{color:var(--ink,#18392e)}
+.rc-capacities{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px 0}
+.rc-capacities>div{display:grid;align-content:start;justify-items:start;gap:2px;border-left:2px solid #9db5a5;padding:2px 8px;background:#fff;min-width:0}
+.rc-capacities>div>span:first-child{color:var(--muted,#526a5d);font-size:.82rem}.rc-capacities small{font-weight:normal;font-size:.77rem}.rc-capacities strong{font-size:1.06rem}
+.rc-notes{padding-left:1.3em;margin:8px 0 0}.rc-notes li{margin:3px 0}
+.rc-error{padding:7px 10px;margin:8px 0;background:#fbf1e5;border-left:3px solid #a97f4a}
+.rc-scope,.rc-transfer{margin-top:9px;border:1px solid var(--rc-rule);border-radius:5px}.rc-scope summary,.rc-transfer summary{font-weight:700;color:var(--deep,#194f3e);padding:8px 11px}
+.rc-scope p,.rc-transfer>div{padding:0 11px 8px}.rc-transfer .rc-actions{margin-top:12px}.rc-transfer h4{margin:10px 0 0}.rc-transfer .rc-notes{margin-top:2px}
+.rc-scope a,.rc-report a{overflow-wrap:anywhere}.rc-report .rc-notes{font-size:inherit}
+@media(max-width:800px){.rc-design-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){
+ .rc-members{gap:4px}.rc-members button{justify-content:flex-start;padding:5px 7px;gap:3px}
+ .rc-capacities{grid-template-columns:repeat(2,minmax(0,1fr))}.rc-group,.rc-result{padding:9px}
+ .rc-form-grid,.rc-layer-grid{gap:5px}.rc-layer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.rc-layer-grid .rc-field:first-child{grid-column:1/-1}
+ .rc-field small{font-size:.7rem}.rc-field input{font-size:16px}.rc-heading h3{font-size:1.05rem}
+}
+.rc-work{container-type:inline-size}.rc-trial{display:flex;align-items:center;flex-wrap:wrap;gap:1rem;margin-top:8px;padding:7px 10px;background:#e7f0e4;color:#244d35}.rc-trial .btn{min-height:32px;padding:3px 9px;font-size:.88rem}
+@container(max-width:680px){.rc-design-grid{grid-template-columns:minmax(0,1fr)}.rc-capacities{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rc-figure{margin:10px 0;max-width:490px;break-inside:avoid;background:#fff;border:1px solid #d7e0d9;border-radius:5px}.rc-section-svg{display:block;width:100%;height:auto}.rc-figure figcaption{padding:0 9px 6px;color:#546659;font-size:.84rem}
+.wr-report .rc-report .rc-figure{max-width:360px;margin:5px 0}
+
+/* Command bar and module rail */
+@media screen {
+  :root{--wd-bar:#1b3033;--wd-rail:#253e40;--wd-teal:#19655d;--wd-grid:#cbd7d4;--wd-well:#edf2f1;--wd-bar-height:54px;--wd-rail-width:88px}
+  .topbar{color:#f4faf8;background:var(--wd-bar);border-bottom:1px solid #324e50}
+  .topbar .brand,.topbar .text-btn{color:#e7f3ef}
+  .topbar .brand-mark{background:#3a5e58;color:#d4eca4;border-radius:6px}
+  .topbar .brand-line{background:#5e7975}
+  .topbar .text-btn{border-radius:5px;padding:6px 8px}
+  .topbar .text-btn:hover,.topbar .text-btn:focus-visible{color:#fff;background:#38534e;text-decoration:none}
+  #moduleRail,#workSplit,#toggleParams{display:none}
+  #workModes{display:flex;gap:4px;flex-wrap:wrap;padding:4px;border:1px solid var(--wd-grid);background:#e9f0ed;border-radius:6px}
+  #workModes button{border-radius:4px;min-height:36px;padding:5px 10px;color:#415e56;font-size:14px;line-height:1.35}
+  #workModes button[aria-pressed=true]{background:#fff;color:#145c49;font-weight:700;box-shadow:0 1px 2px #213a2c26}
+  #workModes button:hover{background:#f8faf7;color:#145c49}
+}
+@media screen and (min-width:1024px) {
+  html{scroll-padding-top:calc(var(--wd-bar-height) + 12px)}
+  body{background:var(--wd-well);--line:var(--wd-grid);--deep:#194e48;--muted:#50675f}
+  .topbar{position:sticky;top:0;z-index:10}
+  .bar-in{width:100%;max-width:none;margin:0;height:var(--wd-bar-height);padding:0 24px}
+  .brand-mark{width:32px;height:32px}.brand-mark svg{width:25px;height:25px}
+  .wordmark{font-size:21px}.utility{gap:8px}
+  #moduleRail{position:fixed;z-index:7;left:0;top:var(--wd-bar-height);bottom:0;width:var(--wd-rail-width);display:flex;flex-direction:column;align-items:stretch;gap:5px;overflow-y:auto;scrollbar-width:thin;padding:14px 6px 10px;background:var(--wd-rail);border-right:1px solid #294344}
+  #moduleRail button{color:#d5e6df;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;flex-shrink:0;min-height:59px;width:100%;border-radius:5px;border:1px solid transparent;font-size:13px;line-height:1.3}
+  #moduleRail button i svg{width:20px;height:20px}
+  #moduleRail button:hover{background:#335251;color:#fff}
+  #moduleRail button[aria-pressed=true]{color:#e4f6ec;background:#365b55;border-color:#5d8179;box-shadow:inset 3px 0 #d1eaa8;font-weight:700}
+  #moduleRail button:focus-visible{outline:2px solid #d1eaa8;outline-offset:-2px}
+  #moduleRail [data-jump]{min-height:50px;color:#c1d4cc}
+  #moduleRail [data-workview]+[data-jump],#moduleRail [data-jump]+[data-workview]{margin-top:10px}
+  .shell{width:auto;max-width:none;margin:0 0 0 var(--wd-rail-width);padding:0 clamp(15px,1.8vw,36px)}
+  .crumb{font-size:13px;padding-top:12px;gap:7px}
+  .intro{margin:5px 0 13px;align-items:center}
+  .intro h1{font-size:clamp(26px,2vw,36px);line-height:1.2;letter-spacing:-.02em}
+  .intro p{font-size:14px;margin-top:2px}
+  .intro .actions{gap:7px}.intro .btn{min-height:35px;border-radius:5px;padding:5px 11px}
+  .strip-head{margin-bottom:6px}.overview-title h2{font-size:15px}
+  .case-picker{gap:2px;padding:2px;border:1px solid #c6d3cc;background:#e4ece7;border-radius:5px}
+  .case-picker button{font-size:13px;border-radius:3px;padding:3px 9px}
+  .case-picker [aria-pressed=true]{background:white;box-shadow:0 1px 2px #203a2f26;color:#164c42}
+  .metrics{gap:8px}
+  .metric{padding:9px 12px;border-radius:6px;border-top:2px solid #688a78;box-shadow:0 1px 2px #233c3210}
+  .metric:has(.ng){border-top-color:#b65b3c}.metric:has(.near):not(:has(.ng)){border-top-color:#bb953e}
+  .metric-head{gap:6px;font-size:14px}.metric-head i svg{width:16px;height:16px}
+  .metric-num{margin:0 0 1px}.metric-num strong{font-size:clamp(27px,2vw,35px)}
+  .metric-foot{line-height:1.35}.metric .pill{padding:2px 6px;font-size:12px}
+  .wo-panel,.wo-empty{margin-top:8px;border-radius:6px}.wo-toggle{min-height:38px;padding:6px 12px}
+  #workModes{display:none}
+  #workSpace{display:grid;grid-template-columns:var(--wall-parameters-width,32%) 14px minmax(0,1fr);align-items:start;column-gap:0;margin-top:14px}
+  #workSpace>#parameters{grid-column:1;grid-row:1}
+  #workSpace>#drawPanel{grid-column:3;grid-row:1}
+  #workSpace .panel,#details{border-radius:7px;box-shadow:0 1px 2px #29413714}
+  #parameters{max-height:max(450px,calc(100dvh - var(--wd-bar-height) - 36px));overflow:auto;scrollbar-width:thin;scroll-padding-top:50px}
+  #parameters>.panel-head{position:sticky;top:0;z-index:2}
+  #workSpace .panel-head,#details>.panel-head{min-height:46px;background:#f8faf9;border-bottom:1px solid var(--wd-grid);padding:8px 13px}
+  #workSpace .panel-head h2,#details>.panel-head h2{font-size:18px}
+  .block-icon{width:26px;height:26px;border-radius:4px;background:#dcebe1;color:#2b6050}.block-icon svg{width:17px;height:17px}
+  .stage-controls{padding:9px 12px}
+  .case-line{padding:7px 12px}.group>summary{padding:9px 12px;min-height:37px}
+  .group-content{padding:0 12px 12px}.group-content .fieldgrid{gap:7px 9px}
+  .group-content .field-label{font-size:14px}.input-box,.field select,.field .text{min-height:33px;border-radius:4px}
+  .stage-controls .field select{min-height:33px}
+  #workSpace>.drawing.pinned{top:calc(var(--wd-bar-height) + 8px)}
+  .drawing-body{padding:9px 10px 0}.plot-tabs{margin-bottom:7px}
+  .canvas{border-radius:5px}.drawing-foot{padding:8px 2px}
+  #workSplit{position:relative;align-self:stretch;display:block;grid-column:2;grid-row:1;margin:0 2px;padding:0;min-width:0;min-height:42px;cursor:col-resize;touch-action:none;border:0;background:transparent;border-radius:5px}
+  #workSplit::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:1px;background:#c3d1ca}
+  #workSplit::after{content:'';position:absolute;top:min(150px,40%);left:50%;transform:translateX(-50%);width:3px;height:36px;border-radius:3px;background:#9dafa6}
+  #workSplit:hover,#workSplit:focus-visible,.wd-resizing #workSplit{background:#d4e4da}
+  #workSplit:hover::after,#workSplit:focus-visible::after,.wd-resizing #workSplit::after{background:var(--wd-teal)}
+  .wd-resizing,.wd-resizing *{cursor:col-resize!important;user-select:none!important}
+  #toggleParams{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:33px;min-height:33px;width:auto;height:auto;padding:4px 6px;color:var(--deep);font-size:13px}
+  #toggleParams[aria-expanded=false]{background:#dcece2;border-color:#9ebbad}
+  #workSpace.wd-parameters-collapsed{grid-template-columns:minmax(0,1fr)}
+  #workSpace.wd-parameters-collapsed>#parameters,#workSpace.wd-parameters-collapsed>#workSplit{display:none}
+  #workSpace.wd-parameters-collapsed>#drawPanel{grid-column:1}
+  #details{margin-top:12px}
+}
+@media screen and (max-width:1023px){
+  #workSpace{display:grid;grid-template-columns:minmax(0,1fr)}
+  #workSpace>#drawPanel{grid-column:1;grid-row:1}
+  #workSpace>#parameters{grid-column:1;grid-row:2}
+}
+@media screen and (max-width:630px){
+  #workModes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+  #workModes button{width:100%;min-height:38px;padding:4px}
+}
+@media print{#moduleRail,#workModes,#workSplit,#toggleParams{display:none!important}}
 </style></head><body><div id="app">
 <a class="skip" href="#parameters">跳至設計參數</a>
 <header class="topbar"><div class="bar-in"><a class="brand" href="https://jerry597640-droid.github.io/engineering-calculator-hub/" title="返回工程計算工具中心"><span class="brand-mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 32h28v-5H18V8h-5v19H6z" fill="currentColor"/><path d="m22 11 4-4m-4 11L32 8m-10 17 12-12m-7 12 7-7" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><b class="wordmark">XJTC</b><span class="brand-line"></span><span>工程計算工具中心</span></a>
-<nav class="utility"><button id="help" class="text-btn"><i data-i="book"></i>使用說明</button><a id="offline" class="text-btn" href="./index.html" download="XJTC_Retaining_Wall_v2.1.html"><i data-i="download"></i>離線版</a></nav></div></header>
-<main class="shell"><div class="crumb"><i data-i="layers"></i><a href="https://jerry597640-droid.github.io/engineering-calculator-hub/">工具中心</a><span>/</span>大地與基礎</div>
+<nav class="utility"><button id="help" class="text-btn"><i data-i="book"></i>使用說明</button><a id="offline" class="text-btn" href="./index.html" download="XJTC_Retaining_Wall_v2.2.html"><i data-i="download"></i>離線版</a></nav></div></header>
+<nav id="moduleRail" aria-label="工作台模組"><button type="button" data-jump="parameters"><i data-i="sliders"></i><span>設計參數</span></button><button type="button" data-workview="drawing"><i data-i="draft"></i><span>分析圖面</span></button><button type="button" data-workview="compare"><i data-i="compare"></i><span>方案比較</span></button><button type="button" data-workview="sensitivity"><i data-i="sweep"></i><span>參數敏感度</span></button><button type="button" data-workview="rc"><i data-i="rebar"></i><span>斷面配筋</span></button><button type="button" data-jump="details"><i data-i="table"></i><span>檢核明細</span></button></nav><main class="shell"><div class="crumb"><i data-i="layers"></i><a href="https://jerry597640-droid.github.io/engineering-calculator-hub/">工具中心</a><span>/</span>大地與基礎</div>
 <section class="intro"><div><h1>擋土牆分析工作台</h1><p>側向土壓力與外部穩定檢核 <span>·</span> 每延米牆長</p></div><div class="actions"><button class="btn" id="caseBtn"><i data-i="folder"></i>案例管理</button><button id="reportBtn" class="btn primary"><i data-i="report"></i>工程計算書</button></div></section>
 <section aria-label="分析結果"><div class="strip-head"><div class="overview-title"><h2>工況總覽</h2><a class="stage-link" href="#f-designStage" id="activeStage" title="變更檢核模式"></a></div><div class="case-picker" id="casePicker"></div></div><div id="metrics" class="metrics"></div></section>
-<div class="workspace"><aside class="params panel" id="parameters">
+<div id="wallOverview"></div><div class="workspace" id="workSpace"><aside class="params panel" id="parameters">
 <div class="panel-head"><div class="title-pair"><span class="block-icon"><i data-i="sliders"></i></span><h2>設計參數</h2></div><div class="unit-seg" aria-label="顯示單位"><button data-unit="tf">tf · m</button><button data-unit="si">kN · m</button></div></div>
-<div class="case-line"><i data-i="folder"></i><span>案例</span><button id="caseLink"></button></div><div id="paramGroups"></div>
+<div class="case-line"><i data-i="folder"></i><span>案例</span><button id="caseLink"></button></div><details class="lookup"><summary><i data-i="search"></i>尋找參數</summary><label for="paramQuery">參數名稱、符號或單位</label><input type="search" id="paramQuery" autocomplete="off" placeholder="例如：牆踵、φ、kPa"><div id="paramMatches"></div></details><div id="paramGroups"></div>
 <div class="save-state" id="saveState"></div></aside>
-<section id="drawPanel" class="panel drawing"><div class="panel-head"><div class="title-pair"><span class="block-icon"><i data-i="draft"></i></span><h2>分析圖面</h2></div><div class="icon-tools"><button class="icon-btn pin" id="pin" aria-label="釘選圖面" aria-pressed="true" title="取消釘選圖面"><i data-i="pin"></i></button><button class="icon-btn" id="expand" aria-label="放大圖面" title="放大圖面"><i data-i="expand"></i></button></div></div>
-<div class="drawing-body"><div class="plot-tabs" id="plotTabs" aria-label="圖面選擇"></div><div class="canvas" id="canvas"></div><div id="plotFoot" class="drawing-foot"></div></div></section></div>
+<button type="button" role="separator" id="workSplit" aria-label="調整參數窗寬度" aria-controls="parameters" aria-orientation="vertical" title="拖曳或按方向鍵調整參數窗寬度"></button><section id="drawPanel" class="panel drawing"><div class="panel-head"><div class="title-pair"><span class="block-icon"><i data-i="draft"></i></span><h2 id="viewTitle">分析圖面</h2></div><div class="icon-tools"><button id="toggleParams" class="icon-btn" title="收合參數窗" aria-label="收合參數窗" aria-expanded="true" aria-controls="parameters"><i data-i="sidebar"></i></button><button class="icon-btn pin" id="pin" aria-label="釘選圖面" aria-pressed="true" title="取消釘選圖面"><i data-i="pin"></i></button><button class="icon-btn" id="expand" aria-label="放大圖面" title="放大圖面"><i data-i="expand"></i></button></div></div>
+<nav id="workModes" aria-label="切換分析模組"><button type="button" data-workview="drawing"><i data-i="draft"></i><span>分析圖面</span></button><button type="button" data-workview="compare"><i data-i="compare"></i><span>方案比較</span></button><button type="button" data-workview="sensitivity"><i data-i="sweep"></i><span>參數敏感度</span></button><button type="button" data-workview="rc"><i data-i="rebar"></i><span>斷面配筋</span></button></nav><div class="drawing-body" id="drawingView"><div class="plot-tabs" id="plotTabs" aria-label="圖面選擇"></div><div class="canvas" id="canvas"></div><div id="plotFoot" class="drawing-foot"></div></div><div id="compareView" hidden></div><div id="sensitivityView" hidden></div><div id="rcView" hidden></div></section></div>
 <div id="notices" aria-live="polite"></div>
 <section class="panel details" id="details"><div class="panel-head"><div class="title-pair"><span class="block-icon"><i data-i="table"></i></span><h2>檢核明細</h2></div><span class="subtle" id="basisLabel"></span></div><div class="details-body"><div id="detailTabs" class="detail-tabs"></div><div id="detailsContent"></div></div></section>
-<footer><span>學靜技術顧問有限公司</span><span>擋土牆穩定與側向土壓力 <b>v2.1</b></span></footer></main>
+<footer><span>學靜技術顧問有限公司</span><span>擋土牆穩定與側向土壓力 <b>v2.2</b></span></footer></main>
 <dialog id="dialog" aria-labelledby="dialogTitle"><div class="dialog-head"><h2 id="dialogTitle"></h2><button class="icon-btn" id="closeDialog" aria-label="關閉視窗"><i data-i="close"></i></button></div><div id="dialogBody" class="dialog-body"></div></dialog>
 <input id="fileInput" type="file" accept=".json,application/json" hidden><div id="toast" role="status"></div></div><div id="printout"></div><noscript>請啟用 JavaScript 以使用擋土牆計算工具。</noscript>
 <script>
@@ -420,7 +699,8 @@ const WallCases=(()=>{
     }
     // Older tools must reject a case that carries stage-specific criteria instead of silently assessing it as permanent.
     const hasStageData=Object.entries(S.stageDefaults).some(([k,defaultValue])=>safety[k]!==defaultValue);
-    return {schemaVersion:hasStageData?'2.1':'2.0',meta:pick('project designer date note'),config:{code:p.code,unit:p.unit==='tf'?'tf_m':'si',wallType:p.wallType,foundationType:p.foundationType,theory:{static:p.theory,seismic:p.seismicOn?'mononobe_okabe':'none'},...(hasStageData?{safety}:{})},
+    return {schemaVersion:p.rcDesign?'2.2':hasStageData?'2.1':'2.0',meta:pick('project designer date note'),config:{code:p.code,unit:p.unit==='tf'?'tf_m':'si',wallType:p.wallType,foundationType:p.foundationType,theory:{static:p.theory,seismic:p.seismicOn?'mononobe_okabe':'none'},...(hasStageData||p.rcDesign?{safety}:{})},
+      ...(p.rcDesign?{rcDesign:JSON.parse(JSON.stringify(p.rcDesign))}:{}),
       geometry:{...pick('H B t top b toe heel theta beta Df'),B:S.dims(p).B,shearKey:{enabled:p.keyOn,depth:p.dk,width:p.keyWidth,x:p.keyX},blocks:[]},
       soil:{backfill:[soilLayer(p,0),...p.extraLayers.map(l=>soilLayer(l,l.depth))],base:pick('basePhi deltaB frictionMode mu cb cbEvidence qa qaE qult'),front:pick('frontPhi frontGamma'),concrete:out('concrete')},
       water:{designLevel:p.waterDepth,maxLevel:p.maxDepth,upliftIncluded:p.uplift,highOn:p.highOn,hydroFactor:p.hydroFactor},
@@ -449,10 +729,17 @@ const WallCases=(()=>{
   function importCase(d){
     if(!d||typeof d!=='object'||Array.isArray(d))throw Error('案例根節點須為 JSON 物件。');
     if(!own(d,'schemaVersion')||/^1(?:\.|$)/.test(String(d.schemaVersion))){const r=legacy(d),e=S.validate(r.p);if(e.length)throw Error(e.join(' '));return r;}
-    if(!['2.0','2.1'].includes(d.schemaVersion))throw Error('不支援 schemaVersion '+String(d.schemaVersion)+'。');
+    if(!['2.0','2.1','2.2'].includes(d.schemaVersion))throw Error('不支援 schemaVersion '+String(d.schemaVersion)+'。');
     const p={...S.baseline},get=(o,k,path)=>{if(!own(o,k))throw Error('缺少 '+path+'.'+k+'。');return o[k];};
     const config=get(d,'config','root'),u=get(config,'unit','config');if(!['si','tf_m'].includes(u))throw Error('config.unit 須為 si 或 tf_m。');
-    if(d.schemaVersion==='2.1'){
+    if(d.schemaVersion==='2.2'){
+      const rc=get(d,'rcDesign','root');
+      const helper=typeof WallRC!=='undefined'?WallRC:require('./rc-section.js');
+      const problems=helper.validate(rc);
+      if(problems.length)throw Error('RC 斷面資料：'+problems.join(' '));
+      p.rcDesign=JSON.parse(JSON.stringify(rc));
+    }else if(own(d,'rcDesign'))throw Error('含 RC 斷面資料的案例須採用 2.2 格式。');
+    if(d.schemaVersion!=='2.0'){
       const safety=get(config,'safety','config');
       if(!safety||typeof safety!=='object'||Array.isArray(safety))throw Error('config.safety 須為短期設定物件。');
       for(const k of Object.keys(S.stageDefaults))p[k]=get(safety,k,'config.safety');
@@ -1013,6 +1300,1159 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
 </script>
 <script>
 'use strict';
+const WallRC = (() => {
+  const width = 1000; // Unit-width strip in mm. Forces are N while solving section equilibrium.
+  const Es = 200000, ultimateStrain = 0.003;
+  const bars = Object.fromEntries([
+    ['D10', 9.53, 71.33], ['D13', 12.7, 126.7], ['D16', 15.9, 198.6],
+    ['D19', 19.1, 286.5], ['D22', 22.2, 387.1], ['D25', 25.4, 506.7],
+    ['D29', 28.7, 646.9], ['D32', 32.2, 814.3], ['D36', 35.8, 1007]
+  ].map(([name, diameter, area]) => [name, {diameter, area}]));
+  const sections = [
+    {key: 'stem', label: '牆身根部', positiveFace: '回填側', negativeFace: '牆前側'},
+    {key: 'toe', label: '牆趾底版', positiveFace: '底面', negativeFace: '頂面'},
+    {key: 'heel', label: '牆踵底版', positiveFace: '底面', negativeFace: '頂面'}
+  ];
+  const sources = [
+    {label: '建築物混凝土結構設計規範（112 年版、113 年勘誤）', url: 'https://www.nlma.gov.tw/filesys/file/EMMA/c1130219-1.pdf'},
+    {label: '農業部水土保持工程設計參考資料・CNS 560 鋼筋標稱尺度', url: 'https://kmweb.moa.gov.tw/redirect_files.php?id=309652#page=72'}
+  ];
+  function defaults() {
+    const face = () => ({bar: 'D19', spacing: 200, cover: 50});
+    return {fc: 28, fy: 420, sections: Object.fromEntries(sections.map(s =>
+      [s.key, {mu: null, vu: null, positive: face(), negative: face()}]))};
+  }
+  const object = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  const finite = Number.isFinite;
+  const pass = (demand, supply) => demand <= supply + 1e-10 * Math.max(1, Math.abs(supply)) ? 'ok' : 'ng';
+
+  function materialErrors(config) {
+    if (!object(config)) return ['RC 斷面輸入須為物件。'];
+    const errors = [];
+    if (!finite(config.fc) || config.fc < 17 || config.fc > 70) errors.push('本工具的常重混凝土強度範圍為 17～70 MPa。');
+    if (!finite(config.fy) || config.fy < 280 || config.fy > 550) errors.push('本工具的鋼筋降伏強度範圍為 280～550 MPa。');
+    if (!object(config.sections)) errors.push('缺少 RC 設計斷面資料。');
+    return errors;
+  }
+  function sectionErrors(s, entry) {
+    if (!object(entry)) return [s.label + '缺少斷面輸入。'];
+    const errors = [];
+    for (const [k, name] of [['mu', 'Mu'], ['vu', 'Vu']]) {
+      if (entry[k] !== null && !finite(entry[k])) errors.push(s.label + '的 ' + name + ' 須為有限數值，未輸入時使用 null。');
+    }
+    for (const [k, name] of [['positive', s.positiveFace], ['negative', s.negativeFace]]) {
+      const f = entry[k];
+      if (!object(f) || !Object.hasOwn(bars, f.bar)) {
+        errors.push(s.label + name + '需要有效的鋼筋號數。');
+      } else if (!finite(f.spacing) || f.spacing <= bars[f.bar].diameter || !finite(f.cover) || f.cover <= 0) {
+        errors.push(s.label + name + '的中心間距須大於筋徑，至主筋外緣的保護距離須為正值。');
+      }
+    }
+    return errors;
+  }
+  function validate(config) {
+    const errors = materialErrors(config);
+    return errors.concat(sections.flatMap(s => sectionErrors(s, config?.sections?.[s.key])));
+  }
+
+  // Verify one tension layer using strain compatibility, including steel that has not reached yield.
+  function strength(h, f, fc, fy) {
+    const bar = bars[f.bar], d = h - f.cover - bar.diameter / 2;
+    const as = width * bar.area / f.spacing, asMin = .0018 * width * h;
+    const beta1 = Math.max(.65, .85 - .05 * Math.max(0, fc - 28) / 7);
+    const blockSlope = .85 * fc * width * beta1;
+    const epsY = fy / Es, cYield = as * fy / blockSlope;
+    let c = cYield;
+    if (ultimateStrain * (d / cYield - 1) < epsY) {
+      c = 2 * d / (1 + Math.sqrt(1 + 4 * blockSlope * d / (as * Es * ultimateStrain)));
+    }
+    const epsT = ultimateStrain * (d / c - 1), fs = Math.min(fy, Es * epsT);
+    const a = beta1 * c, phi = .65 + .25 * Math.min(1, Math.max(0, (epsT - epsY) / .003));
+    const mn = as * fs * (d - a / 2) / 1e6;
+    const rho = as / (width * d), lambdaS = Math.min(1, Math.sqrt(2 / (1 + d / 250)));
+    // §22.5.5.1(c) in SI, normalweight concrete, zero axial force and no shear steel.
+    // Retain the size effect even where §13.2.6.2 permits λs = 1.
+    const rootFc = Math.min(8.3, Math.sqrt(fc));
+    const shearEligible = d >= 2 * h / 3;
+    const vc = shearEligible ? Math.min(.66 * lambdaS * Math.cbrt(rho), .42) * rootFc * width * d / 1000 : null;
+    const spacingMax = Math.min(3 * h, 450);
+    const clearSpacing = f.spacing - bar.diameter;
+    const spacingStatus = pass(f.spacing, spacingMax) === 'ok' && pass(Math.max(25, bar.diameter), clearSpacing) === 'ok' ? 'ok' : 'ng';
+    return {as, d, a, c, fs, beta1, epsT, epsY, phi, mn, phiMn: phi * mn,
+      asMin, rho, lambdaS, vc, phiVc: shearEligible ? .75 * vc : null, spacingMax, clearSpacing, spacingStatus,
+      minStatus: pass(asMin, as), ductilityStatus: pass(epsY + .003, epsT)};
+  }
+  // Smallest tensile area that satisfies Mu on the tension-controlled branch.
+  function requiredArea(mu, d, fc, fy, beta1) {
+    if (mu === null) return null;
+    if (mu === 0) return 0;
+    const cLimit = ultimateStrain * d / (ultimateStrain + fy / Es + .003);
+    const aLimit = beta1 * cLimit;
+    const maximum = .9 * .85 * fc * width * aLimit * (d - aLimit / 2) / 1e6;
+    if (pass(Math.abs(mu), maximum) === 'ng') return null;
+    const nominal = Math.abs(mu) * 1e6 / .9;
+    return 2 * nominal / (fy * (d + Math.sqrt(d * d - 2 * nominal / (.85 * fc * width))));
+  }
+
+  // Largest 5 mm increment for the selected bar with the same depth, verified for the entered load pair.
+  function trialSpacing(entry, face, row, config) {
+    if (!entry.mu || entry.vu === null || row.asDesign === null || row.phiVc === null) return null;
+    const rootFc = Math.min(8.3, Math.sqrt(config.fc));
+    const shearStress = Math.abs(entry.vu) * 1000 / (.75 * width * row.d);
+    if (pass(shearStress, .42 * rootFc) === 'ng') return null;
+    const shearArea = width * row.d * (shearStress / (.66 * row.lambdaS * rootFc)) ** 3;
+    const bar = bars[face.bar];
+    const spacing = 5 * Math.floor(Math.min(row.spacingMax, width * bar.area / Math.max(row.asDesign, shearArea)) / 5);
+    if (spacing - bar.diameter < Math.max(25, bar.diameter)) return null;
+    const trial = strength(row.h, {...face, spacing}, config.fc, config.fy);
+    if (trial.ductilityStatus !== 'ok' || pass(Math.abs(entry.mu), trial.phiMn) !== 'ok' ||
+        pass(Math.abs(entry.vu), trial.phiVc) !== 'ok' || trial.minStatus !== 'ok') return null;
+    return spacing;
+  }
+
+  function solve(p, config = defaults()) {
+    if (p?.wallType !== 'cantilever') return {supported: false, errors: ['RC 配筋檢核適用於鋼筋混凝土懸臂式擋土牆。'], rows: []};
+    const setup = typeof WallSetup === 'undefined' ? require('./setup.js') : WallSetup;
+    const errors = setup.validate(p);
+    if (errors.length) return {supported: true, errors, rows: sections.map(s => ({
+      key:s.key, label:s.label, status:'invalid', face:'', errors, notes:[]
+    }))};
+    const shared = materialErrors(config);
+    const rows = sections.map(s => {
+      const entry = config?.sections?.[s.key];
+      const h = 1000 * (s.key === 'stem' ? p.b : p.t);
+      const row = {key: s.key, label: s.label, h, mu: entry?.mu ?? null, vu: entry?.vu ?? null,
+        status: 'invalid', face: '', errors: [], notes: []};
+      if (s.key !== 'stem' && p[s.key] === 0) {
+        row.status = 'na'; row.notes.push('此側底版懸臂長度為零。');
+        if (entry?.mu || entry?.vu) row.notes.push('此構件仍保存非零內力。請確認尺寸和內力來源後重新檢核。');
+        return row;
+      }
+      row.errors = shared.concat(sectionErrors(s, entry));
+      if (!finite(h) || h <= 0 || (s.key !== 'stem' && (!finite(p[s.key]) || p[s.key] < 0))) row.errors.push('斷面幾何尺寸無效。');
+      if (row.errors.length) return row;
+      const occupied = ['positive', 'negative'].reduce((total, side) => total + entry[side].cover + bars[entry[side].bar].diameter, 0);
+      if (occupied >= h) {row.errors.push('兩面主筋無法容納在此厚度內。請檢查保護距離與筋徑。'); return row;}
+      const pos = strength(h, entry.positive, config.fc, config.fy);
+      const neg = strength(h, entry.negative, config.fc, config.fy);
+      const unknownFace = entry.mu === null || entry.mu === 0;
+      const side = unknownFace ? (pos.phiVc <= neg.phiVc ? 'positive' : 'negative') : entry.mu > 0 ? 'positive' : 'negative';
+      const result = side === 'positive' ? pos : neg;
+      row.face = side === 'positive' ? s.positiveFace : s.negativeFace;
+      Object.assign(row, result);
+      row.asRequired = requiredArea(entry.mu, result.d, config.fc, config.fy, result.beta1);
+      row.asDesign = row.asRequired === null ? null : Math.max(row.asRequired, result.asMin);
+      row.suggestedSpacing = trialSpacing(entry, entry[side], row, config);
+      if (entry.mu !== null && row.asRequired === null) row.notes.push('彎矩超過本尺寸的拉力控制單筋斷面上限。');
+      row.momentStatus = entry.mu === null ? 'pending' : pass(Math.abs(entry.mu), result.phiMn);
+      row.shearStatus = entry.vu === null || result.phiVc === null ? 'pending' : pass(Math.abs(entry.vu), result.phiVc);
+      if (result.phiVc === null) row.notes.push('受拉主筋位於距壓面不足 2h/3 處，ρw 與抗剪強度須另行確認。');
+      if (unknownFace) {
+        row.notes.push('Mu 為零或未填，剪力採兩面較小強度，配筋量、應變及間距逐項檢查兩面。');
+        for (const k of ['minStatus', 'ductilityStatus', 'spacingStatus']) row[k] = pos[k] === 'ng' || neg[k] === 'ng' ? 'ng' : 'ok';
+      }
+      if (s.key === 'stem' && p.top !== p.b) row.notes.push('本列為牆根水平斷面。依 §13.3.6.3，變厚牆須沿高度另檢核。');
+      row.notes.push('間距含最大中心距與 25 mm／一倍筋徑的淨距下限。粒料尺寸、裂縫與鋼筋伸展另核。');
+      const checks = [row.momentStatus, row.shearStatus, row.minStatus, row.ductilityStatus, row.spacingStatus];
+      row.status = checks.includes('ng') ? 'ng' : checks.includes('pending') ? 'pending' : 'ok';
+      return row;
+    });
+    return {supported: true, errors: [...new Set([...shared, ...rows.flatMap(r => r.errors)])], rows};
+  }
+  return {defaults, solve, validate, bars, sections, sources};
+})();
+if (typeof window !== 'undefined') window.WallRC = WallRC;
+if (typeof module !== 'undefined' && module.exports) module.exports = WallRC;
+
+</script>
+<script>
+'use strict';
+// Receiver schema and default material/rebar fields: retaining-wall/engine.cjs on the same hub.
+const WallRCTransfer = (() => {
+  const setup = typeof WallSetup === 'undefined' ? require('./setup.js') : WallSetup;
+  const url = 'https://jerry597640-droid.github.io/engineering-calculator-hub/retaining-wall/';
+  const rcStartingValues = {
+    length:6, fc:245, fy:4200, cover:7.5, coverBase:7.5, aggregate:2, points:11,
+    barStem:8, spaceStem:15, barFront:5, spaceFront:20, barTemp:4, spaceTemp:20,
+    barToe:6, spaceToe:15, barHeel:7, spaceHeel:15, barKey:5, spaceKey:15
+  };
+  const fail = error => ({payload:null, mapped:[], review:[], error});
+  function prepare(p) {
+    if (!p) return fail('請先建立有效的擋土牆案例。');
+    const errors = setup.validate(p);
+    if (errors.length) return fail(errors.join(' '));
+    if (p.wallType !== 'cantilever') return fail('既有 RC 工具適用於鋼筋混凝土懸臂式擋土牆。重力式案例請另建結構模型。');
+    if (p.toe <= 0 || p.heel <= 0) return fail('既有 RC 工具要求牆趾及牆踵均有正長度。');
+    if (p.extraLayers.length || p.cohesion > 0) return fail('本案含多土層或背填土凝聚力，既有 RC 工具只支援單層無凝聚力背填。請依原地層另建模型。');
+    const radians = Math.PI / 180, h = p.H - p.t;
+    const offset = p.b - p.top - h * Math.tan(p.theta * radians);
+    if (p.theta < 0 || offset < -1e-9) return fail('本斷面牆頂超出牆底兩側投影，既有 RC 工具無法重現牆身斜率。');
+    const mu = p.frictionMode === 'mu' ? p.mu : Math.tan(p.deltaB * radians);
+    if (mu > .6 || (mu === 0 && p.basePhi !== 0)) return fail('既有 RC 工具只接受 μ ≤ 0.6，且輸入 0 會改採基底土摩擦角。本案摩擦條件無法直接轉入。');
+    const kh = p.seismicOn ? p.kh : 0, kv = p.seismicOn ? p.kv : 0;
+    const psi = Math.atan2(kh, 1-kv)/radians;
+    const delta = p.theory === 'coulomb' ? p.delta : 0;
+    if (p.beta < 0 || p.phi <= 0 || p.phi >= 45 || p.frontPhi <= 0 || p.frontPhi >= 45 || p.basePhi >= 45 || delta > 2*p.phi/3)
+      return fail('回填坡度、土壤或界面摩擦角超出既有 RC 工具可接受的範圍。');
+    if (kh > .5 || kv >= .5 || p.phi <= p.beta + psi || (p.keyOn && (p.alphaP > .5 || p.frontPhi < psi)))
+      return fail('地震土壓角度、kh、kv 或止滑榫被動折減超出既有 RC 工具可接受的範圍。');
+    if (p.theta + delta + psi >= 90) return fail('牆背、摩擦角與地震慣性角的組合超出既有 RC 模型。');
+    // The destination validates positive effective depth before enabling parameter editing.
+    if (p.top*100 <= rcStartingValues.cover+2.54/2 || p.t*100 <= rcStartingValues.coverBase+2.22/2 ||
+      (p.keyOn && p.keyWidth*100 <= rcStartingValues.coverBase+1.59/2))
+      return fail('以接收工具的起始鋼筋及保護層，牆頂、底版或止滑榫有效深度不足。請在 RC 工具另建案例。');
+    const G = setup.G, k0 = (1-Math.sin(p.phi*radians))*Math.sqrt(p.ocr)*(1+Math.sin(p.beta*radians));
+    if (p.theory === 'k0' && p.code === 'swc' && k0 < .5)
+      return fail('本案靜止土壓係數低於接收工具的 0.5 下限，無法轉入相同設定。');
+    const params = {
+      ...rcStartingValues, H:p.H, Tt:p.top, Tb:p.b, Tf:p.t, toe:p.toe, heel:p.heel, haunch:0,
+      batter:offset > 1e-9 ? h/offset : 0, Hw:Math.max(0,p.H-p.waterDepth), Hp:p.Df,
+      alpha:p.beta, phi:p.phi, delta, gamma:p.gamma/G, gammaSat:p.sat/G, phiBase:p.basePhi,
+      muBase:mu, cBase:p.cb/G, phiFront:p.frontPhi, gammaFront:p.frontGamma/G,
+      qa:p.qa/G, qaE:p.qaE/G, kh, kv, surcharge:p.q/G,
+      mode:p.theory === 'k0' ? 'rest' : 'active', k0:Math.max(.5,k0),
+      waterMode:p.hydroFactor === 0 ? 'none' : 'confined', waterFactor:p.hydroFactor,
+      uplift:p.uplift ? 'linear' : 'none', key:p.keyOn ? 1 : 0, keyW:p.keyOn ? p.keyWidth : .4,
+      keyH:p.keyOn ? p.dk : .4, keyX:p.keyOn ? Math.max(0,p.keyX-p.keyWidth/2) : 0,
+      passive:p.keyOn ? p.alphaP : 0, concrete:p.concrete/G
+    };
+    const mapped = ['牆高、頂厚、底厚、面坡、趾踵長、底版厚、前方埋深及止滑榫幾何',
+      '回填坡度、砂土參數、基底摩擦、容許壓力、單位重、均佈超載、設計水位、揚壓及地震係數'];
+    const review = [
+      '材料與配筋為接收工具的示範起始值。請依圖說填入混凝土強度、鋼筋降伏強度、保護層、各面筋徑與間距、牆段長度及粒料尺寸。',
+      '接收工具依自己的土壓、慣性力、垂直超載及強度組合重新計算牆身與基板內力。穩定檢核結果、斷面設計內力及本頁輸入的配筋均須在接收端複核。'
+    ];
+    if (p.highOn) review.push('本檔只轉入設計水位。最高水位及暴雨請在接收端另設水位案例。');
+    if (p.designStage === 'temporary' || p.code === 'swc') review.push('接收端採其建築物設計模型。施工階段與水保門檻請保留本工作台結果分別檢核。');
+    if (p.theory === 'k0' && kh > 0) review.push('位移受限牆的地震動土壓須另行分析。');
+    const payload = {schema:'retaining-wall-v1', project:('〔配筋待核〕'+(p.project||'擋土牆')).slice(0,80),
+      params, transfer:{from:'XJTC 擋土牆分析工作台', mapped, review}};
+    return {payload,mapped,review,error:''};
+  }
+  function download(p) {
+    const result = prepare(p);
+    if (!result.payload) return result;
+    const blob = new Blob([JSON.stringify(result.payload,null,2)],{type:'application/json;charset=utf-8'});
+    const href = URL.createObjectURL(blob), link = document.createElement('a');
+    link.href = href;
+    link.download = result.payload.project.replace(/[<>:"/\\|?*\x00-\x1f]/g,'_')+'_RC轉入.json';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(()=>URL.revokeObjectURL(href),2000);
+    return result;
+  }
+  return {url,prepare,download};
+})();
+if (typeof window !== 'undefined') window.WallRCTransfer = WallRCTransfer;
+if (typeof module !== 'undefined' && module.exports) module.exports = WallRCTransfer;
+
+</script>
+<script>
+'use strict';
+const WallRCUI = (() => {
+  const api=()=>typeof WallRC!=='undefined'?WallRC:require('./rc-section.js');
+  const transfer=()=>typeof WallRCTransfer!=='undefined'?WallRCTransfer:require('./rc-transfer.js');
+  const stateNames={ok:'通過',ng:'未通過',pending:'待輸入',na:'不適用',invalid:'待修正'};
+  const context=new WeakMap();
+  const esc=s=>String(s??'').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+  const isStage=k=>['stem','toe','heel'].includes(k);
+  const val=(v,d=2)=>Number.isFinite(v)?Number(v.toFixed(d)).toLocaleString('en-US',{maximumFractionDigits:d}):'—';
+  const badge=s=>'<span class="rc-chip rc-'+(Object.hasOwn(stateNames,s)?s:'pending')+'">'+esc(stateNames[s]||'待檢核')+'</span>';
+  const scope='本頁檢核每延米單筋矩形斷面，採常重混凝土、無軸力、無剪力鋼筋。變厚牆身的其他臨界高度、鋼筋錨定與續接、分布筋、裂縫及使用性須另行檢核。';
+  const changeNote='Mᵤ、Vᵤ 由使用者輸入。變更斷面、土層、水位或載重後，請重新分析並更新設計內力。';
+  const demandNote='Mᵤ、Vᵤ 採同一設計斷面的係數化內力，請依個案結構分析的控制組合輸入。外部穩定檢核採用的趾端力矩屬整座牆的平衡量。'+changeNote;
+  function number(label,key,value,unit,limits='') {
+    return '<label class="rc-field"><span>'+esc(label)+'</span><span><input type="number" inputmode="decimal" data-rc-field="'+esc(key)+'" step="any" '+limits+' value="'+(Number.isFinite(value)?esc(value):'')+'" placeholder="請輸入"><small>'+esc(unit)+'</small></span></label>';
+  }
+  function bars(id,current) {
+    const opts=Object.keys(api().bars).map(v=>'<option value="'+esc(v)+'" '+(v===current?'selected':'')+'>'+esc(v)+'</option>').join('');
+    return '<label class="rc-field"><span>主筋號數</span><select data-rc-field="'+esc(id)+'">'+opts+'</select></label>';
+  }
+  function reinforcement(section,face,item) {
+    const side=face==='positive'?'正彎矩':'負彎矩',label=face==='positive'?section.positiveFace:section.negativeFace;
+    const prefix='sections.'+section.key+'.'+face+'.';
+    return '<fieldset class="rc-layer"><legend>'+esc(label)+' <small>'+side+'受拉</small></legend><div class="rc-layer-grid">'+
+      bars(prefix+'bar',item.bar)+number('中心間距',prefix+'spacing',item.spacing,'mm','min="0"')+
+      number('主筋淨保護層',prefix+'cover',item.cover,'mm','min="0"')+'</div></fieldset>';
+  }
+  function metrics(row) {
+    const entries=[
+      ['撓曲強度 φMₙ',row.phiMn,'kN·m/m',row.momentStatus],
+      ['單向剪力強度 φV꜀',row.phiVc,'kN/m',row.shearStatus],
+      ['實配主筋 Aₛ',row.as,'mm²/m',row.minStatus],
+      ['受拉應變 εₜ',row.epsT,'',row.ductilityStatus]
+    ];
+    return '<div class="rc-capacities">'+entries.map(([n,v,u,status],i)=>'<div><span>'+esc(n)+'</span><strong>'+val(v,i===3?6:2)+' <small>'+esc(u)+'</small></strong>'+badge(status)+'</div>').join('')+'</div>';
+  }
+  function listMessages(values) {
+    if (!Array.isArray(values)||!values.length) return '';
+    return '<ul class="rc-notes">'+values.map(v=>'<li>'+esc(v)+'</li>').join('')+'</ul>';
+  }
+  function sketch(member,spec,row) {
+    if (!spec||!Number.isFinite(row?.h)||row.h<=0||row.status==='na') return '';
+    const marks=api().bars,left=45,right=335,top=43,base=123,width=right-left;
+    function layer(side,positive) {
+      const bar=marks[side?.bar], gap=side?.spacing, cover=side?.cover;
+      if (!bar||!Number.isFinite(gap)||gap<=0||!Number.isFinite(cover)||cover<0||cover+bar.diameter/2>=row.h) return '';
+      const radius=Math.max(1.8,Math.min(5,width*bar.diameter/2000));
+      const inset=Math.max(radius+1,(base-top)*(cover+bar.diameter/2)/row.h), y=positive?base-inset:top+inset;
+      const scale=width/1000;
+      let circles='';
+      // Bars beyond either dashed cut belong to the neighbouring design strip.
+      const pitch=Math.max(10,gap)*scale,centre=(left+right)/2;
+      for(let i=-Math.floor((width/2-radius)/pitch);centre+i*pitch<=right-radius;i++)
+        circles+='<circle cx="'+(centre+i*pitch).toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+radius.toFixed(2)+'"/>';
+      return '<g fill="'+(positive?'#216046':'#81522c')+'" stroke="none">'+circles+'</g>';
+    }
+    const label=(face,steel)=>esc(face)+'　'+esc(steel?.bar||'—')+' @ '+val(steel?.spacing)+' mm';
+    return '<figure class="rc-figure"><svg class="rc-section-svg" viewBox="0 0 426 201" role="img" aria-label="'+
+      esc(member.label+'雙面主筋斷面，寬一公尺，厚 '+row.h+' mm，正彎矩 '+member.positiveFace+'受拉，負彎矩 '+member.negativeFace+'受拉')+'">'+
+      '<rect x="'+left+'" y="'+top+'" width="'+width+'" height="'+(base-top)+'" fill="#f2f2ec"/>'+
+      '<g fill="none" stroke="#616f63" stroke-width="1.5"><path d="M45 43h290 M45 123h290"/><path d="M45 43v80 M335 43v80" stroke-dasharray="4 3"/></g>'+
+      layer(spec.negative,false)+layer(spec.positive,true)+
+      '<g fill="none" stroke="#798479" stroke-width="1"><path d="M344 43h17 M344 123h17 M354 43v80 M351 48l3-5 3 5 M351 118l3 5 3-5"/>'+
+      '<path d="M45 155v14 M335 155v14 M45 164h290 M50 161l-5 3 5 3 M330 161l5 3-5 3"/></g>'+
+      '<g font-family="inherit" font-size="13"><text x="45" y="29" fill="#745032">負 Mᵤ · '+label(member.negativeFace,spec.negative)+'</text>'+
+      '<text x="45" y="145" fill="#205740">正 Mᵤ · '+label(member.positiveFace,spec.positive)+'</text>'+
+      '<text x="190" y="185" text-anchor="middle" fill="#35433a">每延米斷面　b = 1,000 mm</text>'+
+      '<text x="368" y="78" fill="#35433a">h</text><text x="368" y="96" font-size="11" fill="#35433a">'+val(row.h,1)+' mm</text></g></svg>'+
+      '<figcaption>'+esc(member.label)+'主筋斷面示意，圖示方向依正負受拉面標示。</figcaption></figure>';
+  }
+  function links() {
+    return (api().sources||[]).filter(s=>s.url?.startsWith('https://')).map(s=>'<a href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.label)+'</a>').join('　');
+  }
+  function transferBox(p,open) {
+    const t=transfer(), entry=t.prepare(p);
+    const reason=entry.error?'<p class="rc-error" role="status">'+esc(entry.error)+'</p>':'';
+    return '<details class="rc-transfer" '+(open?'open':'')+'><summary>轉入完整 RC 擋土牆設計工具</summary><div><p>下載相容的案例 JSON，開啟完整設計工具後匯入。兩套工具各自計算荷重效應。</p>'+
+      (entry.mapped?.length?'<h4>已對應資料</h4>'+listMessages(entry.mapped):'')+
+      (entry.review?.length?'<h4>匯入後需複核</h4>'+listMessages(entry.review):'')+reason+
+      '<div class="rc-actions"><button type="button" class="btn" data-rc-download '+(!entry.payload?'disabled':'')+'>下載轉入檔 JSON</button><a class="btn" href="'+esc(t.url)+'" target="_blank" rel="noopener noreferrer">開啟完整 RC 工具 ↗</a></div><span data-rc-feedback role="status"></span></div></details>';
+  }
+  function tip(row) {
+    return '<p class="rc-inline-data">斷面厚 h <b>'+val(row.h)+' mm</b>　有效深度 d <b>'+val(row.d)+' mm</b>　控制受拉面 <b>'+esc(row.face||'待判定')+'</b></p>';
+  }
+  function supportNotice(model) {
+    const messages=(model.cases||[]).filter(c=>c.invalid||c.equilibrium?.includes('無壓縮平衡'))
+      .map(c=>c.id+' '+(c.invalid||c.equilibrium));
+    return messages.length?'<div class="rc-error">外部穩定有待處理的工況。斷面結果僅適用於本頁輸入的內力。'+listMessages(messages)+'</div>':'';
+  }
+  function content(mount) {
+    const c=context.get(mount), model=c.model, p=model.p, cfg=p.rcDesign??api().defaults(), result=api().solve(p,cfg);
+    const openTransfer=mount.querySelector('.rc-transfer')?.open || false, openNotes=mount.querySelector('[data-rc-scope]')?.open || false;
+    const header='<div class="rc-heading"><div><h3>RC 構件配筋檢核</h3><p>每延米牆身、牆趾與牆踵斷面</p>'+supportNotice(model)+'</div></div>';
+    if (model.errors?.length) {
+      mount.innerHTML='<section class="rc-work">'+header+'<div class="rc-error" role="status">請先修正設計參數，再進行斷面配筋檢核。'+listMessages(model.errors)+'</div></section>';
+      return;
+    }
+    if (!result.supported) {
+      mount.innerHTML='<section class="rc-work">'+header+'<p class="rc-error">本頁適用於鋼筋混凝土懸臂式擋土牆。現有牆型可使用外部穩定檢核。</p>'+transferBox(p,openTransfer)+'</section>';
+      return;
+    }
+    const member=api().sections.find(s=>s.key===c.key)||api().sections[0];
+    const row=result.rows.find(r=>r.key===member.key), material=cfg.sections?.[member.key];
+    const tabs=api().sections.map(s=>{
+      const record=result.rows.find(r=>r.key===s.key);
+      return '<button type="button" data-rc-member="'+s.key+'" aria-pressed="'+(member.key===s.key)+'"><span>'+esc(s.label)+'</span>'+badge(record?.status??'invalid')+'</button>';
+    }).join('');
+    let analysis='';
+    if (!material?.positive||!material?.negative) {
+      analysis='<p class="rc-error">案例的主筋設定不完整，請重新匯入有效案例。</p>';
+    } else if (row?.status==='na') {
+      analysis='<p class="rc-error">'+esc(member.label)+'未伸出，請先確認牆趾與牆踵長度。</p>'+listMessages(row.notes);
+    } else {
+      const pre='sections.'+member.key+'.';
+      analysis='<div class="rc-design-grid"><section class="rc-group"><h4>'+esc(member.label)+'設計內力</h4>'+
+        '<div class="rc-form-grid">'+number('設計彎矩 Mᵤ',pre+'mu',material.mu,'kN·m/m')+number('設計剪力 Vᵤ',pre+'vu',material.vu,'kN/m')+'</div>'+
+        '<p class="rc-help">正 Mᵤ 對應'+esc(member.positiveFace)+'受拉，負 Mᵤ 對應'+esc(member.negativeFace)+'受拉。Vᵤ 取絕對值。'+changeNote+'</p>'+
+        '<h4>材料強度 <small>三個構件共用</small></h4><div class="rc-form-grid">'+number('混凝土 f′c','fc',cfg.fc,'MPa','min="17" max="70"')+
+        number('主筋 fy','fy',cfg.fy,'MPa','min="280" max="550"')+'</div></section><section class="rc-group"><h4>'+esc(member.label)+'主筋配置</h4>'+
+        reinforcement(member,'positive',material.positive)+reinforcement(member,'negative',material.negative)+
+        '<p class="rc-help">保護層由混凝土表面量至該面主筋外緣。請依圖說調整示例材料與配筋。</p></section></div>';
+      if (row) {
+        analysis+='<div class="rc-result"><div class="rc-result-head"><h4>'+esc(member.label)+'檢核結果</h4>'+badge(row.status)+'</div>'+tip(row)+metrics(row)+
+          '<p class="rc-inline-data">撓曲需求 Aₛ <b>'+val(row.asRequired)+' mm²/m</b>　最小主筋 Aₛ,min <b>'+val(row.asMin)+' mm²/m</b>　設計需求 <b>'+val(row.asDesign)+' mm²/m</b>　主筋間距 '+badge(row.spacingStatus)+'</p>'+
+          (Number.isFinite(row.suggestedSpacing)?'<div class="rc-trial"><b>'+esc(row.face)+'同筋號可試配 '+val(row.suggestedSpacing)+' mm</b> <button type="button" class="btn" data-rc-apply>套用此間距</button></div>':'')+sketch(member,material,row)+
+          listMessages(row.errors)+listMessages(row.notes)+'</div>';
+      }
+    }
+    const extra=result.errors?.length?'<div class="rc-error" role="status">'+listMessages(result.errors)+'</div>':'';
+    const markup='<section class="rc-work">'+header+'<nav class="rc-members" aria-label="選取 RC 構件">'+tabs+'</nav>'+extra+analysis+
+      '<details class="rc-scope" data-rc-scope '+(openNotes?'open':'')+'><summary>內力來源、計算假設與規範</summary><p>'+esc(demandNote)+'</p><p>'+esc(scope)+'</p><p>'+links()+'</p></details>'+
+      transferBox(p,openTransfer)+'</section>';
+    // Keep form nodes during an ordinary recalculation so Tab and click retain their next target.
+    const oldRoot=mount.querySelector('.rc-work[data-showing="'+member.key+'"]');
+    if (oldRoot&&oldRoot.querySelector('.rc-design-grid')&&analysis.includes('class="rc-design-grid"')) {
+      const fragment=document.createElement('template');fragment.innerHTML=markup;
+      const fresh=fragment.content.querySelector('.rc-work');
+      for (const input of fresh.querySelectorAll('[data-rc-field]')) {
+        const old=oldRoot.querySelector('[data-rc-field="'+input.dataset.rcField+'"]');
+        if (old&&old.value!==input.value && !(old===document.activeElement&&old.type==='number'&&old.valueAsNumber===input.valueAsNumber)) old.value=input.value;
+      }
+      for(const cls of ['.rc-heading','.rc-members','.rc-result','.rc-transfer']) {
+        const old=oldRoot.querySelector(cls), next=fresh.querySelector(cls);
+        if (old&&next&&old.innerHTML!==next.innerHTML) old.replaceWith(next);
+      }
+      oldRoot.querySelector(':scope > .rc-error')?.remove();
+      const errors=fresh.querySelector(':scope > .rc-error');
+      if (errors) oldRoot.querySelector('.rc-design-grid').before(errors);
+    } else {
+      mount.innerHTML=markup;
+      mount.firstElementChild.dataset.showing=member.key;
+    }
+  }
+  function render(mount,model,onUpdateRC) {
+    if (!mount||!model?.p) return;
+    if (!context.has(mount)) {
+      context.set(mount,{key:'stem',model,onUpdateRC});
+      mount.addEventListener('click',event=>{
+        const c=context.get(mount), member=event.target.closest('button[data-rc-member]');
+        if (member && isStage(member.dataset.rcMember)) {
+          c.key=member.dataset.rcMember; content(mount);
+          mount.querySelector('[data-rc-member="'+c.key+'"]')?.focus({preventScroll:true});
+        } else if (event.target.closest('button[data-rc-apply]')) {
+          const cfg=JSON.parse(JSON.stringify(c.model.p.rcDesign??api().defaults()));
+          const row=api().solve(c.model.p,cfg).rows.find(r=>r.key===c.key);
+          if (Number.isFinite(row?.suggestedSpacing)&&row.mu) {
+            const side=row.mu>0?'positive':'negative';
+            cfg.sections[c.key][side].spacing=row.suggestedSpacing;
+            c.onUpdateRC(cfg);
+          }
+        } else if (event.target.closest('button[data-rc-download]')) {
+          const outcome=transfer().download(c.model.p), target=mount.querySelector('[data-rc-feedback]');
+          if(target)target.textContent=outcome.error||'已產生轉入檔，請在完整 RC 工具匯入並複核資料。';
+        }
+      });
+      mount.addEventListener('change',event=>{
+        const field=event.target.closest('[data-rc-field]');if (!field) return;
+        const c=context.get(mount), cfg=JSON.parse(JSON.stringify(c.model.p.rcDesign??api().defaults()));
+        const parts=field.dataset.rcField.split('.');
+        const v=field.tagName==='SELECT'?field.value:field.value===''?null:field.valueAsNumber;
+        if (parts.length===1&&['fc','fy'].includes(parts[0])) cfg[parts[0]]=v;
+        else if (parts[0]==='sections' && isStage(parts[1])) {
+          if (parts.length===3&&['mu','vu'].includes(parts[2])) cfg.sections[parts[1]][parts[2]]=v;
+          else if (parts.length===4&&['positive','negative'].includes(parts[2])&&['cover','bar','spacing'].includes(parts[3])) cfg.sections[parts[1]][parts[2]][parts[3]]=v;
+          else return;
+        }else return;
+        c.onUpdateRC(cfg);
+      });
+      mount.addEventListener('keydown',event=>{
+        if (event.key==='Enter'&&event.target.matches('input[data-rc-field]')) event.target.blur();
+      });
+    }
+    Object.assign(context.get(mount),{model,onUpdateRC});
+    content(mount);
+  }
+  function report(model) {
+    const p=model?.p;
+    if (!p) return '';
+    if (model.errors?.length) return '<div class="rc-report"><p>請先修正設計參數，再進行斷面配筋檢核。</p>'+listMessages(model.errors)+'</div>';
+    const cfg=p.rcDesign??api().defaults(), r=api().solve(p,cfg);
+    const title='<div class="rc-report">';
+    if (!r.supported) return title+'<p>本案牆型不適用懸臂式鋼筋混凝土斷面檢核。</p></div>';
+    if (!p.rcDesign) return title+'<p>本案尚未輸入 RC 構件設計資料。牆身、牆趾與牆踵的斷面強度待檢核。</p></div>';
+    const table=(headers,rows)=>'<div class="wr-table-unit"><table><thead><tr>'+headers.map(s=>'<th scope="col">'+esc(s)+'</th>').join('')+'</tr></thead><tbody>'+
+      rows.map(c=>'<tr>'+c.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+    const rcBar=side=>side?String(side.bar)+' @ '+val(side.spacing)+' mm，保護層 '+val(side.cover)+' mm':'—';
+    const rows=r.rows.map(row=>{
+      const spec=cfg.sections?.[row.key],def=api().sections.find(s=>s.key===row.key);
+      const result=stateNames[row.status]||'待檢核';
+      return '<h3>'+esc(row.label)+'　'+esc(result)+'</h3>'+
+        table(['正 Mᵤ 受拉面及主筋','負 Mᵤ 受拉面及主筋'],[[(def?.positiveFace||'')+'　'+rcBar(spec?.positive),(def?.negativeFace||'')+'　'+rcBar(spec?.negative)]])+
+        sketch(def,spec,row)+
+        table(['檢核','設計需求','計算強度／限值','判定'],[
+          ['撓曲 (kN·m/m)','Mᵤ = '+val(spec?.mu),'φMₙ = '+val(row.phiMn),stateNames[row.momentStatus]||'待判定'],
+          ['單向剪力 (kN/m)','Vᵤ = '+val(spec?.vu),'φV꜀ = '+val(row.phiVc),stateNames[row.shearStatus]||'待判定'],
+          ['最小配筋 (mm²/m)','Aₛ = '+val(row.as),'Aₛ,min = '+val(row.asMin),stateNames[row.minStatus]||'待判定'],
+          ['延性','εₜ = '+val(row.epsT,6),'φ = '+val(row.phi,3),stateNames[row.ductilityStatus]||'待判定'],
+          ['主筋間距','詳兩面主筋配置','依單向板斷面檢核',stateNames[row.spacingStatus]||'待判定']])+
+        '<p>h = '+val(row.h)+' mm，d = '+val(row.d)+' mm，a = '+val(row.a)+' mm，c = '+val(row.c)+' mm，ρ = '+val(row.rho,6)+'，λₛ = '+val(row.lambdaS,4)+'。控制受拉面 '+esc(row.face||'待判定')+'。</p>'+
+        '<p>撓曲所需鋼筋面積 '+val(row.asRequired)+' mm²/m，計入最小配筋後的設計需求 '+val(row.asDesign)+' mm²/m。'+(Number.isFinite(row.suggestedSpacing)?'同筋號可試配 '+val(row.suggestedSpacing)+' mm。':'')+'</p>'+
+        listMessages(row.errors)+listMessages(row.notes);
+    }).join('');
+    return title+supportNotice(model)+'<p>'+esc(demandNote)+'</p><p>構件寬度 b = 1,000 mm，f′c = '+val(cfg.fc)+' MPa，fy = '+val(cfg.fy)+' MPa。</p>'+listMessages(r.errors)+rows+
+      '<p class="wr-callout">'+esc(scope)+'</p><p>'+links()+'</p></div>';
+  }
+  return {render,report};
+})();
+if (typeof window!=='undefined') window.WallRCUI=WallRCUI;
+if (typeof module!=='undefined'&&module.exports) module.exports=WallRCUI;
+
+</script>
+<script>
+'use strict';
+const WallCompare = (() => {
+  const S = typeof WallSetup === 'undefined' ? require('./setup.js') : WallSetup;
+  const E = typeof WallEngine === 'undefined' ? require('./engine.js') : WallEngine;
+  const IO = typeof WallCases === 'undefined' ? require('./cases.js') : WallCases;
+  const storageKey = 'xjtc.wall.comparison.baseline.v1';
+  const cases = {LC1:'常時', LC2:'地震', LC3:'最高水位'};
+  const checks = {slide:'抗滑動', overturn:'抗傾覆', ecc:'基底偏心', pressure:'最大基底壓力', bearing:'支承力安全係數', global:'指定滑面'};
+  const states = {ok:'通過', near:'臨界', ng:'未通過', na:'不適用'};
+  const optionLabels = {
+    code:'檢核規範', designStage:'檢核階段', wallType:'牆型', foundationType:'基礎地層', theory:'土壓理論',
+    seismicOn:'地震工況', massMode:'地震慣性質量', frictionMode:'基底摩擦輸入', cbEvidence:'界面試驗依據',
+    highOn:'最高水位工況', highQ:'最高水位踵上超載', uplift:'計入基底揚壓', keyOn:'止滑榫',
+    ignoreTension:'張力區採零壓力', rainConfirmed:'暴雨設計條件確認', tempBasis:'專案門檻依據', khSource:'地震係數資料來源'
+  };
+  const options = {building_foundation:'建築物基礎構造設計規範', swc:'水土保持技術規範', permanent:'永久使用',
+    temporary:'短期臨時', cantilever:'懸臂式', gravity:'重力式', soil:'土層基礎', rock:'岩盤基礎',
+    rankine:'Rankine', coulomb:'Coulomb', k0:'K₀', composite:'牆體與隨動土體', wall:'僅混凝土', angle:'摩擦角', mu:'摩擦係數'};
+  const escape = text => String(text ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const bound = new WeakSet();
+  let initialized = false, baseline = null, previous = null, selected = 'LC1', notice = '';
+
+  function original(p) {
+    const {rcDesign, ...externalInputs} = p;
+    const serialized = JSON.stringify(IO.exportCase(externalInputs));
+    return {serialized, model:E.solve(IO.importCase(JSON.parse(serialized)).p)};
+  }
+  function load() {
+    if (initialized) return;
+    initialized = true;
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (!saved) return;
+      if (saved.length > 2000000) throw Error();
+      const p = IO.importCase(JSON.parse(saved)).p;
+      baseline = {serialized:saved, model:E.solve(p)};
+    } catch {
+      notice = '無法讀取已存的方案 A，可重新固定目前案例。';
+    }
+  }
+  function save(snapshot) {
+    baseline = snapshot;
+    try {
+      localStorage.setItem(storageKey, snapshot.serialized);
+    } catch {
+      notice += ' 瀏覽器無法寫入本機，基準僅保留到本頁關閉。';
+    }
+  }
+  function differs(a,b) {
+    if (typeof a === 'number' && typeof b === 'number' && Number.isFinite(a) && Number.isFinite(b))
+      return Math.abs(a-b) > Number.EPSILON * 24 * Math.max(1,Math.abs(a),Math.abs(b));
+    return !Object.is(a,b);
+  }
+  function fieldValue(value,type,unit) {
+    if (value == null) return '未設定';
+    if (typeof value === 'boolean') return value ? '是' : '否';
+    if (typeof value !== 'number') return Object.hasOwn(options,value) ? options[value] : String(value || '未填');
+    if (!Number.isFinite(value)) return '待修正';
+    const suffix = S.units[unit][type] || '';
+    return Number((value / S.factor(type,unit)).toPrecision(11)).toString()+(suffix?' '+suffix:'');
+  }
+  function differences(a,b,unit) {
+    const rows = [];
+    function add(label,av,bv,type) {
+      if (differs(av,bv)) rows.push([label,fieldValue(av,type,unit),fieldValue(bv,type,unit)]);
+    }
+    for (const [k,label] of Object.entries(optionLabels)) add(label,a[k],b[k]);
+    for (const [k,[label,,type]] of Object.entries(S.fields)) {
+      // For cantilevers B is derived from the toe, heel and stem rather than entered.
+      if (k === 'B' && a.wallType === 'cantilever' && b.wallType === 'cantilever') continue;
+      add(label,k==='B'?S.dims(a).B:a[k],k==='B'?S.dims(b).B:b[k],type);
+    }
+    const layersA = a.extraLayers || [], layersB = b.extraLayers || [];
+    for (let i=0;i<Math.max(layersA.length,layersB.length);i++) {
+      for (const k of ['depth','phi','cohesion','gamma','sat']) {
+        const [label,,type] = k==='depth'?['起始深度','','len']:S.fields[k];
+        add('第 '+(i+2)+' 層・'+label,layersA[i]?.[k],layersB[i]?.[k],type);
+      }
+    }
+    return rows;
+  }
+  function side(model,lc) {
+    if (model.errors?.length) return {reason:'輸入待修正：'+model.errors.join(' '),metrics:[]};
+    const branch = model.cases.find(c => c.id===lc);
+    if (!branch) return {reason:'此方案未啟用 '+lc,metrics:[]};
+    if (branch.invalid) return {reason:branch.invalid,metrics:[]};
+    const metrics = lc==='LC2'?model.envelope:branch.checks;
+    return {reason:metrics?.length?'':'此工況無有效結果。',metrics:metrics||[]};
+  }
+  function compare(a,b,lc) {
+    const unit=b.p.unit==='tf'?'tf':'si', left=side(a,lc),right=side(b,lc);
+    const rows=Object.entries(checks).map(([k,label]) => {
+      const av=left.metrics.find(m=>m.key===k),bv=right.metrics.find(m=>m.key===k);
+      const type=k==='pressure'?'press':k==='ecc'?'len':'ratio';
+      const available=av&&bv&&av.state!=='na'&&bv.state!=='na'&&Number.isFinite(av.val)&&Number.isFinite(bv.val);
+      return {k,label,type,av,bv,delta:available?(bv.val-av.val)/S.factor(type,unit):null};
+    });
+    return {unit,left,right,rows,diff:differences(a.p,b.p,unit)};
+  }
+  function display(val,type,unit) {
+    if (!Number.isFinite(val)) return '—';
+    return Number((val/S.factor(type,unit)).toPrecision(7)).toString();
+  }
+  function formatDelta(v) {
+    if (!Number.isFinite(v)) return '—';
+    return (v>0?'+':'') + Number(v.toPrecision(6)).toString();
+  }
+  const resultUnit=(t,u)=>S.units[u][t]||'';
+  function projectLabel(m) {
+    return m?.project?'專案 '+m.project.op+' '+m.project.limit+' · '+(states[m.project.state]||'不適用'):'';
+  }
+  function branchLabel(m) {
+    return Number.isFinite(m?.kv)?'kᵥ '+(m.kv>0?'+':'')+m.kv:'';
+  }
+  function cell(m,type,unit) {
+    if (!m) return '<span class="wcmp-muted">—</span>';
+    const state=Object.hasOwn(states,m.state)?m.state:'na';
+    const title=[m.clause,m.note].filter(Boolean).join('。');
+    return '<div class="wcmp-reading" title="'+escape(title)+'"><b>'+escape(display(m.val,type,unit))+'</b><span class="wcmp-state wcmp-'+state+'">'+states[state]+'</span></div>'+
+      '<small>門檻 '+escape(m.op)+' '+escape(display(m.limit,type,unit))+'</small>'+
+      (Number.isFinite(m.kv)?'<small>'+escape(branchLabel(m))+'</small>':'')+
+      (m.project?'<small class="wcmp-project">'+escape(projectLabel(m))+'</small>':'')+
+      (state==='na'&&m.note?'<small>'+escape(m.note)+'</small>':'');
+  }
+  function csvField(v) {
+    let s=String(v??'');
+    // User-controlled text can become a spreadsheet formula, even within quoted CSV cells.
+    if (typeof v!=='number' && (/^[\s\uFEFF]*[=+@-]/.test(s)||/^[\r\n\t]/.test(s))) s="'"+s;
+    return '"'+s.replace(/"/g,'""')+'"';
+  }
+  function csv(a,b,lc) {
+    const q=compare(a,b,lc), unit=q.unit;
+    const sideRows=(m,type,side)=>[m&&Number.isFinite(m.val)?m.val/S.factor(type,unit):'',
+      m?.op||'',m&&Number.isFinite(m.limit)?m.limit/S.factor(type,unit):'',states[m?.state]||'無結果',m?.clause||'',m?.note||side.reason,
+      Number.isFinite(m?.kv)?m.kv:'',m?.project?.limit??'',states[m?.project?.state]||'',m?.project?.note||''];
+    const headers=['計算值','比較符號','門檻','規範判定','依據','說明','控制 kv','專案門檻（≥）','專案判定','專案依據'];
+    const rows=[['工況',lc+' '+cases[lc]],['方案','A 固定基準','B 目前方案'],['名稱',a.p.project,b.p.project],
+      ['規範',options[a.p.code],options[b.p.code]],['階段',options[a.p.designStage],options[b.p.designStage]],[],
+      ['檢核','單位',...headers.map(x=>'A '+x),...headers.map(x=>'B '+x),'B 減 A']];
+    for (const r of q.rows) rows.push([r.label,resultUnit(r.type,unit),...sideRows(r.av,r.type,q.left),...sideRows(r.bv,r.type,q.right),r.delta??'']);
+    rows.push([],['外部穩定輸入差異','A 固定基準','B 目前方案'],...q.diff);
+    return '\uFEFF'+rows.map(row=>row.map(csvField).join(',')).join('\r\n')+'\r\n';
+  }
+  function download(text,lc) {
+    const url=URL.createObjectURL(new Blob([text],{type:'text/csv;charset=utf-8'}));
+    const anchor=document.createElement('a');
+    anchor.href=url; anchor.download='擋土牆_方案比較_'+lc+'.csv';
+    document.body.append(anchor); anchor.click(); anchor.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  function caption(model,label) {
+    return '<div class="wcmp-caption"><span>'+label+'</span><strong>'+escape(model.p.project||'未命名方案')+'</strong><small>'+
+      escape(options[model.p.code]||'')+' · '+escape(options[model.p.designStage]||'')+'</small></div>';
+  }
+  function show(mount,model) {
+    const invalid=Boolean(model.errors?.length);
+    const opened=Boolean(mount.querySelector('[data-wcmp-diff]')?.open);
+    const actions='<button type="button" class="btn'+(baseline?'':' primary')+'" data-wcmp="freeze"'+(invalid?' disabled':'')+'>'+
+      (baseline?'以目前方案更新 A':'固定目前方案為 A')+'</button>'+
+      (previous?'<button type="button" class="btn" data-wcmp="undo">還原上一個 A</button>':'');
+    let body='';
+    if (baseline) {
+      const base=baseline.model,q=compare(base,model,selected);
+      const lcOptions=Object.keys(cases).map(k=>'<option value="'+k+'" '+(k===selected?'selected':'')+'>'+k+' '+cases[k]+'</option>').join('');
+      const unavailable=[['A',q.left.reason],['B',q.right.reason]].filter(x=>x[1]).map(([k,s])=>'<p class="wcmp-alert">'+k+' · '+escape(s)+'</p>').join('');
+      body='<div class="wcmp-cases">'+caption(base,'A　固定基準')+caption(model,'B　目前方案')+'</div>'+
+        '<div class="wcmp-toolbar"><label>比較工況 <select data-wcmp-lc>'+lcOptions+'</select></label><button type="button" class="btn" data-wcmp="csv">匯出比較 CSV</button></div>'+
+        unavailable+'<div class="wcmp-tablewrap"><table class="wcmp-table"><thead><tr><th>檢核項目</th><th>A　固定基準</th><th>B　目前方案</th><th>差值 B−A</th></tr></thead><tbody>'+
+        q.rows.map(r=>'<tr><th scope="row">'+r.label+' <small>'+resultUnit(r.type,q.unit)+'</small></th><td data-mobile="A 固定基準">'+cell(r.av,r.type,q.unit)+'</td><td data-mobile="B 目前方案">'+cell(r.bv,r.type,q.unit)+'</td><td data-mobile="B−A">'+escape(formatDelta(r.delta))+'</td></tr>').join('')+
+        '</tbody></table></div><details data-wcmp-diff '+(opened?'open':'')+'><summary>外部穩定輸入差異（'+q.diff.length+'）</summary>'+
+        (q.diff.length?'<div class="wcmp-tablewrap"><table class="wcmp-inputs"><thead><tr><th>項目</th><th>A　固定基準</th><th>B　目前方案</th></tr></thead><tbody>'+q.diff.map(row=>'<tr><th scope="row">'+escape(row[0])+'</th><td>'+escape(row[1])+'</td><td>'+escape(row[2])+'</td></tr>').join('')+'</tbody></table></div>':'<p>目前兩方案的外部穩定輸入相同。</p>')+'</details>';
+    }
+    const instruction=baseline?'編輯設計參數後，B 欄會即時更新。':'先固定目前案例，再調整水位、超載或牆體尺寸，比對改動前後的結果。';
+    mount.innerHTML='<section class="wcmp" aria-label="方案比較"><div class="wcmp-header"><div><h3>方案比較</h3><p>'+instruction+'</p></div><div class="wcmp-actions">'+actions+'</div></div>'+
+      (notice?'<p class="wcmp-message" role="status">'+escape(notice)+'</p>':'')+body+'</section>';
+  }
+  const latest=new WeakMap();
+  function render(mount,model) {
+    if (!mount||!model?.p) return;
+    load();
+    latest.set(mount,model);
+    if (!bound.has(mount)) {
+      mount.addEventListener('click',ev=>{
+        const btn=ev.target.closest('button[data-wcmp]');
+        if (!btn||!mount.contains(btn)) return;
+        const current=latest.get(mount);
+        if (btn.dataset.wcmp==='freeze'&&!current.errors.length) {
+          try {
+            const snapshot=original(current.p);
+            previous=baseline;
+            notice='已固定方案 A。'; save(snapshot);
+          } catch { notice='目前案例無法固定，請檢查輸入資料。'; }
+        } else if (btn.dataset.wcmp==='undo'&&previous) {
+          notice='已還原上一個方案 A。'; save(previous); previous=null;
+        } else if (btn.dataset.wcmp==='csv'&&baseline) {
+          download(csv(baseline.model,current,selected),selected); return;
+        }
+        show(mount,current);
+        mount.querySelector('[data-wcmp="freeze"]')?.focus({preventScroll:true});
+      });
+      mount.addEventListener('change',ev=>{
+        if (!ev.target.matches('select[data-wcmp-lc]')||!Object.hasOwn(cases,ev.target.value)) return;
+        selected=ev.target.value; show(mount,latest.get(mount));
+        mount.querySelector('select[data-wcmp-lc]')?.focus({preventScroll:true});
+      });
+      bound.add(mount);
+    }
+    show(mount,model);
+  }
+  return {render,compare,csv};
+})();
+if (typeof window!=='undefined') window.WallCompare=WallCompare;
+if (typeof module!=='undefined'&&module.exports) module.exports=WallCompare;
+
+</script>
+<script>
+'use strict';
+const WallSensitivity = (() => {
+  const setup = typeof WallSetup === 'undefined' ? require('./setup.js') : WallSetup;
+  const engine = typeof WallEngine === 'undefined' ? require('./engine.js') : WallEngine;
+  const sessions = new WeakMap();
+  const cases = {LC1:'LC1 常時', LC2:'LC2 地震包絡', LC3:'LC3 最高水位'};
+  const parameters = {
+    q:['地表均佈超載', 'press'], waterDepth:['設計水位深', 'len'], maxDepth:['最高水位深', 'len'],
+    heel:['牆踵長', 'len'], B:['重力牆底寬', 'len'], phi:['第一層回填土摩擦角', 'deg']
+  };
+  const checks = {
+    slide:['抗滑安全係數', 'ratio'], overturn:['抗傾覆安全係數', 'ratio'], bearing:['支承力安全係數', 'ratio'],
+    global:['指定滑面安全係數', 'ratio'], ecc:['基底偏心距絕對值', 'len'], pressure:['最大基底壓力', 'press']
+  };
+  const status = {ok:'通過', near:'臨界', ng:'未通過', na:'不適用', invalid:'無法計算'};
+  const escaped = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[ch]));
+  const numeric = (n, precision=4) => Number.isFinite(n) ? Number(n.toPrecision(precision)).toString() : '—';
+  const enabledCases = p => ['LC1', ...(p.seismicOn?['LC2']:[]), ...(p.highOn?['LC3']:[])];
+  function parameterKeys(p, lc) {
+    return ['q', lc==='LC3'?'maxDepth':'waterDepth', p.wallType==='gravity'?'B':'heel', 'phi'];
+  }
+  function metricKeys(p, lc) {
+    const keys=Object.keys(checks);
+    if(lc==='LC1' && p.designStage==='temporary' && p.tempBasis?.trim()){
+      for(const [key,field] of Object.entries(setup.temporaryFields)){
+        if(Number.isFinite(p[field])) keys.push(key+'.project');
+      }
+    }
+    return keys;
+  }
+  function metricLabel(key){
+    const [name, project]=key.split('.');
+    return checks[name][0]+(project?'（專案）':'');
+  }
+  function readCheck(model, lc, metric, x) {
+    const problem = note => ({x, state:'invalid', val:null, limit:null, note});
+    if(model.errors.length) return problem(model.errors.join(' '));
+    const condition=model.cases.find(c => c.id===lc);
+    if(!condition || condition.invalid) return problem(condition?.invalid || '本案未啟用此工況。');
+    const [key, project]=metric.split('.');
+    const source=lc==='LC2'?model.envelope:condition.checks;
+    const main=source.find(c => c.key===key);
+    const result=project?main?.project:main;
+    if(!result) return problem('此工況無可比較的門檻。');
+    const controlling=lc==='LC2'?model.seismicBranches.find(c => c.kv===main.kv):condition;
+    const note=result.state==='na'?result.note:
+      (result.state==='ng' && controlling?.equilibrium?controlling.equilibrium:'');
+    return {x, state:result.state, val:result.val, limit:result.limit, op:result.op, clause:result.clause,
+      kv:lc==='LC2'?main.kv:null, note};
+  }
+  function sweep(p, settings, currentModel) {
+    const {parameter, lc, metric, min, max, count}=settings;
+    if(!parameterKeys(p,lc).includes(parameter) || !enabledCases(p).includes(lc) || !metricKeys(p,lc).includes(metric)) {
+      throw Error('所選參數、檢核項目或工況不適用於本案。');
+    }
+    if(!Number.isFinite(min) || !Number.isFinite(max) || min>=max || !Number.isFinite(max-min)){
+      throw Error('請填入有效的範圍，終值須大於起值。');
+    }
+    if(![5,7,9].includes(count)) throw Error('請選擇 5、7 或 9 個等距試算點。');
+    const base=currentModel || engine.solve(p);
+    const atBase=readCheck(base,lc,metric,p[parameter]);
+    const rows=Array.from({length:count}, (_,i) => {
+      const x=i===count-1?max:min+(max-min)*(i/(count-1));
+      if(x===p[parameter]) return {...atBase};
+      return readCheck(engine.solve({...p,[parameter]:x}),lc,metric,x);
+    });
+    return {baseline:atBase, rows};
+  }
+  function defaultRange(p, key) {
+    if(key==='q') return [0, Math.max(2*p.q,setup.G)];
+    if(key==='waterDepth'){
+      const min=p.highOn?p.maxDepth:0;
+      return [min,Math.max(p.H,p.waterDepth,min+0.1)];
+    }
+    if(key==='maxDepth') return [0,Math.max(p.waterDepth,0.1)];
+    if(key==='phi') return [Math.max(0,p.phi-5),Math.min(89,p.phi+5)];
+    return [Math.max(0,0.75*p[key]),Math.max(1.25*p[key],p[key]+0.25)];
+  }
+  function guidance(p, key) {
+    if(key==='waterDepth') return '水位深由實牆頂向下量，數值越小代表水位越高。'+
+      (p.highOn?'本案已啟用最高水位，設計水位深須 ≥ '+numeric(p.maxDepth)+' m。':'');
+    if(key==='maxDepth') return '最高水位深由實牆頂向下量，須 ≤ 設計水位深 '+numeric(p.waterDepth)+' m。';
+    if(key==='phi'&&p.extraLayers.length) return '試算只調整第一層回填土的有效內摩擦角。';
+    return '';
+  }
+  function plot(result, min, max, labelX, labelY, fx, fy) {
+    const left=66, right=568, top=23, bottom=154;
+    const isValue=r=>r.state!=='na' && r.state!=='invalid' && Number.isFinite(r.val);
+    const within=result.baseline.x>=min && result.baseline.x<=max;
+    const displayRows=within?[...result.rows,result.baseline]:result.rows;
+    const values=displayRows.flatMap(r=>isValue(r)?[r.val,r.limit]:[]).filter(Number.isFinite);
+    if(!values.length) return '<p class="ws-empty">此範圍沒有可繪製的檢核結果，原因列於逐點明細。</p>';
+    let lo=Math.min(...values), hi=Math.max(...values);
+    const pad=hi>lo?(hi-lo)*0.14:Math.max(Math.abs(hi)*0.1,0.1);
+    lo-=pad;hi+=pad;
+    const x=r=>left+(right-left)*(r-min)/(max-min);
+    const y=v=>bottom-(bottom-top)*(v-lo)/(hi-lo);
+    const valLine=key=>{
+      let drawing=false,path='';
+      for(const row of result.rows){
+        if(!isValue(row)||!Number.isFinite(row[key])){drawing=false;continue;}
+        path+=(drawing?' L':' M')+x(row.x).toFixed(2)+' '+y(row[key]).toFixed(2);drawing=true;
+      }
+      return path;
+    };
+    const ticks=[0,.5,1].map(f=>{
+      const v=lo+(hi-lo)*f,h=y(v);
+      return '<line class="ws-grid" x1="'+left+'" y1="'+h+'" x2="'+right+'" y2="'+h+'"/>'+
+        '<text x="'+(left-7)+'" y="'+(h+4)+'" text-anchor="end">'+escaped(fy(v))+'</text>';
+    }).join('');
+    const marks=result.rows.map(r=>{
+      const pos=x(r.x);
+      if(!isValue(r)) return '<path class="ws-gap" d="M'+(pos-3)+' '+(bottom-3)+'l6 6m0 -6l-6 6"/>';
+      return '<circle class="ws-dot '+r.state+'" cx="'+pos+'" cy="'+y(r.val)+'" r="3.6"><title>'+escaped(fx(r.x)+' · '+fy(r.val)+' · '+status[r.state])+'</title></circle>';
+    }).join('');
+    const base=result.baseline;
+    const circle=within&&isValue(base)?'<circle class="ws-current" cx="'+x(base.x)+'" cy="'+y(base.val)+'" r="6"/>':'';
+    const ends='<text x="'+left+'" y="178">'+escaped(fx(min))+'</text><text x="'+right+'" y="178" text-anchor="end">'+escaped(fx(max))+'</text>';
+    return '<figure class="ws-chart"><figcaption>'+escaped(labelY)+' <span>隨 '+escaped(labelX)+' 變化</span></figcaption>'+
+      '<svg viewBox="0 0 600 184" role="img" aria-label="'+escaped(labelY+'對'+labelX+'的敏感度，逐點數值見下表')+'">'+ticks+
+      '<path class="ws-limit" d="'+valLine('limit')+'"/><path class="ws-line" d="'+valLine('val')+'"/>'+marks+circle+ends+'</svg>'+
+      '<div class="ws-legend"><span>━ 試算值</span><span>┄ 判定門檻</span><span>◎ 本案值</span>'+
+      (result.rows.some(r=>!isValue(r))?'<span>× 缺少可繪數值</span>':'')+'</div></figure>';
+  }
+  const options=(keys,chosen,label)=>keys.map(k=>'<option value="'+escaped(k)+'" '+(k===chosen?'selected':'')+'>'+escaped(label(k))+'</option>').join('');
+  const select=(key,title,opts)=>'<label>'+escaped(title)+'<select data-ws="'+key+'">'+opts+'</select></label>';
+  const field=(key,title,value)=>'<label>'+escaped(title)+'<input type="number" step="any" inputmode="decimal" data-ws="'+key+'" value="'+escaped(value)+'"></label>';
+  const suffix=u=>u?' ('+u+')':'';
+  function results(node, model, state) {
+    const p=model.p, key=state.parameter;
+    let calculation;
+    try{calculation=sweep(p,state,model);}
+    catch(e){node.innerHTML='<p class="ws-error" role="status">'+escaped(e.message)+'</p>';return;}
+    const paramType=parameters[key][1], resultType=checks[state.metric.split('.')[0]][1];
+    const units=setup.units[p.unit], labelX=parameters[key][0]+suffix(units[paramType]);
+    const labelY=metricLabel(state.metric)+suffix(units[resultType]);
+    const fx=n=>numeric(n/setup.factor(paramType,p.unit),5);
+    const fy=n=>Number.isFinite(n)?numeric(n/setup.factor(resultType,p.unit),5):'—';
+    const baseline=calculation.baseline;
+    const rowHTML=(row,isBase)=>{
+      const condition=row.state==='invalid'?row.note:row.state==='na'?row.note||'此項目不適用。':
+        row.note||(Number.isFinite(row.kv)?'控制 kᵥ = '+numeric(row.kv):'');
+      const limit=Number.isFinite(row.limit)&&row.state!=='na'?row.op+' '+fy(row.limit):'—';
+      return '<tr'+(isBase?' class="ws-baseline"':'')+'><th scope="row">'+escaped(fx(row.x))+(isBase?' <small>本案</small>':'')+
+        '</th><td>'+escaped(row.state==='na'?'—':fy(row.val))+'</td><td>'+escaped(limit)+'</td><td><span class="ws-status '+row.state+'">'+status[row.state]+'</span>'+
+        (condition?'<small class="ws-note">'+escaped(condition)+'</small>':'')+'</td></tr>';
+    };
+    const outside=baseline.x<state.min||baseline.x>state.max;
+    const heading=calculation.rows.find(r=>r.clause)?.clause || baseline.clause;
+    node.innerHTML=plot(calculation,state.min,state.max,labelX,labelY,fx,fy)+
+      '<div class="ws-subhead"><h4>逐點明細</h4><span>'+escaped(heading || '')+'</span></div>'+
+      '<div class="ws-table" tabindex="0" aria-label="逐點試算明細"><table><thead><tr><th scope="col">'+escaped(labelX)+'</th><th scope="col">'+escaped(labelY)+'</th><th scope="col">門檻</th><th scope="col">判定</th></tr></thead><tbody>'+
+      rowHTML(baseline,true)+calculation.rows.map(r=>rowHTML(r,false)).join('')+'</tbody></table></div>'+
+      (outside?'<p class="ws-hint">目前案例的參數值位於試算範圍外，表首另列本案值。</p>':'');
+  }
+  function render(mount, model) {
+    if(!mount) return;
+    mount.classList.add('wall-sensitivity');
+    const p=model?.p;
+    if(!p || model.errors.length){
+      mount.innerHTML='<p class="ws-error" role="status">請先修正本案設計參數，再執行敏感度分析。</p>';return;
+    }
+    let state=sessions.get(mount);
+    if(!state){
+      state={parameter:'q',lc:'LC1',metric:'slide',count:7,auto:true};
+      sessions.set(mount,state);
+    }
+    if(!enabledCases(p).includes(state.lc)) state.lc='LC1';
+    const candidates=parameterKeys(p,state.lc);
+    if(!candidates.includes(state.parameter)){
+      state.parameter=['waterDepth','maxDepth'].includes(state.parameter)?candidates[1]:candidates[2];
+      state.auto=true;
+    }
+    const metrics=metricKeys(p,state.lc);
+    if(!metrics.includes(state.metric)) state.metric=state.metric.split('.')[0];
+    if(state.auto) [state.min,state.max]=defaultRange(p,state.parameter);
+    const unit=setup.units[p.unit][parameters[state.parameter][1]];
+    const factor=setup.factor(parameters[state.parameter][1],p.unit);
+    const show=value=>Number.isFinite(value)?numeric(value/factor,12):'';
+    const hint=guidance(p,state.parameter);
+    mount.innerHTML='<div class="ws-intro">每次改變一個參數，其他條件沿用目前案例。</div>'+
+      '<div class="ws-controls">'+select('lc','工況',options(enabledCases(p),state.lc,k=>cases[k]))+
+      select('parameter','試算參數',options(candidates,state.parameter,k=>parameters[k][0]))+
+      select('metric','檢核項目',options(metrics,state.metric,metricLabel))+
+      field('min','範圍起值'+suffix(unit),show(state.min))+field('max','範圍終值'+suffix(unit),show(state.max))+
+      select('count','等距試算點',options([5,7,9],state.count,k=>k+' 點'))+'</div>'+
+      (hint?'<p class="ws-hint">'+escaped(hint)+'</p>':'')+'<div data-ws-results></div>';
+    const output=mount.querySelector('[data-ws-results]');
+    results(output,model,state);
+    mount.oninput=e=>{
+      const name=e.target.dataset.ws;
+      if(name!=='min'&&name!=='max') return;
+      state[name]=e.target.valueAsNumber*factor;state.auto=false;results(output,model,state);
+    };
+    mount.onchange=e=>{
+      const name=e.target.dataset.ws;
+      if(!['lc','parameter','metric','count'].includes(name))return;
+      state[name]=name==='count'?Number(e.target.value):e.target.value;
+      if(name==='parameter')state.auto=true;
+      render(mount,model);mount.querySelector('[data-ws="'+name+'"]').focus({preventScroll:true});
+    };
+  }
+  return {render,sweep};
+})();
+if(typeof window!=='undefined') window.WallSensitivity=WallSensitivity;
+if(typeof module!=='undefined'&&module.exports) module.exports=WallSensitivity;
+
+</script>
+<script>
+'use strict';
+const WallOverview = (() => {
+  const items = {
+    slide:'抗滑動', overturn:'抗傾覆', ecc:'基底偏心',
+    pressure:'最大基底壓力', bearing:'支承力安全係數', global:'深層平面滑動'
+  };
+  const loads = {LC1:'常時', LC2:'地震', LC3:'最高水位'};
+  const temporaryCriteria = {slide:'tempSlide',overturn:'tempOverturn',bearing:'tempBearing',global:'tempGlobal'};
+  const statuses = {ng:'未通過', near:'臨界', na:'未判定', ok:'通過'};
+  const scopes = {main:'規範', project:'專案', reference:'參考'};
+  const escape = text => String(text ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[c]));
+  const sectionLinks = '<nav class="wo-mobile-nav" aria-label="工作台快速導覽"><a href="#parameters">設計參數</a><a href="#drawPanel">剖面圖</a><a href="#details">檢核明細</a></nav>';
+
+  // Rank each check across enabled cases only. An equilibrium failure takes
+  // priority even if the nominal force ratio is finite.
+  function utilization(row) {
+    if (row.state === 'na') return null;
+    if (row.physicalFailure || !Number.isFinite(row.val)) return row.state === 'ng' ? Infinity : null;
+    if (!(row.limit > 0)) return null;
+    if (row.op === '≤') return row.val / row.limit;
+    return row.val > 0 ? row.limit / row.val : Infinity;
+  }
+
+  function summarize(model) {
+    const rows = [];
+    for (const load of model.cases || []) {
+      const checks = load.id === 'LC2' ? model.envelope : load.checks;
+      for (const [key,label] of Object.entries(items)) {
+        const check = !load.invalid && checks?.find(c => c.key === key);
+        const scope = key === 'ecc' && model.p?.code === 'building_foundation' ? 'reference' : 'main';
+        const branch = load.id === 'LC2' && check
+          ? model.seismicBranches?.find(b => b.kv === check.kv) : load;
+        const physicalFailure = !!(branch && !branch.invalid && key !== 'global' && (branch.N <= 0 || branch.contact === null));
+        const entry = check
+          ? {...check, lc:load.id, scope, physicalFailure}
+          : {key,label,lc:load.id,scope,state:'na',note:load.invalid || '此工況沒有可用的檢核結果。'};
+        rows.push(entry);
+        if (check?.project) rows.push({...check.project, lc:load.id, scope:'project', physicalFailure});
+        else if (!check && load.id === 'LC1' && model.p.designStage === 'temporary' && Number.isFinite(model.p[temporaryCriteria[key]])) {
+          rows.push({...entry,scope:'project',op:'≥',limit:model.p[temporaryCriteria[key]],unit:'ratio'});
+        }
+      }
+    }
+    const counts = {ng:0,near:0,na:0,ok:0};
+    for (const row of rows) counts[row.state]++;
+    const groups = [];
+    for (const key of Object.keys(items)) {
+      const relevant = rows.filter(row => row.key === key && row.scope !== 'project');
+      const available = relevant.filter(row => utilization(row) !== null);
+      // Strict and inclusive comparisons can give different classifications at a tie.
+      const failed = available.filter(row => row.state === 'ng');
+      const candidates = failed.length ? failed : available;
+      const max = Math.max(...candidates.map(utilization));
+      const controlling = candidates.filter(row => {
+        const score = utilization(row);
+        return score === max || (Number.isFinite(max) && Math.abs(score-max) <= 16*Number.EPSILON*Math.max(1,Math.abs(max)));
+      });
+      groups.push({key, label:items[key], scope:relevant[0]?.scope, controlling});
+    }
+    return {rows, counts, groups};
+  }
+
+  function numeric(value, unit, system) {
+    if (!Number.isFinite(value)) return '—';
+    if (unit === 'pressure') return (system === 'tf' ? value/9.80665 : value).toLocaleString('en-US',{maximumFractionDigits:3})+(system === 'tf'?' tf/m²':' kPa');
+    if (unit === 'len') return value.toLocaleString('en-US',{maximumFractionDigits:4})+' m';
+    return String(Number(value.toPrecision(5)));
+  }
+
+  function gotoButton(row, css, caption, title) {
+    const aria = [row.lc,loads[row.lc],row.label,scopes[row.scope],statuses[row.state],'查看檢核明細'].join(' ');
+    return '<button type="button" class="'+css+'" data-wo-lc="'+escape(row.lc)+'" data-wo-key="'+escape(row.key)+'" data-wo-scope="'+escape(row.scope)+'" aria-label="'+escape(aria)+'" title="'+escape(title||aria)+'">'+caption+'</button>';
+  }
+  function noteFor(row) {
+    if (row.physicalFailure && row.state === 'ng') return '基底無壓縮平衡';
+    if (row.state === 'na') return row.note || '檢核條件未齊';
+    if (!Number.isFinite(row.val)) return '無有效計算值';
+    return '';
+  }
+  function label(row,system) {
+    const value = numeric(row.val,row.unit,system);
+    const kv = row.lc === 'LC2' && Number.isFinite(row.kv) ? '，kᵥ '+Number(row.kv.toPrecision(4)) : '';
+    const note = noteFor(row);
+    return (note || ('計算值 '+value+'，門檻 '+row.op+' '+numeric(row.limit,row.unit,system)))+kv;
+  }
+
+  function render(mount,model,onNavigate) {
+    if (!mount || !model) return;
+    const expanded = mount.querySelector('.wo-panel')?.open || false;
+    const previousFilter = mount.querySelector('[data-wo-filter][aria-pressed="true"]')?.dataset.woFilter;
+    if (model.errors?.length || !model.cases?.length) {
+      mount.innerHTML = '<p class="wo-empty">檢核摘要等待有效輸入。<a href="#notices">查看輸入問題</a></p>'+sectionLinks;
+      mount.onclick = null;
+      return;
+    }
+    const {rows,counts,groups} = summarize(model);
+    const filters = ['ng','near','na'];
+    const active = previousFilter && counts[previousFilter] ? previousFilter : filters.find(x=>counts[x]>0);
+    const system = model.p.unit;
+    const count = state => '<span class="wo-count" data-state="'+state+'" data-count="'+counts[state]+'">'+statuses[state]+' <b>'+counts[state]+'</b></span>';
+    const controls = groups.map(group => '<div class="wo-control" data-wo-governing="'+group.key+'"><span>'+group.label+(group.scope==='reference'?' <small>參考</small>':'')+'</span><div>'+
+      (group.controlling.map(row => '<div class="wo-control-case">'+gotoButton(row,'wo-control-link',escape(row.lc+' '+loads[row.lc])+' <span class="wo-state wo-'+row.state+'">'+statuses[row.state]+'</span>',label(row,system))+'<small>'+escape(label(row,system))+'</small></div>').join('')||'<span class="wo-reason">未取得有效判定</span>')+'</div></div>').join('');
+    const issues = rows.filter(row=>row.state!=='ok').map(row=>{
+      const caption='<span class="wo-issue-name">'+escape(row.label)+' <small>'+scopes[row.scope]+'</small></span><span class="wo-issue-value">'+escape(label(row,system))+'</span><span class="wo-case">'+escape(row.lc+' '+loads[row.lc])+' ↗</span>';
+      return '<li data-wo-issue="'+row.state+'" '+(row.state===active?'':'hidden')+'>'+gotoButton(row,'wo-issue-link',caption)+'</li>';
+    }).join('');
+    const filterBar = filters.filter(s=>counts[s]).map(s=>'<button type="button" data-wo-filter="'+s+'" aria-pressed="'+(s===active)+'">'+statuses[s]+' '+counts[s]+'</button>').join('');
+    mount.innerHTML = '<details class="wo-panel" '+(expanded?'open':'')+'><summary class="wo-toggle"><span class="wo-heading">控制工況與待查項目</span><span class="wo-counts">'+filters.map(count).join('')+'</span><span class="wo-chevron" aria-hidden="true">⌄</span></summary><div class="wo-body">'+
+      (issues?'<div class="wo-filters" role="group" aria-label="篩選待查項目">'+filterBar+'</div><p class="wo-explain">每個啟用工況逐項計數，含參考項目與已填寫的專案門檻。</p><ul class="wo-issues">'+issues+'</ul>':'')+
+      '<h3>各檢核項目的控制工況</h3><p class="wo-explain">優先列出無壓縮平衡的工況，其餘依各工況門檻取需求與能力比最高者。地震逐項採不利的 kᵥ，並列者表示同時控制。</p><div class="wo-controls">'+controls+'</div></div></details>'+sectionLinks;
+    mount.onclick = event => {
+      const target = event.target.closest('button');
+      if (!target || !mount.contains(target)) return;
+      if (target.dataset.woFilter) {
+        const state = target.dataset.woFilter;
+        mount.querySelectorAll('[data-wo-filter]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn===target)));
+        mount.querySelectorAll('[data-wo-issue]').forEach(li=>{li.hidden=li.dataset.woIssue!==state;});
+      } else if (target.dataset.woLc && typeof onNavigate === 'function') {
+        onNavigate(target.dataset.woLc,target.dataset.woKey,target.dataset.woScope);
+      }
+    };
+  }
+  return {summarize,render};
+})();
+if(typeof window!=='undefined')window.WallOverview=WallOverview;
+if(typeof module!=='undefined'&&module.exports)module.exports=WallOverview;
+
+</script>
+<script>
+'use strict';
+const WallDesktop = (() => {
+  const memory = 'xjtc.wall.desktop-layout.v1';
+  const desktopWidth = '(min-width: 1024px)';
+  let showParameters = () => {};
+
+  function init() {
+    const workspace = document.getElementById('workSpace');
+    const separator = document.getElementById('workSplit');
+    const toggle = document.getElementById('toggleParams');
+    if (!workspace || !separator || !toggle || workspace.dataset.desktopBound) return;
+    workspace.dataset.desktopBound = 'true';
+    const desktop = window.matchMedia(desktopWidth);
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(memory) || '{}') || {}; } catch {}
+    let preferred = Number.isFinite(saved.width) && saved.width > 0 ? saved.width : null;
+    let collapsed = saved.collapsed === true;
+    let drag = null;
+    let current = 0;
+
+    function limits() {
+      const width = workspace.clientWidth;
+      const max = Math.min(660, Math.max(270, width - 418));
+      const standard = Math.min(420, Math.max(296, Math.round(width * .31)));
+      return {min:270, max, standard:Math.min(standard,max)};
+    }
+    function apply() {
+      const range = limits();
+      current = Math.max(range.min,Math.min(preferred ?? range.standard,range.max));
+      const hidden = desktop.matches && collapsed;
+      workspace.classList.toggle('wd-parameters-collapsed',hidden);
+      workspace.style.setProperty('--wall-parameters-width',current+'px');
+      separator.setAttribute('aria-valuemin',String(range.min));
+      separator.setAttribute('aria-valuemax',String(range.max));
+      separator.setAttribute('aria-valuenow',String(current));
+      separator.setAttribute('aria-valuetext','設計參數面板寬度 '+current+' 像素');
+      toggle.setAttribute('aria-expanded',String(!hidden));
+      const name = hidden ? '展開設計參數' : '收合設計參數';
+      toggle.title = name;
+      toggle.setAttribute('aria-label',name);
+      const caption = toggle.querySelector('[data-toggle-label]');
+      if (caption) caption.textContent = name;
+    }
+    function persist() {
+      try { localStorage.setItem(memory,JSON.stringify({width:preferred,collapsed})); } catch {}
+    }
+    function resize(value) {
+      const {min,max} = limits();
+      preferred = Math.max(min,Math.min(max,Math.round(value)));
+      apply();
+    }
+    function reset() { preferred = null; apply(); persist(); }
+    function setCollapsed(value) { collapsed = value; apply(); persist(); }
+    showParameters = () => { if (desktop.matches && collapsed) setCollapsed(false); };
+
+    separator.setAttribute('role','separator');
+    separator.setAttribute('aria-orientation','vertical');
+    separator.setAttribute('aria-controls','parameters');
+    separator.setAttribute('aria-label','調整設計參數面板寬度');
+    separator.setAttribute('aria-keyshortcuts','ArrowLeft ArrowRight Home End Enter');
+    separator.title = '拖曳或按左右鍵調整寬度，雙擊或按 Enter 還原';
+    separator.tabIndex = 0;
+    toggle.setAttribute('aria-controls','parameters');
+    toggle.addEventListener('click',() => setCollapsed(!collapsed));
+    separator.addEventListener('dblclick',reset);
+    separator.addEventListener('keydown',event => {
+      if (!desktop.matches || collapsed || event.altKey || event.ctrlKey || event.metaKey) return;
+      const {min,max} = limits();
+      const step = event.shiftKey ? 40 : 10;
+      switch (event.key) {
+        case 'ArrowLeft': resize(current-step); break;
+        case 'ArrowRight': resize(current+step); break;
+        case 'Home': resize(min); break;
+        case 'End': resize(max); break;
+        case 'Enter': reset(); break;
+        default: return;
+      }
+      event.preventDefault();
+      if (event.key !== 'Enter') persist();
+    });
+
+    separator.addEventListener('pointerdown',event => {
+      if (!desktop.matches || event.button !== 0 || !event.isPrimary || collapsed) return;
+      drag = {id:event.pointerId, x:event.clientX, width:current, preferred};
+      separator.setPointerCapture(event.pointerId);
+      workspace.classList.add('wd-resizing');
+      event.preventDefault();
+      separator.focus({preventScroll:true});
+    });
+    separator.addEventListener('pointermove',event => {
+      if (drag && event.pointerId === drag.id) resize(drag.width + event.clientX - drag.x);
+    });
+    function endDrag(event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      const cancelled = event.type === 'pointercancel';
+      if (cancelled) preferred = drag.preferred;
+      drag = null;
+      workspace.classList.remove('wd-resizing');
+      if (separator.hasPointerCapture(event.pointerId)) separator.releasePointerCapture(event.pointerId);
+      if (cancelled) apply();
+      else persist();
+    }
+    for (const type of ['pointerup','pointercancel','lostpointercapture']) separator.addEventListener(type,endDrag);
+    if (desktop.addEventListener) desktop.addEventListener('change',apply);
+    else desktop.addListener(apply);
+    if (window.ResizeObserver) new ResizeObserver(apply).observe(workspace);
+    else window.addEventListener('resize',apply);
+    apply();
+  }
+  return {init,showParameters:() => showParameters()};
+})();
+if (typeof window !== 'undefined') window.WallDesktop = WallDesktop;
+
+</script>
+<script>
+'use strict';
 (function registerWallReport(root) {
   const G=9.80665;
   const names={
@@ -1028,7 +2468,7 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
     buildingPDF:'https://www.nlma.gov.tw/uploads/files/53651dae74223e6599e20838bb8c4f2a.pdf#page=239',
     swc:'https://law.moa.gov.tw/LawContent.aspx?id=FL014521'
   };
-  const disclaimer='本工具輸出為整體穩定性初步檢核，不含結構斷面設計與液化評估，應由執業技師複核。';
+  const disclaimer='外部穩定與 RC 指定斷面應各依其工況及需求力複核，液化及整體構造設計須另行評估。';
   const stateText={ok:'OK 通過',near:'臨界',ng:'NG 未通過',na:'不適用',info:'參考'};
   const css=String.raw`
 .wr-report{box-sizing:border-box;color:#182b29;background:#fff;font:16px/1.52 "Times New Roman","DFKai-SB","BiauKai","標楷體",serif;text-align:left;overflow-wrap:anywhere;--wr-rule:#9daea9;--wr-light:#eaf0ec;--wr-accent:#254b3e}
@@ -1452,7 +2892,7 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
     const limits=note(disclaimer)+list([
       '單平面結果只涵蓋選定的滑面、滑體與孔壓。複雜地層、弱層、岩盤弱面或高地下水須以地質資料及多滑面極限平衡分析複核。',
       '承載壓力及極限承載力採輸入值，以本模型接觸壓力基準比較。土層沉陷量、差異沉陷與現地排水條件另行檢討。',
-      '牆身、底版與止滑榫的斷面強度、剪力、彎矩及配筋，地震液化與牆體變位，須於後續設計中另行核算。',
+      '已輸入的 RC 斷面檢核另列於附節；其他斷面、止滑榫、鋼筋錨定、裂縫、液化與變位均須另行分析。',
       '加勁土、地錨、排樁及深開挖支撐等擋土系統應採對應的專案分析方法。'
     ])+lead('規範來源')+sourceLinks;
     return headerStyle+'<article class="wr-report" lang="zh-Hant">'+[
@@ -1462,7 +2902,8 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
       section(7,'有效垂直力與揚壓力矩',weightsAndMoments(cases,f)),
       section(8,'LC1 常時穩定檢核',staticBody,true),section(9,'LC2 地震穩定檢核',seismicBody,!!cases.seismic.length),
       section(10,'LC3 最高水位檢核',highBody,!!cases.high),section(11,'檢核結果總表',resultOverview(cases,model?.envelope,f)+sensitivity,true),
-      section(12,'模型範圍與設計複核',limits)
+      section(12,'模型範圍與設計複核',limits),
+      p.rcDesign&&root.WallRCUI?section(13,'RC 指定斷面配筋檢核',root.WallRCUI.report(model),true):''
     ].join('')+'</article>';
   }
   const api={render,css};
@@ -1476,7 +2917,7 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
 (()=>{
   const S=WallSetup,$=id=>document.getElementById(id);
   const esc=x=>String(x??'').replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]));
-  const paths={book:'M3 5q5-2 9 1 4-3 9-1v13q-5-2-9 1-4-3-9-1z M12 6v13',download:'M12 3v11m-5-5 5 5 5-5 M4 15v5h16v-5',
+  const paths={compare:'M3 4h7v16H3z M14 4h7v16h-7z',sweep:'M3 3v17h18 M5 15l5-5 4 2 6-8',rebar:'M3 5h18v14H3z M7 9h2m6 0h2M7 15h2m6 0h2',sidebar:'M2 4h20v16H2z M9 4v16',search:'M16 10a6 6 0 1 1-12 0a6 6 0 0 1 12 0 M14 15l7 6',book:'M3 5q5-2 9 1 4-3 9-1v13q-5-2-9 1-4-3-9-1z M12 6v13',download:'M12 3v11m-5-5 5 5 5-5 M4 15v5h16v-5',
     layers:'m12 3 9 5-9 5-9-5z M3 12l9 5 9-5 M3 16l9 5 9-5',folder:'M3 6h7l2 2h9v11H3z',report:'M6 3h9l4 4v14H6z M14 3v5h5 M9 12h7m-7 4h7',
     sliders:'M4 6h7m4 0h5 M4 12h2m4 0h10 M4 18h9m4 0h3 M11 3v6 M6 9v6 M13 15v6',draft:'M4 20h16v-3H9V4H6v13H4z M13 8l4-4m-4 9 7-7',
     pin:'m8 3 10 3-3 2-1 4 2 3-11-3 4-2 1-4z M10 13l-3 8',expand:'M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6',table:'M3 4h18v16H3z M3 9h18 M9 9v11 M3 14h18',
@@ -1488,6 +2929,8 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
   const localDate=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
   const copy=p=>JSON.parse(JSON.stringify(p));
   let p={...copy(S.examples[0].p),date:localDate()},r,lc='LC1',plot='section',detail='matrix',timer=0,toastTimer=0,saved=true;
+  let workView='drawing';
+  const viewNames={drawing:'分析圖面',compare:'方案比較',sensitivity:'參數敏感度',rc:'斷面配筋'};
   const memory='xjtc.wall.stability.v2';try{const s=localStorage.getItem(memory);if(s)p=WallCases.importCase(JSON.parse(s)).p;}catch{}
   const lcName={LC1:'常時',LC2:'地震',LC3:'最高水位'},plotNames={section:'斷面尺寸',pressure:'側壓分布',base:'基底反力'},detailNames={matrix:'工況比較',forces:'力與力矩',earth:'土壓積分',surcharge:'踵上超載比較',scope:'適用範圍'};
   const stateName={ok:'✓ 通過',near:'△ 臨界',ng:'× 未通過',na:'— 不適用',info:'參考'};
@@ -1535,12 +2978,37 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
       ['plane','假設深層滑面',nums('planeDepth','planeAngle','planePhi','planeC','planeGamma','planeHead')+note('向趾側下傾，趾與踵的滑面深度均須大於零。附加水頭為基底揚壓延伸以外、作用於此滑面的平均壓力水頭，請依地下水與滲流條件核定。')],
       ['project','計算書資料',textInput('project','工程或案例名稱')+textInput('designer','設計者')+textInput('date','計算日期','date')+textInput('note','工程備註')]];
     $('paramGroups').innerHTML='<div class="stage-controls">'+select('designStage','檢核模式',stageNames,true)+select('code','檢核規範',lawNames,true)+'</div>'+sets.map(([k,title,content])=>'<details class="group" data-group="'+k+'" '+(opened.has(k)?'open':'')+'><summary>'+title+'<i data-i="chev"></i></summary><div class="group-content fieldgrid">'+content+'</div></details>').join('');
-    icons($('paramGroups'));for(const el of document.querySelectorAll('[data-unit]'))el.setAttribute('aria-pressed',String(el.dataset.unit===p.unit));
+    icons($('paramGroups'));if(lookup.open)findParameters();for(const el of document.querySelectorAll('[data-unit]'))el.setAttribute('aria-pressed',String(el.dataset.unit===p.unit));
   }
   function save(){
-    if(r.errors.length){$('saveState').textContent='輸入資料待修正，目前變更尚未儲存。';return;}
+    if(r.errors.length||rcProblems().length){$('saveState').textContent='輸入資料待修正，目前變更尚未儲存。';return;}
     try{localStorage.setItem(memory,JSON.stringify(WallCases.exportCase(p)));saved=true;}catch{saved=false;}
     $('saveState').textContent=saved?'本機已儲存目前案例':'本機儲存未啟用，可從案例管理匯出 JSON。';
+  }
+  function rcProblems(){return p.rcDesign?WallRC.validate(p.rcDesign):[];}
+  function showWorkView(){
+    $('viewTitle').textContent=viewNames[workView];
+    $('drawPanel').dataset.workview=workView;
+    document.querySelectorAll('button[data-workview]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.workview===workView)));
+    for(const name of Object.keys(viewNames))$(name+'View').hidden=name!==workView;
+    $('expand').hidden=$('pin').hidden=workView!=='drawing';
+    if(workView==='compare')WallCompare.render($('compareView'),r);
+    if(workView==='sensitivity')WallSensitivity.render($('sensitivityView'),r);
+    if(workView==='rc')WallRCUI.render($('rcView'),r,settings=>{
+      p.rcDesign=settings;
+      recalc();
+    });
+  }
+  function goToCheck(caseId,key){
+    lc=caseId; detail='matrix'; renders();
+    const grid=$('detailsContent').querySelector('table');
+    const checked=r.cases.find(x=>!x.invalid)?.checks||[];
+    const row=grid?.rows[checked.findIndex(x=>x.key===key)+1];
+    const col=r.cases.findIndex(x=>x.id===caseId)+1;
+    const target=row?.cells[col]||$('details');
+    target.tabIndex=-1;
+    target.scrollIntoView({block:'center',behavior:'instant'});
+    target.focus({preventScroll:true});
   }
   function active(){return r.cases.find(c=>c.id===lc);}
   function metric(c,key){return (lc==='LC2'?r.envelope:c?.checks||[]).find(x=>x.key===key);}
@@ -1584,7 +3052,9 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
     const errs=[...r.errors,...r.cases.filter(x=>x.invalid).map(c=>c.id+' '+c.invalid)];
     $('notices').innerHTML=[...errs.map(x=>'<div class="notice error">'+esc(x)+'</div>'),...r.warnings.map(x=>'<div class="notice">'+esc(x)+'</div>'),...(c?.equilibrium?['<div class="notice error">'+esc(c.equilibrium)+'</div>']:[])].join('');
     $('detailTabs').innerHTML=Object.entries(detailNames).map(([k,n])=>button('detail',k,n,detail)).join('');showDetails();
-    $('reportBtn').disabled=!!r.errors.length;
+    WallOverview.render($('wallOverview'),r,goToCheck);
+    showWorkView();
+    $('reportBtn').disabled=!!r.errors.length||!!rcProblems().length;
     if($('dialog').open&&$('dialog').dataset.mode==='zoom')zoomBody();
   }
   function table(head,rows){return '<div class="scroll-table"><table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';}
@@ -1618,8 +3088,8 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
     if(detail==='forces'){el.innerHTML=caption+table(['作用力','水平力 ('+unit('force')+')','垂直力 ('+unit('force')+')','x (m)','y (m)'],[...c.weights.map(w=>[esc(w.label),'—',value(w.value,'force'),fmt(w.arm,3),'—']),...c.components.filter(k=>k.h||k.v).map(k=>[esc(k.label),value(k.h,'force'),value(k.v,'force'),fmt(k.x,3),fmt(k.y,3)]),['基底揚壓','—',value(-c.U,'force'),fmt(c.Ux,3),'0.000']])+'<div class="key-values"><span>ΣV <b>'+value(c.N,'force')+' '+unit('force')+'</b></span><span>ΣMᵣ <b>'+value(c.Mr,'moment')+'</b></span><span>ΣMₒ <b>'+value(c.Mo,'moment')+' '+unit('moment')+'</b></span></div>';return;}
     el.innerHTML=caption+'<div class="key-values"><span>Kₐ <b>'+fmt(c.ka,4)+'</b></span><span>Kₚ <b>'+fmt(c.kp,4)+'</b></span><span>K₀ <b>'+fmt(c.k0,4)+'</b></span><span>KAE <b>'+fmt(c.kae,4)+'</b></span><span>裂縫深度 zc <b>'+fmt(c.zc,3)+' m</b></span></div>'+table(['層','深度 z (m)','上／下土壓 ('+unit('press')+')','土壓合力 ('+unit('force')+')','力臂 y (m)'],c.segments.map(s=>[s.layer,fmt(s.z0,3)+' ～ '+fmt(s.z1,3),value(s.s0,'press')+' / '+value(s.s1,'press'),value(s.f,'force'),fmt(s.y,3)]))+'<p class="calc-note">表列靜態有效土壓分段，水壓獨立計入。地震分量及作用點見力與力矩頁籤。</p>';
   }
-  function scopeText(){return '<p>適用於每延米的懸臂式或重力式擋土牆，以土壓、靜水壓與剛體平衡分析外部穩定。滑面檢核只計算使用者指定的單一平面；複雜地層應另作臨界滑面搜尋。</p><p class="calc-note">本工具輸出為整體穩定性初步檢核，不含結構斷面設計與液化評估，應由執業技師複核。沉陷、夯壓、雨水灌入裂縫及地震超額孔壓須依個案另行檢討。</p><p class="calc-note">規範依據　<a target="_blank" rel="noopener" href="https://www.nlma.gov.tw/ch/legislation/regsearch/962">建築物基礎構造設計規範（112 年版）</a>　<a target="_blank" rel="noopener" href="https://law.moa.gov.tw/LawContent.aspx?id=FL014521">水土保持技術規範（114.05.07）</a></p>';}
-  function recalc(){clearTimeout(timer);r=WallEngine.solve(p);renders();save();}
+  function scopeText(){return '<p>適用於每延米的懸臂式或重力式擋土牆，以土壓、靜水壓與剛體平衡分析外部穩定。滑面檢核只計算使用者指定的單一平面；複雜地層應另作臨界滑面搜尋。</p><p class="calc-note">本工作台分別檢核外部穩定與選定的 RC 構材斷面，液化評估與整體構造設計須另行複核。沉陷、夯壓、雨水灌入裂縫及地震超額孔壓須依個案另行檢討。</p><p class="calc-note">規範依據　<a target="_blank" rel="noopener" href="https://www.nlma.gov.tw/ch/legislation/regsearch/962">建築物基礎構造設計規範（112 年版）</a>　<a target="_blank" rel="noopener" href="https://law.moa.gov.tw/LawContent.aspx?id=FL014521">水土保持技術規範（114.05.07）</a></p>';}
+  function recalc(){clearTimeout(timer);timer=0;r=WallEngine.solve(p);renders();save();}
   function queue(){clearTimeout(timer);$('reportBtn').disabled=true;$('saveState').textContent='正在更新計算…';timer=setTimeout(recalc,150);}
   function toast(t){$('toast').textContent=t;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3600);}
   const modal=$('dialog');
@@ -1638,12 +3108,12 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
   function open(mode,title,body,wide=false){modal.dataset.mode=mode;modal.classList.toggle('dialog-wide',wide);$('dialogTitle').textContent=title;$('dialogBody').innerHTML=body;if(!modal.open)modal.showModal();$('dialogBody').scrollTop=0;}
   function caseUI(){open('cases','案例管理','<div class="example-list">'+S.examples.map(e=>'<button class="example" data-example="'+e.id+'"><span>'+e.id+'</span><span><strong>'+e.name+'</strong><small>'+e.desc+'</small></span><span>載入</span></button>').join('')+'</div><h3>目前案例</h3><div class="fieldgrid">'+textInput('project','工程或案例名稱')+textInput('designer','設計者')+'</div><div class="dialog-actions"><button class="btn" data-import>匯入 JSON</button><button class="btn primary" data-export>匯出 JSON</button></div><p class="calc-note">載入範例會取代目前輸入。要保留這組數值，可先匯出 JSON。</p><div id="importError" role="alert"></div>');}
   function zoomBody(){const box=$('zoomCanvas');if(box){$('zoomTabs').innerHTML=Object.entries(plotNames).map(([k,n])=>button('plot',k,n,plot)).join('');draw(box,true);}}
-  function report(){recalc();if(r.errors.length)return;open('report','工程計算書','<div class="dialog-actions" style="margin:0 0 12px"><button class="btn primary" data-print>列印／另存 PDF</button><span class="subtle">A4 直式・20 mm 邊界</span></div><div class="report-preview">'+WallReport.render(r,{unit:p.unit,charts:true})+'</div>',true);}
-  function printReport(){recalc();$('printout').innerHTML=r.errors.length?'<h1>輸入資料待修正</h1><p>'+r.errors.map(esc).join(' ')+'</p>':WallReport.render(r,{unit:p.unit,charts:true});}
-  function focusField(key){if(modal.open)modal.close();if(key==='B'&&p.wallType==='cantilever')key='heel';const el=$('f-'+key);if(!el)return;const group=el.closest('details');if(group)group.open=true;el.scrollIntoView({block:'center',behavior:'instant'});el.focus({preventScroll:true});el.select?.();}
+  function report(){recalc();if(r.errors.length||rcProblems().length)return;open('report','工程計算書','<div class="dialog-actions" style="margin:0 0 12px"><button class="btn primary" data-print>列印／另存 PDF</button><span class="subtle">A4 直式・20 mm 邊界</span></div><div class="report-preview">'+WallReport.render(r,{unit:p.unit,charts:true})+'</div>',true);}
+  function printReport(){recalc();const issues=[...r.errors,...rcProblems()];$('printout').innerHTML=issues.length?'<h1>輸入資料待修正</h1><p>'+issues.map(esc).join(' ')+'</p>':WallReport.render(r,{unit:p.unit,charts:true});}
+  function focusField(key){WallDesktop.showParameters();if(modal.open)modal.close();if(key==='B'&&p.wallType==='cantilever')key='heel';const el=$('f-'+key);if(!el)return;const group=el.closest('details');if(group)group.open=true;el.scrollIntoView({block:'center',behavior:'instant'});el.focus({preventScroll:true});el.select?.();}
   function setCase(next){p=copy(next);if(!p.date)p.date=localDate();lc='LC1';groups();recalc();}
   function downloadJSON(){
-    recalc();if(r.errors.length){$('importError').textContent=r.errors.join(' ');return;}
+    recalc();const problems=[...r.errors,...rcProblems()];if(problems.length){$('importError').textContent=problems.join(' ');return;}
     const blob=new Blob([JSON.stringify(WallCases.exportCase(p),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob);
     const a=document.createElement('a');a.href=url;a.download=(p.project||'retaining-wall').replace(/[<>:"/\\|?*\x00-\x1F]/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
   }
@@ -1659,11 +3129,18 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
     if(k==='wallType'){if(p.wallType==='gravity'){p.B=Math.max(p.b+p.toe+p.heel,p.top);}else if(p.t<=0){Object.assign(p,{b:.6,top:.3,t:.5,toe:.85,heel:2});}}
     groups(k==='designStage'&&p.designStage==='temporary');recalc();$('f-'+k)?.focus({preventScroll:true});}});
   document.addEventListener('click',e=>{const n=e.target.closest('button,[data-field]');if(!n)return;const d=n.dataset;
+    if(d.workview&&viewNames[d.workview]){
+      workView=d.workview;recalc();
+      if(n.closest('#moduleRail'))$('drawPanel').scrollIntoView({block:'nearest',behavior:'instant'});
+      return;
+    }
+    if(d.jump){if(d.jump==='parameters')WallDesktop.showParameters(); const target=$(d.jump);target.tabIndex=-1;target.focus({preventScroll:true});target.scrollIntoView({block:'start'});return;}
+    if(d.lookup){focusField(d.lookup);return;}
     if(d.field){focusField(d.field);return;}
     if(n.hasAttribute('data-study-open')){openStudy();return;}
     if(n.id==='storeStudy'){p.pressureStudy={...study};modal.close();recalc();toast('獨立土壓試算已儲存至目前案例。');return;}
     if(d.unit){p.unit=d.unit;groups();recalc();return;}
-    if(d.lc){lc=d.lc;recalc();return;}
+    if(d.lc){lc=d.lc;if(timer)recalc();else renders();return;}
     if(d.plot){plot=d.plot;renders();return;}
     if(d.detail){detail=d.detail;renders();return;}
     if(d.example){setCase(S.examples.find(x=>x.id===d.example).p);modal.close();toast('已載入 '+d.example);return;}
@@ -1673,7 +3150,7 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
     if(n.hasAttribute('data-print')){modal.close();printReport();window.print();return;}
     if(n.id==='caseBtn'||n.id==='caseLink')caseUI();
     if(n.id==='reportBtn')report();
-    if(n.id==='help')open('help','使用說明','<ol><li>在「案例管理」載入符合牆型的範例，或匯入已儲存的 JSON。</li><li>在設計參數選擇「檢核模式」及規範。施工階段可在「短期臨時」模式選填 LC1 專案門檻與依據。水保第 73 條的暴雨門檻需先啟用 LC3 並確認暴雨水位。</li><li>設定斷面與土層。H 從底版底面量至實牆頂，水位深由實牆頂向下量。</li><li>依鑽探報告輸入土壤、地基與水位，依工址資料填入地震係數。切換 tf、kN 只改變顯示單位。</li><li>選擇工況，查看剖面、土水壓與基底接觸。點圖上尺寸可跳至輸入欄。</li><li>在「工況比較」核對各門檻與控制工況。開啟「工程計算書」可另存為 PDF。</li></ol>'+scopeText());
+    if(n.id==='help')open('help','使用說明','<ol><li>在「案例管理」載入符合牆型的範例，或匯入已儲存的 JSON。</li><li>在設計參數選擇「檢核模式」及規範。施工階段可在「短期臨時」模式選填 LC1 專案門檻與依據。水保第 73 條的暴雨門檻需先啟用 LC3 並確認暴雨水位。</li><li>設定斷面與土層。H 從底版底面量至實牆頂，水位深由實牆頂向下量。</li><li>依鑽探報告輸入土壤、地基與水位，依工址資料填入地震係數。切換 tf、kN 只改變顯示單位。</li><li>選擇工況，查看剖面、土水壓與基底接觸。點圖上尺寸可跳至輸入欄。</li><li>在「方案比較」固定基準，調整一項尺寸後回看兩案差異。「參數敏感度」可用同一個案例試算多個水位或超載值。</li><li>選擇「斷面配筋」並填入係數化斷面需求，檢視每米牆長的局部配筋結果。</li><li>在「工況比較」核對各門檻與控制工況。開啟「工程計算書」可另存為 PDF。</li></ol>'+scopeText());
     if(n.id==='pin'){const active=n.getAttribute('aria-pressed')!=='true';n.setAttribute('aria-pressed',String(active));n.title=active?'取消釘選圖面':'釘選圖面';$('drawPanel').classList.toggle('pinned',active);}
     if(n.id==='expand'){open('zoom','放大分析圖面','<div id="zoomTabs" class="plot-tabs"></div><div class="canvas" id="zoomCanvas"></div>',true);zoomBody();}
     if(n.id==='closeDialog')modal.close();
@@ -1685,7 +3162,25 @@ if (typeof module!=="undefined" && module.exports) module.exports=WallDraw;
   window.addEventListener('beforeprint',printReport);
   window.addEventListener('afterprint',()=>{$('printout').replaceChildren();});
   if(location.protocol==='file:')$('offline').href=location.href.split('#')[0];
-  $('drawPanel').classList.add('pinned');icons();groups();recalc();
+  $('drawPanel').classList.add('pinned');
+  WallDesktop.init();
+  $('activeStage').addEventListener('click',()=>WallDesktop.showParameters());
+  const lookup=$('paramQuery').closest('details');
+  const fieldAliases={heel:'牆踵 後踵 踵版',toe:'牆趾 前趾 趾版',b:'牆身厚 牆根',H:'牆高 高度',t:'底板 底版 基板',q:'超載 surcharge',phi:'摩擦角 phi',waterDepth:'地下水位',qa:'容許承載力'};
+  function findParameters(){
+    const query=$('paramQuery').value.trim().toLocaleLowerCase();
+    const matches=[...$('paramGroups').querySelectorAll('.field')].map(label=>{
+      const control=label.querySelector('input[id],select[id]');
+      const key=control?.id.slice(2),dim=S.fields[key]?.[2];
+      const aliases=[fieldAliases[key],dim&&S.units.tf[dim],dim&&S.units.si[dim]].filter(Boolean).join(' ');
+      return {control,aliases,title:label.querySelector('.field-label')?.textContent.trim()||'',text:label.textContent,group:label.closest('details')?.querySelector('summary')?.textContent.trim()||'檢核設定'};
+    }).filter(item=>item.control&&query&&(item.text+' '+item.group+' '+item.control.id.slice(2)+' '+item.aliases).toLocaleLowerCase().includes(query));
+    $('paramMatches').innerHTML=matches.slice(0,8).map(m=>'<button type="button" data-lookup="'+esc(m.control.id.slice(2))+'">'+esc(m.title)+'<small>'+esc(m.group)+'</small></button>').join('')||(query?'<p>沒有符合目前牆型與設定的參數。</p>':'');
+  }
+  $('paramQuery').addEventListener('input',findParameters);
+  $('paramQuery').addEventListener('keydown',e=>{if(e.key==='Enter')$('paramMatches').querySelector('button')?.click();if(e.key==='Escape'){lookup.open=false;lookup.querySelector('summary').focus();}});
+  lookup.addEventListener('toggle',()=>{if(lookup.open){findParameters();$('paramQuery').focus({preventScroll:true});}});
+  icons();groups();recalc();
   let size=0;new ResizeObserver(entries=>{const width=entries[0].contentRect.width;if(Math.abs(width-size)>1){size=width;draw();}}).observe($('canvas'));
 })();
 
