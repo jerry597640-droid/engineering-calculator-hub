@@ -3,51 +3,352 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none';">
 <meta name="theme-color" content="#101c2e">
-<title>MIDAS Gen 前處理工作台 R0.1｜XJTC</title>
-<style>:root{--bg:#f1f4f6;--panel:#fff;--ink:#152539;--muted:#52637a;--line:#dae2e8;--navy:#101d30;--navy2:#14263b;--accent:#176669;--accent-dark:#104e55;--mint:#adf4d6;--radius:14px;font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:var(--ink);background:var(--bg);font-size:14px;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0}a{color:inherit}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled,input:disabled{cursor:not-allowed;opacity:.56}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,canvas:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid #16a293;outline-offset:2px}h1,h2,h3,p{margin:0}code,.index,.eyebrow,.metrics strong,.code-head,.top small,footer>span:first-child{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
-.top{background:var(--navy);color:#f5fbfd;border-bottom:3px solid #68cdb2}.top-inner{max-width:1680px;margin:auto;padding:12px clamp(16px,3vw,44px);display:flex;justify-content:space-between;align-items:center;gap:14px}.brand{text-decoration:none;display:flex;align-items:center;gap:11px}.brand b{display:block;font-size:14px;letter-spacing:.05em}.brand small{display:block;margin-top:2px;font-size:9px;letter-spacing:.13em;color:#a4b9cd}.mark{display:grid;place-items:center;background:#243b4f;color:var(--mint);border:1px solid #405a6c;border-radius:8px;width:37px;height:37px}.mark svg{width:27px}.top-actions{display:flex;align-items:center;gap:10px;font-size:12px}.offline,.version{padding:5px 9px;border-radius:5px;white-space:nowrap}.offline{color:#b8f8e1;background:#20443f}.offline i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#82f0c5;margin-inline-end:4px;vertical-align:2px}.version{color:#d3dfec;border:1px solid #495c71}
-main{max-width:1680px;margin:auto;padding:24px clamp(16px,3vw,44px) 13px}.intro{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:19px}.intro h1{font-size:clamp(25px,3vw,40px);line-height:1.19;letter-spacing:-.035em;margin:6px 0}.intro p{color:var(--muted);font-size:clamp(12px,1.2vw,15px);line-height:1.65}.eyebrow{color:#216763;font-size:11px;font-weight:750;letter-spacing:.1em}.eyebrow span{display:inline-block;width:14px;height:2px;background:#249984;vertical-align:3px;margin-inline-end:4px}.intro-actions,.inline-actions{display:flex;gap:7px;flex-wrap:wrap}.button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;border:1px solid #bdccd6;border-radius:7px;background:#fff;color:var(--ink);padding:6px 11px;font-weight:700;white-space:nowrap;font-size:12px}.button:hover:not(:disabled){background:#ecf6f4;border-color:#68a79d}.button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}.button.primary:hover:not(:disabled){background:var(--accent-dark);border-color:var(--accent-dark)}.button.small{font-size:11px;min-height:30px}
-.flow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;padding:0;margin:0 0 10px}.flow span{padding:7px 10px;color:#3c5265;background:#e7eef0;border:1px solid #d1dfe4;border-radius:6px;font-size:11px;font-weight:720;white-space:nowrap}.flow b{color:#16746c;margin-right:5px;font-family:ui-monospace,monospace}
-.workbench{display:grid;grid-template-columns:minmax(0,295px) minmax(0,1.7fr) minmax(0,1fr);gap:11px;align-items:start}.panel{min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:var(--radius);overflow:hidden;box-shadow:0 3px 12px #17314b08}.panel-head{height:48px;padding:0 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:5px}.panel-head h2{font-size:15px;white-space:nowrap}.index{color:#647387;font-size:9px;letter-spacing:.025em;white-space:nowrap}.panel-content,.preview-content{padding:11px 12px 13px}.dropzone{border:1px dashed #75a7a8;background:#eff8f7;color:#184c56;border-radius:9px;padding:10px;display:flex;align-items:center;gap:9px;width:100%;text-align:left}.dropzone:hover,.dropzone.drag{background:#d9f5ed;border-color:#167e78}.dropzone b,.dropzone small{display:block}.dropzone small{color:#486878;font-size:11px;margin-top:3px}.upload-icon{width:27px;height:27px;border-radius:8px;background:#d5ece7;display:grid;place-items:center;font-size:21px}.file-info{font-size:11px;line-height:1.5;color:var(--muted);margin:6px 0 9px;overflow-wrap:anywhere;min-height:17px}.file-info.error{color:#a3342d}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.form-grid>label,.select-label{display:grid;gap:3px;font-size:11px;color:#394f64;font-weight:720;min-width:0}.form-grid input,.form-grid select,.select-label select,.map-table input[type=number],.map-table select,.case-list input[type=text]{min-width:0;width:100%;height:31px;border:1px solid #c7d4df;border-radius:6px;color:var(--ink);background:#fbfdfe;padding:3px 5px;font-size:12px}.form-grid select,.select-label select{padding-left:6px}.block{margin-top:10px;border-top:1px solid var(--line)}.block summary{cursor:pointer;font-size:12px;font-weight:780;padding:9px 1px 2px;color:#233a52}.block summary>.badge{margin-left:3px}.block-content{padding:6px 0 0}.help{font-size:11px;line-height:1.55;color:var(--muted);margin-bottom:6px}.badge{white-space:nowrap;background:#edf2f6;border-radius:6px;padding:3px 6px;color:#3b586d;font-size:10px;font-weight:750}.badge.warn{background:#fff2d9;color:#704715}.badge.good{background:#e5f6ef;color:#215e46}.table-wrap{overflow:auto;max-height:246px}.map-table{border-collapse:collapse;width:100%;font-size:10px;table-layout:fixed}.map-table th{text-align:left;color:#536479;padding:3px 1px}.map-table th:first-child{width:29%}.map-table th:nth-child(2){width:23%}.map-table th:nth-child(n+3){width:16%}.map-table td{border-top:1px solid #e8edf1;padding:3px 1px}.map-table td:first-child label{display:flex;align-items:center;gap:2px;min-width:0}.map-table td:first-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.map-table input[type=checkbox]{margin:0;flex:none}.map-table input[type=number],.map-table select{padding:2px 1px;font-size:10px;height:26px}.toggle{display:flex;align-items:flex-start;gap:5px;color:#324a5e;font-size:11px;line-height:1.45;margin:5px 0 7px}.toggle input,.map-table input[type=checkbox],.case-list input[type=checkbox]{accent-color:var(--accent);flex:none}.toggle input{margin:2px 1px 0 0}.inline-actions{margin-top:7px}
-.visual{position:relative;overflow:hidden;background:#101d30;color:#c6d5e8}.viewbar{position:absolute;top:9px;left:9px;z-index:1;display:flex;gap:4px;flex-wrap:wrap}.view-button{min-height:27px;font-size:10px;font-weight:700;color:#cfdeea;background:#152b41;border:1px solid #496479;padding:3px 7px;border-radius:5px}.view-button.active{border-color:#7de0c5;color:#adfbdf;background:#1a4947}.view-button:hover{background:#28516a}.view-button.fit{margin-left:4px}#modelCanvas{display:block;width:100%;height:clamp(295px,36vw,495px);touch-action:none;outline-offset:-4px}.canvas-note{position:absolute;pointer-events:none;bottom:0;left:0;right:0;padding:6px 9px;background:#0b1729e6;color:#b8cde2;font-size:10px;display:flex;justify-content:space-between;gap:7px}.canvas-empty{position:absolute;left:11%;right:11%;top:50%;text-align:center;pointer-events:none;color:#c8d8e8}.hover-info{position:absolute;left:9px;bottom:30px;max-width:90%;border:1px solid #477184;color:#c9f5ee;background:#102b3d;padding:4px 6px;border-radius:4px;pointer-events:none;font-size:10px}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.metrics>div{padding:5px 6px;background:#f2f7f8;border:1px solid #e1ebef;border-radius:6px}.metrics span{display:block;font-size:10px;color:#4f6377}.metrics strong{font-size:clamp(16px,1.7vw,24px);color:#174c54}.legend{display:flex;gap:4px;flex-wrap:wrap;margin:7px 0 0}.legend button{display:flex;align-items:center;gap:4px;border-radius:5px;border:1px solid #d3dfe6;background:#f4f8fa;color:#233a53;padding:2px 5px;font-size:10px;overflow-wrap:anywhere}.legend button[aria-pressed=false]{opacity:.55;text-decoration:line-through}.legend i{border:1px solid #234455;width:8px;height:8px;border-radius:50%;background:var(--swatch);flex:none}
-.checks{margin-top:9px;border-top:1px solid var(--line);padding-top:7px}.check-heading{display:flex;justify-content:space-between;align-items:center;gap:8px}.check-heading h3{font-size:12px}.issues{margin-top:4px;max-height:172px;overflow:auto}.issue{font-size:11px;line-height:1.45;color:#465a6c;padding:4px 1px 4px 11px;position:relative;overflow-wrap:anywhere}.issue:before{content:'';position:absolute;left:1px;top:9px;width:5px;height:5px;background:#8398aa;border-radius:50%}.issue.warn:before{background:#be7a22}.issue.error:before{background:#bc4c40}.issue.good:before{background:#248568}
-.tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;border:1px solid #cfdde4;border-radius:7px;background:#f1f5f7;padding:3px;margin-bottom:8px}.tab{min-width:0;padding:4px 1px;color:#42556a;border:1px solid transparent;border-radius:5px;background:transparent;font-size:clamp(9px,.92vw,12px);font-weight:730;line-height:1.3}.tab.active{border-color:#9fc4c2;color:#105c60;background:#fff}.tab:hover{color:#105c60}.code-box{border:1px solid #263b4e;border-radius:8px;background:#122237;overflow:hidden;margin-bottom:7px}.code-head{display:flex;justify-content:space-between;align-items:center;background:#1d354b;color:#c1d6e9;font-size:10px;letter-spacing:.025em;padding:6px 8px}.code-box textarea{display:block;width:100%;min-height:227px;height:clamp(240px,25vw,370px);padding:8px;resize:vertical;border:0;background:#122237;color:#c8f2dd;font:11px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;outline-offset:-2px}.review{padding:6px;background:#fff5e3;border:1px solid #eed7ad;border-radius:5px;margin:6px 0}.load-block fieldset{border:none;margin:0;padding:0;min-inline-size:0}.load-block fieldset:disabled{opacity:.66}.families{margin:0 0 2px}.case-list{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:5px 0}.case-row{display:flex;align-items:center;gap:3px;min-width:0}.case-row[hidden]{display:none}.case-row label{font-size:10px;color:#435a6e;min-width:30px;white-space:nowrap}.case-row input[type=checkbox]{margin:0}.case-list input[type=text]{height:26px;font-size:10px}.select-label{margin-bottom:6px}
-footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-size:10px;padding:12px 1px 0}footer>span:first-child{letter-spacing:.07em}
-.toast{position:fixed;z-index:5;right:15px;bottom:15px;color:#fff;background:#173852;padding:9px 12px;font-size:12px;border-radius:7px;box-shadow:0 3px 15px #20374f60;max-width:calc(100vw - 30px);overflow-wrap:anywhere}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}[hidden]{display:none!important}
-@media(max-width:1110px){.workbench{grid-template-columns:minmax(0,240px) minmax(0,1.3fr) minmax(0,1fr)}.panel-content,.preview-content{padding-inline:9px}.panel-head{padding-inline:9px}}
-@media(max-width:900px){.workbench{grid-template-columns:minmax(0,1fr) minmax(0,1.7fr)}.output{grid-column:1/-1}.code-box textarea{height:225px}.flow{display:none}}
-@media(max-width:600px){main{padding:15px 12px}.intro{display:block}.intro-actions{margin-top:10px}.workbench{display:flex;flex-direction:column;gap:9px}.panel{width:100%}.panel-head{height:41px}.metrics strong{font-size:20px}.tab{font-size:11px}.case-list{grid-template-columns:repeat(2,1fr)}footer{flex-direction:column}#modelCanvas{height:315px}}
+<title>MIDAS Gen 前處理工作台 R0.2｜XJTC</title>
+<style>:root {
+  color-scheme: light;
+  --navy:#101b2d; --navy-top:#142238; --gutter:#1b2b42; --panel:#fbfcfe;
+  --bg:#e8edf3; --chrome:#edf2f7; --input:#fff; --ink:#17273b; --secondary:#3c536b; --muted:#51667b;
+  --line:#c9d6e2; --light-line:#e0e7ef; --accent:#146968; --accent-hi:#085443;
+  --mint:#98ebca; --focus:#127880; --gold:#925e1d;
+  --mono:ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-family:"Segoe UI", system-ui, "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  color:var(--ink);
+  background:var(--bg);
+  font-size:14px;
+  font-synthesis:none;
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;flex-direction:column}
+main{min-width:0;display:flex;flex:1;flex-direction:column}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+button,[type=checkbox],summary{cursor:pointer}
+button:disabled,input:disabled{cursor:not-allowed;opacity:.54}
+:where(button,a,input,select,textarea,summary,canvas):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);clip-path:inset(50%);white-space:nowrap;border:0}
+.sprite{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}
+.ribbon-button svg,.dock-title svg,.viewport-expand-label svg,.upload-icon svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.top{background:linear-gradient(180deg,var(--navy-top),var(--navy));color:#edf5fc;border-bottom:1px solid #344762}
+.top-inner{display:flex;align-items:center;gap:13px;min-height:48px;padding:0 13px}
+.brand{text-decoration:none;display:flex;align-items:center;gap:7px;color:#e1eff9;padding:0 13px 0 0;border-right:1px solid #40516a;min-height:25px}
+.brand-word{font-family:var(--mono);font-size:14px;letter-spacing:.14em;font-weight:800}
+.mark{display:grid;place-items:center;width:27px;height:27px;border-radius:5px;background:#224454;color:var(--mint);border:1px solid #386a75}
+.mark svg{width:20px;height:20px}
+.top h1{font-size:16px;font-weight:750;line-height:1.25;letter-spacing:.015em}
+.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-left:auto}
+.version,.offline{white-space:nowrap;border-radius:4px;padding:3px 7px;font-size:11px;font-weight:650}
+.version{border:1px solid #4c5f78;color:#dce7f4}
+.offline{color:#b7f2da;background:#23443e;border:1px solid #376558}
+.offline i,.status-local i{display:inline-block;background:#84e5be;width:6px;height:6px;margin-right:5px;border-radius:50%;vertical-align:2px}
+.ribbon{display:flex;align-items:stretch;gap:0;padding:5px 8px 2px;background:linear-gradient(180deg,#f8fafd,#e8eef5);border-bottom:1px solid #bac9d8;overflow-x:auto;min-height:76px;scrollbar-width:thin}
+.ribbon-group{flex:none;border-right:1px solid #cdd9e4;padding:0 9px;display:flex;flex-direction:column;align-items:stretch}
+.ribbon-group:first-child{padding-inline-start:0}
+.ribbon-items{display:flex;align-items:stretch;gap:3px;flex:1;justify-content:center}
+.ribbon-button{min-width:65px;min-height:49px;padding:4px 6px 5px;display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;color:#233950;background:transparent;border:1px solid transparent;border-radius:4px;text-decoration:none;white-space:nowrap;font-size:11px;font-weight:670;line-height:1.2}
+.ribbon-button svg{color:#39627c;width:21px;height:21px}
+.ribbon-button.emphasis{border-color:#abcac9;background:#deeeee;color:#1c5457}
+.ribbon-button.emphasis svg{color:#1a6b6e}
+.ribbon-button:hover:not(:disabled){border-color:#adbecd;background:#f9fcff;color:#1a465d}
+.ribbon-button:disabled{opacity:.36}
+.ribbon-button:focus-visible{outline-offset:-2px}
+.ribbon-label{text-align:center;border-top:1px solid #d5dfe9;line-height:15px;font-size:9px;color:#4a6178;letter-spacing:.09em}
+.ribbon-tail{margin:0 5px 2px auto;display:flex;align-self:flex-end;align-items:center;gap:6px;white-space:nowrap;font:9px/1 var(--mono);letter-spacing:.1em;color:#5b6d80}
+.ribbon-tail span{width:4px;height:4px;display:inline-block;background:#7b8d9f;border-radius:50%}
+.workspace-strip{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 12px;min-height:30px;color:#426079;background:#dce6f0;border-bottom:1px solid #bdccdb;font-size:11px;flex:none}
+.office-path{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.office-path b{color:#253c53}
+.office-path i{height:6px;width:6px;border-right:1px solid #6b7f93;border-top:1px solid #6b7f93;transform:rotate(45deg)}
+.workspace-hint{font-size:10px;color:#4a6178}
+.workspace-hint code{font-family:var(--mono)}
+.workbench{min-width:0;display:grid;grid-template-columns:minmax(250px, .82fr) minmax(370px, 2.05fr) minmax(292px, 1fr);gap:1px;background:#91a6ba;flex:1;padding:1px 0}
+.dock-split{display:none}
+.panel{min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--panel);color:var(--ink)}
+.panel-head,.dock-title,.head-actions{display:flex;align-items:center}
+.panel-head{justify-content:space-between;min-height:38px;gap:6px;padding:0 10px;color:#eef5fd;background:#26384f;border-bottom:1px solid #18283d;flex:none}
+.dock-title{gap:6px}
+.dock-title svg{color:#92baca;width:16px;height:16px}
+.panel-head h2{font-size:13px;font-weight:750;letter-spacing:.005em;white-space:nowrap}
+.index{font:9px/1.3 var(--mono);color:#c4d7e9;white-space:nowrap;letter-spacing:.07em}
+.head-actions{gap:10px}
+.viewport-expand,.viewport-expand-label{display:none}
+.viewport-expand-label{align-items:center;gap:4px;border:1px solid #607990;border-radius:4px;background:#314760;color:#edf6ff;font-size:10px;font-weight:650;white-space:nowrap;padding:4px 6px;cursor:pointer}
+.viewport-expand-label svg{width:14px;height:14px;color:#aee4dc}
+.focus-off-text{display:none}
+.viewport-expand:checked + .viewport-expand-label .focus-on-text{display:none}
+.viewport-expand:checked + .viewport-expand-label .focus-off-text{display:inline}
+.viewport-expand:focus-visible + .viewport-expand-label{outline:2px solid #a3f7e1;outline-offset:2px}
+.panel-content{padding:9px 10px 12px;overflow-wrap:anywhere}
+.module-label{display:flex;align-items:center;gap:5px;margin:0 0 5px;color:#30475e;font-size:11px;font-weight:760;letter-spacing:.045em}
+.module-label:before{height:9px;width:2px;background:#508897;content:"";display:inline-block}
+.property-title,.output-module{margin-top:10px}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:33px;padding:5px 9px;border:1px solid #b8c8d7;border-radius:4px;background:#fff;color:#253e54;font-size:12px;font-weight:700;white-space:nowrap}
+.button:hover:not(:disabled){background:#e8f4f2;border-color:#73a9a4}
+.button.primary{background:var(--accent);border-color:#105a58;color:#f8fffc}
+.button.primary:hover:not(:disabled){background:var(--accent-hi)}
+.button.small{min-height:28px;font-size:11px;padding:3px 7px}
+.inline-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
+.dropzone{display:flex;align-items:center;gap:8px;width:100%;padding:7px;border:1px dashed #7399ac;border-radius:5px;text-align:left;background:#edf5f8;color:#24485e}
+.dropzone:hover,.dropzone.drag{border-color:#247b72;background:#e0f1ec}
+.dropzone b,.dropzone small{display:block}
+.dropzone b{font-size:12px}
+.dropzone small{color:#48667a;font-size:10px;line-height:1.35;margin-top:1px}
+.upload-icon{display:grid;place-items:center;width:28px;height:28px;flex:none;border-radius:4px;background:#ddebeb;color:#287077}
+.upload-icon svg{width:17px;height:17px}
+.file-info{margin:4px 0 6px;min-height:14px;font-size:10px;line-height:1.4;color:#4e657c;overflow-wrap:anywhere;font-family:var(--mono)}
+.block-toggle{margin-top:4px;margin-bottom:3px}
+.block-help{padding-left:18px;margin-bottom:5px;color:#4e657b}
+.file-info.error{color:#9f3029}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.form-grid>label,.select-label{display:grid;gap:2px;font-size:11px;line-height:1.4;font-weight:650;color:#34516a}
+:where(.form-grid,.map-table,.case-list) :is(input[type=number],input[type=text],select),.select-label select{width:100%;min-width:0;height:29px;border:1px solid #b9cad9;border-radius:3px;color:#193650;background:var(--input);padding:2px 5px;font-size:12px}
+.form-grid :is(input,select),.map-table input[type=number]{font-variant-numeric:tabular-nums}
+select{cursor:pointer}
+.block{margin-top:8px;border:1px solid #cbd8e3;border-radius:4px;background:var(--panel)}
+.block>summary{display:flex;align-items:center;gap:5px;list-style:none;background:#eaf0f6;color:#2c485f;padding:6px 7px;font-size:11px;font-weight:760;border-radius:3px}
+.block>summary::-webkit-details-marker{display:none}
+.block>summary:before{content:"";width:6px;height:6px;border-right:1.5px solid #638099;border-bottom:1.5px solid #638099;transform:rotate(-45deg);margin:0 3px 0 1px}
+.block[open]>summary{border-bottom:1px solid #d3dfe9;border-radius:3px 3px 0 0}
+.block[open]>summary:before{transform:rotate(45deg) translateY(-1px)}
+.block>summary>.badge{margin-left:auto}
+.block-content{padding:6px}
+.badge{display:inline-flex;align-items:center;white-space:nowrap;border-radius:3px;background:#dce8f0;color:#385870;font-size:10px;font-weight:720;padding:2px 5px}
+.badge.warn{background:#f2e4c9;color:#784611}
+.badge.good{background:#daf1e9;color:#205f4c}
+.help{font-size:11px;line-height:1.5;color:var(--muted);margin-bottom:5px}
+.table-wrap{overflow:auto;max-height:194px;border:1px solid #d4dfe9;scrollbar-width:thin;border-radius:3px}
+.map-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:11px}
+.map-table th{position:sticky;top:0;z-index:1;text-align:left;color:#3f5970;background:#eaf1f6;padding:4px 2px;font-size:10px}
+.map-table th:first-child{width:28%;padding-left:3px}
+.map-table th:nth-child(2){width:22%}
+.map-table th:nth-child(n+3){width:16.66%;font-family:var(--mono)}
+.map-table td{border-top:1px solid #e1e7ee;padding:3px 2px}
+.map-table tr:nth-child(even) td{background:#f4f7fa}
+.map-table td:first-child label{display:flex;align-items:center;gap:3px;min-width:0}
+.map-table td:first-child span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:var(--mono);font-size:10px}
+.map-table input[type=checkbox]{margin:0;flex:none}
+.map-table :is(input[type=number],select){font-size:10px;height:24px;padding:1px}
+.toggle{display:flex;align-items:flex-start;gap:5px;margin:4px 0 6px;color:#34516a;font-size:11px;line-height:1.45}
+.toggle input,.map-table input[type=checkbox],.case-list input[type=checkbox]{accent-color:var(--accent);flex:none}
+.toggle input{margin:2px 1px 0 0}
+.select-label{margin-bottom:5px}
+.xlsx-block{margin-top:6px;padding:6px;border-top:2px solid #73a9a1;border-inline:1px solid #cbdedc;border-bottom:1px solid #cbdedc;border-radius:3px;background:#eff7f5}
+.xlsx-head{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-bottom:3px}
+.xlsx-head h3{font-size:11px;color:#24554f;font-weight:750}
+.xlsx-head .badge{background:#d5ebe5;color:#345a54;font-family:var(--mono)}
+.xlsx-block .help{margin-bottom:3px}
+.xlsx-block .inline-actions{margin-top:3px}
+.xlsx-status{margin-top:5px;font-size:10px;line-height:1.5;color:#3a625e;overflow-wrap:anywhere}
+.xlsx-status.error{color:#9d352d}
+.xlsx-review{margin-top:5px;padding-top:3px;border-top:1px solid #cbdedc}
+.xlsx-items{margin:4px 0;font-size:11px;line-height:1.45;color:#395b6d}
+.xlsx-items summary{cursor:pointer;font-weight:700}
+.xlsx-items ul{max-height:138px;overflow:auto;padding-left:17px;margin:2px 0 4px}
+.xlsx-items li{margin:3px 0;overflow-wrap:anywhere}
+.xlsx-items.error{color:#9e322d}
+.preview{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--navy)}
+.preview .panel-head{border-bottom-color:#506982}
+.visual{position:relative;min-height:0;overflow:hidden;background:#0d1929;color:#c0d3e7}
+.viewbar{position:absolute;top:9px;left:9px;z-index:1;display:flex;gap:3px;flex-wrap:wrap;padding:3px;background:#0b1626db;border:1px solid #3f576d;border-radius:4px}
+.view-button{min-height:27px;font-size:11px;font-weight:670;color:#d5e5f2;background:#1a2d42;border:1px solid #4c6379;border-radius:3px;padding:3px 8px}
+.view-button:hover{background:#28516a}
+.view-button.active{color:#b3f7e2;border-color:#71bea8;background:#204846}
+.view-button.fit{margin-left:3px}
+#modelCanvas{display:block;width:100%;height:clamp(340px,50vh,670px);touch-action:none;outline-offset:-3px}
+#modelCanvas:focus-visible{outline-color:#9cffe3}
+.canvas-note{position:absolute;right:0;bottom:0;left:0;display:flex;justify-content:space-between;gap:6px;padding:4px 7px;border-top:1px solid #455d73;background:#0b1729ed;color:#c2d0df;pointer-events:none;font-size:10px}
+.canvas-empty{position:absolute;left:12%;right:12%;top:45%;text-align:center;color:#c7d9eb;pointer-events:none}
+.hover-info{position:absolute;left:8px;bottom:29px;max-width:90%;padding:3px 6px;border:1px solid #648797;border-radius:3px;background:#152f41;color:#e4f6f3;pointer-events:none;font-size:10px}
+.preview-content{padding:0;background:#22344a;border-top:1px solid #64798e}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:#496074;border-bottom:1px solid #445b72}
+.metrics>div{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:6px 8px;min-width:0;background:#22364c}
+.metrics span{color:#c7d8e9;font-size:10px}
+.metrics strong{color:#bdeedf;font:700 clamp(13px,1.35vw,21px)/1.2 var(--mono)}
+.legend{display:flex;flex-wrap:wrap;gap:4px;min-height:29px;padding:4px 7px;background:#18283d}
+.legend button{display:flex;align-items:center;gap:4px;min-height:20px;padding:2px 5px;border:1px solid #4c657e;border-radius:3px;color:#d3e3f3;background:#233952;font-size:10px;overflow-wrap:anywhere}
+.legend button[aria-pressed=false]{opacity:.57;text-decoration:line-through}
+.legend button:focus-visible{outline-color:#9cffe3}
+.legend i{width:7px;height:7px;border-radius:50%;background:var(--swatch);flex:none}
+.checks{padding:6px 7px 4px;border:1px solid #cbd8e4;border-top:2px solid #aabed1;border-radius:4px;background:#f2f6fa}
+.check-heading,.check-actions{display:flex;align-items:center;gap:5px}
+.check-heading{justify-content:space-between}
+.check-heading h3{font-size:12px;white-space:nowrap}
+.check-actions{justify-content:flex-end;flex-wrap:wrap}
+.check-actions .button{min-height:24px;padding:2px 5px;font-size:10px}
+.issues{margin-top:3px;max-height:117px;overflow:auto;scrollbar-width:thin}
+.issue{position:relative;color:#395269;padding:3px 0 3px 10px;font-size:11px;line-height:1.4;overflow-wrap:anywhere}
+.issue:before{content:"";position:absolute;left:1px;top:8px;width:4px;height:4px;border-radius:50%;background:#788ea0}
+.issue.warn:before{background:#9e6522}
+.issue.error:before{background:#b5483b}
+.issue.good:before{background:#27816c}
+.issue-details{margin:3px 0;color:#43596e;font-size:11px;line-height:1.4}
+.issue-details summary{font-weight:720;cursor:pointer}
+.issue-details ul{margin:1px 0 3px;padding-left:17px}
+.issue-details li{overflow-wrap:anywhere}
+.tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin-bottom:4px;background:#e5edf4;border:1px solid #c4d3e0;border-radius:4px;padding:2px}
+.tab{white-space:nowrap;min-width:0;padding:4px 2px;border:1px solid transparent;border-radius:3px;background:transparent;color:#3b5670;font-size:10px;font-weight:720;text-align:center}
+.tab:hover{color:#175653;background:#f4f9fc}
+.tab.active{background:#fcfefe;color:#145c59;border-color:#9dbdbf;box-shadow:inset 0 -2px #4e928f}
+.code-box{margin-bottom:5px;overflow:hidden;border:1px solid #495e75;border-radius:4px;background:#142237}
+.code-head{display:flex;justify-content:space-between;gap:8px;padding:5px 7px;font:10px/1.2 var(--mono);color:#bcd6ef;background:#20364f;border-bottom:1px solid #3f556d;letter-spacing:.035em}
+.code-box textarea{display:block;width:100%;height:clamp(188px,31vh,360px);min-height:142px;resize:vertical;border:0;border-radius:0;padding:7px;background:#132238;color:#c4f3df;font:11px/1.52 var(--mono);tab-size:2;outline-offset:-2px;scrollbar-width:thin}
+.code-box textarea:focus-visible{outline-color:#9cefd8}
+.review{margin:4px 0;padding:5px;border:1px solid #e2cda5;border-radius:4px;color:#624b26;background:#f8f0df}
+.output .inline-actions>button{flex:1}
+.load-block fieldset{min-inline-size:0;margin:0;padding:0;border:0}
+.load-block fieldset:disabled{opacity:.62}
+.families{margin:0 0 2px}
+.case-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;margin:5px 0}
+.case-row{display:flex;align-items:center;gap:3px;min-width:0}
+.case-row label{min-width:30px;font-size:10px;color:#3b566e;white-space:nowrap}
+.case-row input[type=checkbox]{margin:0}
+.case-list input[type=text]{height:24px;font-size:10px}
+.status-bar{display:flex;align-items:center;gap:8px;min-height:26px;padding:3px 11px;background:#14243a;border-top:1px solid #526a84;color:#c8d8e8;font-size:10px}
+.status-local{white-space:nowrap;color:#bce9db}
+.status-local i{margin-right:4px;width:5px;height:5px}
+.status-warning{padding-left:8px;border-left:1px solid #597089}
+.status-brand{font:9px/1.2 var(--mono);margin-left:auto;white-space:nowrap;letter-spacing:.1em;color:#c0cede}
+.toast{position:fixed;z-index:6;right:12px;bottom:35px;padding:8px 11px;max-width:calc(100vw - 24px);border:1px solid #67859e;border-radius:4px;color:#f5fafe;background:#243b55;box-shadow:0 4px 12px #172d4880;font-size:12px;overflow-wrap:anywhere}
+@media (min-width:1080px) and (min-height:650px){
+  body{height:100vh;height:100dvh;overflow:hidden}
+  main{min-height:0}
+  .workbench{
+    grid-template-columns:minmax(0,var(--left-width,clamp(255px,21vw,390px))) 6px minmax(0,1fr) 6px minmax(0,var(--right-width,clamp(296px,24vw,455px)));
+    grid-template-rows:minmax(0,1fr);
+    gap:0;
+    min-height:0;
+  }
+  .dock-split{display:block;position:relative;background:#7d93ab;cursor:col-resize;touch-action:none;outline-offset:-2px}
+  .dock-split:before{content:"";position:absolute;top:calc(50% - 18px);left:2px;width:2px;height:36px;border-radius:1px;background:#ccdae8}
+  .dock-split:hover,.dock-split:focus-visible{background:#436b83}
+  body.is-resizing-docks,body.is-resizing-docks *{cursor:col-resize!important;user-select:none!important}
+  .panel-content{overflow:auto;min-height:0;flex:1;scrollbar-width:thin;scrollbar-gutter:stable}
+  #modelCanvas{height:100%}
+  .preview{min-height:0}
+  .code-box textarea{height:clamp(170px,27vh,320px)}
+  @supports selector(:has(*)){
+    .viewport-expand{display:block}
+    .viewport-expand-label{display:flex}
+    .workbench:has(#viewportExpand:checked){grid-template-columns:minmax(0,1fr)}
+    .workbench:has(#viewportExpand:checked)>.setup,.workbench:has(#viewportExpand:checked)>.output,.workbench:has(#viewportExpand:checked)>.dock-split{display:none}
+  }
+}
+@media (max-width:1079px){
+  .workbench{grid-template-columns:minmax(240px,.68fr) minmax(0,1.3fr)}
+  .output{grid-column:1/-1}
+  .output .panel-content{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;align-items:start}
+  .output .checks{grid-column:1;grid-row:1/4}
+  .output-module,.output .tabbar,.output .code-box,.output .review,.output>.panel-content>.inline-actions,#outputDescription{grid-column:2}
+  .output-module{margin:0}
+  .output .load-block{grid-column:1;grid-row:4/10;margin-top:0}
+  .output .check-actions{gap:4px}
+  .code-box textarea{height:225px}
+  #modelCanvas{height:clamp(350px,52vh,630px)}
+}
+@media (max-width:630px){
+  .top-inner{gap:8px;padding:0 7px;min-height:45px}
+  .brand{padding-right:7px}
+  .brand-word{display:none}
+  .top h1{font-size:14px}
+  .top-actions{gap:4px}
+  .offline,.version{font-size:9px;padding:3px 4px}
+  .offline i{display:none}
+  .ribbon{min-height:64px;padding:3px 4px 1px}
+  .ribbon-group{padding:0 5px}
+  .ribbon-button{min-height:42px;min-width:56px;padding:2px 4px;font-size:10px}
+  .ribbon-button svg{width:18px;height:18px}
+  .ribbon-items{gap:1px}
+  .ribbon-tail{display:none}
+  .workspace-strip{min-height:26px;padding:3px 7px;font-size:10px}
+  .workspace-hint{font-size:9px}
+  .workbench{display:flex;flex-direction:column;gap:3px;padding:3px 0}
+  .panel-head{min-height:35px}
+  .panel-content{padding:8px}
+  .form-grid :is(input,select),.select-label select,.case-list input[type=text],.map-table :is(input[type=number],select){min-height:32px;font-size:16px}
+  .map-table :is(input[type=number],select){font-size:12px}
+  .button,.button.small{min-height:36px}
+  .output .panel-content{display:block}
+  .output .checks{margin-bottom:7px}
+  #modelCanvas{height:clamp(275px,40vh,480px)}
+  .viewbar{left:6px;top:6px}
+  .view-button{min-height:35px}
+  .status-bar{gap:5px;flex-wrap:wrap;padding:5px 7px}
+  .status-brand{display:none}
+}
+@media (max-width:365px){.workspace-hint,.offline{display:none}.metrics>div{padding:5px;flex-direction:column;align-items:flex-start}.canvas-note{font-size:9px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
-
-.check-actions{display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end}.check-actions .button{min-height:25px;padding:2px 6px}.issue-details{margin:5px 0;color:#4d6074;font-size:11px;line-height:1.5}.issue-details summary{cursor:pointer;font-weight:700}.issue-details ul{margin:2px 0 5px;padding-left:19px}.issue-details li{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="i-import" viewBox="0 0 24 24"><path d="M5 3.5h8l5 5V20H5zM13 3.5V9h5M9 14h5m-2.5-2.5 2.5 2.5-2.5 2.5"/></symbol>
+  <symbol id="i-model" viewBox="0 0 24 24"><path d="m12 2.8 8 4.5v9.4l-8 4.5-8-4.5V7.3zm0 9.2 8-4.7M12 12 4 7.3m8 4.7v9.2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v11m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M4 14h16M10 9v10M15 9v10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M9 4h11v16H4V4h5zm-2 8 3 3 6-6"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5M8 8h8v8H8z"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 8h5v5H8zm5 5 3 3"/></symbol>
+  <symbol id="i-layer" viewBox="0 0 24 24"><path d="m12 3 8 4-8 4-8-4zm8 8-8 4-8-4m16 4-8 4-8-4"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM7 8l4 4-4 4m6 0h4"/></symbol>
+</svg>
 <header class="top">
   <div class="top-inner">
-    <a class="brand" href="#" aria-label="XJTC 工程工具首頁"><span class="mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="M3 14 14 4l11 10-11 10L3 14Zm0 0h22M14 4v20" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><span><b>XJTC 工程工具</b><small>STRUCTURAL WORKBENCH</small></span></a>
-    <div class="top-actions"><span class="offline"><i></i> 離線處理</span><span class="version">R0.1 試作版</span></div>
+    <a class="brand" href="#workbenchTitle" aria-label="XJTC 工程工具首頁">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 28 28" fill="none"><path d="M3 14 14 4l11 10-11 10L3 14Zm0 0h22M14 4v20" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span>
+      <span class="brand-word">XJTC</span>
+    </a>
+    <h1 id="workbenchTitle">MIDAS Gen 前處理工作台</h1>
+    <div class="top-actions">
+      <span class="version">R0.2 試作版</span>
+      <span class="offline"><i aria-hidden="true"></i>離線處理</span>
+    </div>
   </div>
 </header>
 <main>
-  <section class="intro">
-    <div><div class="eyebrow"><span></span> CAD → ANALYTICAL MODEL</div>
-    <h1>MIDAS Gen 前處理工作台</h1>
-    <p>把 DXF 中心線轉成 <code>.mgt</code> 指令。先核對圖層、單位與節點，再送進 MIDAS Gen。</p></div>
-    <div class="intro-actions"><button id="demoBtn" class="button primary" type="button">載入範例</button><button id="demoDxf" class="button" type="button">下載範例 DXF</button></div>
-  </section>
-  <div class="flow" aria-label="工作流程"><span><b>01</b> 匯入與設定</span><span><b>02</b> 預覽與檢核</span><span><b>03</b> 預覽與輸出</span></div>
+  <nav class="ribbon" aria-label="工作台常用指令">
+    <div class="ribbon-group" role="group" aria-label="資料來源指令">
+      <div class="ribbon-items">
+        <button id="ribbonImport" class="ribbon-button emphasis" type="button" aria-controls="setupPanel"><svg aria-hidden="true"><use href="#i-import"></use></svg><span>匯入 DXF</span></button>
+        <button id="demoBtn" class="ribbon-button" type="button"><svg aria-hidden="true"><use href="#i-model"></use></svg><span>載入範例</span></button>
+        <button id="demoDxf" class="ribbon-button" type="button"><svg aria-hidden="true"><use href="#i-download"></use></svg><span>下載範例 DXF</span></button>
+      </div>
+      <span class="ribbon-label" aria-hidden="true">檔案</span>
+    </div>
+    <div class="ribbon-group" role="group" aria-label="模型與檢核">
+      <div class="ribbon-items">
+        <a id="ribbonExcel" class="ribbon-button" href="#mappingDetails"><svg aria-hidden="true"><use href="#i-grid"></use></svg><span>Excel 映射</span></a>
+        <a class="ribbon-button" href="#previewPanel"><svg aria-hidden="true"><use href="#i-cube"></use></svg><span>三維檢視</span></a>
+        <a class="ribbon-button" href="#issues-title"><svg aria-hidden="true"><use href="#i-check"></use></svg><span>前置檢核</span></a>
+      </div>
+      <span class="ribbon-label" aria-hidden="true">模型</span>
+    </div>
+    <div class="ribbon-group" role="group" aria-label="輸出指令">
+      <div class="ribbon-items">
+        <a class="ribbon-button" href="#outputPaneTitle"><svg aria-hidden="true"><use href="#i-terminal"></use></svg><span>指令預覽</span></a>
+        <button id="ribbonExport" class="ribbon-button" type="button" disabled aria-controls="outputPaneTitle"><svg aria-hidden="true"><use href="#i-download"></use></svg><span>匯出片段</span></button>
+      </div>
+      <span class="ribbon-label" aria-hidden="true">輸出</span>
+    </div>
+    <div class="ribbon-tail" aria-hidden="true">DRAFTING <span></span> PREPROCESSOR</div>
+  </nav>
+  <div class="workspace-strip">
+    <div class="office-path"><span>工作區</span><i aria-hidden="true"></i><b>結構線架模型</b></div>
+    <div class="workspace-hint">DXF 中心線 → 模型檢核 → <code>.mgt</code> 指令</div>
+  </div>
   <div class="workbench">
-    <section class="panel setup" aria-labelledby="setup-title">
-      <div class="panel-head"><h2 id="setup-title">模型設定</h2><span class="index">01 / INPUT</span></div>
+    <section id="setupPanel" class="panel setup" aria-labelledby="setup-title">
+      <div class="panel-head"><div class="dock-title"><svg aria-hidden="true"><use href="#i-layer"></use></svg><h2 id="setup-title">模型設定</h2></div><span class="index">MODEL</span></div>
       <div class="panel-content">
-        <input type="file" class="sr-only" id="dxfInput" accept=".dxf">
-        <button id="dropzone" class="dropzone" type="button"><span aria-hidden="true" class="upload-icon">↑</span><span><b>匯入 DXF</b><small>點選或拖曳 ASCII DXF 至此</small></span></button>
+        <div class="module-label">資料來源</div>
+        <input type="file" class="sr-only" id="dxfInput" tabindex="-1" accept=".dxf">
+        <button id="dropzone" class="dropzone" type="button"><span aria-hidden="true" class="upload-icon"><svg><use href="#i-import"></use></svg></span><span><b>匯入 DXF</b><small>點選或拖曳 ASCII DXF 至此</small></span></button>
         <div id="fileInfo" class="file-info" aria-live="polite"></div>
+        <label class="toggle block-toggle"><input id="expandBlocks" type="checkbox" aria-describedby="expandBlocksHelp">展開本圖內的 DXF 圖塊</label>
+        <p id="expandBlocksHelp" class="help block-help">預設關閉。外部參考、陣列與非預設 OCS 不會展開，並列入檢核。</p>
+        <div class="module-label property-title">模型單位與容差</div>
         <div class="form-grid">
           <label>DXF 來源單位<select id="srcUnit"><option value="">請選擇</option><option value="mm">mm</option><option value="cm">cm</option><option value="m">m</option></select></label>
           <label>MGT 輸出長度<select id="targetUnit"><option value="m">m</option><option value="cm">cm</option><option value="mm">mm</option></select></label>
@@ -59,6 +360,23 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
           <div class="block-content">
             <p class="help">勾選才會輸出。Mat / Sec 必須對應目標 MIDAS 模型已有的編號。</p>
             <div class="table-wrap"><table class="map-table"><thead><tr><th scope="col">圖層</th><th scope="col">型式</th><th scope="col">Mat</th><th scope="col">Sec</th><th scope="col">β°</th></tr></thead><tbody id="layerRows"></tbody></table></div>
+            <section class="xlsx-block" aria-labelledby="xlsx-title">
+              <div class="xlsx-head"><h3 id="xlsx-title">Excel 圖層映射</h3><span class="badge">.xlsx</span></div>
+              <p class="help">可下載目前圖層做範本。匯入後先核對差異，再套用到模型。</p>
+              <div class="inline-actions">
+                <button id="xlsxTemplate" class="button small" type="button">下載 Excel 範本</button>
+                <button id="xlsxOpen" class="button small" type="button">匯入 Excel</button>
+                <input id="xlsxInput" tabindex="-1" class="sr-only" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+              </div>
+              <p id="xlsxStatus" class="xlsx-status" role="status" aria-live="polite">先匯入 DXF，或用範例試跑。</p>
+              <div id="xlsxReview" class="xlsx-review" hidden>
+                <div id="xlsxReport"></div>
+                <div class="inline-actions">
+                  <button id="xlsxApply" class="button primary small" type="button" disabled>套用映射</button>
+                  <button id="xlsxCancel" class="button small" type="button">清除預覽</button>
+                </div>
+              </div>
+            </section>
           </div>
         </details>
         <details class="block">
@@ -79,13 +397,21 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
             <label class="select-label">MGT 欄位設定<select id="format"><option value="classic">Quick Reference 基本欄位</option><option value="gen2023">2023 匯出樣式（試驗）</option></select></label>
             <label class="toggle"><input id="includeGroups" type="checkbox" checked>輸出依圖層建立的群組</label>
             <label class="toggle"><input id="asciiGroups" type="checkbox" checked>群組名稱使用 ASCII（非 ASCII 字元轉換）</label>
-            <div class="inline-actions"><button id="exportJson" type="button" class="button small">下載設定 JSON</button><button id="importJson" type="button" class="button small">匯入設定 JSON</button><input id="jsonInput" class="sr-only" type="file" accept=".json,application/json"></div>
+            <div class="inline-actions"><button id="exportJson" type="button" class="button small">下載設定 JSON</button><button id="importJson" type="button" class="button small">匯入設定 JSON</button><input id="jsonInput" tabindex="-1" class="sr-only" type="file" accept=".json,application/json"></div>
           </div>
         </details>
       </div>
     </section>
-    <section class="panel preview" aria-labelledby="preview-title">
-      <div class="panel-head"><h2 id="preview-title">三維模型檢核</h2><span class="index">02 / INSPECT</span></div>
+    <div id="leftSplit" class="dock-split" role="separator" aria-label="調整模型設定窗格寬度" aria-controls="setupPanel" aria-orientation="vertical" aria-valuemin="230" aria-valuemax="540" aria-valuenow="300" tabindex="0"></div>
+    <section id="previewPanel" class="panel preview" aria-labelledby="preview-title">
+      <div class="panel-head">
+        <div class="dock-title"><svg aria-hidden="true"><use href="#i-model"></use></svg><h2 id="preview-title">三維模型檢核</h2></div>
+        <div class="head-actions">
+          <span class="index">VIEWPORT</span>
+          <input id="viewportExpand" class="sr-only viewport-expand" type="checkbox" aria-label="在完整工作台與單獨三維視窗之間切換">
+          <label class="viewport-expand-label" for="viewportExpand" title="切換視窗大小"><svg aria-hidden="true"><use href="#i-fit"></use></svg><span class="focus-on-text">放大視窗</span><span class="focus-off-text">還原版面</span></label>
+        </div>
+      </div>
       <div class="visual">
         <div class="viewbar" aria-label="視角">
           <button class="view-button active" data-view="iso" aria-pressed="true" type="button">等角</button><button class="view-button" data-view="plan" aria-pressed="false" type="button">平面</button><button class="view-button" data-view="front" aria-pressed="false" type="button">正視</button><button id="fitBtn" class="view-button fit" type="button">置中</button>
@@ -100,15 +426,18 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
           <div><span>有效節點</span><strong id="nodeVal">–</strong></div><div><span>有效桿件</span><strong id="elemVal">–</strong></div><div><span>連通群</span><strong id="componentVal">–</strong></div><div><span>固定支承</span><strong id="supportVal">–</strong></div>
         </div>
         <div id="layerLegend" class="legend" aria-label="預覽圖層顯示"></div>
+
+      </div>
+    </section>
+    <div id="rightSplit" class="dock-split" role="separator" aria-label="調整 MGT 指令輸出窗格寬度" aria-controls="outputPanel" aria-orientation="vertical" aria-valuemin="260" aria-valuemax="650" aria-valuenow="345" tabindex="0"></div>
+    <section id="outputPanel" class="panel output" aria-labelledby="output-title">
+      <div class="panel-head"><div class="dock-title"><svg aria-hidden="true"><use href="#i-terminal"></use></svg><h2 id="output-title">MGT 指令輸出</h2></div><span class="index">OUTPUT</span></div>
+      <div class="panel-content">
         <section class="checks" aria-labelledby="issues-title">
           <div class="check-heading"><h3 id="issues-title">前置檢核</h3><div class="check-actions"><span id="checkBadge" class="badge">待檢核</span><button id="qcReport" type="button" class="button small" disabled>下載檢核清單</button></div></div>
           <div id="issues" class="issues" aria-live="polite"></div>
         </section>
-      </div>
-    </section>
-    <section class="panel output" aria-labelledby="output-title">
-      <div class="panel-head"><h2 id="output-title">MGT 指令輸出</h2><span class="index">03 / EXPORT</span></div>
-      <div class="panel-content">
+        <div id="outputPaneTitle" class="module-label output-module">指令預覽與匯出</div>
         <div class="tabbar" role="tablist" aria-label="指令片段">
           <button class="tab active" type="button" role="tab" data-tab="all" id="tab-all" aria-selected="true" aria-controls="output-pane">模型</button>
           <button class="tab" type="button" role="tab" data-tab="geometry" id="tab-geometry" aria-selected="false" aria-controls="output-pane" tabindex="-1">節點／桿件</button>
@@ -138,9 +467,374 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
       </div>
     </section>
   </div>
-  <footer><span>XJTC · MODEL PREPARATION</span><span>試作版供建模前核對，MGT 請先在目標版本的測試模型驗證。</span></footer>
+  <footer class="status-bar">
+    <span class="status-local"><i aria-hidden="true"></i>本機工作區</span>
+    <span class="status-warning">試作版供建模前核對，MGT 請先在目標版本的測試模型驗證。</span>
+    <span class="status-brand">XJTC ENGINEERING</span>
+  </footer>
 </main>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<!-- ExcelJS v4.4.0, bundled for XLSX mapping.
+The MIT License (MIT)
+
+Copyright (c) 2014-2019 Guyon Roche
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+<script src="exceljs.min.js"></script>
+<script>(function (root, create) {
+  'use strict';
+  if (typeof module === 'object' && module.exports) module.exports = create;
+  else root.MidasXlsx = create(root.ExcelJS);
+}(typeof globalThis === 'object' ? globalThis : this, function (ExcelJS) {
+  'use strict';
+
+  const HEADERS = Object.freeze(['Layer', 'Enabled', 'Type', 'Mat', 'Sec', 'Beta']);
+  const SHEET_NAME = 'Mapping';
+  const MAX_FILE_BYTES = 4 * 1024 * 1024;
+  const MAX_INFLATED_BYTES = 32 * 1024 * 1024;
+  const MAX_ZIP_ENTRY_BYTES = 16 * 1024 * 1024;
+  const MAX_ZIP_ENTRIES = 256;
+  const MAX_ROWS = 2000;
+  const MAX_ID = 2147483647;
+  const own = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+  const blank = value => value === undefined || value === null || (typeof value === 'string' && value.trim() === '');
+  const decimalRE = /^[+-]?(?:(?:\d+(?:\.\d*)?)|(?:\.\d+))(?:e[+-]?\d+)?$/i;
+  const fold = value => value.toUpperCase();
+
+  function problem(code, message) {
+    const e = new Error(message);
+    e.code = code;
+    return e;
+  }
+
+  function outsideExcel() {
+    if (typeof ExcelJS?.Workbook !== 'function') throw problem('engine_unavailable', '未載入 ExcelJS，請重新下載完整的離線工作台。');
+  }
+
+  function normalizeBytes(input) {
+    if (input instanceof ArrayBuffer) return new Uint8Array(input);
+    if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
+    throw problem('file_data', '找不到可讀取的 XLSX 檔案內容。');
+  }
+
+  function parseZipDirectory(bytes) {
+    if (bytes.length < 22 || bytes[0] !== 80 || bytes[1] !== 75) {
+      throw problem('not_xlsx', '檔案不是標準 XLSX ZIP，或為加密工作簿。請另存未加密的 .xlsx。');
+    }
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const u16 = i => view.getUint16(i, true);
+    const u32 = i => view.getUint32(i, true);
+    const bad = () => problem('invalid_zip', 'XLSX 封裝結構不完整或不支援，請使用 Excel 另存未加密的 .xlsx。');
+    let end = -1;
+    for (let i = bytes.length - 22, stop = Math.max(0, bytes.length - 22 - 65535); i >= stop; i--) {
+      if (u32(i) === 0x06054b50 && i + 22 + u16(i + 20) === bytes.length) { end = i; break; }
+    }
+    if (end < 0 || u16(end + 4) !== 0 || u16(end + 6) !== 0) throw bad();
+    const count = u16(end + 10), span = u32(end + 12), off = u32(end + 16);
+    if (count !== u16(end + 8) || count < 1 || off + span !== end) throw bad();
+    if (count > MAX_ZIP_ENTRIES) throw problem('zip_entry_limit', 'XLSX 的內部檔案過多，請用圖層映射範本另存一份精簡工作簿。');
+    const decoder = new TextDecoder('utf-8', { fatal: true });
+    const names = new Set(), records = [], intervals = [];
+    let ptr = off, total = 0;
+    for (let i = 0; i < count; i++) {
+      if (ptr + 46 > end || u32(ptr) !== 0x02014b50) throw bad();
+      const flags = u16(ptr + 8), method = u16(ptr + 10), compressed = u32(ptr + 20), inflated = u32(ptr + 24);
+      const length = u16(ptr + 28), extra = u16(ptr + 30), comment = u16(ptr + 32), local = u32(ptr + 42);
+      if (ptr + 46 + length + extra + comment > end || !length || u16(ptr + 34) !== 0) throw bad();
+      if (flags & (1 | 0x40 | 0x2000)) throw problem('encrypted_zip', '不接受加密的 XLSX 檔案。');
+      if (method !== 0 && method !== 8) throw problem('zip_compression', 'XLSX 使用不支援的壓縮方式。請以 Excel 另存標準 .xlsx。');
+      let name;
+      try { name = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + length)); }
+      catch { throw problem('zip_encoding', 'XLSX 內部檔案名稱編碼不支援。請以 Excel 另存標準 .xlsx。'); }
+      ptr += 46 + length + extra + comment;
+      const key = name.toLowerCase();
+      if (names.has(key) || /(^[\\/]|\\|(^|\/)\.\.?($|\/)|[\x00-\x1f\x7f])/.test(name)) throw bad();
+      names.add(key);
+      if (/(^|\/)(?:vbaProject(?:Signature)?\.bin|(?:intl)?macrosheets|activeX)(?:\/|$)/i.test(name)) {
+        throw problem('macro_workbook', '不接受含 VBA、巨集工作表或 ActiveX 的工作簿。請使用不含巨集的 .xlsx 範本。');
+      }
+      if (inflated > MAX_ZIP_ENTRY_BYTES || (total += inflated) > MAX_INFLATED_BYTES) {
+        throw problem('zip_inflated_limit', 'XLSX 解壓後內容過大，請改用只保留圖層表的工作簿。');
+      }
+      if (method === 0 && compressed !== inflated) throw bad();
+      if (local + 30 > off || u32(local) !== 0x04034b50 || u16(local + 6) !== flags || u16(local + 8) !== method) throw bad();
+      const localLen = u16(local + 26), data = local + 30 + localLen + u16(local + 28);
+      if (data + compressed > off || localLen !== length) throw bad();
+      try { if (decoder.decode(bytes.subarray(local + 30, local + 30 + localLen)) !== name) throw bad(); }
+      catch (e) { if (e.code) throw e; throw bad(); }
+      intervals.push([local, data + compressed]);
+      records.push({ key, method, data, compressed, inflated });
+    }
+    intervals.sort((a, b) => a[0] - b[0]);
+    if (ptr !== end || intervals.some((range, i) => i > 0 && intervals[i - 1][1] > range[0])) throw bad();
+    if (!names.has('[content_types].xml') || !names.has('xl/workbook.xml')) {
+      throw problem('not_xlsx', '工作簿缺少標準 XLSX 結構。');
+    }
+    return records;
+  }
+
+  async function verifyInflatedSize(bytes, records) {
+    // Check actual inflation before ExcelJS loads ZIP entries, so altered size fields
+    // cannot bypass the limits. Native streaming avoids retaining expanded sheets.
+    const hasDeflate = records.some(rec => rec.method === 8 && rec.compressed > 0);
+    if (hasDeflate) {
+      try { new DecompressionStream('deflate-raw'); }
+      catch {
+        throw problem('zip_runtime', '此瀏覽器不支援安全讀取 XLSX 壓縮內容。請用新版 Chrome、Edge 或 Safari。');
+      }
+    }
+    const checkTypes = text => {
+      if (/macroenabled|vbaproject|macrosheet|activex/i.test(text)) {
+        throw problem('macro_workbook', '不接受含 VBA、巨集工作表或 ActiveX 的工作簿。');
+      }
+    };
+    for (const rec of records) {
+      const raw = bytes.subarray(rec.data, rec.data + rec.compressed);
+      const readType = rec.key === '[content_types].xml';
+      if (rec.method === 0) {
+        if (readType) checkTypes(new TextDecoder().decode(raw));
+        continue;
+      }
+      if (!rec.compressed) throw problem('invalid_zip', 'XLSX 有無效的壓縮內容。');
+      let reader, length = 0, typeText = '';
+      const typeDecoder = readType ? new TextDecoder() : null;
+      try {
+        reader = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+        for (;;) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          length += chunk.value.byteLength;
+          if (length > rec.inflated) {
+            await reader.cancel().catch(() => {});
+            throw problem('zip_inflated_limit', 'XLSX 內的解壓大小與記錄不符。檔案可能已毀損。');
+          }
+          if (typeDecoder) typeText += typeDecoder.decode(chunk.value, { stream: true });
+        }
+        if (length !== rec.inflated) throw problem('invalid_zip', 'XLSX 內的解壓大小與記錄不符。');
+      } catch (error) {
+        if (error.code) throw error;
+        throw problem('invalid_zip', 'XLSX 內的壓縮內容無法完整讀取。');
+      } finally { if (reader) reader.releaseLock(); }
+      if (typeDecoder) checkTypes(typeText + typeDecoder.decode());
+    }
+  }
+
+  function analyzeValue(key, value) {
+    if (blank(value)) return ['missing_value', '必填欄位不得留白。'];
+    if (!['string','boolean','number'].includes(typeof value)) return ['nonliteral_cell', '請填入純文字、數字或布林值，不可用公式、超連結、富文字、日期或錯誤值。'];
+    if (key === 'Layer') {
+      if (typeof value !== 'string' || value.trim().length > 255 || /[\x00-\x1f\x7f]/.test(value)) return ['invalid_layer', '圖層名稱須為最多 255 個字元的純文字。'];
+      return [null, value.trim()];
+    }
+    if (key === 'Enabled') {
+      const x = typeof value === 'string' ? fold(value.trim()) : value;
+      if ([true,1,'TRUE','1'].includes(x)) return [null,true];
+      if ([false,0,'FALSE','0'].includes(x)) return [null,false];
+      return ['invalid_enabled', '啟用只接受 TRUE、FALSE、1 或 0。'];
+    }
+    if (key === 'Type') {
+      const x = typeof value === 'string' ? fold(value.trim()) : null;
+      if (x === 'BEAM' || x === 'TRUSS') return [null,x];
+      return ['invalid_type', '桿件類型只接受 BEAM 或 TRUSS。'];
+    }
+    const text = typeof value === 'string' ? value.trim() : null, isId = key !== 'Beta';
+    const parsed = typeof value === 'number' ? value :
+      (text && (isId ? /^\d+$/.test(text) : decimalRE.test(text)) ? Number(text) : NaN);
+    if (!Number.isFinite(parsed) || (isId && (!Number.isInteger(parsed) || parsed < 1 || parsed > MAX_ID))) {
+      return isId ? ['invalid_id', '材料及斷面 ID 須為 1 至 2147483647 的整數。'] : ['invalid_beta', 'Β 角須為有限數值，單位為度。'];
+    }
+    return [null, parsed === 0 ? 0 : parsed];
+  }
+
+  function emptyResult() {
+    return { ok:false, errors:[], warnings:[], rows:[], mappings:Object.create(null), matchedCount:0, unmatchedCount:0 };
+  }
+
+  async function read(input, options = {}) {
+    const result = emptyResult();
+    const add = (list, row, column, code, message) => list.push({ row, column, code, message });
+    try {
+      outsideExcel();
+      if (typeof input?.arrayBuffer === 'function' && !ArrayBuffer.isView(input)) {
+        if (input.size > MAX_FILE_BYTES) throw problem('file_limit', 'XLSX 不可超過 4 MiB。');
+        input = await input.arrayBuffer();
+      }
+      const bytes = normalizeBytes(input);
+      if (bytes.length > MAX_FILE_BYTES) throw problem('file_limit', 'XLSX 不可超過 4 MiB。');
+      await verifyInflatedSize(bytes, parseZipDirectory(bytes));
+      const workbook = new ExcelJS.Workbook();
+      try { await workbook.xlsx.load(bytes); }
+      catch { throw problem('workbook_read', '無法解析此 XLSX。請用 Excel 開啟並另存為不含巨集的 .xlsx。'); }
+      const worksheet = workbook.getWorksheet(SHEET_NAME);
+      if (!worksheet) throw problem('missing_sheet', '找不到 Mapping 工作表。請下載範本並保留工作表名稱。');
+      const headerMap = Object.create(null);
+      worksheet.getRow(1).eachCell({ includeEmpty:false }, (cell, col) => {
+        const value = cell.value;
+        if (blank(value) && !cell.isMerged) return;
+        const name = typeof value === 'string' && !cell.isMerged ? value.trim() : null;
+        if (!HEADERS.includes(name)) add(result.errors,1,cell.address,'unknown_header','無法辨識的欄名。請保留原範本的英文欄名。');
+        else if (own(headerMap,name)) add(result.errors,1,name,'duplicate_header','欄名重複。');
+        else headerMap[name] = col;
+      });
+      for (const key of HEADERS) if (!own(headerMap,key)) add(result.errors,1,key,'missing_header','缺少必備欄名 '+key+'。');
+      if (result.errors.length) return result;
+      const columnSet = new Set(Object.values(headerMap));
+      const restrictLayers = Array.isArray(options.layers);
+      const layers = restrictLayers ? options.layers.filter(layer => typeof layer === 'string') : [];
+      const exact = new Set(layers), caseVariants = new Map();
+      for (const layer of exact) {
+        const folded = fold(layer);
+        if (!caseVariants.has(folded)) caseVariants.set(folded, []);
+        caseVariants.get(folded).push(layer);
+      }
+      const presentSources = new Map(), presentDestinations = new Map(), unmatchedNames = new Map();
+      let exceeded = false;
+      worksheet.eachRow({ includeEmpty:false }, (row, rowNumber) => {
+        if (rowNumber === 1) return;
+        if (rowNumber > MAX_ROWS + 1) {
+          if (!exceeded) add(result.errors,rowNumber,null,'row_limit','最多支援 2,000 筆資料，請刪除超過第 2,001 列的內容。');
+          exceeded = true;
+          return;
+        }
+        if (!HEADERS.some(key => !blank(row.getCell(headerMap[key]).value)) &&
+            !row.values.some(value => !blank(value))) return;
+        const rowErrorsBefore = result.errors.length, fields = {};
+        row.eachCell({ includeEmpty:false }, (cell,col) => {
+          if (!columnSet.has(col) && !blank(cell.value)) add(result.errors,rowNumber,cell.address,'extra_column','資料只能填入六個映射欄位。');
+        });
+        for (const key of HEADERS) {
+          const cell = row.getCell(headerMap[key]);
+          if (cell.isMerged) {
+            add(result.errors,rowNumber,key,'merged_cell','映射欄位不接受合併儲存格。');
+            continue;
+          }
+          const [code, data] = analyzeValue(key,cell.value);
+          if (code) add(result.errors,rowNumber,key,code,data);
+          else fields[key] = data;
+        }
+        const layer = fields.Layer || '';
+        const entry = { row:rowNumber, layer, matchedLayer:null, status:'error' };
+        result.rows.push(entry);
+        if (layer) {
+          const previous = presentSources.get(layer);
+          if (previous) add(result.errors,rowNumber,'Layer','duplicate_layer','圖層與第 '+previous+' 列重複。');
+          else presentSources.set(layer,rowNumber);
+        }
+        if (rowErrorsBefore !== result.errors.length) return;
+        let canonical = layer;
+        if (restrictLayers && !exact.has(layer)) {
+          const candidates = caseVariants.get(fold(layer)) || [];
+          if (candidates.length > 1) {
+            add(result.errors,rowNumber,'Layer','ambiguous_layer','多個 DXF 圖層只有大小寫差異，請用精確名稱。');
+            return;
+          }
+          if (candidates.length === 1) {
+            canonical = candidates[0];
+            add(result.warnings,rowNumber,'Layer','case_normalized','已配對 DXF 圖層 '+canonical+'。');
+          } else {
+            const past = unmatchedNames.get(fold(layer));
+            if (past) {
+              add(result.errors,rowNumber,'Layer','duplicate_layer','未匹配的圖層名稱與第 '+past+' 列重複。');
+              return;
+            }
+            unmatchedNames.set(fold(layer),rowNumber);
+            entry.status = 'unmatched';
+            result.unmatchedCount++;
+            add(result.warnings,rowNumber,'Layer','unmatched_layer','DXF 中找不到此圖層，不會套用。');
+            return;
+          }
+        }
+        if (presentDestinations.has(canonical)) {
+          add(result.errors,rowNumber,'Layer','duplicate_target','此列與第 '+presentDestinations.get(canonical)+' 列對應相同的 DXF 圖層。');
+          return;
+        }
+        presentDestinations.set(canonical,rowNumber);
+        entry.status = 'matched';
+        entry.matchedLayer = canonical;
+        entry.mapping = { enabled:fields.Enabled, type:fields.Type, mat:fields.Mat, sec:fields.Sec, angle:fields.Beta };
+        result.matchedCount++;
+      });
+      if (!result.rows.length && !result.errors.length) add(result.warnings,null,null,'empty_workbook','Mapping 尚無映射資料。');
+      if (result.errors.length) return result;
+      for (const row of result.rows) if (row.status === 'matched') result.mappings[row.matchedLayer] = row.mapping;
+      result.ok = true;
+    } catch (e) {
+      add(result.errors,null,null,e.code || 'read_error', e.code ? e.message : '無法讀取 XLSX，請確認檔案與範本格式。');
+    }
+    return result;
+  }
+
+  async function write(mappings = {}, options = {}) {
+    outsideExcel();
+    const layers = Array.isArray(options.layers) ? options.layers : Object.keys(mappings);
+    if (layers.length > MAX_ROWS) throw problem('row_limit','最多支援 2,000 個圖層。');
+    const workbook = new ExcelJS.Workbook();
+    workbook.creator = 'XJTC';
+    const sheet = workbook.addWorksheet(SHEET_NAME, { views:[{state:'frozen', ySplit:1}] });
+    sheet.columns = HEADERS.map((key,i) => ({ header:key, key, width:[30,16,16,12,12,14][i] }));
+    const header = sheet.getRow(1);
+    header.height = 22;
+    header.eachCell(cell => {
+      cell.font = { bold:true, color:{argb:'FFFFFFFF'} };
+      cell.fill = { type:'pattern', pattern:'solid', fgColor:{argb:'FF104E55'} };
+      cell.alignment = { vertical:'middle' };
+    });
+    const emitted = new Set();
+    for (const rawLayer of layers) {
+      const input = own(mappings,rawLayer) ? mappings[rawLayer] : { enabled:true, type:'BEAM', mat:1, sec:1, angle:0 };
+      if (!input || typeof input !== 'object') throw problem('invalid_mapping','圖層 '+rawLayer+' 的映射無效。');
+      const row = { Layer:rawLayer, Enabled:input.enabled, Type:input.type, Mat:input.mat, Sec:input.sec, Beta:input.angle };
+      for (const key of HEADERS) {
+        const [code,value] = analyzeValue(key,row[key]);
+        if (code) throw problem(code,'圖層 '+rawLayer+' 的 '+key+' 欄位無法匯出。'+value);
+        row[key] = value;
+      }
+      if (emitted.has(row.Layer)) throw problem('duplicate_layer','圖層 '+row.Layer+' 重複。');
+      emitted.add(row.Layer);
+      sheet.addRow(row);
+    }
+    sheet.autoFilter = { from:{row:1,column:1}, to:{row:Math.max(2,layers.length+1),column:6} };
+    const doc = workbook.addWorksheet('ReadMe');
+    doc.getColumn(1).width = 20;
+    doc.getColumn(2).width = 77;
+    doc.addRows([
+      ['MIDAS Gen', 'R0.2　Excel 圖層映射範本'],
+      ['工作表', 'Mapping：第一列六個欄名請保留原樣，可調整欄位順序。排序或篩選不影響配對。'],
+      ['Layer', 'DXF 圖層名稱。優先使用精確拼字，大小寫比對只有一個候選時才會套用。不要填入重複圖層。'],
+      ['Enabled', 'TRUE / FALSE 或 1 / 0。即使停用，仍需填入其他欄位。'],
+      ['Type', 'BEAM 或 TRUSS。'],
+      ['Mat / Sec', 'MIDAS 材料與斷面 ID，正整數。請先核對目標測試模型內的編號。'],
+      ['Beta', '桿件旋轉角，單位為度。TRUSS 產生 MGT 時使用 0。'],
+      ['留白', '每列填完六欄。完全空白列可略過，不接受公式、超連結、富文字或合併儲存格。'],
+      ['匯入', '先在工作台匯入 DXF，再匯入 .xlsx 預覽。未匹配的層不會套用，工作簿有錯誤時不會套用任何列。']
+    ]);
+    doc.getRow(1).font = { bold:true, color:{argb:'FF104E55'} };
+    doc.getColumn(2).alignment = { wrapText:true, vertical:'middle' };
+    doc.eachRow((row, index) => { row.height = index === 1 ? 24 : 33; });
+    return workbook.xlsx.writeBuffer();
+  }
+
+  return Object.freeze({ read, write, HEADERS, SHEET_NAME, MAX_FILE_BYTES, MAX_ROWS });
+}));
+</script>
 <script>(function (root, factory) {
   'use strict';
   const api = factory();
@@ -217,18 +911,28 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
     return Math.abs(values[0]) <= 1e-10 && Math.abs(values[1]) <= 1e-10 && Math.abs(values[2] - 1) <= 1e-10;
   }
 
-  function parseDxf(text) {
+  function parseDxf(text, options = {}) {
     const pairs = pairsFromDxf(text);
     const report = diagnostics();
     const segments = [];
     const layers = new Set();
     const stats = {
       entities: 0, supportedEntities: 0, unsupportedEntities: 0,
-      invalidEntities: 0, segments: 0, ignoredPaperSpace: 0
+      invalidEntities: 0, segments: 0, ignoredPaperSpace: 0,
+      insertRefs: 0, expandedInserts: 0, skippedInserts: 0, expandedSegments: 0
     };
+    const expandBlocks = options?.expandBlocks === true;
+    const bound = (n, max) => Number.isSafeInteger(n) && n >= 1 ? Math.min(n, max) : max;
+    const depthBudget = bound(options?.maxBlockDepth, 16);
+    const workBudget = bound(options?.maxBlockWork, 100000);
+    const lineBudget = bound(options?.maxBlockSegments, 100000);
+    const definitionIndex = new Map();
     let section = '';
     let foundEntities = false;
     let insUnits = null;
+    let blockWork = 0;
+    let globallyStopped = false;
+    let canExport = true;
     const point = (p, base) => [numeric(p, base), numeric(p, base + 10), numeric(p, base + 20, 0)];
     const readKind = (index) => pairs[index]?.[0] === 0 ? pairs[index][1].toUpperCase() : '';
     const endRecord = (start) => {
@@ -236,15 +940,111 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
       while (end < pairs.length && pairs[end][0] !== 0) end += 1;
       return end;
     };
-    function emitPolyline(kind, vertices, closed, layer, handle) {
+    const entityRecord = (index) => {
+      const kind = readKind(index);
+      const end = endRecord(index);
+      const data = pairs.slice(index + 1, end);
+      const handle = first(data, 5) || null;
+      const layer = first(data, 8) || '0';
+      let next = end;
+      let terminated = true;
+      let vertexRecords = [];
+      if (kind === 'POLYLINE') {
+        while (readKind(next) === 'VERTEX') {
+          const stop = endRecord(next);
+          vertexRecords.push(pairs.slice(next + 1, stop));
+          next = stop;
+        }
+        if (readKind(next) === 'SEQEND') next = endRecord(next);
+        else terminated = false;
+      }
+      return { kind, data, handle, layer, next, terminated, vertexRecords };
+    };
+
+    function indexBlocks() {
+      let inBlocks = false;
+      for (let i = 0; i < pairs.length;) {
+        const kind = readKind(i);
+        if (!kind) { i += 1; continue; }
+        if (kind === 'SECTION') {
+          inBlocks = pairs[i + 1]?.[0] === 2 && pairs[i + 1][1].toUpperCase() === 'BLOCKS';
+          i = endRecord(i);
+          continue;
+        }
+        if (kind === 'ENDSEC') inBlocks = false;
+        if (!inBlocks || kind !== 'BLOCK') { i = endRecord(i); continue; }
+        const start = entityRecord(i);
+        const name = first(start.data, 2);
+        const base = point(start.data, 10);
+        const flags = numeric(start.data, 70, 0);
+        const xref = Boolean(first(start.data, 1)) || Boolean(flags & (4 | 8 | 16 | 32 | 64));
+        const entries = [];
+        i = start.next;
+        while (i < pairs.length && !['ENDBLK','BLOCK','SECTION','ENDSEC','EOF'].includes(readKind(i))) {
+          const record = entityRecord(i);
+          entries.push(record);
+          i = record.next;
+        }
+        const hasEnd = readKind(i) === 'ENDBLK';
+        if (hasEnd) i = endRecord(i);
+        if (!name) continue;
+        const key = name.toUpperCase();
+        const layoutBlock = /^\*(?:MODEL_SPACE|PAPER_SPACE\d*)$/.test(key);
+        const invalid = !hasEnd || !base.every(Number.isFinite) || !Number.isSafeInteger(flags) || flags < 0 || flags > 0x7fffffff || layoutBlock;
+        const previous = definitionIndex.get(key);
+        definitionIndex.set(key, { name, base, xref, invalid: invalid || Boolean(previous), entries });
+      }
+    }
+    if (expandBlocks) indexBlocks();
+
+    const applyTransform = (p, m) => [m[0] * p[0] + m[1] * p[1] + m[5], m[2] * p[0] + m[3] * p[1] + m[6], m[4] * p[2] + m[7]];
+    const composeTransform = (p, l) => p ? [
+      p[0] * l[0] + p[1] * l[2], p[0] * l[1] + p[1] * l[3],
+      p[2] * l[0] + p[3] * l[2], p[2] * l[1] + p[3] * l[3], p[4] * l[4],
+      p[0] * l[5] + p[1] * l[6] + p[5], p[2] * l[5] + p[3] * l[6] + p[6], p[4] * l[7] + p[7]
+    ] : l;
+    function transformForInsert(data, base) {
+      const insertion = point(data, 10);
+      const scale = [41, 42, 43].map((code) => numeric(data, code, 1));
+      const rawAngle = numeric(data, 50, 0);
+      if (![...insertion, ...scale, rawAngle].every(Number.isFinite) || scale.some((val) => val === 0)) return null;
+      const angle = rawAngle % 360;
+      const exact = angle % 90 === 0 ? ((angle / 90) + 4) % 4 : null;
+      const c = exact === null ? Math.cos(angle * Math.PI / 180) : [1, 0, -1, 0][exact];
+      const s = exact === null ? Math.sin(angle * Math.PI / 180) : [0, 1, 0, -1][exact];
+      const a = c * scale[0], b = -s * scale[1], d = s * scale[0], e = c * scale[1];
+      return [a, b, d, e, scale[2],
+        insertion[0] - a * base[0] - b * base[1],
+        insertion[1] - d * base[0] - e * base[1],
+        insertion[2] - scale[2] * base[2]];
+    }
+
+    function hitGlobalLimit(layer) {
+      if (!globallyStopped) report.add('block_expansion_limit', '圖塊展開超過幾何處理上限，結果可能不完整，請縮小 DXF 範圍後重試。', layer);
+      globallyStopped = true;
+      canExport = false;
+    }
+    function emitGeometry(kind, vertices, closed, layer, handle, context) {
       if (vertices.length < 2 || vertices.some((v) => v.some((n) => !Number.isFinite(n)))) {
         report.add('invalid_polyline', kind + ' 的頂點缺漏或座標無效，整筆略過。', layer);
         stats.invalidEntities += 1;
         return;
       }
       const last = closed ? vertices.length : vertices.length - 1;
+      let metadata;
+      if (context) {
+        if (stats.expandedSegments + last > lineBudget) { hitGlobalLimit(layer); return; }
+        vertices = vertices.map((p) => applyTransform(p, context.transform));
+        if (!vertices.every((v) => v.every(Number.isFinite))) {
+          report.add('block_transform', '圖塊轉換後座標無效，該圖元未匯入。', layer);
+          stats.invalidEntities += 1;
+          return;
+        }
+        metadata = {blockPath: context.path.map((x) => x.name), insertHandles: context.path.map((x) => x.handle)};
+        stats.expandedSegments += last;
+      }
       for (let j = 0; j < last; j += 1) segments.push({
-        a: vertices[j], b: vertices[(j + 1) % vertices.length], layer, source: kind, handle
+        a: vertices[j], b: vertices[(j + 1) % vertices.length], layer, source: kind, handle, ...metadata
       });
       layers.add(layer);
       stats.supportedEntities += 1;
@@ -253,51 +1053,25 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
       report.add(code, message, layer);
       stats.unsupportedEntities += 1;
     }
-    for (let i = 0; i < pairs.length;) {
-      const kind = readKind(i);
-      if (kind === 'SECTION') {
-        section = pairs[i + 1]?.[0] === 2 ? pairs[i + 1][1].toUpperCase() : '';
-        if (section === 'ENTITIES') foundEntities = true;
-        i += 1;
-        continue;
+    function resolveEntity(entity, context = null) {
+      const { kind, data, handle, vertexRecords } = entity;
+      const layer = context && entity.layer === '0' ? context.layer : entity.layer;
+      if (kind === 'VERTEX' || kind === 'SEQEND') return;
+      if (!context) stats.entities += 1;
+      if (!entity.terminated) {
+        report.add('unterminated_polyline', 'POLYLINE 缺少 SEQEND，整筆略過。', layer);
+        stats.invalidEntities += 1;
+        return;
       }
-      if (kind === 'ENDSEC') { section = ''; i += 1; continue; }
-      if (section === 'HEADER' && pairs[i][0] === 9 && pairs[i][1].toUpperCase() === '$INSUNITS') {
-        const item = pairs[i + 1];
-        if (item && item[0] === 70) {
-          const n = asNumber(item[1]);
-          if (Number.isInteger(n)) insUnits = n;
-        }
-      }
-      if (section !== 'ENTITIES' || !kind) { i += 1; continue; }
-      const innerEnd = endRecord(i);
-      const data = pairs.slice(i + 1, innerEnd);
-      let next = innerEnd;
-      const layer = first(data, 8) || '0';
-      const handle = first(data, 5) || null;
-      if (kind === 'VERTEX' || kind === 'SEQEND') { i = next; continue; }
-      stats.entities += 1;
-      let vertexRecords = [];
-      if (kind === 'POLYLINE') {
-        while (readKind(next) === 'VERTEX') {
-          const end = endRecord(next);
-          vertexRecords.push(pairs.slice(next + 1, end));
-          next = end;
-        }
-        if (readKind(next) === 'SEQEND') next = endRecord(next);
-        else {
-          report.add('unterminated_polyline', 'POLYLINE 缺少 SEQEND，整筆略過。', layer);
-          stats.invalidEntities += 1;
-          i = next;
-          continue;
-        }
-      }
-      i = next;
       const layout = first(data, 410);
       if (numeric(data, 67, 0) === 1 || (layout && layout.toLowerCase() !== 'model')) {
         stats.ignoredPaperSpace += 1;
         report.add('paper_space', '圖紙空間的圖元未匯入。', layer);
-        continue;
+        return;
+      }
+      if (kind === 'INSERT' && expandBlocks) {
+        expandInsert(entity, layer, context);
+        return;
       }
       if (kind === 'LINE') {
         const a = point(data, 10);
@@ -306,26 +1080,24 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
         if (![...a, ...b].every(Number.isFinite)) {
           report.add('invalid_line', 'LINE 端點缺漏或座標無效，整筆略過。', layer);
           stats.invalidEntities += 1;
-          continue;
+          return;
         }
-        layers.add(layer);
-        stats.supportedEntities += 1;
-        segments.push({ a, b, layer, source: kind, handle });
+        emitGeometry(kind, [a, b], false, layer, handle, context);
       } else if (kind === 'LWPOLYLINE' || kind === 'POLYLINE') {
         const flags = numeric(data, 70, 0);
         if (!Number.isInteger(flags)) {
           report.add('invalid_polyline', kind + ' 的旗標無效，整筆略過。', layer);
           stats.invalidEntities += 1;
-          continue;
+          return;
         }
         if (kind === 'POLYLINE' && (flags & (2 | 4 | 16 | 64))) {
           omit('polyline_mode', '曲線擬合、網格或多面網格 POLYLINE 未匯入。', layer);
-          continue;
+          return;
         }
         const world3D = kind === 'POLYLINE' && (flags & 8);
         if (!world3D && !isWorldNormal(data)) {
           omit('ocs', kind + ' 使用非預設 OCS 法向，未轉換也未匯入。', layer);
-          continue;
+          return;
         }
         let vertices = [];
         let bulges = [];
@@ -343,7 +1115,7 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
           if (declaredCount !== vertices.length) {
             report.add('invalid_polyline', 'LWPOLYLINE 宣告與實際頂點個數不同，整筆略過。', layer);
             stats.invalidEntities += 1;
-            continue;
+            return;
           }
         } else {
           vertices = vertexRecords.map((record) => [
@@ -353,17 +1125,85 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
         }
         if (bulges.some((n) => !Number.isFinite(n) || Math.abs(n) > 1e-12)) {
           omit('bulge', kind + ' 含圓弧 bulge，為避免以直線代替圓弧，整筆未匯入。', layer);
-          continue;
+          return;
         }
-        emitPolyline(kind, vertices, Boolean(flags & 1), layer, handle);
+        emitGeometry(kind, vertices, Boolean(flags & 1), layer, handle, context);
       } else {
-        omit('unsupported_' + kind, kind + ' 圖元不在 R0.1 匯入範圍。', layer);
+        omit('unsupported_' + kind, kind + ' 圖元不在此版匯入範圍。', layer);
       }
+    }
+
+    function expandInsert(entity, layer, context) {
+      stats.insertRefs += 1;
+      const { data, handle } = entity;
+      const name = first(data, 2) || '（無名稱）';
+      const blockKey = name.toUpperCase();
+      const path = context?.path || [];
+      const reject = (code, message) => {
+        stats.skippedInserts += 1;
+        omit(code, '圖塊 ' + name + '：' + message, layer);
+      };
+      if (globallyStopped) { stats.skippedInserts += 1; return; }
+      if (!context && ++blockWork > workBudget) {
+        hitGlobalLimit(layer); stats.skippedInserts += 1; return;
+      }
+      const cols = numeric(data, 70, 1), rows = numeric(data, 71, 1);
+      if (!Number.isSafeInteger(cols) || !Number.isSafeInteger(rows) || cols < 1 || rows < 1) {
+        reject('block_transform', '陣列行列資訊無效，未匯入。'); return;
+      }
+      if (cols !== 1 || rows !== 1) {
+        reject('block_array', '目前不展開圖塊陣列 MINSERT，未匯入。'); return;
+      }
+      if (!isWorldNormal(data)) {
+        reject('block_ocs', '非預設 OCS 法向，未匯入。'); return;
+      }
+      const entry = definitionIndex.get(blockKey);
+      if (!entry) { reject('block_missing', '缺少可用的 BLOCK 定義，未匯入。'); return; }
+      if (entry.invalid) { reject('block_invalid', 'BLOCK 定義不完整、重複或為保留空間，未匯入。'); return; }
+      if (entry.xref) { reject('block_xref', '外部參考或相依圖塊，未匯入。'); return; }
+      if (path.some((x) => x.key === blockKey)) { reject('block_cycle', '偵測到循環引用，略過此分支。'); return; }
+      if (path.length >= depthBudget) {
+        canExport = false; reject('block_depth_limit', '達圖塊巢狀深度上限，結果不完整。'); return;
+      }
+      const local = transformForInsert(data, entry.base);
+      const transform = local && composeTransform(context?.transform, local);
+      if (!transform || !transform.every(Number.isFinite) || transform[4] === 0 || (transform[0] === 0 && transform[2] === 0) || (transform[1] === 0 && transform[3] === 0)) {
+        reject('block_transform', '插入點、旋轉或縮放無效，未匯入。'); return;
+      }
+      const nextContext = { layer, transform, path: [...path, {key: blockKey, name: entry.name, handle}] };
+      stats.expandedInserts += 1;
+      for (const child of entry.entries) {
+        if (globallyStopped) break;
+        if (++blockWork > workBudget) { hitGlobalLimit(layer); break; }
+        resolveEntity(child, nextContext);
+      }
+    }
+
+    for (let i = 0; i < pairs.length;) {
+      const kind = readKind(i);
+      if (kind === 'SECTION') {
+        section = pairs[i + 1]?.[0] === 2 ? pairs[i + 1][1].toUpperCase() : '';
+        if (section === 'ENTITIES') foundEntities = true;
+        i += 1;
+        continue;
+      }
+      if (kind === 'ENDSEC') { section = ''; i += 1; continue; }
+      if (section === 'HEADER' && pairs[i][0] === 9 && pairs[i][1].toUpperCase() === '$INSUNITS') {
+        const item = pairs[i + 1];
+        if (item && item[0] === 70) {
+          const n = asNumber(item[1]);
+          if (Number.isInteger(n)) insUnits = n;
+        }
+      }
+      if (section !== 'ENTITIES' || !kind) { i += 1; continue; }
+      const record = entityRecord(i);
+      i = record.next;
+      resolveEntity(record);
     }
     if (!foundEntities) throw new Error('找不到 DXF 的 ENTITIES 區段。');
     stats.segments = segments.length;
     return {
-      segments, layers: Array.from(layers).sort(cmp), insUnits,
+      segments, layers: Array.from(layers).sort(cmp), insUnits, canExport,
       suggestedUnit: INS_UNITS[insUnits] || null, warnings: report.list(), stats
     };
   }
@@ -670,7 +1510,7 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
     });
     return {
       nodes, elements, groups, supports, duplicates, components, suspectJoints,
-      warnings: [...(parsed.warnings || []), ...report.list()], stats, options
+      warnings: [...(parsed.warnings || []), ...report.list()], stats, options, canExport: parsed.canExport !== false
     };
   }
 
@@ -721,6 +1561,7 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
     if (!model || !model.options || !Array.isArray(model.nodes) || !Array.isArray(model.elements)) {
       throw new Error('沒有可用的模型資料。');
     }
+    if (model.canExport === false) throw new Error('圖塊展開不完整，請縮小 DXF 範圍或降低巢狀層數後再匯出。');
     const report = diagnostics();
     const opts = model.options;
     const isModern = input.compatibility === 'gen2023';
@@ -1641,7 +2482,9 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
   'use strict';
   const $ = id => document.getElementById(id);
   const E = window.MidasEngine;
-  const loaded = { parsed: null, filename: '', note: '', error: '', model: null, demo: false, tab: 'all', settings: Object.create(null), shown: new Map(), mgt: null, combo: null, formatError: '', modelError: '', timer: null, importing: false, toastTimer: null, fileJob: 0 };
+  const XLS = window.MidasXlsx;
+  const version = 'R02';
+  const loaded = { parsed: null, dxfText:'', encoding:'', filename: '', note: '', error: '', model: null, demo: false, tab: 'all', settings: Object.create(null), shown: new Map(), mgt: null, combo: null, formatError: '', modelError: '', timer: null, importing: false, toastTimer: null, fileJob: 0 };
   const fieldGroups = ['srcUnit','targetUnit','forceUnit','tol','supportOn','supportZ','supportTol','nodeStart','elemStart','format','includeGroups','asciiGroups'];
   const units = {4:'mm',5:'cm',6:'m'};
   const defaultMap = () => ({enabled:true,type:'BEAM',mat:1,sec:1,angle:0});
@@ -1651,6 +2494,8 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
     return defaultMap();
   };
   const controls = Object.create(null);
+  const xlsxState = { token:0, pending:null, busy:false };
+  const xlsxMIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   const outputInfo = {
     all:['MODEL.MGT','包含節點、桿件與已啟用的支承／群組。搭配已有材料、斷面的測試模型使用。','model.mgt'],
     geometry:['GEOMETRY.MGT','只輸出節點與桿件。','geometry.mgt'],
@@ -1692,11 +2537,11 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
     }
   };
   const storeSetting = () => {
-    try { localStorage.setItem('xjtc-midas-r01-preferences', JSON.stringify({targetUnit:$('targetUnit').value,forceUnit:$('forceUnit').value,format:$('format').value})); } catch {}
+    try { localStorage.setItem('xjtc-midas-r02-preferences', JSON.stringify({targetUnit:$('targetUnit').value,forceUnit:$('forceUnit').value,format:$('format').value})); } catch {}
   };
   const loadSetting = () => {
     try {
-      const saved = JSON.parse(localStorage.getItem('xjtc-midas-r01-preferences') || '{}');
+      const saved = JSON.parse(localStorage.getItem('xjtc-midas-r02-preferences') || localStorage.getItem('xjtc-midas-r01-preferences') || '{}');
       if (['m','cm','mm'].includes(saved.targetUnit)) $('targetUnit').value = saved.targetUnit;
       if (['TONF','KN','N','KGF'].includes(saved.forceUnit)) $('forceUnit').value = saved.forceUnit;
       if (['classic','gen2023'].includes(saved.format)) $('format').value = saved.format;
@@ -1708,9 +2553,109 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
     for (const layer of (loaded.parsed?.layers || [])) output[layer] = loaded.settings[layer] || defaultMap();
     return output;
   }
+  function updateExcelButtons() {
+    $('xlsxTemplate').disabled = !XLS || loaded.importing || xlsxState.busy;
+    $('xlsxOpen').disabled = !XLS || !loaded.parsed?.layers?.length || loaded.importing || xlsxState.busy;
+    $('xlsxApply').disabled = !xlsxState.pending?.ok || !xlsxState.pending?.matchedCount || xlsxState.busy || loaded.importing;
+  }
+  function excelStatus(msg, isError=false) {
+    $('xlsxStatus').classList.toggle('error',isError);
+    $('xlsxStatus').textContent = msg;
+  }
+  function clearExcelPreview(message) {
+    ++xlsxState.token;
+    xlsxState.pending = null;
+    xlsxState.busy = false;
+    $('xlsxReview').hidden = true; $('xlsxReport').textContent = '';
+    excelStatus(message || (!XLS ? 'Excel 元件未載入。仍可使用手動圖層映射或設定 JSON。' :
+      loaded.parsed?.layers?.length ? '可下載目前圖層對照表，也可匯入已填寫的 Mapping 工作表。' : '先匯入有直線圖元的 DXF，再匯入圖層映射表。'));
+    updateExcelButtons();
+  }
+  function describeMap(m) {
+    return (m.enabled?'啟用':'停用')+' / '+m.type+' / Mat '+m.mat+' / Sec '+m.sec+' / β '+m.angle+'°';
+  }
+  function renderExcelPreview(fileName) {
+    const data = xlsxState.pending;
+    const report = $('xlsxReport');
+    report.textContent = '';
+    $('xlsxReview').hidden = false;
+    const show = (title, items, format, css) => {
+      if (!items.length) return;
+      const d = make('details',undefined,'xlsx-items'+(css?' '+css:''));
+      d.open = true;
+      d.append(make('summary',title+'（'+count(items.length)+'）'));
+      const ul = make('ul');
+      for (const item of items.slice(0,40)) ul.append(make('li',format(item)));
+      if (items.length>40) ul.append(make('li','畫面顯示前 40 筆。'));
+      d.append(ul);
+      report.append(d);
+    };
+    const fmt = i => (i.row?'第 '+i.row+' 列':'工作簿')+(i.column?' · '+i.column:'')+' ｜ '+i.message;
+    show('需要修正',data.errors || [],fmt,'error');
+    show('未套用的資料與提醒',data.warnings || [],fmt);
+    if (data.ok) {
+      const next = Object.entries(data.mappings || {});
+      const updates = next.filter(([layer, proposed]) => {
+        const old = loaded.settings[layer] || defaultMap();
+        return ['enabled','type','mat','sec','angle'].some(k=>old[k]!==proposed[k]);
+      });
+      show('映射差異',updates,([layer,m]) => layer+' ｜ '+describeMap(loaded.settings[layer] || defaultMap())+' → '+describeMap(m));
+      excelStatus(fileName+' ｜ 對應 '+count(data.matchedCount)+' 層，變更 '+count(updates.length)+' 層，未對應 '+count(data.unmatchedCount)+' 層。'+(data.matchedCount?' 請確認後套用。':' 沒有可套用的圖層。'));
+    } else {
+      excelStatus(fileName+' ｜ 有 '+count(data.errors?.length)+' 項錯誤，本次不會套用任何圖層。',true);
+    }
+    updateExcelButtons();
+  }
+  async function importExcel(file) {
+    if (!file || !XLS || !loaded.parsed?.layers?.length) return;
+    clearExcelPreview();
+    const token = ++xlsxState.token;
+    xlsxState.busy = true; updateExcelButtons();
+    excelStatus('正在讀取 '+file.name+'…');
+    try {
+      if (!/\.xlsx$/i.test(file.name)) throw new Error('請選擇 .xlsx，舊版 .xls 及含巨集的 .xlsm 不支援。');
+      const cap = XLS.MAX_FILE_BYTES || 4*1024*1024;
+      if (file.size>cap) throw new Error('Excel 檔超過 '+(cap/(1024*1024))+' MiB。');
+      const bytes = await file.arrayBuffer();
+      if (token!==xlsxState.token) return;
+      const data = await XLS.read(bytes,{layers:loaded.parsed.layers});
+      if (token!==xlsxState.token) return;
+      xlsxState.pending = data;
+      xlsxState.fileName = file.name;
+      renderExcelPreview(file.name);
+    } catch (e) {
+      if (token===xlsxState.token) excelStatus(file.name+' ｜ '+(e.message || '讀取失敗。'),true);
+    } finally {
+      if (token===xlsxState.token) {
+        xlsxState.busy = false; updateExcelButtons();
+      }
+    }
+  }
+  async function exportExcel() {
+    if (!XLS) return;
+    const token = xlsxState.token;
+    xlsxState.busy=true; updateExcelButtons();
+    try {
+      const bytes=await XLS.write(mapping(),{layers:loaded.parsed?.layers || []});
+      if (token!==xlsxState.token) return;
+      download(bytes,'Midas_'+version+'_Layer_Mapping.xlsx',xlsxMIME);
+      showToast('已下載 Excel 圖層映射範本。');
+    } catch(e) { if (token===xlsxState.token) excelStatus(e.message || '無法輸出 Excel 範本。',true); }
+    finally {
+      if (token===xlsxState.token) { xlsxState.busy=false; updateExcelButtons(); }
+    }
+  }
+  function applyExcel() {
+    const p=xlsxState.pending;
+    if (!p?.ok || !p.matchedCount || xlsxState.busy || loaded.importing) return;
+    for (const [layer,m] of Object.entries(p.mappings)) loaded.settings[layer]={...m};
+    const applied=p.matchedCount;
+    resetConfirm(); makeMapRows(); rebuild();
+    clearExcelPreview('已套用 '+count(applied)+' 層映射。請重新確認模型後再輸出 MGT。');
+  }
   function makeMapRows() {
     const root = $('layerRows');
-    root.replaceChildren();
+    root.textContent = '';
     const layers = loaded.parsed?.layers || [];
     $('layerCount').textContent = count(layers.length);
     if (!layers.length) {
@@ -1733,15 +2678,15 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
       for (const t of ['BEAM','TRUSS']) { const opt = make('option',t); opt.value = t; type.append(opt); }
       type.value = value.type;
       const td = make('td'); td.append(type); tr.append(td);
-      chk.addEventListener('change',() => { value.enabled = chk.checked; resetConfirm(); scheduleBuild(); });
-      type.addEventListener('change',() => { value.type = type.value; resetConfirm(); scheduleBuild(); });
+      chk.addEventListener('change',() => { value.enabled = chk.checked; resetConfirm(); scheduleBuild(); if (xlsxState.pending) renderExcelPreview(xlsxState.fileName); });
+      type.addEventListener('change',() => { value.type = type.value; resetConfirm(); scheduleBuild(); if (xlsxState.pending) renderExcelPreview(xlsxState.fileName); });
       for (const [key,label,min,step] of [['mat','Mat',1,1],['sec','Sec',1,1],['angle','β角',null,'any']]) {
         const cell = make('td');
         const field = make('input');
         field.type = 'number'; field.step = step; if (min !== null) field.min = min;
         field.value = Number.isFinite(value[key]) ? value[key] : '';
         field.setAttribute('aria-label',layer+' '+label);
-        field.addEventListener('input',() => { value[key] = field.valueAsNumber; resetConfirm(); scheduleBuild(); });
+        field.addEventListener('input',() => { value[key] = field.valueAsNumber; resetConfirm(); scheduleBuild(); if (xlsxState.pending) renderExcelPreview(xlsxState.fileName); });
         cell.append(field); tr.append(cell);
       }
       frag.append(tr);
@@ -1753,31 +2698,35 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
     t.classList.toggle('error',!!loaded.error);
     t.textContent = loaded.error || (loaded.parsed ? loaded.filename+' ｜ '+loaded.note : '尚未匯入 DXF');
   }
-  function applyParsed(text,name,demo,encoding = '') {
-    const parsed = E.parseDxf(text);
+  function applyParsed(text,name,demo,encoding = '',preserve=false) {
+    const expand = $('expandBlocks')?.checked === true;
+    const parsed = E.parseDxf(text,{expandBlocks:expand});
     if (!parsed || !Array.isArray(parsed.segments)) throw new Error('無法辨識 DXF 內容。');
     if (!parsed.segments.length && !parsed.warnings?.length) throw new Error('找不到 DXF 的 ENTITIES 或可轉換的直線。');
-    loaded.parsed = parsed;
+    const savedLayers = loaded.settings;
+    loaded.parsed = parsed; loaded.dxfText=text; loaded.encoding=encoding;
     loaded.filename = name;
     loaded.error = '';
     loaded.demo = demo;
     loaded.settings = Object.create(null);
     loaded.shown.clear();
-    for (const layer of parsed.layers) loaded.settings[layer] = demo ? demoMap(layer) : defaultMap();
-    $('srcUnit').value = demo ? (units[parsed.insUnits] || 'mm') : (units[parsed.insUnits] || '');
-    $('supportOn').checked = false;
-    $('supportZ').value = '0';
-    $('supportTol').value = '0.001';
+    for (const layer of parsed.layers) loaded.settings[layer] = (preserve && savedLayers[layer]) || (demo ? demoMap(layer) : defaultMap());
+    if (!preserve) {
+      $('srcUnit').value = demo ? (units[parsed.insUnits] || 'mm') : (units[parsed.insUnits] || '');
+      $('supportOn').checked = false;
+      $('supportZ').value = '0';
+      $('supportTol').value = '0.001';
+    }
     const unitNote = units[parsed.insUnits] ? 'DXF 單位 '+units[parsed.insUnits]+'，請核對' : 'DXF 未提供可辨識的單位，請選擇';
-    loaded.note = (demo ? '內建試作範例 · ' : '') + unitNote + (encoding === 'big5'?' · Big5':'');
+    loaded.note = (demo ? '內建試作範例 · ' : '') + unitNote + (encoding === 'big5'?' · Big5':'')+(expand?' · 展開圖塊 '+count(parsed.stats?.expandedInserts || 0)+' 筆':'');
     resetConfirm();
-    $('confirmModel').checked = demo;
-    showFile(); makeMapRows(); rebuild(true);
+    $('confirmModel').checked = demo && !preserve;
+    clearExcelPreview(); showFile(); makeMapRows(); rebuild(true);
   }
   function showFileError(name,e) {
-    loaded.parsed = null; loaded.demo = false; loaded.filename = name; loaded.settings = Object.create(null);
+    loaded.parsed = null; loaded.dxfText=''; loaded.encoding=''; loaded.demo = false; loaded.filename = name; loaded.settings = Object.create(null);
     loaded.shown.clear(); loaded.error = name+' ｜ '+(e.message || '無法載入。');
-    $('srcUnit').value = ''; resetConfirm(); showFile(); makeMapRows(); rebuild(true);
+    $('srcUnit').value = ''; resetConfirm(); clearExcelPreview(); showFile(); makeMapRows(); rebuild(true);
   }
   function canDecode(buffer) {
     if (new TextDecoder().decode(buffer.slice(0,24)).startsWith('AutoCAD Binary DXF')) throw new Error('不支援二進位 DXF，請另存為 ASCII DXF。');
@@ -1791,7 +2740,7 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
   async function importDxf(file) {
     if (!file) return;
     const job = ++loaded.fileJob;
-    loaded.importing = true; resetConfirm(); updateOutput();
+    loaded.importing = true; if ($('expandBlocks')) $('expandBlocks').disabled=true; resetConfirm(); clearExcelPreview('正在更換 DXF，Excel 映射預覽已清除。'); updateOutput();
     try {
       if (!/\.dxf$/i.test(file.name)) throw new Error('請選擇副檔名為 .dxf 的檔案。');
       if (file.size > 20*1024*1024) throw new Error('試作版上限 20 MiB，請依結構區域或圖層分檔。');
@@ -1833,6 +2782,7 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
     $('copyBtn').disabled = !text || !exportable || !hasBoundaries;
     $('downloadBtn').disabled = !text || !exportable || !hasBoundaries;
     $('downloadBtn').textContent = isCombo ? '下載草稿 TXT' : '下載片段';
+    if ($('ribbonExport')) $('ribbonExport').disabled = $('downloadBtn').disabled;
     for (const b of document.querySelectorAll('[data-tab]')) {
       const selected = b.dataset.tab === loaded.tab;
       b.classList.toggle('active',selected);
@@ -1850,7 +2800,7 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
     $('canvasEmpty').hidden = !!model?.elements?.length;
     $('canvasEmpty').textContent = !loaded.parsed ? '匯入 DXF 或載入範例後，即可預覽。' : loaded.modelError || '沒有可顯示的有效桿件。';
     const legend = $('layerLegend');
-    legend.replaceChildren();
+    legend.textContent = '';
     $('qcReport').disabled = !showStats;
     if (showStats) {
       for (const layer of [...new Set(model.elements.map(x=>x.layer))]) {
@@ -1869,7 +2819,7 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
       }
     }
     const list = $('issues');
-    list.replaceChildren();
+    list.textContent = '';
     let critical = 0, warns = 0;
     const add = (message,kind='warn') => {
       list.append(make('div',message,'issue '+kind));
@@ -1907,6 +2857,7 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
   function rebuild(newFile=false) {
     clearTimeout(loaded.timer); loaded.timer = null;
     $('supportZ').disabled = $('supportTol').disabled = !$('supportOn').checked;
+    if ($('expandBlocks')) $('expandBlocks').disabled = loaded.importing;
     loaded.model = null; loaded.mgt = null; loaded.formatError = ''; loaded.modelError = '';
     if (loaded.parsed) {
       try {
@@ -1921,7 +2872,8 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
         if (invalid.length) loaded.formatError = '以下圖層的材料、斷面或 β 角無效，請修正後再輸出：'+invalid.join('、')+'。';
         const conflict = (loaded.model.duplicates || []).some(x => x.conflict || x.conflicting || x.conflictingMapping) || (loaded.model.warnings || []).some(x=>/duplicate.*conflict|conflict.*duplicate/i.test(x.code || ''));
         if (conflict) loaded.formatError = '有重複桿件使用不同映射，請停用衝突圖層或修正 DXF。';
-        if (loaded.model.elements.length) {
+        if (loaded.parsed.canExport === false || loaded.parsed.blockExpansion?.complete === false || loaded.parsed.warnings?.some(w=>/^block_.*limit$/.test(w.code))) loaded.formatError = '圖塊展開超出限制，本次禁止輸出不完整模型。請分檔或整理圖塊後重試。';
+        if (loaded.model.elements.length && loaded.model.canExport !== false) {
           loaded.mgt = E.generateMgt(loaded.model,{
             compatibility:$('format').value, includeGroups:$('includeGroups').checked,
             asciiGroups:$('asciiGroups').checked, includeConstraints:true
@@ -2015,8 +2967,8 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
     }
     const cases = {};
     for (const [k,c] of Object.entries(controls)) cases[k] = {name:c.name.value, enabled:c.mark.checked};
-    download(JSON.stringify({schema:'xjtc.midas-r01.settings',values,layers:mapping(),
-      loads:{enabled:$('loadsOn').checked, mode:$('directionMode').value, lrfd:$('lrfd').checked, asd:$('asd').checked,cases}},null,2)+'\n','Midas_R01_settings.json','application/json;charset=utf-8');
+    download(JSON.stringify({schema:'xjtc.midas-r02.settings',values,layers:mapping(),
+      loads:{enabled:$('loadsOn').checked, mode:$('directionMode').value, lrfd:$('lrfd').checked, asd:$('asd').checked,cases}},null,2)+'\n','Midas_R02_settings.json','application/json;charset=utf-8');
     showToast('已下載設定檔。');
   }
   async function importSettings(file) {
@@ -2024,7 +2976,7 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
     try {
       if (file.size>512*1024) throw new Error('設定檔超過 512 KiB。');
       const obj = JSON.parse(await file.text());
-      if (obj?.schema!=='xjtc.midas-r01.settings' || !obj.values || typeof obj.values!=='object') throw new Error('這不是 R0.1 的設定檔。');
+      if (!['xjtc.midas-r01.settings','xjtc.midas-r02.settings'].includes(obj?.schema) || !obj.values || typeof obj.values!=='object') throw new Error('這不是 R0.1 或 R0.2 的設定檔。');
       for (const id of fieldGroups) {
         const c=$(id), v=obj.values[id];
         if (c.type==='checkbox' && typeof v==='boolean') c.checked=v;
@@ -2034,7 +2986,7 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
         }
       }
       for (const key of (loaded.parsed?.layers || [])) {
-        if (!Object.hasOwn(obj.layers || {},key)) continue;
+        if (!Object.prototype.hasOwnProperty.call(obj.layers || {},key)) continue;
         const m = obj.layers[key];
         if (!m || typeof m!=='object' || !['BEAM','TRUSS'].includes(m.type) || !Number.isSafeInteger(m.mat) || m.mat<1 || !Number.isSafeInteger(m.sec) || m.sec<1 || !Number.isFinite(m.angle)) continue;
         loaded.settings[key] = {enabled:m.enabled!==false,type:m.type,mat:m.mat,sec:m.sec,angle:m.angle};
@@ -2050,7 +3002,7 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
           if (typeof x?.name==='string') c.name.value=x.name.slice(0,64);
         }
       }
-      storeSetting(); resetConfirm(); makeMapRows(); rebuild(); rebuildCombos();
+      storeSetting(); resetConfirm(); clearExcelPreview(); makeMapRows(); rebuild(); rebuildCombos();
       showToast('已套用設定，請重新核對輸出。');
     } catch(e) { showToast(e.message || '無法匯入設定檔。'); }
   }
@@ -2059,6 +3011,11 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
     applyParsed(E.DEMO_DXF,'Midas_R01_Demo.dxf',true);
     setView('iso');
   }
+  $('xlsxTemplate').addEventListener('click',exportExcel);
+  $('xlsxOpen').addEventListener('click',()=>$('xlsxInput').click());
+  $('xlsxInput').addEventListener('change',e=>{importExcel(e.target.files?.[0]);e.target.value='';});
+  $('xlsxApply').addEventListener('click',applyExcel);
+  $('xlsxCancel').addEventListener('click',()=>clearExcelPreview());
   $('demoBtn').addEventListener('click',loadDemo);
   $('demoDxf').addEventListener('click',() => download(E.DEMO_DXF,'Midas_R01_Demo.dxf','application/dxf'));
   $('dropzone').addEventListener('click',() => $('dxfInput').click());
@@ -2095,19 +3052,88 @@ footer{display:flex;justify-content:space-between;gap:8px;color:#52647a;font-siz
   $('qcReport').addEventListener('click',() => {
     const m = loaded.model;
     if (!m) return;
-    const report = {schema:'xjtc.midas-r01.preflight',source:loaded.filename,
+    const report = {schema:'xjtc.midas-r02.preflight',source:loaded.filename,
       coordinatesUnit:'m',sourceUnit:m.options.sourceUnit,targetUnit:m.options.targetUnit,
       mergeToleranceM:m.options.tol,statistics:m.stats,modelError:loaded.modelError || null,
       exportBlock:loaded.formatError || null,warnings:[...m.warnings,...(loaded.mgt?.warnings || [])],
+      blockExpansion:{enabled:$('expandBlocks')?.checked===true,canExport:loaded.parsed?.canExport!==false,
+        insertRefs:loaded.parsed?.stats?.insertRefs || 0, expandedInserts:loaded.parsed?.stats?.expandedInserts || 0,
+        skippedInserts:loaded.parsed?.stats?.skippedInserts || 0, expandedSegments:loaded.parsed?.stats?.expandedSegments || 0},
       duplicates:m.duplicates,suspectJoints:m.suspectJoints,
       connectedGroups:m.components.map(x=>({nodeCount:x.length,firstNodeId:x[0]}))};
-    download(JSON.stringify(report,null,2)+'\n','Midas_R01_Preflight.json','application/json;charset=utf-8');
+    download(JSON.stringify(report,null,2)+'\n','Midas_R02_Preflight.json','application/json;charset=utf-8');
     showToast('已下載檢核清單。');
   });
   $('exportJson').addEventListener('click',exportSettings);
   $('importJson').addEventListener('click',() => $('jsonInput').click());
   $('jsonInput').addEventListener('change',e => {importSettings(e.target.files?.[0]);e.target.value='';});
-  renderCases(); loadSetting(); rebuildCombos(); loadDemo();
+  $('expandBlocks')?.addEventListener('change',()=>{
+    if (!loaded.dxfText || loaded.importing) return;
+    try {
+      applyParsed(loaded.dxfText,loaded.filename,loaded.demo,loaded.encoding,true);
+      showToast('已重新解析 DXF，請重新核對圖層、檢核結果與輸出。');
+    } catch(e) {
+      $('expandBlocks').checked = !$('expandBlocks').checked;
+      showToast(e.message || '無法重新解析圖塊。');
+    }
+  });
+  $('ribbonExcel')?.addEventListener('click',()=>{ $('mappingDetails').open=true; });
+  $('ribbonImport')?.addEventListener('click',()=>$('dropzone').click());
+  $('ribbonExport')?.addEventListener('click',()=>$('downloadBtn').click());
+  function installDesktopSplits() {
+    const host = document.querySelector?.('.workbench');
+    if (!host) return;
+    const bounds = {left:{key:'--left-width',min:218,max:450,initial:290,panel:'.setup'},
+      right:{key:'--right-width',min:270,max:535,initial:375,panel:'.output'}};
+    function getWidth(side,cfg) {
+      const el = host.querySelector(cfg.panel);
+      return el?.getBoundingClientRect().width || cfg.initial;
+    }
+    function setWidth(side,cfg,handle,raw) {
+      const otherSide=side==='left'?'right':'left', other=getWidth(otherSide,bounds[otherSide]);
+      const ceiling=Math.max(cfg.min,Math.min(cfg.max,host.clientWidth-other-328));
+      const size=Math.max(cfg.min,Math.min(ceiling,Math.round(raw)));
+      host.style.setProperty(cfg.key,size+'px');
+      handle.setAttribute('aria-valuemin',String(cfg.min));
+      handle.setAttribute('aria-valuemax',String(ceiling));
+      handle.setAttribute('aria-valuenow',String(size));
+      return size;
+    }
+    for (const [side,cfg] of Object.entries(bounds)) {
+      const h=$(side+'Split');
+      if (!h) continue;
+      const key='xjtc-midas-r02-'+side+'-width';
+      const persist = size=>{try{ localStorage.setItem(key,String(size)); } catch {}};
+      try{
+        const value=Number(localStorage.getItem(key));
+        if (Number.isFinite(value)&&value>=cfg.min && host.clientWidth>1000) setWidth(side,cfg,h,value);
+      }catch{}
+      let active=null; const sign=side==='left'?1:-1;
+      h.addEventListener('pointerdown',e=>{
+        if (e.button!==0||host.clientWidth<930) return;
+        active={id:e.pointerId,x:e.clientX,start:getWidth(side,cfg)};
+        h.setPointerCapture(e.pointerId);
+        h.classList.add('resizing'); document.body.classList.add('is-resizing-docks'); e.preventDefault();
+      });
+      h.addEventListener('pointermove',e=>{
+        if (active?.id===e.pointerId) setWidth(side,cfg,h,active.start+(e.clientX-active.x)*sign);
+      });
+      const finish = e => {
+        if (active?.id!==e.pointerId) return;
+        persist(getWidth(side,cfg)); active=null; h.classList.remove('resizing'); document.body.classList.remove('is-resizing-docks');
+      };
+      h.addEventListener('pointerup',finish); h.addEventListener('pointercancel',finish); h.addEventListener('lostpointercapture',finish);
+      h.addEventListener('dblclick',()=>{host.style.removeProperty(cfg.key);persist(getWidth(side,cfg));});
+      h.addEventListener('keydown',e=>{
+        if (!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+        e.preventDefault();
+        const delta=(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?36:12)*sign;
+        const next=e.key==='Home'?cfg.min:e.key==='End'?cfg.max:getWidth(side,cfg)+delta;
+        persist(setWidth(side,cfg,h,next));
+      });
+    }
+  }
+  renderCases(); loadSetting(); rebuildCombos(); loadDemo(); installDesktopSplits();
 })();
 </script>
 </body>
