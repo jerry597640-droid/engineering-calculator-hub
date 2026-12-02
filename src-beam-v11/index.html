@@ -1,0 +1,1402 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台灣 SRC 規範梁斷面設計與檢核系統 (v1.1 獨立版)</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: "Inter", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+    }
+    .font-mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    @media print {
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      body {
+        background: #ffffff !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .print-full {
+        height: auto !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+      .print-avoid-break {
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen lg:h-screen flex flex-col bg-slate-50 text-slate-900 overflow-x-hidden lg:overflow-hidden">
+
+  <!-- ==================================================================== -->
+  <!-- 1. 上方固定智慧狀態摘要列 (Top KPI & Action Bar)                        -->
+  <!-- ==================================================================== -->
+  <header class="no-print shrink-0 bg-slate-900 text-white border-b border-slate-800 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 z-20">
+    <!-- 左側：識別 + 梁編號 + 總體狀態 -->
+    <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center font-black text-sm shadow-inner">SRC</div>
+        <div>
+          <div class="text-xs font-bold tracking-wide text-slate-100 leading-tight">台灣 SRC 梁設計檢核系統</div>
+          <div class="text-[10px] text-slate-400">內政部 100.03.24 規範 v1.1</div>
+        </div>
+      </div>
+
+      <div class="h-7 w-px bg-slate-700 mx-1 hidden sm:block"></div>
+
+      <input
+        id="inp-beamId"
+        type="text"
+        aria-label="梁編號"
+        class="w-24 bg-slate-800 border border-slate-700 rounded-md px-2 py-1 text-xs font-mono font-bold text-blue-300 focus:outline-none focus:border-blue-500"
+      />
+
+      <span id="kpi-status-badge" class="px-2.5 py-1 rounded-md text-xs font-black tracking-wider bg-emerald-500 text-white">OK</span>
+
+      <div class="hidden md:flex flex-col text-[11px] leading-tight">
+        <span id="kpi-gov-name" class="text-slate-400">控制項：—</span>
+        <span id="kpi-gov-dc" class="font-mono font-bold text-emerald-400">Governing D/C = 0.000</span>
+      </div>
+    </div>
+
+    <!-- 中段：緊湊 KPI 卡片 + 鋼骨/RC 比例條 -->
+    <div class="hidden xl:flex items-center gap-3">
+      <div class="bg-slate-800/90 border border-slate-700/80 rounded-lg px-3 py-1.5 text-[11px]">
+        <div class="text-slate-400">彎矩檢核 (+M / -M)</div>
+        <div id="kpi-flex" class="font-mono font-bold flex gap-2 mt-0.5"></div>
+      </div>
+
+      <div class="bg-slate-800/90 border border-slate-700/80 rounded-lg px-3 py-1.5 text-[11px]">
+        <div class="text-slate-400">剪力分配 (鋼骨 / RC)</div>
+        <div id="kpi-shear" class="font-mono font-bold flex gap-2 mt-0.5"></div>
+      </div>
+
+      <div class="w-36 bg-slate-800/90 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-[10px]">
+        <div class="flex justify-between text-slate-300 mb-1">
+          <span id="kpi-steel-pct">鋼骨 50%</span>
+          <span id="kpi-rc-pct">RC 50%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-700 rounded-full overflow-hidden flex">
+          <div id="kpi-steel-bar" style="width: 50%" class="bg-blue-500 h-full transition-all"></div>
+          <div id="kpi-rc-bar" style="width: 50%" class="bg-amber-400 h-full transition-all"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右側：快捷操作列 -->
+    <div class="flex items-center gap-1.5">
+      <select
+        id="sel-preset"
+        class="bg-slate-800 border border-slate-700 text-slate-200 text-xs rounded-lg px-2.5 py-1.5 focus:outline-none focus:border-blue-500 cursor-pointer"
+      >
+        <option value="" disabled selected>載入標準例題...</option>
+        <option value="ex1">例題 1：Mn 檢核</option>
+        <option value="ex2">例題 2：Vn 檢核</option>
+        <option value="ex3">例題 3：Mu+Vu 自動設計</option>
+      </select>
+
+      <button id="btn-save-json" title="儲存專案 JSON" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">
+        存檔
+      </button>
+      <button id="btn-load-json" title="載入專案 JSON" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition">
+        讀檔
+      </button>
+      <input id="inp-load-json" type="file" accept=".json" class="hidden" />
+
+      <button id="btn-export-word" class="px-2.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-xs font-semibold transition">
+        匯出 Word
+      </button>
+      <button id="btn-print-pdf" class="px-2.5 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-semibold transition">
+        列印 PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================================================================== -->
+  <!-- 2. 主雙欄連動工作區                                                    -->
+  <!-- ==================================================================== -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-visible lg:overflow-hidden print-full">
+
+    <!-- 左側模組化參數輸入面板 -->
+    <aside id="left-panel" class="no-print w-full lg:w-[380px] shrink-0 bg-slate-100/80 border-r border-slate-200 overflow-y-auto p-3 space-y-2.5">
+      <!-- 模式切換 + 單位制切換 -->
+      <div class="flex items-center gap-2">
+        <div class="flex-1 grid grid-cols-2 bg-slate-200/80 p-0.5 rounded-lg text-xs font-bold">
+          <button id="btn-mode-check" class="py-1.5 rounded-md transition bg-white text-slate-900 shadow-sm">斷面檢核</button>
+          <button id="btn-mode-design" class="py-1.5 rounded-md transition text-slate-600">自動設計</button>
+        </div>
+        <div class="flex bg-slate-200/80 p-0.5 rounded-lg text-[11px] font-bold">
+          <button id="btn-unit-mks" class="px-2.5 py-1.5 rounded-md transition bg-white text-slate-900 shadow-sm">MKS</button>
+          <button id="btn-unit-si" class="px-2.5 py-1.5 rounded-md transition text-slate-600">SI</button>
+        </div>
+      </div>
+
+      <!-- 動態生成的 6 張參數折疊卡片 -->
+      <div id="accordion-container" class="space-y-2.5"></div>
+    </aside>
+
+    <!-- 右側雙分頁主工作區 -->
+    <main class="flex-1 flex flex-col overflow-y-auto p-4 space-y-4 print-full">
+      <!-- 分頁導覽與圖面工具列 -->
+      <div class="no-print flex flex-wrap items-center justify-between gap-2">
+        <div class="flex bg-slate-200/80 p-1 rounded-xl text-xs font-bold">
+          <button id="tab-canvas" class="px-4 py-1.5 rounded-lg transition bg-white text-slate-900 shadow-sm">互動工程圖面與檢核</button>
+          <button id="tab-report" class="px-4 py-1.5 rounded-lg transition text-slate-600 hover:text-slate-900">台灣 SRC 規範詳細計算書</button>
+        </div>
+
+        <div id="canvas-toolbar" class="flex flex-wrap items-center gap-1.5 text-xs">
+          <button id="btn-toggle-guides" class="px-2.5 py-1.5 rounded-lg border bg-white border-slate-300 text-slate-800 font-medium">中心線：開</button>
+          <button id="btn-toggle-clash" class="px-2.5 py-1.5 rounded-lg border bg-rose-50 border-rose-200 text-rose-700 font-medium">干涉警示：開</button>
+          <div class="flex bg-slate-200/80 p-0.5 rounded-lg font-bold">
+            <button id="btn-dir-pos" class="px-2.5 py-1 rounded-md text-slate-600">+M 正彎矩</button>
+            <button id="btn-dir-neg" class="px-2.5 py-1 rounded-md bg-white text-blue-700 shadow-xs">-M 負彎矩</button>
+          </div>
+          <button id="btn-export-png" class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium">匯出 PNG</button>
+        </div>
+      </div>
+
+      <!-- TAB 1: 互動圖面 + 自動設計推薦 + 9 項檢核 -->
+      <div id="view-canvas" class="space-y-4">
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+          <div id="section-svg-wrap" class="relative bg-white rounded-xl border border-slate-200 shadow-sm p-3 min-h-[430px] flex items-center justify-center">
+            <div id="section-svg-host" class="w-full h-full flex items-center justify-center"></div>
+            <!-- Inline Popover 浮動編輯氣泡 -->
+            <div id="inline-popover" class="hidden absolute z-30 w-56 bg-white rounded-xl shadow-2xl border border-slate-200 p-3 text-xs"></div>
+          </div>
+          <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-3 min-h-[430px] flex items-center justify-center">
+            <div id="stress-svg-host" class="w-full h-full flex items-center justify-center"></div>
+          </div>
+        </div>
+
+        <!-- 自動設計推薦區 -->
+        <div id="design-panel" class="hidden bg-white rounded-xl border-2 border-blue-200 shadow-sm p-4 space-y-3"></div>
+
+        <!-- 9 項獨立檢核網格 -->
+        <div id="checks-panel" class="bg-white rounded-xl border border-slate-200 shadow-sm p-4"></div>
+      </div>
+
+      <!-- TAB 2: 詳細計算書 (附圖 1 與圖 2) -->
+      <div id="view-report" class="hidden"></div>
+    </main>
+  </div>
+
+  <!-- 浮動提示訊息 (Toast) -->
+  <div id="toast-box" class="no-print hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-2xl border border-slate-700"></div>
+
+  <!-- 離屏純淨版 SVG 暫存區（供 Word 2x DPI PNG 匯出使用） -->
+  <div id="offscreen-export" class="no-print fixed -left-[9999px] top-0 w-[420px] pointer-events-none opacity-0" aria-hidden="true"></div>
+
+  <script>
+    // ========================================================================
+    // 1. 台灣 SRC 規範常數與資料庫
+    // ========================================================================
+    const REBAR_DB = {
+      '#3': { name: '#3', db: 0.953, Ab: 0.7133 },
+      '#4': { name: '#4', db: 1.270, Ab: 1.2670 },
+      '#5': { name: '#5', db: 1.588, Ab: 1.9860 },
+      '#6': { name: '#6', db: 1.905, Ab: 2.8650 },
+      '#7': { name: '#7', db: 2.223, Ab: 3.8710 },
+      '#8': { name: '#8', db: 2.540, Ab: 5.0670 },
+      '#9': { name: '#9', db: 2.865, Ab: 6.4690 },
+      '#10': { name: '#10', db: 3.220, Ab: 8.1430 },
+      '#11': { name: '#11', db: 3.581, Ab: 10.0700 }
+    };
+
+    const MAIN_REBAR_SIZES = ['#6', '#7', '#8', '#9', '#10', '#11'];
+    const STIRRUP_SIZES = ['#3', '#4', '#5'];
+
+    const H_BEAM_CATALOG = [
+      { name: 'H300×150×6.5×9', ds: 30.0, bf: 15.0, tw: 0.65, tf: 0.9, As: 46.78, Ixs: 7210, Zxs: 542, w: 36.7 },
+      { name: 'H350×175×7×11', ds: 35.0, bf: 17.5, tw: 0.7, tf: 1.1, As: 63.14, Ixs: 13600, Zxs: 874, w: 49.6 },
+      { name: 'H400×200×8×13', ds: 40.0, bf: 20.0, tw: 0.8, tf: 1.3, As: 84.12, Ixs: 23700, Zxs: 1330, w: 66.0 },
+      { name: 'H450×200×9×14', ds: 45.0, bf: 20.0, tw: 0.9, tf: 1.4, As: 96.76, Ixs: 33500, Zxs: 1690, w: 76.0 },
+      { name: 'H482×200×10×16', ds: 48.2, bf: 20.0, tw: 1.0, tf: 1.6, As: 111.5, Ixs: 44300, Zxs: 2070, w: 87.5 },
+      { name: 'H500×200×10×16', ds: 50.0, bf: 20.0, tw: 1.0, tf: 1.6, As: 114.2, Ixs: 47800, Zxs: 2190, w: 89.6 },
+      { name: 'H506×201×11×19', ds: 50.6, bf: 20.1, tw: 1.1, tf: 1.9, As: 131.3, Ixs: 57600, Zxs: 2500, w: 103.0 },
+      { name: 'H512×202×12×22', ds: 51.2, bf: 20.2, tw: 1.2, tf: 2.2, As: 147.6, Ixs: 66600, Zxs: 2870, w: 116.0 },
+      { name: 'H500×250×10×16', ds: 50.0, bf: 25.0, tw: 1.0, tf: 1.6, As: 130.2, Ixs: 57500, Zxs: 2580, w: 102.0 },
+      { name: 'H506×251×11×19', ds: 50.6, bf: 25.1, tw: 1.1, tf: 1.9, As: 150.3, Ixs: 68800, Zxs: 3020, w: 118.0 },
+      { name: 'H550×200×10×16', ds: 55.0, bf: 20.0, tw: 1.0, tf: 1.6, As: 119.2, Ixs: 59800, Zxs: 2490, w: 93.6 },
+      { name: 'H556×201×11×19', ds: 55.6, bf: 20.1, tw: 1.1, tf: 1.9, As: 136.8, Ixs: 71300, Zxs: 2920, w: 107.4 },
+      { name: 'H588×300×12×20', ds: 58.8, bf: 30.0, tw: 1.2, tf: 2.0, As: 192.5, Ixs: 118000, Zxs: 4480, w: 151.0 },
+      { name: 'H600×200×11×17', ds: 60.0, bf: 20.0, tw: 1.1, tf: 1.7, As: 134.4, Ixs: 77600, Zxs: 2990, w: 106.0 },
+      { name: 'H606×201×12×20', ds: 60.6, bf: 20.1, tw: 1.2, tf: 2.0, As: 152.5, Ixs: 90400, Zxs: 3440, w: 120.0 },
+      { name: 'H600×250×12×19', ds: 60.0, bf: 25.0, tw: 1.2, tf: 1.9, As: 165.6, Ixs: 103000, Zxs: 3860, w: 130.0 },
+      { name: 'H700×250×12×22', ds: 70.0, bf: 25.0, tw: 1.2, tf: 2.2, As: 191.5, Ixs: 162000, Zxs: 5210, w: 150.3 },
+      { name: 'H700×300×13×24', ds: 70.0, bf: 30.0, tw: 1.3, tf: 2.4, As: 235.5, Ixs: 201000, Zxs: 6430, w: 185.0 },
+      { name: 'H800×300×14×26', ds: 80.0, bf: 30.0, tw: 1.4, tf: 2.6, As: 267.4, Ixs: 292000, Zxs: 8220, w: 210.0 },
+      { name: 'H900×300×16×28', ds: 90.0, bf: 30.0, tw: 1.6, tf: 2.8, As: 309.8, Ixs: 411000, Zxs: 10400, w: 243.0 }
+    ];
+
+    const PRESETS = {
+      ex1: {
+        label: '例題 1：標稱彎矩強度 Mn 檢核',
+        data: {
+          beamId: 'SB-EX1', mode: 'check', B: 50, H: 80, cc: 4.5,
+          rowSpacingMode: 'center', rowDelta: 10.0, rowClear: 3.5,
+          Fys: 3500, Fyr: 4200, Fyh: 4200, fc: 280,
+          isSeismic: true, deductCompSteelArea: false,
+          steelMode: 'catalog', steelCatalogName: 'H512×202×12×22',
+          customSteel: { ds: 51.2, bf: 20.2, tw: 1.2, tf: 2.2 },
+          symmetricRebar: true,
+          topRebar: { r1: 2, r2: 2, size: '#10' },
+          botRebar: { r1: 2, r2: 2, size: '#10' },
+          stirrup: { size: '#3', legs: 2, s: 15, zone: 'hinge', VnsStud: 0 },
+          loads: { MuPos: 120, MuNeg: 120, Vu: 80 }
+        }
+      },
+      ex2: {
+        label: '例題 2：標稱剪力強度 Vn 檢核',
+        data: {
+          beamId: 'SB-EX2', mode: 'check', B: 50, H: 80, cc: 4.5,
+          rowSpacingMode: 'center', rowDelta: 10.0, rowClear: 3.5,
+          Fys: 3500, Fyr: 4200, Fyh: 4200, fc: 280,
+          isSeismic: true, deductCompSteelArea: false,
+          steelMode: 'catalog', steelCatalogName: 'H512×202×12×22',
+          customSteel: { ds: 51.2, bf: 20.2, tw: 1.2, tf: 2.2 },
+          symmetricRebar: true,
+          topRebar: { r1: 2, r2: 0, size: '#10' },
+          botRebar: { r1: 2, r2: 0, size: '#10' },
+          stirrup: { size: '#3', legs: 2, s: 15, zone: 'hinge', VnsStud: 0 },
+          loads: { MuPos: 80, MuNeg: 80, Vu: 120 }
+        }
+      },
+      ex3: {
+        label: '例題 3：Mu + Vu 共同作用自動設計',
+        data: {
+          beamId: 'SB-EX3', mode: 'design', B: 50, H: 80, cc: 4.7,
+          rowSpacingMode: 'center', rowDelta: 10.0, rowClear: 3.5,
+          Fys: 3500, Fyr: 4200, Fyh: 4200, fc: 280,
+          isSeismic: true, deductCompSteelArea: false,
+          steelMode: 'catalog', steelCatalogName: 'H506×201×11×19',
+          customSteel: { ds: 50.6, bf: 20.1, tw: 1.1, tf: 1.9 },
+          symmetricRebar: true,
+          topRebar: { r1: 2, r2: 2, size: '#8' },
+          botRebar: { r1: 2, r2: 2, size: '#8' },
+          stirrup: { size: '#3', legs: 2, s: 15, zone: 'hinge', VnsStud: 0 },
+          loads: { MuPos: 95.3, MuNeg: 125.6, Vu: 96.5 }
+        }
+      }
+    };
+
+    const UNIT_FACTORS = { len: 10, stress: 0.0980665, force: 9.80665, moment: 9.80665 };
+
+    // 應用程式狀態 (純記憶體管理，支援 JSON 存檔/讀檔)
+    let state = JSON.parse(JSON.stringify(PRESETS.ex1.data));
+    let ui = {
+      unit: 'MKS',
+      activeTab: 'canvas',
+      detailMode: 'detailed',
+      showGuides: true,
+      showClash: true,
+      stressDir: 'neg',
+      veOpen: false,
+      veLn: 6.0,
+      veVg: 25.0,
+      openCards: { geom: true, mat: true, steel: true, rebar: true, stirrup: true, loads: true }
+    };
+    let latestRes = null;
+    let toastTimer = null;
+
+    // ========================================================================
+    // 2. 單位轉換工具
+    // ========================================================================
+    function fmtVal(val, type, decimals = 1) {
+      if (val === null || val === undefined || Number.isNaN(val)) return '—';
+      const mult = ui.unit === 'SI' ? (UNIT_FACTORS[type] || 1) : 1;
+      return (val * mult).toFixed(decimals);
+    }
+
+    function unitLabel(type) {
+      const mks = { len: 'cm', stress: 'kgf/cm²', force: 'tf', moment: 'tf-m' };
+      const si = { len: 'mm', stress: 'MPa', force: 'kN', moment: 'kN-m' };
+      return (ui.unit === 'SI' ? si[type] : mks[type]) || '';
+    }
+
+    function displayInput(mksVal, type) {
+      if (ui.unit === 'MKS') return mksVal;
+      return Number((mksVal * (UNIT_FACTORS[type] || 1)).toFixed(2));
+    }
+
+    function parseInput(rawVal, type) {
+      const n = Number(rawVal);
+      if (Number.isNaN(n)) return 0;
+      return ui.unit === 'MKS' ? n : n / (UNIT_FACTORS[type] || 1);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-box');
+      el.textContent = '✓ ' + msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    }
+
+    // ========================================================================
+    // 3. 台灣 SRC 規範核心計算引擎 (v2.2 15項規則)
+    // ========================================================================
+    function getSteelSectionProps(st) {
+      if (st.steelMode === 'catalog') {
+        const found = H_BEAM_CATALOG.find((s) => s.name === st.steelCatalogName) || H_BEAM_CATALOG[7];
+        return { ...found, isCustom: false };
+      }
+      const ds = Math.max(10, Number(st.customSteel.ds) || 50);
+      const bf = Math.max(5, Number(st.customSteel.bf) || 20);
+      const tw = Math.max(0.4, Number(st.customSteel.tw) || 1.0);
+      const tf = Math.max(0.5, Number(st.customSteel.tf) || 1.6);
+      const hw = Math.max(0, ds - 2 * tf);
+      const As = 2 * bf * tf + hw * tw;
+      const Ixs = (bf * Math.pow(ds, 3) - (bf - tw) * Math.pow(hw, 3)) / 12;
+      const Zxs = bf * tf * (ds - tf) + 0.25 * tw * Math.pow(hw, 2);
+      return {
+        name: `BH${Math.round(ds * 10)}×${Math.round(bf * 10)}×${Math.round(tw * 10)}×${Math.round(tf * 10)}`,
+        ds, bf, tw, tf, As, Ixs, Zxs, w: As * 0.785, isCustom: true
+      };
+    }
+
+    function calcRebarCentroid(cfg, cc, dh, mode, rowDelta, rowClear) {
+      const bar = REBAR_DB[cfg.size] || REBAR_DB['#8'];
+      const r1 = Math.max(0, Math.floor(Number(cfg.r1) || 0));
+      const r2 = Math.max(0, Math.floor(Number(cfg.r2) || 0));
+      const nTotal = r1 + r2;
+      const y1 = cc + dh + bar.db / 2;
+      const delta = mode === 'center' ? Math.max(bar.db + 1.5, Number(rowDelta) || 10) : (Math.max(2.5, Number(rowClear) || 3.0) + bar.db);
+      const y2 = y1 + delta;
+      const centroid = nTotal > 0 ? (r1 * y1 + r2 * y2) / nTotal : y1;
+      return { r1, r2, nTotal, size: cfg.size, db: bar.db, Ab: bar.Ab, area: nTotal * bar.Ab, y1, y2, delta, centroid };
+    }
+
+    function calcBeta1(fc) {
+      return fc <= 280 ? 0.85 : Math.max(0.65, 0.85 - (0.05 * (fc - 280)) / 70);
+    }
+
+    function solveFlexureDirection(B, H, fc, steel, tensBar, compBar, FysEff, FyrEff, deductComp) {
+      const Es = 2.04e6;
+      const beta1 = calcBeta1(fc);
+      const Mns = (steel.Zxs * FysEff) / 1e5;
+      const phi_bs = 0.90;
+      const d = Math.max(5, H - tensBar.centroid);
+      const dt = Math.max(5, H - tensBar.y1);
+      const dPrime = compBar.centroid;
+      const Ar = tensBar.area;
+      const ArPrime = compBar.area;
+
+      if (Ar <= 0) {
+        return { Mns, phi_bs, Mnrc: 0, phi_brc: 0.90, Mn: Mns, phiMn: phi_bs * Mns, c: 0, a: 0, d, dt, dPrime, epsT: 0.01, fComp: 0, compState: '無拉力筋', Cc: 0, Cr: 0, T: 0, isTensionControlled: true, beta1 };
+      }
+
+      const evalBal = (c) => {
+        const a = beta1 * c;
+        const CcGross = 0.85 * fc * B * a;
+        const epsComp = 0.003 * ((c - dPrime) / c);
+        let fComp = Math.max(-FyrEff, Math.min(FyrEff, Es * epsComp));
+        const deduct = deductComp && a > dPrime && fComp > 0 ? 0.85 * fc : 0;
+        const Cr = ArPrime * (fComp - deduct);
+        const epsTens = 0.003 * ((d - c) / c);
+        let fTens = Math.max(-FyrEff, Math.min(FyrEff, Es * epsTens));
+        const T = Ar * fTens;
+        return { diff: CcGross + Cr - T, Cc: CcGross, Cr, T, fComp, a };
+      };
+
+      let lo = 0.001, hi = H * 1.5, r = evalBal(d * 0.25);
+      for (let i = 0; i < 100; i++) {
+        const mid = 0.5 * (lo + hi);
+        r = evalBal(mid);
+        if (r.diff > 0) hi = mid; else lo = mid;
+      }
+      const c = 0.5 * (lo + hi);
+      r = evalBal(c);
+
+      let compState = '受壓降伏';
+      if (ArPrime <= 0) compState = '無壓力筋';
+      else if (c < dPrime) compState = "受拉 (c < d')";
+      else if (Math.abs(r.fComp) < FyrEff - 1) compState = '受壓未降伏';
+
+      const Mnrc = Math.max(0, (r.Cc * (d - r.a / 2) + r.Cr * (d - dPrime)) / 1e5);
+      const epsT = 0.003 * ((dt - c) / c);
+      const epsY = FyrEff / Es;
+      let phi_brc = 0.90, isTensionControlled = true;
+      if (epsT < 0.005) {
+        isTensionControlled = false;
+        phi_brc = epsT <= epsY ? 0.65 : 0.65 + (0.25 * (epsT - epsY)) / (0.005 - epsY);
+      }
+
+      return {
+        Mns, phi_bs, Mnrc, phi_brc, Mn: Mns + Mnrc, phiMn: phi_bs * Mns + phi_brc * Mnrc,
+        c, a: r.a, d, dt, dPrime, epsT, fComp: r.fComp, compState,
+        Cc: r.Cc / 1000, Cr: r.Cr / 1000, T: r.T / 1000, isTensionControlled, beta1
+      };
+    }
+
+    function runCalculation(st) {
+      const B = Math.max(10, Number(st.B) || 50);
+      const H = Math.max(20, Number(st.H) || 80);
+      const cc = Math.max(2, Number(st.cc) || 4.0);
+      const Fys = Math.max(1000, Number(st.Fys) || 3500);
+      const Fyr = Math.max(1000, Number(st.Fyr) || 4200);
+      const Fyh = Math.max(1000, Number(st.Fyh) || 4200);
+      const fc = Math.max(140, Number(st.fc) || 280);
+      const Fys_tf = Fys / 1000;
+
+      const steel = getSteelSectionProps(st);
+      const stirrupBar = REBAR_DB[st.stirrup.size] || REBAR_DB['#3'];
+      const legs = Number(st.stirrup.legs) || 2;
+      const s = Math.max(1, Number(st.stirrup.s) || 15);
+      const Av = legs * stirrupBar.Ab;
+      const VnsStud = Math.max(0, Number(st.stirrup.VnsStud) || 0);
+
+      const effBotCfg = st.symmetricRebar ? st.topRebar : st.botRebar;
+      const topBar = calcRebarCentroid(st.topRebar, cc, stirrupBar.db, st.rowSpacingMode, st.rowDelta, st.rowClear);
+      const botBar = calcRebarCentroid(effBotCfg, cc, stirrupBar.db, st.rowSpacingMode, st.rowDelta, st.rowClear);
+
+      const rhoS = (steel.As / (B * H)) * 100;
+      const bOverH = B / H;
+      const lambdaF = (steel.bf / 2) / steel.tf;
+      const lambdaF_lim = (st.isSeismic ? 21 : 25) / Math.sqrt(Fys_tf);
+      const lambdaW = (steel.ds - 2 * steel.tf) / steel.tw;
+      const lambdaW_lim = (st.isSeismic ? 138 : 168) / Math.sqrt(Fys_tf);
+
+      const steelSideCover = (B - steel.bf) / 2;
+      const steelVertCover = (H - steel.ds) / 2;
+      const steelTopY = (H - steel.ds) / 2;
+      const steelBotY = (H + steel.ds) / 2;
+      const steelLeftX = (B - steel.bf) / 2;
+
+      const clashes = [];
+      if (steelSideCover < 5.0) clashes.push(`鋼骨翼板側向保護層 ${steelSideCover.toFixed(1)} cm < 5.0 cm`);
+      if (steelVertCover < 5.0) clashes.push(`鋼骨頂/底淨保護層 ${steelVertCover.toFixed(1)} cm < 5.0 cm`);
+      if (topBar.r1 > 0 && topBar.y1 + topBar.db / 2 > steelTopY - 0.2) clashes.push('頂層第1排主筋與上翼板干涉');
+      if (botBar.r1 > 0 && H - botBar.y1 - botBar.db / 2 < steelBotY + 0.2) clashes.push('底層第1排主筋與下翼板干涉');
+      if (topBar.r2 > 0 && topBar.y2 + topBar.db / 2 > steelTopY - 0.5 && (topBar.r2 > 2 || cc + stirrupBar.db + topBar.db > steelLeftX)) clashes.push('頂層第2排主筋與上翼板干涉');
+      if (botBar.r2 > 0 && H - botBar.y2 - botBar.db / 2 < steelBotY + 0.5 && (botBar.r2 > 2 || cc + stirrupBar.db + botBar.db > steelLeftX)) clashes.push('底層第2排主筋與下翼板干涉');
+
+      const flexPos = solveFlexureDirection(B, H, fc, steel, botBar, topBar, Fys, Fyr, st.deductCompSteelArea);
+      const flexNeg = solveFlexureDirection(B, H, fc, steel, topBar, botBar, Fys, Fyr, st.deductCompSteelArea);
+      const mprPos = solveFlexureDirection(B, H, fc, steel, botBar, topBar, 1.25 * Fys, 1.25 * Fyr, st.deductCompSteelArea).Mn;
+      const mprNeg = solveFlexureDirection(B, H, fc, steel, topBar, botBar, 1.25 * Fys, 1.25 * Fyr, st.deductCompSteelArea).Mn;
+
+      const MuPos = Math.abs(Number(st.loads.MuPos) || 0);
+      const MuNeg = Math.abs(Number(st.loads.MuNeg) || 0);
+      const Vu = Math.abs(Number(st.loads.Vu) || 0);
+
+      const dcFlexPos = flexPos.phiMn > 0 ? MuPos / flexPos.phiMn : 99;
+      const dcFlexNeg = flexNeg.phiMn > 0 ? MuNeg / flexNeg.phiMn : 99;
+      const dMin = Math.min(flexPos.d, flexNeg.d);
+      const rhoR_total = (topBar.area + botBar.area) / (B * H);
+      const steelCoversMoment = flexPos.phi_bs * flexPos.Mns >= Math.max(MuPos, MuNeg);
+
+      const hc = Math.max(1, steel.ds - 2 * steel.tf);
+      const webRatio = hc / steel.tw;
+      const webBuckleLim1 = 59 / Math.sqrt(Fys_tf);
+      const webBuckleLim2 = 74 / Math.sqrt(Fys_tf);
+      let Cv = 1.0;
+      if (webRatio > webBuckleLim1) {
+        Cv = webRatio <= webBuckleLim2 ? webBuckleLim1 / webRatio : Math.min(1.0, Math.max(0.2, (1.51 * 5 * 2040) / (webRatio * webRatio * Fys_tf)));
+      }
+      const phi_vs = 0.90;
+      const Vns = (0.6 * Fys * (steel.tw * steel.ds) * Cv) / 1000;
+      const phiVns = phi_vs * Vns;
+
+      const Vnc = (0.53 * Math.sqrt(fc) * B * dMin) / 1000;
+      const VnrRaw = (Av * Fyh * dMin) / s / 1000;
+      const VnrMax = (2.12 * Math.sqrt(fc) * B * dMin) / 1000;
+      const VnrExceeded = VnrRaw > VnrMax;
+      const Vnr = Math.min(VnrRaw, VnrMax);
+      const Vnrc1 = Vnc + Vnr;
+
+      const K1 = Math.min(0.1 * fc, 28);
+      const bPrime = Math.max(0, B - steel.bf);
+      const VncPrime = (K1 * bPrime * dMin) / 1000;
+      const VnrPrime = (0.8 * Av * Fyh * (dMin / s)) / 1000;
+      const Vnrc2 = VncPrime + VnrPrime + VnsStud;
+
+      const Vnrc = Math.min(Vnrc1, Vnrc2);
+      const shearGovMode = Vnrc1 <= Vnrc2 ? '一般剪力強度 (Vnrc,1)' : '剪力摩擦強度 (Vnrc,2)';
+      const phi_vrc = 0.75;
+      const phiVnrc = phi_vrc * Vnrc;
+      const Vn = Vns + Vnrc;
+
+      const Vus = Math.max((flexPos.Mns / (flexPos.Mn || 1)) * Vu, (flexNeg.Mns / (flexNeg.Mn || 1)) * Vu);
+      const Vurc = Math.max((flexPos.Mnrc / (flexPos.Mn || 1)) * Vu, (flexNeg.Mnrc / (flexNeg.Mn || 1)) * Vu);
+      const dcShearSteel = phiVns > 0 ? Vus / phiVns : 99;
+      const dcShearRc = phiVnrc > 0 ? Vurc / phiVnrc : 99;
+
+      const dbMin = Math.min(topBar.db, botBar.db);
+      const sMax = st.isSeismic && st.stirrup.zone === 'hinge'
+        ? Math.min(dMin / 4, 8 * dbMin, 24 * stirrupBar.db, 30)
+        : Math.min(dMin / 2, 60);
+      const sMin = 7.5;
+      const rhoW = Av / (B * s);
+      const stirrupSpacingOK = s >= sMin && s <= sMax + 0.01 && rhoW >= 0.001;
+
+      const checks = [
+        { id: 'width', title: '1. 梁寬與寬深比 (9.6.3)', value: `B=${B}cm, B/H=${bOverH.toFixed(2)}`, limit: 'B≥25, B/H≥0.30', status: B >= 25 && bOverH >= 0.3 ? 'OK' : 'NG' },
+        { id: 'rhoS', title: '2. 鋼骨比範圍 (1.3)', value: `ρs = ${rhoS.toFixed(2)}%`, limit: '2.0% ~ 10.0%', status: rhoS >= 2 && rhoS <= 10 ? 'OK' : 'WARN' },
+        { id: 'lambdaF', title: '3. 翼板寬厚比 (3.4)', value: `λf = ${lambdaF.toFixed(2)}`, limit: `≤ ${lambdaF_lim.toFixed(2)}`, status: lambdaF <= lambdaF_lim ? 'OK' : 'NG' },
+        { id: 'lambdaW', title: '4. 腹板寬厚比 (3.4)', value: `λw = ${lambdaW.toFixed(2)}`, limit: `≤ ${lambdaW_lim.toFixed(2)}`, status: lambdaW <= lambdaW_lim ? 'OK' : 'NG' },
+        { id: 'clash', title: '5. 保護層與空間干涉', value: clashes.length === 0 ? '無幾何衝突' : `${clashes.length} 項衝突`, limit: '淨保護層≥5cm', status: clashes.length === 0 ? 'OK' : 'WARN' },
+        { id: 'flexPos', title: '6. 正彎矩強度 (+M)', value: `D/C = ${dcFlexPos.toFixed(3)}`, limit: `φMn+ = ${flexPos.phiMn.toFixed(1)} tf-m`, status: dcFlexPos <= 1 ? (flexPos.isTensionControlled ? 'OK' : 'WARN') : 'NG' },
+        { id: 'flexNeg', title: '7. 負彎矩強度 (-M)', value: `D/C = ${dcFlexNeg.toFixed(3)}`, limit: `φMn- = ${flexNeg.phiMn.toFixed(1)} tf-m`, status: dcFlexNeg <= 1 ? (flexNeg.isTensionControlled ? 'OK' : 'WARN') : 'NG' },
+        { id: 'shearSteel', title: '8. 鋼骨分配剪力 (Vus)', value: `D/C = ${dcShearSteel.toFixed(3)}`, limit: `φVns = ${phiVns.toFixed(1)} tf`, status: dcShearSteel <= 1 ? (Cv < 1 ? 'WARN' : 'OK') : 'NG' },
+        { id: 'shearRc', title: '9. RC 剪力與箍筋間距', value: `D/C = ${dcShearRc.toFixed(3)}, s=${s}`, limit: `s≤${sMax.toFixed(1)}cm, ρw≥0.1%`, status: dcShearRc <= 1 && stirrupSpacingOK && !VnrExceeded ? 'OK' : 'NG' }
+      ];
+
+      const dcItems = [
+        { name: '正彎矩 (+Mu/φMn+)', dc: dcFlexPos },
+        { name: '負彎矩 (-Mu/φMn-)', dc: dcFlexNeg },
+        { name: '鋼骨剪力 (Vus/φVns)', dc: dcShearSteel },
+        { name: 'RC 剪力 (Vurc/φVnrc)', dc: dcShearRc }
+      ];
+      const governing = dcItems.reduce((a, b) => (b.dc > a.dc ? b : a), dcItems[0]);
+      const overallStatus = checks.some((c) => c.status === 'NG') ? 'NG' : checks.some((c) => c.status === 'WARN') ? 'WARN' : 'OK';
+
+      const reqMns = Math.max(0, (MuPos - flexPos.phi_brc * flexPos.Mnrc) / 0.9, (MuNeg - flexNeg.phi_brc * flexNeg.Mnrc) / 0.9);
+      const ZsMinReq = (reqMns * 1e5) / Fys;
+      let designCandidates = [];
+      if (st.mode === 'design') {
+        designCandidates = H_BEAM_CATALOG.map((cand) => {
+          const cLamF = (cand.bf / 2) / cand.tf;
+          const cLamW = (cand.ds - 2 * cand.tf) / cand.tw;
+          const cMns = (cand.Zxs * Fys) / 1e5;
+          const cPhiMnPos = 0.9 * cMns + flexPos.phi_brc * flexPos.Mnrc;
+          const cPhiMnNeg = 0.9 * cMns + flexNeg.phi_brc * flexNeg.Mnrc;
+          const cDcM = Math.max(MuPos / cPhiMnPos, MuNeg / cPhiMnNeg);
+          const cVns = (0.6 * Fys * (cand.tw * cand.ds)) / 1000;
+          const cVus = Math.max((cMns / (cMns + flexPos.Mnrc)) * Vu, (cMns / (cMns + flexNeg.Mnrc)) * Vu);
+          const cDcVs = cVns > 0 ? cVus / (0.9 * cVns) : 99;
+          const passGeom = (B - cand.bf) / 2 >= 5 && (H - cand.ds) / 2 >= 5 && cand.ds <= H - 2 * (cc + stirrupBar.db + Math.max(topBar.db, botBar.db) + 2);
+          return { ...cand, maxDc: Math.max(cDcM, cDcVs), phiMnNeg: cPhiMnNeg, passAll: passGeom && cLamF <= lambdaF_lim && cLamW <= lambdaW_lim && cDcM <= 1 && cDcVs <= 1 };
+        }).filter((c) => c.passAll).sort((a, b) => a.w - b.w).slice(0, 5);
+      }
+
+      const reqVnrc = Vurc / phi_vrc;
+      const sReq1 = reqVnrc > Vnc ? (Av * Fyh * dMin) / ((reqVnrc - Vnc) * 1000) : sMax;
+      const sReq2 = reqVnrc > VncPrime + VnsStud ? (0.8 * Av * Fyh * dMin) / ((reqVnrc - VncPrime - VnsStud) * 1000) : sMax;
+      const sDesign = Math.max(7.5, Math.floor(Math.min(sMax, sReq1, sReq2, Av / (0.001 * B)) / 2.5) * 2.5);
+
+      return {
+        B, H, cc, Fys, Fyr, Fyh, fc, Fys_tf, steel, stirrupBar, legs, s, Av, VnsStud, topBar, botBar,
+        rhoS, bOverH, lambdaF, lambdaF_lim, lambdaW, lambdaW_lim, steelSideCover, steelVertCover, clashes,
+        flexPos, flexNeg, mprPos, mprNeg, MuPos, MuNeg, Vu, dcFlexPos, dcFlexNeg, dMin, rhoR_total, steelCoversMoment,
+        Cv, webRatio, webBuckleLim1, Vns, phiVns, Vnc, VnrRaw, VnrMax, VnrExceeded, Vnr, Vnrc1,
+        K1, bPrime, VncPrime, VnrPrime, Vnrc2, Vnrc, shearGovMode, phiVnrc, Vn, Vus, Vurc, dcShearSteel, dcShearRc,
+        sMax, sMin, rhoW, stirrupSpacingOK, checks, governing, overallStatus, ZsMinReq, designCandidates, sDesign
+      };
+    }
+
+    // ========================================================================
+    // 4. SVG 繪圖引擎 (原生屬性確保 2x DPI PNG 匯出不跑版)
+    // ========================================================================
+    function buildSectionSvg(res, readOnly = false, dir = ui.stressDir) {
+      const W = 420, H_SVG = 440, padX = 76, padY = 64;
+      const scale = Math.min((W - padX * 2) / res.B, (H_SVG - padY * 2) / res.H);
+      const bw = res.B * scale, bh = res.H * scale;
+      const ox = (W - bw) / 2, oy = (H_SVG - bh) / 2;
+      const sx = (x) => ox + x * scale;
+      const sy = (y) => oy + y * scale;
+
+      const getPts = (bar, isTop) => {
+        const pts = [];
+        const m = res.cc + res.stirrupBar.db + bar.db / 2;
+        const place = (cnt, yEdge) => {
+          if (cnt <= 0) return;
+          const yCm = isTop ? yEdge : res.H - yEdge;
+          if (cnt === 1) pts.push({ x: res.B / 2, y: yCm });
+          else {
+            const span = Math.max(0, res.B - 2 * m);
+            for (let i = 0; i < cnt; i++) pts.push({ x: m + (span * i) / (cnt - 1), y: yCm });
+          }
+        };
+        place(bar.r1, bar.y1);
+        place(bar.r2, bar.y2);
+        return pts;
+      };
+
+      const topPts = getPts(res.topBar, true);
+      const botPts = getPts(res.botBar, false);
+      const flexActive = dir === 'pos' ? res.flexPos : res.flexNeg;
+      const naYCm = dir === 'pos' ? flexActive.c : res.H - flexActive.c;
+
+      const stX0 = (res.B - res.steel.bf) / 2, stY0 = (res.H - res.steel.ds) / 2;
+      const { bf, ds, tf, tw } = res.steel;
+      const wx0 = (res.B - tw) / 2;
+      const hPath = `M ${sx(stX0)} ${sy(stY0)} H ${sx(stX0 + bf)} V ${sy(stY0 + tf)} H ${sx(wx0 + tw)} V ${sy(stY0 + ds - tf)} H ${sx(stX0 + bf)} V ${sy(stY0 + ds)} H ${sx(stX0)} V ${sy(stY0 + ds - tf)} H ${sx(wx0)} V ${sy(stY0 + tf)} H ${sx(stX0)} Z`;
+
+      const cur = readOnly ? '' : 'cursor-pointer';
+      const attr = (t) => (readOnly ? '' : `data-edit="${t}"`);
+
+      return `
+        <svg viewBox="0 0 ${W} ${H_SVG}" class="w-full h-full max-h-[440px]" xmlns="http://www.w3.org/2000/svg" style="font-family:system-ui,-apple-system,'Microsoft JhengHei',sans-serif;">
+          <defs>
+            <pattern id="concHatch_${readOnly ? 'ro' : 'ed'}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="0.7" />
+            </pattern>
+          </defs>
+          <rect x="0" y="0" width="${W}" height="${H_SVG}" fill="#ffffff" />
+          <text x="14" y="22" font-size="13" font-weight="700" fill="#0f172a">SRC 梁斷面配筋圖 (${state.beamId})</text>
+          ${readOnly ? '' : `<text x="${W - 14}" y="22" font-size="11" fill="#64748b" text-anchor="end">點擊尺寸或構件可直接編輯</text>`}
+
+          <rect x="${ox}" y="${oy}" width="${bw}" height="${bh}" fill="#f8fafc" stroke="#334155" stroke-width="2" rx="2" />
+          <rect x="${ox}" y="${oy}" width="${bw}" height="${bh}" fill="url(#concHatch_${readOnly ? 'ro' : 'ed'})" opacity="0.35" />
+
+          ${(readOnly || ui.showGuides) ? `
+            <line x1="${W / 2}" y1="${oy - 14}" x2="${W / 2}" y2="${oy + bh + 14}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="6,3,2,3" />
+            <line x1="${ox - 14}" y1="${H_SVG / 2}" x2="${ox + bw + 14}" y2="${H_SVG / 2}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="6,3,2,3" />
+          ` : ''}
+
+          <g class="${cur}" ${attr('stirrup')}>
+            <rect x="${sx(res.cc + res.stirrupBar.db / 2)}" y="${sy(res.cc + res.stirrupBar.db / 2)}" width="${Math.max(4, (res.B - 2 * res.cc - res.stirrupBar.db) * scale)}" height="${Math.max(4, (res.H - 2 * res.cc - res.stirrupBar.db) * scale)}" fill="none" stroke="#475569" stroke-width="2" rx="${Math.max(3, res.stirrupBar.db * 1.5 * scale)}" />
+            <line x1="${sx(res.B - res.cc - res.stirrupBar.db - 1)}" y1="${sy(res.cc + res.stirrupBar.db + 1)}" x2="${sx(res.B - res.cc - res.stirrupBar.db - 4.5)}" y2="${sy(res.cc + res.stirrupBar.db + 4.5)}" stroke="#475569" stroke-width="2" />
+            <line x1="${sx(res.B - res.cc - res.stirrupBar.db - 2.2)}" y1="${sy(res.cc + res.stirrupBar.db + 0.5)}" x2="${sx(res.B - res.cc - res.stirrupBar.db - 5.2)}" y2="${sy(res.cc + res.stirrupBar.db + 3.5)}" stroke="#475569" stroke-width="2" />
+          </g>
+
+          ${(flexActive.c > 0 && flexActive.c < res.H) ? `
+            <line x1="${ox - 10}" y1="${sy(naYCm)}" x2="${ox + bw + 10}" y2="${sy(naYCm)}" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="5,3" />
+            <text x="${ox + bw + 13}" y="${sy(naYCm) + 4}" font-size="10" font-weight="700" fill="#0284c7">N.A.</text>
+          ` : ''}
+
+          <g class="${cur}" ${attr('steel')}>
+            <path d="${hPath}" fill="#1e3a8a" fill-opacity="0.82" stroke="#0f172a" stroke-width="1.2" />
+            <text x="${W / 2}" y="${H_SVG / 2 + 4}" font-size="10" font-weight="700" fill="#0f172a" text-anchor="middle" stroke="#ffffff" stroke-width="3" paint-order="stroke">${res.steel.name}</text>
+          </g>
+
+          ${((readOnly || ui.showClash) && res.clashes.length > 0) ? `
+            <rect x="${sx(stX0) - 4}" y="${sy(stY0) - 4}" width="${bf * scale + 8}" height="${ds * scale + 8}" fill="rgba(225,29,72,0.08)" stroke="#e11d48" stroke-width="2" stroke-dasharray="4,3" rx="2" />
+            <text x="${W / 2}" y="${oy + bh + 44}" font-size="10.5" font-weight="700" fill="#e11d48" text-anchor="middle">⚠ 幾何干涉警示：${res.clashes[0]}</text>
+          ` : ''}
+
+          <g class="${cur}" ${attr('topRebar')}>
+            ${topPts.map((p) => `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${Math.max(4, (res.topBar.db / 2) * scale)}" fill="#b91c1c" stroke="#ffffff" stroke-width="1" />`).join('')}
+          </g>
+          <g class="${cur}" ${attr('botRebar')}>
+            ${botPts.map((p) => `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${Math.max(4, (res.botBar.db / 2) * scale)}" fill="#b91c1c" stroke="#ffffff" stroke-width="1" />`).join('')}
+          </g>
+
+          <g class="${cur}" ${attr('B')}>
+            <line x1="${ox}" y1="${oy - 22}" x2="${ox + bw}" y2="${oy - 22}" stroke="#334155" stroke-width="1.2" />
+            <line x1="${ox}" y1="${oy - 27}" x2="${ox}" y2="${oy - 15}" stroke="#334155" stroke-width="1.2" />
+            <line x1="${ox + bw}" y1="${oy - 27}" x2="${ox + bw}" y2="${oy - 15}" stroke="#334155" stroke-width="1.2" />
+            <rect x="${W / 2 - 44}" y="${oy - 35}" width="88" height="20" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="1" />
+            <text x="${W / 2}" y="${oy - 21}" font-size="11.5" font-weight="700" fill="#1e40af" text-anchor="middle">B = ${fmtVal(res.B, 'len', 0)} ${unitLabel('len')}</text>
+          </g>
+
+          <g class="${cur}" ${attr('H')}>
+            <line x1="${ox - 24}" y1="${oy}" x2="${ox - 24}" y2="${oy + bh}" stroke="#334155" stroke-width="1.2" />
+            <line x1="${ox - 29}" y1="${oy}" x2="${ox - 17}" y2="${oy}" stroke="#334155" stroke-width="1.2" />
+            <line x1="${ox - 29}" y1="${oy + bh}" x2="${ox - 17}" y2="${oy + bh}" stroke="#334155" stroke-width="1.2" />
+            <g transform="translate(${ox - 36}, ${H_SVG / 2}) rotate(-90)">
+              <rect x="-44" y="-12" width="88" height="20" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="1" />
+              <text x="0" y="2" font-size="11.5" font-weight="700" fill="#1e40af" text-anchor="middle">H = ${fmtVal(res.H, 'len', 0)} ${unitLabel('len')}</text>
+            </g>
+          </g>
+
+          <text x="${W / 2}" y="${oy + bh + 22}" font-size="11" font-weight="600" fill="#334155" text-anchor="middle" class="${cur}" ${attr('stirrup')}>
+            頂 ${res.topBar.nTotal}-${res.topBar.size} | 底 ${res.botBar.nTotal}-${res.botBar.size} | 箍筋 ${res.stirrupBar.name}@${fmtVal(res.s, 'len', 1)} (${res.legs}支)
+          </text>
+        </svg>`;
+    }
+
+    function buildStressSvg(res, dir) {
+      const flex = dir === 'pos' ? res.flexPos : res.flexNeg;
+      const isPos = dir === 'pos';
+      const W = 400, H_SVG = 440, topY = 64, botY = 376;
+      const scaleY = (botY - topY) / res.H;
+      const yOf = (d) => (isPos ? topY + d * scaleY : botY - d * scaleY);
+
+      const yNA = yOf(Math.min(res.H, flex.c));
+      const yA = yOf(Math.min(res.H, flex.a));
+      const yCompBar = yOf(flex.dPrime);
+      const yTensBar = yOf(flex.d);
+
+      const strainX0 = 115;
+      const epsScale = Math.min(56 / 0.003, 75 / Math.max(0.003, flex.epsT));
+      const xConc = strainX0 - 0.003 * epsScale;
+      const xTens = strainX0 + Math.min(0.025, flex.epsT) * epsScale;
+
+      const stressX0 = 265, blockW = 58;
+      const rectY = Math.min(isPos ? topY : botY, yA);
+      const rectH = Math.abs(yA - (isPos ? topY : botY));
+      const yCcCenter = rectY + rectH / 2;
+
+      let crTextY = yCompBar + 4;
+      if (Math.abs(yCompBar - yNA) < 14) crTextY = isPos ? yCompBar - 9 : yCompBar + 13;
+      else if (Math.abs(yCompBar - yCcCenter) < 16) crTextY = isPos ? yCompBar + 13 : yCompBar - 9;
+      const crTextX = stressX0 + (flex.Cr >= 0 ? 44 : 10);
+
+      return `
+        <svg viewBox="0 0 ${W} ${H_SVG}" class="w-full h-full max-h-[440px]" xmlns="http://www.w3.org/2000/svg" style="font-family:system-ui,-apple-system,'Microsoft JhengHei',sans-serif;">
+          <rect x="0" y="0" width="${W}" height="${H_SVG}" fill="#ffffff" />
+          <text x="14" y="22" font-size="13" font-weight="700" fill="#0f172a">RC 應變與等值應力圖 (${isPos ? '+M 正彎矩：梁底受拉' : '-M 負彎矩：梁頂受拉'})</text>
+          <text x="14" y="40" font-size="11" fill="#475569">中性軸 c = ${fmtVal(flex.c, 'len', 2)} ${unitLabel('len')} | 壓力筋：${flex.compState}</text>
+
+          <line x1="25" y1="${topY}" x2="${W - 20}" y2="${topY}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3" />
+          <line x1="25" y1="${botY}" x2="${W - 20}" y2="${botY}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3" />
+          <line x1="25" y1="${yNA}" x2="${W - 20}" y2="${yNA}" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="5,3" />
+          <rect x="24" y="${yNA - 17}" width="64" height="15" rx="3" fill="#ffffff" fill-opacity="0.9" />
+          <text x="28" y="${yNA - 6}" font-size="10" font-weight="700" fill="#0284c7">c = ${fmtVal(flex.c, 'len', 2)}</text>
+
+          <text x="${strainX0}" y="${topY - 12}" font-size="11" font-weight="700" fill="#334155" text-anchor="middle">應變分佈 (ε)</text>
+          <line x1="${strainX0}" y1="${topY}" x2="${strainX0}" y2="${botY}" stroke="#475569" stroke-width="1.5" />
+          <polygon points="${strainX0},${isPos ? topY : botY} ${xConc},${isPos ? topY : botY} ${strainX0},${yNA}" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5" />
+          <polygon points="${strainX0},${yNA} ${xTens},${yTensBar} ${strainX0},${yTensBar}" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5" />
+          <text x="${xConc - 4}" y="${(isPos ? topY : botY) + (isPos ? 12 : -4)}" font-size="10" font-weight="700" fill="#1d4ed8" text-anchor="end">0.003</text>
+          <text x="${xTens + 5}" y="${yTensBar + 4}" font-size="10" font-weight="700" fill="#b91c1c">εt = ${flex.epsT.toFixed(4)}</text>
+
+          <text x="${stressX0 + 18}" y="${topY - 12}" font-size="11" font-weight="700" fill="#334155" text-anchor="middle">等值應力與合力偶</text>
+          <line x1="${stressX0}" y1="${topY}" x2="${stressX0}" y2="${botY}" stroke="#475569" stroke-width="1.5" />
+          <rect x="${stressX0}" y="${rectY}" width="${blockW}" height="${Math.max(2, rectH)}" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.5" />
+          <rect x="${stressX0 + blockW + 3}" y="${yCcCenter - 8}" width="68" height="16" rx="3" fill="#ffffff" fill-opacity="0.9" />
+          <text x="${stressX0 + blockW + 6}" y="${yCcCenter + 4}" font-size="10" font-weight="700" fill="#1e40af">Cc = ${fmtVal(flex.Cc, 'force', 1)} ${unitLabel('force')}</text>
+          <text x="${stressX0 + blockW / 2}" y="${yCcCenter + 4}" font-size="9.5" font-weight="700" fill="#1e3a8a" text-anchor="middle">0.85f'c</text>
+
+          <line x1="${stressX0}" y1="${yCompBar}" x2="${stressX0 + (flex.Cr >= 0 ? 38 : -32)}" y2="${yCompBar}" stroke="${flex.Cr >= 0 ? '#0369a1' : '#d97706'}" stroke-width="2.5" />
+          <rect x="${crTextX - 3}" y="${crTextY - 11}" width="58" height="15" rx="3" fill="#ffffff" fill-opacity="0.9" />
+          <text x="${crTextX}" y="${crTextY}" font-size="10" font-weight="700" fill="${flex.Cr >= 0 ? '#0369a1' : '#b45309'}">Cr = ${fmtVal(flex.Cr, 'force', 1)}</text>
+
+          <line x1="${stressX0}" y1="${yTensBar}" x2="${stressX0 + 62}" y2="${yTensBar}" stroke="#dc2626" stroke-width="2.8" />
+          <polygon points="${stressX0 + 68},${yTensBar} ${stressX0 + 58},${yTensBar - 4} ${stressX0 + 58},${yTensBar + 4}" fill="#dc2626" />
+          <rect x="${stressX0 + 69}" y="${yTensBar - 8}" width="60" height="16" rx="3" fill="#ffffff" fill-opacity="0.9" />
+          <text x="${stressX0 + 72}" y="${yTensBar + 4}" font-size="10.5" font-weight="700" fill="#b91c1c">T = ${fmtVal(flex.T, 'force', 1)}</text>
+
+          <rect x="14" y="392" width="${W - 28}" height="38" rx="6" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+          <text x="26" y="408" font-size="10.5" font-weight="700" fill="#0f172a">Mns = ${fmtVal(flex.Mns, 'moment', 1)} | Mnrc = ${fmtVal(flex.Mnrc, 'moment', 1)} | Mn = ${fmtVal(flex.Mn, 'moment', 1)} ${unitLabel('moment')}</text>
+          <text x="26" y="423" font-size="10.5" font-weight="600" fill="${flex.isTensionControlled ? '#059669' : '#d97706'}">φbrc = ${flex.phi_brc.toFixed(2)} (${flex.isTensionControlled ? '拉力控制斷面 εt ≥ 0.005' : '⚠ 非拉力控制斷面'}) → φMn = ${fmtVal(flex.phiMn, 'moment', 1)} ${unitLabel('moment')}</text>
+        </svg>`;
+    }
+
+    function svgElToPng(svgEl, scale = 2) {
+      return new Promise((resolve, reject) => {
+        try {
+          const source = new XMLSerializer().serializeToString(svgEl);
+          const vb = svgEl.viewBox.baseVal;
+          const w = (vb && vb.width) || 420;
+          const h = (vb && vb.height) || 440;
+          const img = new Image();
+          const url = URL.createObjectURL(new Blob([source], { type: 'image/svg+xml;charset=utf-8' }));
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = w * scale;
+            c.height = h * scale;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            resolve(c.toDataURL('image/png'));
+          };
+          img.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+          img.src = url;
+        } catch (err) { reject(err); }
+      });
+    }
+
+    // ========================================================================
+    // 5. 介面渲染函式 (左面板 / 頂部 KPI / 右側圖面與計算書)
+    // ========================================================================
+    function badgeHtml(status) {
+      const cls = status === 'OK' ? 'bg-emerald-100 text-emerald-800' : status === 'WARN' ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-800';
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-bold ${cls}">${status}</span>`;
+    }
+
+    function renderLeftPanel(res) {
+      const card = (key, title, badge, body) => `
+        <div class="bg-white rounded-xl border border-slate-200">
+          <button data-toggle="${key}" class="w-full flex items-center justify-between px-3.5 py-2.5 text-left">
+            <span class="text-xs font-bold text-slate-800">${ui.openCards[key] ? '▾' : '▸'} ${title}</span>
+            <span class="text-[11px] font-mono text-slate-500 bg-slate-100 px-2 py-0.5 rounded">${badge}</span>
+          </button>
+          ${ui.openCards[key] ? `<div class="px-3.5 pb-3.5 pt-1 border-t border-slate-100 space-y-2.5">${body}</div>` : ''}
+        </div>`;
+
+      const veVal = (res.mprPos + res.mprNeg) / Math.max(0.5, Number(ui.veLn) || 6) + (Number(ui.veVg) || 0);
+
+      document.getElementById('accordion-container').innerHTML = [
+        card('geom', '1. 斷面幾何尺寸', `${fmtVal(res.B, 'len', 0)}×${fmtVal(res.H, 'len', 0)} ${unitLabel('len')}`, `
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="block text-[11px] text-slate-500">梁寬 B (${unitLabel('len')})</label><input data-field="B" data-utype="len" type="number" value="${displayInput(state.B, 'len')}" class="w-full px-2 py-1 border border-slate-300 rounded-md text-xs font-mono" /></div>
+            <div><label class="block text-[11px] text-slate-500">梁深 H (${unitLabel('len')})</label><input data-field="H" data-utype="len" type="number" value="${displayInput(state.H, 'len')}" class="w-full px-2 py-1 border border-slate-300 rounded-md text-xs font-mono" /></div>
+            <div><label class="block text-[11px] text-slate-500">保護層 cc</label><input data-field="cc" data-utype="len" type="number" step="0.1" value="${displayInput(state.cc, 'len')}" class="w-full px-2 py-1 border border-slate-300 rounded-md text-xs font-mono" /></div>
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-1">
+            <div class="flex bg-slate-100 p-0.5 rounded text-[11px]">
+              <button data-action="rowMode" data-val="center" class="px-2 py-0.5 rounded ${state.rowSpacingMode === 'center' ? 'bg-white font-bold shadow-xs' : 'text-slate-500'}">中心距 Δd</button>
+              <button data-action="rowMode" data-val="clear" class="px-2 py-0.5 rounded ${state.rowSpacingMode === 'clear' ? 'bg-white font-bold shadow-xs' : 'text-slate-500'}">淨距 s_layer</button>
+            </div>
+            <input data-field="${state.rowSpacingMode === 'center' ? 'rowDelta' : 'rowClear'}" data-utype="len" type="number" step="0.5" value="${displayInput(state.rowSpacingMode === 'center' ? state.rowDelta : state.rowClear, 'len')}" class="w-20 px-2 py-1 border border-slate-300 rounded-md text-xs font-mono text-right" />
+          </div>
+        `),
+        card('mat', '2. 材料強度與規範設定', `Fys ${state.Fys} / f'c ${state.fc}`, `
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11px] text-slate-500">鋼骨 Fys (${unitLabel('stress')})</label>
+              <div class="flex gap-1">
+                ${[{ l: 'SN400B', v: 2500 }, { l: 'SN490B', v: 3300 }, { l: 'Gr.50', v: 3500 }].map((c) => `<button data-action="setFys" data-val="${c.v}" class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${state.Fys === c.v ? 'bg-blue-50 border-blue-400 text-blue-700' : 'border-slate-200 text-slate-500'}">${c.l}</button>`).join('')}
+              </div>
+            </div>
+            <input data-field="Fys" data-utype="stress" type="number" value="${displayInput(state.Fys, 'stress')}" class="w-full px-2 py-1 border border-slate-300 rounded-md text-xs font-mono" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="block text-[11px] text-slate-500">主筋 Fyr</label><input data-field="Fyr" data-utype="stress" type="number" value="${displayInput(state.Fyr, 'stress')}" class="w-full px-2 py-1 border border-slate-300 rounded-md text-xs font-mono" /></div>
+            <div><label class="block text-[11px] text-slate-500">箍筋 Fyh</label><input data-field="Fyh" data-utype="stress" type="number" value="${displayInput(state.Fyh, 'stress')}" class="w-full px-2 py-1 border border-slate-300 rounded-md text-xs font-mono" /></div>
+            <div><label class="block text-[11px] text-slate-500">混凝土 f'c</label><input data-field="fc" data-utype="stress" type="number" value="${displayInput(state.fc, 'stress')}" class="w-full px-2 py-1 border border-slate-300 rounded-md text-xs font-mono" /></div>
+          </div>
+          <div class="pt-1 space-y-1.5 border-t border-slate-100 text-xs">
+            <label class="flex items-center gap-2 cursor-pointer"><input data-check="isSeismic" type="checkbox" ${state.isSeismic ? 'checked' : ''} /> 耐震特殊抗彎矩構架 (SMRF)</label>
+            <label class="flex items-center gap-2 text-slate-600 cursor-pointer"><input data-check="deductCompSteelArea" type="checkbox" ${state.deductCompSteelArea ? 'checked' : ''} /> 扣除壓力筋佔用混凝土面積</label>
+          </div>
+        `),
+        card('steel', '3. 鋼骨斷面 (H 型鋼)', res.steel.name, `
+          <div class="grid grid-cols-2 bg-slate-100 p-0.5 rounded-lg text-[11px] font-semibold">
+            <button data-action="steelMode" data-val="catalog" class="py-1 rounded-md ${state.steelMode === 'catalog' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}">台灣標準型鋼庫</button>
+            <button data-action="steelMode" data-val="custom" class="py-1 rounded-md ${state.steelMode === 'custom' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500'}">自訂 BH 組合型鋼</button>
+          </div>
+          ${state.steelMode === 'catalog' ? `
+            <select data-select="steelCatalogName" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-md text-xs font-mono bg-white">
+              ${H_BEAM_CATALOG.map((it) => `<option value="${it.name}" ${state.steelCatalogName === it.name ? 'selected' : ''}>${it.name} (${it.w} kg/m, Zs=${it.Zxs})</option>`).join('')}
+            </select>
+          ` : `
+            <div class="grid grid-cols-4 gap-1.5">
+              ${['ds', 'bf', 'tw', 'tf'].map((k) => `<div><label class="block text-[10px] text-slate-500">${k} (cm)</label><input data-custom="${k}" type="number" step="0.1" value="${state.customSteel[k]}" class="w-full px-1.5 py-1 border border-slate-300 rounded text-xs font-mono" /></div>`).join('')}
+            </div>
+          `}
+          <div class="grid grid-cols-3 gap-1 bg-blue-50/70 border border-blue-100 rounded-lg p-2 text-[11px] font-mono text-blue-900">
+            <div>As: <b>${res.steel.As.toFixed(1)}</b></div>
+            <div>ρs: <b>${res.rhoS.toFixed(2)}%</b></div>
+            <div>Zxs: <b>${res.steel.Zxs.toFixed(0)}</b></div>
+          </div>
+        `),
+        card('rebar', '4. 縱向主筋配置', `頂${res.topBar.nTotal}${res.topBar.size} / 底${res.botBar.nTotal}${res.botBar.size}`, `
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-slate-600">頂層主筋</span>
+            <button data-action="toggleSym" class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${state.symmetricRebar ? 'bg-blue-50 border-blue-300 text-blue-700' : 'bg-slate-50 border-slate-300 text-slate-600'}">${state.symmetricRebar ? '🔗 上下對稱鎖定' : '🔓 非對稱獨立'}</button>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="block text-[10px] text-slate-500">第1排</label><input data-rebar="top.r1" type="number" min="0" max="10" value="${state.topRebar.r1}" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono" /></div>
+            <div><label class="block text-[10px] text-slate-500">第2排</label><input data-rebar="top.r2" type="number" min="0" max="10" value="${state.topRebar.r2}" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono" /></div>
+            <div><label class="block text-[10px] text-slate-500">號數</label><select data-rebar="top.size" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono">${MAIN_REBAR_SIZES.map((sz) => `<option value="${sz}" ${state.topRebar.size === sz ? 'selected' : ''}>${sz}</option>`).join('')}</select></div>
+          </div>
+          ${!state.symmetricRebar ? `
+            <div class="pt-2 border-t border-slate-100 space-y-1.5">
+              <div class="text-[11px] font-semibold text-slate-600">底層主筋</div>
+              <div class="grid grid-cols-3 gap-2">
+                <input data-rebar="bot.r1" type="number" min="0" max="10" value="${state.botRebar.r1}" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono" />
+                <input data-rebar="bot.r2" type="number" min="0" max="10" value="${state.botRebar.r2}" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono" />
+                <select data-rebar="bot.size" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono">${MAIN_REBAR_SIZES.map((sz) => `<option value="${sz}" ${state.botRebar.size === sz ? 'selected' : ''}>${sz}</option>`).join('')}</select>
+              </div>
+            </div>
+          ` : ''}
+          <div class="flex justify-between text-[11px] font-mono text-slate-600 bg-slate-50 px-2.5 py-1.5 rounded">
+            <span>d+=${res.flexPos.d.toFixed(1)}, d'=${res.topBar.centroid.toFixed(1)} cm</span>
+            <span>d-=${res.flexNeg.d.toFixed(1)} cm</span>
+          </div>
+        `),
+        card('stirrup', '5. 閉合箍筋與剪力釘', `${res.stirrupBar.name}@${res.s}`, `
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="block text-[10px] text-slate-500">號數</label><select data-stirrup="size" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono">${STIRRUP_SIZES.map((sz) => `<option value="${sz}" ${state.stirrup.size === sz ? 'selected' : ''}>${sz}</option>`).join('')}</select></div>
+            <div><label class="block text-[10px] text-slate-500">支數</label><select data-stirrup="legs" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono"><option value="2" ${state.stirrup.legs === 2 ? 'selected' : ''}>2 支</option><option value="4" ${state.stirrup.legs === 4 ? 'selected' : ''}>4 支</option></select></div>
+            <div><label class="block text-[10px] text-slate-500">間距 s (${unitLabel('len')})</label><input data-stirrup="s" data-utype="len" type="number" step="0.5" value="${displayInput(state.stirrup.s, 'len')}" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono" /></div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-[10px] text-slate-500">區段</label><select data-stirrup="zone" class="w-full px-2 py-1 border border-slate-300 rounded text-xs"><option value="hinge" ${state.stirrup.zone === 'hinge' ? 'selected' : ''}>梁端 2H 塑鉸區</option><option value="nonhinge" ${state.stirrup.zone === 'nonhinge' ? 'selected' : ''}>非塑鉸區</option></select></div>
+            <div><label class="block text-[10px] text-slate-500">剪力釘 V'ns (${unitLabel('force')})</label><input data-stirrup="VnsStud" data-utype="force" type="number" min="0" value="${displayInput(state.stirrup.VnsStud, 'force')}" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono" /></div>
+          </div>
+        `),
+        card('loads', '6. 設計外力需求', `Vu ${fmtVal(res.Vu, 'force', 1)}`, `
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-[10px] text-slate-500">+Mu 正彎矩 (${unitLabel('moment')})</label><input data-load="MuPos" data-utype="moment" type="number" step="0.5" value="${displayInput(state.loads.MuPos, 'moment')}" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono" /></div>
+            <div><label class="block text-[10px] text-slate-500">-Mu 負彎矩 (${unitLabel('moment')})</label><input data-load="MuNeg" data-utype="moment" type="number" step="0.5" value="${displayInput(state.loads.MuNeg, 'moment')}" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono" /></div>
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-0.5">
+              <label class="text-[10px] text-slate-500">Vu 設計剪力 (${unitLabel('force')})</label>
+              <button data-action="toggleVe" class="text-[10px] font-bold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded">計算耐震 Ve</button>
+            </div>
+            <input data-load="Vu" data-utype="force" type="number" step="0.5" value="${displayInput(state.loads.Vu, 'force')}" class="w-full px-2 py-1 border border-slate-300 rounded text-xs font-mono" />
+            ${ui.veOpen ? `
+              <div class="mt-2 p-3 rounded-lg bg-slate-900 text-white text-xs space-y-2 border border-slate-700">
+                <div class="font-bold text-blue-300">耐震能力設計剪力 Ve 輔助計算</div>
+                <div class="text-[10px] text-slate-300 font-mono">Mpr+ = ${res.mprPos.toFixed(1)} | Mpr- = ${res.mprNeg.toFixed(1)} tf-m (1.25Fy)</div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div><label class="block text-[10px] text-slate-400">淨跨距 Ln (m)</label><input data-ve="Ln" type="number" step="0.1" value="${ui.veLn}" class="w-full px-2 py-1 rounded bg-slate-800 border border-slate-600 font-mono text-white" /></div>
+                  <div><label class="block text-[10px] text-slate-400">靜載剪力 Vg (tf)</label><input data-ve="Vg" type="number" step="0.5" value="${ui.veVg}" class="w-full px-2 py-1 rounded bg-slate-800 border border-slate-600 font-mono text-white" /></div>
+                </div>
+                <div class="flex items-center justify-between pt-1 border-t border-slate-700">
+                  <span class="font-mono font-bold text-emerald-400">Ve = ${fmtVal(veVal, 'force', 1)} ${unitLabel('force')}</span>
+                  <button data-action="applyVe" data-val="${veVal.toFixed(2)}" class="px-2.5 py-1 rounded bg-blue-600 hover:bg-blue-500 font-bold text-[11px]">帶入 Vu</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `)
+      ].join('');
+    }
+
+    function renderReport(res) {
+      const secSvg = buildSectionSvg(res, true, 'neg');
+      const posSvg = buildStressSvg(res, 'pos');
+      const negSvg = buildStressSvg(res, 'neg');
+      const det = ui.detailMode === 'detailed';
+
+      document.getElementById('view-report').innerHTML = `
+        <div class="flex gap-6 items-start">
+          <div class="flex-1 bg-white rounded-xl border border-slate-200 shadow-sm p-6 print:border-0 print:shadow-none print:p-0">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b-2 border-slate-800">
+              <div>
+                <h2 class="text-lg font-bold text-slate-900">台灣 SRC 構造梁斷面設計與強度檢核計算書 — ${state.beamId}</h2>
+                <p class="text-xs text-slate-500 mt-0.5">依據：《鋼骨鋼筋混凝土構造設計規範與解說》（內政部 100.03.24 頒布）| 單位制：${ui.unit}</p>
+              </div>
+              <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-lg no-print">
+                <button data-report-mode="detailed" class="px-3 py-1 rounded-md text-xs font-semibold ${det ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">內部校核詳細版</button>
+                <button data-report-mode="concise" class="px-3 py-1 rounded-md text-xs font-semibold ${!det ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}">送審精簡版</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-12 bg-slate-100 text-slate-700 text-xs font-bold py-2 px-3 rounded-t-lg border border-slate-200">
+              <div class="col-span-9">計算步驟、公式推導與數值檢核</div>
+              <div class="col-span-3 pl-3 border-l border-slate-300">規範條文與備註</div>
+            </div>
+
+            <div class="divide-y divide-slate-200 border-x border-b border-slate-200 rounded-b-lg text-xs">
+              <!-- 一、設計基本資料 + 圖 1 -->
+              <div id="sec-1" class="grid grid-cols-12 p-3.5 print-avoid-break">
+                <div class="col-span-9 pr-3 space-y-2.5">
+                  <div class="font-bold text-sm text-slate-900">一、設計基本資料與斷面性質</div>
+                  <div class="grid grid-cols-2 gap-x-4 gap-y-1 font-mono bg-slate-50 p-2.5 rounded border border-slate-100">
+                    <div>梁斷面 B × H = ${fmtVal(res.B, 'len', 1)} × ${fmtVal(res.H, 'len', 1)} ${unitLabel('len')}</div>
+                    <div>鋼骨斷面：${res.steel.name} (${res.steel.isCustom ? '自訂BH' : '熱軋庫'})</div>
+                    <div>As = ${res.steel.As.toFixed(2)} cm², Zxs = ${res.steel.Zxs.toFixed(0)} cm³</div>
+                    <div>材料：Fys=${fmtVal(res.Fys, 'stress', 0)}, Fyr=${fmtVal(res.Fyr, 'stress', 0)}, f'c=${fmtVal(res.fc, 'stress', 0)} ${unitLabel('stress')}</div>
+                    <div>頂層主筋：${res.topBar.nTotal}-${res.topBar.size} (Ar=${res.topBar.area.toFixed(2)} cm², d'=${res.topBar.centroid.toFixed(2)} cm)</div>
+                    <div>底層主筋：${res.botBar.nTotal}-${res.botBar.size} (Ar=${res.botBar.area.toFixed(2)} cm², d'=${res.botBar.centroid.toFixed(2)} cm)</div>
+                    <div>閉合箍筋：${res.stirrupBar.name}@${fmtVal(res.s, 'len', 1)} ${unitLabel('len')} (${res.legs}支, Av=${res.Av.toFixed(2)} cm²)</div>
+                    <div>設計需求：+Mu=${fmtVal(res.MuPos, 'moment', 1)}, -Mu=${fmtVal(res.MuNeg, 'moment', 1)} ${unitLabel('moment')}, Vu=${fmtVal(res.Vu, 'force', 1)} ${unitLabel('force')}</div>
+                  </div>
+                  <div class="print-avoid-break bg-white border border-slate-200 rounded-lg p-3 flex flex-col items-center">
+                    <div class="w-full max-w-[320px]">${secSvg}</div>
+                    <div class="text-[11px] font-semibold text-slate-600 mt-1">圖 1：SRC 梁斷面配筋圖 (${state.beamId})</div>
+                  </div>
+                </div>
+                <div class="col-span-3 pl-3 border-l border-slate-200 text-slate-600 space-y-1">
+                  <div>• 內部以 MKS 精算</div>
+                  <div>• ${state.isSeismic ? '耐震特殊抗彎矩構架 (SMRF)' : '一般抗彎矩構架'}</div>
+                  <div>• d+=${res.flexPos.d.toFixed(2)} cm, d-=${res.flexNeg.d.toFixed(2)} cm</div>
+                </div>
+              </div>
+
+              <!-- 二、斷面幾何與寬厚比 -->
+              <div id="sec-2" class="grid grid-cols-12 p-3.5 print-avoid-break">
+                <div class="col-span-9 pr-3 space-y-2">
+                  <div class="font-bold text-sm text-slate-900">二、斷面幾何、鋼骨比與寬厚比檢核</div>
+                  <div class="flex justify-between"><span>1. 梁寬與寬深比：B = ${res.B} cm ≥ 25 cm，B/H = ${res.bOverH.toFixed(2)} ≥ 0.30</span>${badgeHtml(res.B >= 25 && res.bOverH >= 0.3 ? 'OK' : 'NG')}</div>
+                  <div class="flex justify-between"><span>2. 鋼骨比：ρs = ${res.rhoS.toFixed(2)}% (建議 2% ~ 10%)</span>${badgeHtml(res.rhoS >= 2 && res.rhoS <= 10 ? 'OK' : 'WARN')}</div>
+                  <div class="flex justify-between"><span>3. 翼板寬厚比：λf = ${res.lambdaF.toFixed(2)} ≤ λpd,f = ${res.lambdaF_lim.toFixed(2)}</span>${badgeHtml(res.lambdaF <= res.lambdaF_lim ? 'OK' : 'NG')}</div>
+                  <div class="flex justify-between"><span>4. 腹板寬厚比：λw = ${res.lambdaW.toFixed(2)} ≤ λpd,w = ${res.lambdaW_lim.toFixed(2)}</span>${badgeHtml(res.lambdaW <= res.lambdaW_lim ? 'OK' : 'NG')}</div>
+                  <div class="flex justify-between"><span>5. 鋼骨保護層與主筋干涉：側向 ${res.steelSideCover.toFixed(1)} cm，上下 ${res.steelVertCover.toFixed(1)} cm</span>${badgeHtml(res.clashes.length === 0 ? 'OK' : 'WARN')}</div>
+                </div>
+                <div class="col-span-3 pl-3 border-l border-slate-200 text-slate-600 space-y-1">
+                  <div>第 9.6.3 節 / 第 1.3 節</div>
+                  <div>第 3.4 節 (顯式單位轉換 Fys,tf = Fys/1000)</div>
+                </div>
+              </div>
+
+              <!-- 三、彎矩強度 + 圖 2 -->
+              <div id="sec-3" class="grid grid-cols-12 p-3.5">
+                <div class="col-span-9 pr-3 space-y-2.5">
+                  <div class="font-bold text-sm text-slate-900">三、標稱彎矩與設計彎矩強度計算 (強度疊加法)</div>
+                  <div class="font-mono bg-slate-50 p-2 rounded">鋼骨標稱彎矩：Mns = Zxs · Fys = <b>${fmtVal(res.flexPos.Mns, 'moment', 2)} ${unitLabel('moment')}</b></div>
+                  <div class="print-avoid-break bg-white border border-slate-200 rounded-lg p-3">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                      <div class="border border-slate-100 rounded p-1.5">${posSvg}</div>
+                      <div class="border border-slate-100 rounded p-1.5">${negSvg}</div>
+                    </div>
+                    <div class="text-[11px] font-semibold text-slate-600 text-center mt-1.5">圖 2：RC 應變與等值應力分佈圖（左：+M 正彎矩｜右：-M 負彎矩）</div>
+                  </div>
+                  ${[
+                    { label: '正向彎矩 (+M，梁底受拉)', f: res.flexPos, mu: res.MuPos, dc: res.dcFlexPos },
+                    { label: '負向彎矩 (-M，梁頂受拉)', f: res.flexNeg, mu: res.MuNeg, dc: res.dcFlexNeg }
+                  ].map((it) => `
+                    <div class="border border-slate-200 rounded p-2.5 space-y-1 print-avoid-break">
+                      <div class="font-bold text-slate-800 flex justify-between"><span>${it.label}</span>${badgeHtml(it.dc <= 1 ? (it.f.isTensionControlled ? 'OK' : 'WARN') : 'NG')}</div>
+                      ${det ? `<div class="font-mono text-[11px] text-slate-600">• d=${it.f.d.toFixed(2)} cm, d'=${it.f.dPrime.toFixed(2)} cm, c=${it.f.c.toFixed(2)} cm, Cc=${it.f.Cc.toFixed(1)} tf, Cr=${it.f.Cr.toFixed(1)} tf (${it.f.compState}), T=${it.f.T.toFixed(1)} tf, εt=${it.f.epsT.toFixed(4)}</div>` : ''}
+                      <div class="font-mono">Mnrc = <b>${fmtVal(it.f.Mnrc, 'moment', 2)}</b> → Mn = <b>${fmtVal(it.f.Mn, 'moment', 2)} ${unitLabel('moment')}</b> ｜ φMn = <b>${fmtVal(it.f.phiMn, 'moment', 2)} ${unitLabel('moment')}</b> (Mu=${fmtVal(it.mu, 'moment', 2)}, D/C=<b>${it.dc.toFixed(3)}</b>)</div>
+                    </div>
+                  `).join('')}
+                </div>
+                <div class="col-span-3 pl-3 border-l border-slate-200 text-slate-600 space-y-1">
+                  <div>第 5.4.1 節</div>
+                  <div>φbs = 0.90</div>
+                  <div>φbrc 依 εt ≥ 0.005 判定</div>
+                </div>
+              </div>
+
+              <!-- 四、剪力強度 -->
+              <div id="sec-4" class="grid grid-cols-12 p-3.5 print-avoid-break">
+                <div class="col-span-9 pr-3 space-y-2 font-mono">
+                  <div class="font-sans font-bold text-sm text-slate-900">四、標稱剪力與設計剪力強度計算 (保守取 dmin = ${res.dMin.toFixed(2)} cm)</div>
+                  <div class="bg-slate-50 p-2 rounded">1. 鋼骨剪力：Cv=${res.Cv.toFixed(2)} → Vns = <b>${fmtVal(res.Vns, 'force', 2)} ${unitLabel('force')}</b> (φvs·Vns = ${fmtVal(res.phiVns, 'force', 2)})</div>
+                  <div class="bg-slate-50 p-2 rounded">2. RC 一般剪力：Vnc=${fmtVal(res.Vnc, 'force', 2)} + Vnr=${fmtVal(res.Vnr, 'force', 2)} → Vnrc,1 = <b>${fmtVal(res.Vnrc1, 'force', 2)} ${unitLabel('force')}</b></div>
+                  <div class="bg-slate-50 p-2 rounded">3. RC 剪力摩擦 (K1=${res.K1.toFixed(1)}, b'=${res.bPrime.toFixed(1)})：V'nc=${fmtVal(res.VncPrime, 'force', 2)} + V'nr=${fmtVal(res.VnrPrime, 'force', 2)} → Vnrc,2 = <b>${fmtVal(res.Vnrc2, 'force', 2)} ${unitLabel('force')}</b></div>
+                  <div class="font-bold text-slate-900">控制 Vnrc = ${fmtVal(res.Vnrc, 'force', 2)} ${unitLabel('force')} (${res.shearGovMode})，總 Vn = ${fmtVal(res.Vn, 'force', 2)} ${unitLabel('force')}</div>
+                </div>
+                <div class="col-span-3 pl-3 border-l border-slate-200 text-slate-600 space-y-1">
+                  <div>第 5.5.1 節 (φvs=0.90)</div>
+                  <div>第 5.5.2 節 (φvrc=0.75)</div>
+                  <div>K1 = min(0.1 f'c, 28)</div>
+                </div>
+              </div>
+
+              <!-- 五、剪力分配與箍筋間距 -->
+              <div id="sec-5" class="grid grid-cols-12 p-3.5 print-avoid-break">
+                <div class="col-span-9 pr-3 space-y-2 font-mono">
+                  <div class="font-sans font-bold text-sm text-slate-900">五、包絡剪力分配與箍筋構造檢核</div>
+                  <div class="flex justify-between"><span>1. 鋼骨剪力 Vus = <b>${fmtVal(res.Vus, 'force', 2)}</b> ≤ φVns = ${fmtVal(res.phiVns, 'force', 2)} (D/C=${res.dcShearSteel.toFixed(3)})</span>${badgeHtml(res.dcShearSteel <= 1 ? 'OK' : 'NG')}</div>
+                  <div class="flex justify-between"><span>2. RC 剪力 Vurc = <b>${fmtVal(res.Vurc, 'force', 2)}</b> ≤ φVnrc = ${fmtVal(res.phiVnrc, 'force', 2)} (D/C=${res.dcShearRc.toFixed(3)})</span>${badgeHtml(res.dcShearRc <= 1 && !res.VnrExceeded ? 'OK' : 'NG')}</div>
+                  <div class="flex justify-between"><span>3. 箍筋間距 s = ${res.s} cm (限值 ${res.sMin}~${res.sMax.toFixed(1)} cm), ρw=${(res.rhoW * 100).toFixed(3)}%</span>${badgeHtml(res.stirrupSpacingOK ? 'OK' : 'NG')}</div>
+                </div>
+                <div class="col-span-3 pl-3 border-l border-slate-200 text-slate-600 space-y-1">
+                  <div>第 5.5 節 / 第 9.6.3 節</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右側快速目錄 -->
+          <aside class="hidden xl:block w-52 shrink-0 sticky top-4 bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm no-print">
+            <div class="text-xs font-bold text-slate-800 mb-2">計算書快速目錄</div>
+            <nav class="space-y-1">
+              ${[
+                ['sec-1', '一、設計基本資料'],
+                ['sec-2', '二、幾何與寬厚比檢核'],
+                ['sec-3', '三、標稱與設計彎矩強度'],
+                ['sec-4', '四、標稱與設計剪力強度'],
+                ['sec-5', '五、剪力分配與箍筋間距']
+              ].map(([id, t]) => `<button data-scroll="${id}" class="w-full text-left text-xs text-slate-600 hover:text-blue-700 hover:bg-blue-50 px-2 py-1.5 rounded-md transition">${t}</button>`).join('')}
+            </nav>
+          </aside>
+        </div>`;
+    }
+
+    function renderAll() {
+      const res = runCalculation(state);
+      latestRes = res;
+
+      // 1. 頂部 KPI 更新
+      document.getElementById('inp-beamId').value = state.beamId;
+      const stBadge = document.getElementById('kpi-status-badge');
+      stBadge.textContent = res.overallStatus;
+      stBadge.className = `px-2.5 py-1 rounded-md text-xs font-black tracking-wider ${res.overallStatus === 'OK' ? 'bg-emerald-500 text-white' : res.overallStatus === 'WARN' ? 'bg-amber-500 text-slate-950' : 'bg-rose-600 text-white'}`;
+      document.getElementById('kpi-gov-name').textContent = `控制項：${res.governing.name}`;
+      const govDc = document.getElementById('kpi-gov-dc');
+      govDc.textContent = `Governing D/C = ${res.governing.dc.toFixed(3)}`;
+      govDc.className = `font-mono font-bold ${res.governing.dc > 1 ? 'text-rose-400' : 'text-emerald-400'}`;
+
+      document.getElementById('kpi-flex').innerHTML = `
+        <span class="${res.dcFlexPos > 1 ? 'text-rose-400' : 'text-emerald-400'}">+${res.dcFlexPos.toFixed(2)} (${fmtVal(res.flexPos.phiMn, 'moment', 0)})</span>
+        <span class="text-slate-600">|</span>
+        <span class="${res.dcFlexNeg > 1 ? 'text-rose-400' : 'text-emerald-400'}">-${res.dcFlexNeg.toFixed(2)} (${fmtVal(res.flexNeg.phiMn, 'moment', 0)})</span>`;
+      document.getElementById('kpi-shear').innerHTML = `
+        <span class="${res.dcShearSteel > 1 ? 'text-rose-400' : 'text-emerald-400'}">S:${res.dcShearSteel.toFixed(2)}</span>
+        <span class="text-slate-600">|</span>
+        <span class="${res.dcShearRc > 1 ? 'text-rose-400' : 'text-emerald-400'}">RC:${res.dcShearRc.toFixed(2)}</span>`;
+
+      const ctrlFlex = res.dcFlexNeg >= res.dcFlexPos ? res.flexNeg : res.flexPos;
+      const steelPct = ctrlFlex.Mn > 0 ? Math.round((ctrlFlex.Mns / ctrlFlex.Mn) * 100) : 100;
+      document.getElementById('kpi-steel-pct').textContent = `鋼骨 ${steelPct}%`;
+      document.getElementById('kpi-rc-pct').textContent = `RC ${100 - steelPct}%`;
+      document.getElementById('kpi-steel-bar').style.width = `${steelPct}%`;
+      document.getElementById('kpi-rc-bar').style.width = `${100 - steelPct}%`;
+
+      // 2. 左側模式與單位按鈕狀態
+      document.getElementById('btn-mode-check').className = `py-1.5 rounded-md transition ${state.mode === 'check' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+      document.getElementById('btn-mode-design').className = `py-1.5 rounded-md transition ${state.mode === 'design' ? 'bg-blue-600 text-white shadow-sm' : 'text-slate-600'}`;
+      document.getElementById('btn-unit-mks').className = `px-2.5 py-1.5 rounded-md transition ${ui.unit === 'MKS' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+      document.getElementById('btn-unit-si').className = `px-2.5 py-1.5 rounded-md transition ${ui.unit === 'SI' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600'}`;
+      renderLeftPanel(res);
+
+      // 3. 右側分頁與圖面
+      document.getElementById('tab-canvas').className = `px-4 py-1.5 rounded-lg transition ${ui.activeTab === 'canvas' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+      document.getElementById('tab-report').className = `px-4 py-1.5 rounded-lg transition ${ui.activeTab === 'report' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900'}`;
+      document.getElementById('canvas-toolbar').classList.toggle('hidden', ui.activeTab !== 'canvas');
+      document.getElementById('view-canvas').classList.toggle('hidden', ui.activeTab !== 'canvas');
+      document.getElementById('view-report').classList.toggle('hidden', ui.activeTab !== 'report');
+
+      document.getElementById('btn-toggle-guides').textContent = `中心線：${ui.showGuides ? '開' : '關'}`;
+      document.getElementById('btn-toggle-clash').textContent = `干涉警示：${ui.showClash ? '開' : '關'}`;
+      document.getElementById('btn-dir-pos').className = `px-2.5 py-1 rounded-md ${ui.stressDir === 'pos' ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-600'}`;
+      document.getElementById('btn-dir-neg').className = `px-2.5 py-1 rounded-md ${ui.stressDir === 'neg' ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-600'}`;
+
+      document.getElementById('section-svg-host').innerHTML = buildSectionSvg(res, false, ui.stressDir);
+      document.getElementById('stress-svg-host').innerHTML = buildStressSvg(res, ui.stressDir);
+
+      // 4. 自動設計推薦表
+      const dp = document.getElementById('design-panel');
+      if (state.mode === 'design') {
+        dp.classList.remove('hidden');
+        dp.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">自動設計推薦：前 5 名最輕量合規 H 型鋼</h3>
+              <p class="text-xs text-slate-500 mt-0.5">所需最小 (Zs)min ≈ <b class="text-blue-700 font-mono">${res.ZsMinReq.toFixed(0)} cm³</b> ｜ 建議最大合規箍筋間距 <b class="text-emerald-700 font-mono">s_design = ${fmtVal(res.sDesign, 'len', 1)} ${unitLabel('len')}</b></p>
+            </div>
+            <button data-apply-s="${res.sDesign}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">一鍵套用箍筋 s=${res.sDesign} cm</button>
+          </div>
+          ${res.designCandidates.length === 0 ? `<div class="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800">目前斷面尺寸下無合規標準型鋼，建議加大梁斷面或改用自訂 BH。</div>` : `
+            <div class="overflow-x-auto"><table class="w-full text-xs text-left border-collapse">
+              <thead><tr class="bg-slate-100 text-slate-600 border-b border-slate-200"><th class="py-2 px-3">排名</th><th class="py-2 px-3">建議 H 型鋼</th><th class="py-2 px-3">單位重 (kg/m)</th><th class="py-2 px-3">Zxs</th><th class="py-2 px-3">負彎矩 φMn-</th><th class="py-2 px-3">最大 D/C</th><th class="py-2 px-3 text-right">操作</th></tr></thead>
+              <tbody class="divide-y divide-slate-100 font-mono">
+                ${res.designCandidates.map((c, i) => `<tr><td class="py-2 px-3 text-slate-500">#${i + 1}</td><td class="py-2 px-3 font-bold">${c.name}</td><td class="py-2 px-3">${c.w.toFixed(1)}</td><td class="py-2 px-3">${c.Zxs}</td><td class="py-2 px-3">${fmtVal(c.phiMnNeg, 'moment', 1)}</td><td class="py-2 px-3 font-bold text-emerald-700">${c.maxDc.toFixed(3)}</td><td class="py-2 px-3 text-right"><button data-apply-steel="${c.name}" class="px-2.5 py-1 rounded text-[11px] font-sans font-bold ${state.steelCatalogName === c.name ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-600 text-white'}">${state.steelCatalogName === c.name ? '已套用' : '套用'}</button></td></tr>`).join('')}
+              </tbody>
+            </table></div>
+          `}`;
+      } else {
+        dp.classList.add('hidden');
+      }
+
+      // 5. 9 項檢核卡片
+      document.getElementById('checks-panel').innerHTML = `
+        <div class="text-xs font-bold text-slate-800 mb-3 flex flex-wrap items-center justify-between gap-2">
+          <span>台灣 SRC 規範 9 項獨立檢核總覽</span>
+          <span class="font-mono text-slate-500">Mn+=${fmtVal(res.flexPos.Mn, 'moment', 1)} / Mn-=${fmtVal(res.flexNeg.Mn, 'moment', 1)} ${unitLabel('moment')} ｜ Vn=${fmtVal(res.Vn, 'force', 1)} ${unitLabel('force')}</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          ${res.checks.map((c) => `
+            <div class="p-2.5 rounded-lg border flex items-start justify-between gap-2 ${c.status === 'OK' ? 'bg-emerald-50/40 border-emerald-200' : c.status === 'WARN' ? 'bg-amber-50/60 border-amber-300' : 'bg-rose-50/60 border-rose-300'}">
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-slate-800 truncate">${c.title}</div>
+                <div class="text-[11px] font-mono font-semibold text-slate-700 mt-0.5">${c.value}</div>
+                <div class="text-[10px] text-slate-500">${c.limit}</div>
+              </div>
+              ${badgeHtml(c.status)}
+            </div>`).join('')}
+        </div>`;
+
+      // 6. 計算書分頁 + 離屏 Word 匯出用純淨 SVG
+      renderReport(res);
+      document.getElementById('offscreen-export').innerHTML = `
+        <div id="exp-sec">${buildSectionSvg(res, true, 'neg')}</div>
+        <div id="exp-pos">${buildStressSvg(res, 'pos')}</div>
+        <div id="exp-neg">${buildStressSvg(res, 'neg')}</div>`;
+    }
+
+    // ========================================================================
+    // 6. Inline Popover 雙向圖面編輯
+    // ========================================================================
+    function openInlinePopover(type, clientX, clientY) {
+      const wrap = document.getElementById('section-svg-wrap');
+      const pop = document.getElementById('inline-popover');
+      const rect = wrap.getBoundingClientRect();
+      const px = Math.min(rect.width - 230, Math.max(12, clientX - rect.left + 12));
+      const py = Math.min(rect.height - 170, Math.max(12, clientY - rect.top - 20));
+      pop.style.left = px + 'px';
+      pop.style.top = py + 'px';
+
+      let body = '';
+      if (type === 'B' || type === 'H') {
+        body = `<div class="font-bold mb-2">快速修改 ${type} (cm)</div><input id="pop-val" type="number" value="${state[type]}" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg font-mono text-sm" />`;
+      } else if (type === 'steel') {
+        body = `<div class="font-bold mb-2">快速切換 H 型鋼</div><select id="pop-val" class="w-full px-2 py-1.5 border border-slate-300 rounded-lg text-xs">${H_BEAM_CATALOG.map((it) => `<option value="${it.name}" ${state.steelCatalogName === it.name ? 'selected' : ''}>${it.name} (Zs=${it.Zxs})</option>`).join('')}</select>`;
+      } else if (type === 'topRebar' || type === 'botRebar') {
+        const cfg = type === 'topRebar' ? state.topRebar : (state.symmetricRebar ? state.topRebar : state.botRebar);
+        body = `<div class="font-bold mb-2">快速修改${type === 'topRebar' ? '頂層' : '底層'}主筋</div>
+          <div class="grid grid-cols-2 gap-2 mb-2">
+            <div><label class="text-[10px] text-slate-500">第1排</label><input id="pop-r1" type="number" value="${cfg.r1}" class="w-full px-2 py-1 border border-slate-300 rounded font-mono" /></div>
+            <div><label class="text-[10px] text-slate-500">第2排</label><input id="pop-r2" type="number" value="${cfg.r2}" class="w-full px-2 py-1 border border-slate-300 rounded font-mono" /></div>
+          </div>
+          <select id="pop-sz" class="w-full px-2 py-1 border border-slate-300 rounded">${MAIN_REBAR_SIZES.map((sz) => `<option value="${sz}" ${cfg.size === sz ? 'selected' : ''}>${sz}</option>`).join('')}</select>`;
+      } else if (type === 'stirrup') {
+        body = `<div class="font-bold mb-2">快速修改閉合箍筋</div>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="pop-sz" class="w-full px-2 py-1 border border-slate-300 rounded">${STIRRUP_SIZES.map((sz) => `<option value="${sz}" ${state.stirrup.size === sz ? 'selected' : ''}>${sz}</option>`).join('')}</select>
+            <input id="pop-s" type="number" step="0.5" value="${state.stirrup.s}" class="w-full px-2 py-1 border border-slate-300 rounded font-mono" />
+          </div>`;
+      }
+
+      pop.innerHTML = `${body}
+        <div class="flex justify-end gap-1.5 mt-3">
+          <button id="pop-cancel" class="px-2.5 py-1 rounded text-slate-600 hover:bg-slate-100">取消</button>
+          <button id="pop-ok" class="px-3 py-1 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700">套用</button>
+        </div>`;
+      pop.classList.remove('hidden');
+
+      const apply = () => {
+        if (type === 'B') state.B = Math.max(15, Number(document.getElementById('pop-val').value) || state.B);
+        if (type === 'H') state.H = Math.max(25, Number(document.getElementById('pop-val').value) || state.H);
+        if (type === 'steel') { state.steelMode = 'catalog'; state.steelCatalogName = document.getElementById('pop-val').value; }
+        if (type === 'topRebar' || type === 'botRebar') {
+          const next = { r1: Number(document.getElementById('pop-r1').value) || 0, r2: Number(document.getElementById('pop-r2').value) || 0, size: document.getElementById('pop-sz').value };
+          if (state.symmetricRebar) { state.topRebar = { ...next }; state.botRebar = { ...next }; }
+          else state[type] = next;
+        }
+        if (type === 'stirrup') {
+          state.stirrup.size = document.getElementById('pop-sz').value;
+          state.stirrup.s = Math.max(5, Number(document.getElementById('pop-s').value) || state.stirrup.s);
+        }
+        pop.classList.add('hidden');
+        renderAll();
+      };
+      document.getElementById('pop-cancel').onclick = () => pop.classList.add('hidden');
+      document.getElementById('pop-ok').onclick = apply;
+      pop.onkeydown = (e) => { if (e.key === 'Enter') apply(); if (e.key === 'Escape') pop.classList.add('hidden'); };
+    }
+
+    // ========================================================================
+    // 7. 事件委派與匯出綁定
+    // ========================================================================
+    document.getElementById('inp-beamId').addEventListener('input', (e) => { state.beamId = e.target.value; renderAll(); });
+    document.getElementById('sel-preset').addEventListener('change', (e) => {
+      const p = PRESETS[e.target.value];
+      if (p) { state = JSON.parse(JSON.stringify(p.data)); renderAll(); showToast(`已載入 ${p.label}`); }
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-mode-check').onclick = () => { state.mode = 'check'; renderAll(); };
+    document.getElementById('btn-mode-design').onclick = () => { state.mode = 'design'; renderAll(); };
+    document.getElementById('btn-unit-mks').onclick = () => { ui.unit = 'MKS'; renderAll(); };
+    document.getElementById('btn-unit-si').onclick = () => { ui.unit = 'SI'; renderAll(); };
+    document.getElementById('tab-canvas').onclick = () => { ui.activeTab = 'canvas'; renderAll(); };
+    document.getElementById('tab-report').onclick = () => { ui.activeTab = 'report'; renderAll(); };
+    document.getElementById('btn-toggle-guides').onclick = () => { ui.showGuides = !ui.showGuides; renderAll(); };
+    document.getElementById('btn-toggle-clash').onclick = () => { ui.showClash = !ui.showClash; renderAll(); };
+    document.getElementById('btn-dir-pos').onclick = () => { ui.stressDir = 'pos'; renderAll(); };
+    document.getElementById('btn-dir-neg').onclick = () => { ui.stressDir = 'neg'; renderAll(); };
+
+    // 左面板事件委派
+    const leftPanel = document.getElementById('accordion-container');
+    leftPanel.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-toggle],[data-action]');
+      if (!t) return;
+      if (t.dataset.toggle) { ui.openCards[t.dataset.toggle] = !ui.openCards[t.dataset.toggle]; renderAll(); }
+      const act = t.dataset.action;
+      if (act === 'rowMode') { state.rowSpacingMode = t.dataset.val; renderAll(); }
+      if (act === 'setFys') { state.Fys = Number(t.dataset.val); renderAll(); }
+      if (act === 'steelMode') { state.steelMode = t.dataset.val; renderAll(); }
+      if (act === 'toggleSym') { state.symmetricRebar = !state.symmetricRebar; if (state.symmetricRebar) state.botRebar = { ...state.topRebar }; renderAll(); }
+      if (act === 'toggleVe') { ui.veOpen = !ui.veOpen; renderAll(); }
+      if (act === 'applyVe') { state.loads.Vu = Number(t.dataset.val); ui.veOpen = false; renderAll(); showToast(`已套用耐震能力剪力 Ve = ${t.dataset.val} tf`); }
+    });
+
+    leftPanel.addEventListener('change', (e) => {
+      const el = e.target;
+      if (el.dataset.field) { state[el.dataset.field] = parseInput(el.value, el.dataset.utype); renderAll(); }
+      if (el.dataset.check) { state[el.dataset.check] = el.checked; renderAll(); }
+      if (el.dataset.select) { state[el.dataset.select] = el.value; renderAll(); }
+      if (el.dataset.custom) { state.customSteel[el.dataset.custom] = Number(el.value); renderAll(); }
+      if (el.dataset.rebar) {
+        const [side, prop] = el.dataset.rebar.split('.');
+        const val = prop === 'size' ? el.value : Number(el.value);
+        if (side === 'top') { state.topRebar[prop] = val; if (state.symmetricRebar) state.botRebar[prop] = val; }
+        else state.botRebar[prop] = val;
+        renderAll();
+      }
+      if (el.dataset.stirrup) {
+        const k = el.dataset.stirrup;
+        state.stirrup[k] = el.dataset.utype ? parseInput(el.value, el.dataset.utype) : (k === 'legs' ? Number(el.value) : el.value);
+        renderAll();
+      }
+      if (el.dataset.load) { state.loads[el.dataset.load] = parseInput(el.value, el.dataset.utype); renderAll(); }
+      if (el.dataset.ve) { ui['ve' + el.dataset.ve] = Number(el.value); renderAll(); }
+    });
+
+    // 圖面點擊開啟 Inline Popover
+    document.getElementById('section-svg-wrap').addEventListener('click', (e) => {
+      if (e.target.closest('#inline-popover')) return;
+      const hit = e.target.closest('[data-edit]');
+      if (hit) openInlinePopover(hit.dataset.edit, e.clientX, e.clientY);
+      else document.getElementById('inline-popover').classList.add('hidden');
+    });
+
+    // 自動設計套用與計算書互動
+    document.getElementById('design-panel').addEventListener('click', (e) => {
+      const sBtn = e.target.closest('[data-apply-s]');
+      if (sBtn) { state.stirrup.s = Number(sBtn.dataset.applyS); renderAll(); showToast(`已套用建議箍筋 s=${state.stirrup.s} cm`); }
+      const stBtn = e.target.closest('[data-apply-steel]');
+      if (stBtn) { state.steelMode = 'catalog'; state.steelCatalogName = stBtn.dataset.applySteel; renderAll(); showToast(`已套用推薦型鋼 ${state.steelCatalogName}`); }
+    });
+
+    document.getElementById('view-report').addEventListener('click', (e) => {
+      const mBtn = e.target.closest('[data-report-mode]');
+      if (mBtn) { ui.detailMode = mBtn.dataset.reportMode; renderAll(); }
+      const scBtn = e.target.closest('[data-scroll]');
+      if (scBtn) document.getElementById(scBtn.dataset.scroll)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    // JSON 存檔 / 讀檔
+    document.getElementById('btn-save-json').onclick = () => {
+      const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      const a = document.createElement('a'); a.href = url; a.download = `${state.beamId || 'SRC_Beam'}.json`; a.click();
+      URL.revokeObjectURL(url); showToast('已下載專案設定檔 (.json)');
+    };
+    document.getElementById('btn-load-json').onclick = () => document.getElementById('inp-load-json').click();
+    document.getElementById('inp-load-json').onchange = (e) => {
+      const f = e.target.files?.[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = (ev) => { try { state = { ...state, ...JSON.parse(ev.target.result) }; renderAll(); showToast(`已載入：${f.name}`); } catch { showToast('JSON 格式錯誤'); } };
+      r.readAsText(f); e.target.value = '';
+    };
+
+    // 匯出 PNG
+    document.getElementById('btn-export-png').onclick = async () => {
+      const svg = document.querySelector('#exp-sec svg');
+      if (!svg) return;
+      const png = await svgElToPng(svg, 2);
+      const a = document.createElement('a'); a.href = png; a.download = `${state.beamId}_斷面圖.png`; a.click();
+      showToast('已匯出高解析斷面配筋圖 (.png)');
+    };
+
+    // 匯出 Word (.doc 含 2x DPI 斷面圖與正/負彎矩應力雙圖)
+    document.getElementById('btn-export-word').onclick = async () => {
+      try {
+        const res = latestRes;
+        const secPng = await svgElToPng(document.querySelector('#exp-sec svg'), 2);
+        const posPng = await svgElToPng(document.querySelector('#exp-pos svg'), 2);
+        const negPng = await svgElToPng(document.querySelector('#exp-neg svg'), 2);
+        const html = `
+          <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+          <head><meta charset="utf-8"><title>${state.beamId} SRC 梁計算書</title>
+          <style>body{font-family:"Microsoft JhengHei","Cambria Math",sans-serif;font-size:10.5pt;color:#0f172a}h1{font-size:16pt;border-bottom:2px solid #0f172a}h2{font-size:12pt;color:#1e3a8a;margin-top:14px}table{border-collapse:collapse;width:100%;margin-top:6px}th,td{border:1px solid #94a3b8;padding:5px 8px}th{background:#f1f5f9}.ok{color:#047857;font-weight:bold}.ng{color:#be123c;font-weight:bold}</style></head>
+          <body>
+            <h1>台灣 SRC 構造梁斷面設計與強度檢核計算書 (${state.beamId})</h1>
+            <p>依據：《鋼骨鋼筋混凝土構造設計規範與解說》（內政部 100.03.24）｜總體檢核：<span class="${res.overallStatus === 'OK' ? 'ok' : 'ng'}">${res.overallStatus}</span> (${res.governing.name} D/C = ${res.governing.dc.toFixed(3)})</p>
+            <h2>一、斷面與材料基本資料</h2>
+            <table>
+              <tr><th>梁尺寸 B×H</th><td>${res.B}×${res.H} cm</td><th>鋼骨斷面</th><td>${res.steel.name} (As=${res.steel.As.toFixed(1)} cm², Zxs=${res.steel.Zxs.toFixed(0)} cm³)</td></tr>
+              <tr><th>材料強度</th><td>Fys=${res.Fys}, Fyr=${res.Fyr}, Fyh=${res.Fyh}, f'c=${res.fc} kgf/cm²</td><th>閉合箍筋</th><td>${res.stirrupBar.name}@${res.s} cm (${res.legs}支)</td></tr>
+              <tr><th>頂層主筋</th><td>${res.topBar.nTotal}-${res.topBar.size} (d'=${res.topBar.centroid.toFixed(2)} cm)</td><th>底層主筋</th><td>${res.botBar.nTotal}-${res.botBar.size} (d'=${res.botBar.centroid.toFixed(2)} cm)</td></tr>
+            </table>
+            <div style="text-align:center;margin:10px 0;"><img src="${secPng}" width="320" style="border:1px solid #cbd5e1;" /><div style="font-size:9.5pt;color:#475569;">圖 1：SRC 梁斷面配筋圖 (${state.beamId})</div></div>
+            <h2>二、強度檢核摘要表</h2>
+            <table><tr><th>檢核項目</th><th>計算值</th><th>規範限值 / 容量</th><th>結果</th></tr>
+              ${res.checks.map((c) => `<tr><td>${c.title}</td><td>${c.value}</td><td>${c.limit}</td><td class="${c.status === 'OK' ? 'ok' : 'ng'}">${c.status}</td></tr>`).join('')}
+            </table>
+            <h2>三、彎矩與剪力詳細力學數據</h2>
+            <div style="text-align:center;margin:10px 0;"><img src="${posPng}" width="290" style="border:1px solid #cbd5e1;margin-right:8px;" /><img src="${negPng}" width="290" style="border:1px solid #cbd5e1;" /><div style="font-size:9.5pt;color:#475569;">圖 2：RC 應變與等值應力分佈圖（左：+M 正彎矩｜右：-M 負彎矩）</div></div>
+            <p>• Mns = ${res.flexPos.Mns.toFixed(2)} tf-m；正彎矩 Mnrc+ = ${res.flexPos.Mnrc.toFixed(2)} tf-m (φMn+ = ${res.flexPos.phiMn.toFixed(2)} tf-m)<br/>• 負彎矩 Mnrc- = ${res.flexNeg.Mnrc.toFixed(2)} tf-m (φMn- = ${res.flexNeg.phiMn.toFixed(2)} tf-m)<br/>• Vns = ${res.Vns.toFixed(2)} tf；Vnrc,1 = ${res.Vnrc1.toFixed(2)} tf；Vnrc,2 = ${res.Vnrc2.toFixed(2)} tf → 控制 Vnrc = ${res.Vnrc.toFixed(2)} tf，總 Vn = ${res.Vn.toFixed(2)} tf<br/>• 剪力分配：Vus = ${res.Vus.toFixed(2)} tf (D/C=${res.dcShearSteel.toFixed(3)})，Vurc = ${res.Vurc.toFixed(2)} tf (D/C=${res.dcShearRc.toFixed(3)})</p>
+          </body></html>`;
+        const url = URL.createObjectURL(new Blob(['\ufeff', html], { type: 'application/msword;charset=utf-8' }));
+        const a = document.createElement('a'); a.href = url; a.download = `${state.beamId || 'SRC_Beam'}_計算書.doc`; a.click();
+        URL.revokeObjectURL(url); showToast('已匯出含完整圖式之 Word 工程計算書 (.doc)');
+      } catch { showToast('匯出 Word 失敗'); }
+    };
+
+    // 列印 PDF
+    document.getElementById('btn-print-pdf').onclick = () => {
+      ui.activeTab = 'report';
+      renderAll();
+      setTimeout(() => window.print(), 180);
+    };
+
+    // 初始化渲染
+    window.addEventListener('DOMContentLoaded', renderAll);
+  </script>
+</body>
+</html>

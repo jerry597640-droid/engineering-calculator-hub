@@ -451,6 +451,15 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}.skip-link{position:fixed;l
     "url": "https://jerry597640-droid.github.io/engineering-calculator-hub/midas-gen-preprocessor/",
     "code": "MGT",
     "favorite": false
+  },
+  {
+    "id": "src-beam-section-v11",
+    "name": "SRC 梁斷面設計與檢核 v1.1",
+    "category": "構材分析設計",
+    "description": "台灣 SRC 梁斷面檢核與自動設計，包含正負彎矩、剪力、工程圖面及計算書。",
+    "url": "https://jerry597640-droid.github.io/engineering-calculator-hub/src-beam-v11/",
+    "code": "SRC 1.1",
+    "favorite": false
   }
 ]</script>
 <script>
@@ -746,6 +755,19 @@ try{const marker='engineering-calculator-hub.aluminum-formwork.v1';if(!localStor
       localStorage.setItem(marker,'1');
     }catch{}
   }
+}
+
+// Add SRC beam section v1.1 without altering existing personal entries.
+{
+ const item=SEED.find(t=>t.id==='src-beam-section-v11');
+ const marker=KEY+'.src-beam-section-v11.v1';
+ let done=false;try{done=localStorage.getItem(marker)==='1'}catch{}
+ if(item&&!done){
+   const canonical=url=>{try{const u=new URL(url,location.href);return (u.origin+u.pathname).replace(/index[.]html$/i,'').replace(/[/]+$/,'')}catch{return url}};
+   const exists=tools.some(t=>t.id===item.id||canonical(t.url)===canonical(item.url));
+   if(!exists)tools.push(structuredClone(item));
+   try{if(!exists)localStorage.setItem(KEY,JSON.stringify({version:1,tools}));localStorage.setItem(marker,'1')}catch{startupWarning='SRC 梁斷面工具已載入，請匯出清單保存。'}
+ }
 }
 render();if(startupWarning)notify(startupWarning);
 </script>
