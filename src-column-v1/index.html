@@ -598,6 +598,38 @@
   <!-- Toast Notification (Replaces alert/confirm) -->
   <div id="toast" class="no-print fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-xl border border-slate-700"></div>
 
+  <!-- ==================== CODE CLAUSE REFERENCE MODAL ==================== -->
+  <div id="code-modal" class="no-print fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-3 sm:p-6">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-5 py-3.5 bg-slate-900 text-white flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="code-modal-badge" class="px-2.5 py-0.5 rounded-md bg-sky-500/25 border border-sky-400/40 text-sky-300 font-mono-num text-xs font-bold shrink-0">§7.3</span>
+          <h3 id="code-modal-title" class="text-sm sm:text-base font-bold truncate">規範條文檢視</h3>
+        </div>
+        <button id="code-modal-close" class="p-1.5 rounded-lg hover:bg-slate-700 text-slate-300 hover:text-white text-sm" title="關閉 (Esc)">✕</button>
+      </div>
+
+      <!-- Quick Clause Switcher Bar -->
+      <div id="code-modal-tabs" class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center gap-1.5 overflow-x-auto shrink-0"></div>
+
+      <!-- Modal Content -->
+      <div id="code-modal-body" class="p-5 overflow-y-auto space-y-4 text-xs sm:text-sm text-slate-700 leading-relaxed flex-1"></div>
+
+      <!-- Modal Footer with Official External Link -->
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <span class="text-[11px] text-slate-500">依據：內政部 100.03.24《鋼骨鋼筋混凝土構造設計規範與解說》</span>
+        <div class="flex items-center gap-2">
+          <a id="code-modal-ext-link" href="https://www.nlma.gov.tw/ch/legislation/regsearch/977" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition-colors">
+            <span>內政部國土署官方規範頁面</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7m0 0v7m0-7L10 14M5 5H3a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+          </a>
+          <button id="code-modal-ok" class="px-3 py-1.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold">關閉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== APPLICATION ENGINE & UI SCRIPT ==================== -->
   <script>
     (function () {
@@ -608,6 +640,148 @@
       // =========================================================================
       const ES = 2.04e6; // kgf/cm² (200 GPa)
       const STEEL_DENSITY = 7.85e-3; // kgf/cm³ -> As (cm²) * 0.785 = kgf/m
+
+      const OFFICIAL_SRC_CODE_URL = 'https://www.nlma.gov.tw/ch/legislation/regsearch/977';
+
+      const CODE_CLAUSES_DB = {
+        '§1.3': {
+          chapter: '第一章 總則',
+          title: 'SRC 構造適用範圍與鋼骨比要求',
+          rule: '包覆型鋼骨鋼筋混凝土構材之鋼骨斷面積比 ρs = As / Ag 宜介於 2% 至 10% 之間；若鋼骨比小於 2%，其力學行為趨近一般鋼筋混凝土構材，應依《混凝土結構設計規範》設計檢核。',
+          formulas: [
+            '鋼骨斷面積比：ρs = As / (B · H) × 100% ≥ 2.0%',
+            '實務建議上限：ρs ≤ 10%（避免鋼骨過密影響混凝土澆置填充性）'
+          ],
+          commentary: 'SRC 構造透過鋼骨提供優良韌性與抗剪能力，並由外圍混凝土提供勁度、防火被覆及抑制鋼骨局部挫屈。當鋼骨量過低時，無法充分發揮 SRC 合成效應。'
+        },
+        '§3.4 表5/6': {
+          chapter: '第三章 一般規定',
+          title: 'SRC 柱鋼骨斷面肢材寬厚比限制（表 5、表 6）',
+          rule: '受鋼筋混凝土完全包覆之 SRC 柱或填充型鋼管混凝土柱 (CFT)，其鋼骨肢材寬厚比須滿足規範限值（耐震構架須滿足塑性斷面限值 λpd），以確保在發揮塑性強度前不發生局部挫屈。',
+          formulas: [
+            '包覆型 H / 十字 / T 型翼板：bf / (2tf) ≤ 21 / √(Fys,tf)（耐震）或 26 / √(Fys,tf)（一般）',
+            '包覆型腹板（耐震，依軸力比 Pu/φPy 決定）：Pu/φPy ≤ 0.125 時 λpd,w = 138(1 - 1.54 Pu/φPy) / √(Fys,tf)；Pu/φPy > 0.125 時 λpd,w = max(79, 82(2.33 - Pu/φPy)) / √(Fys,tf)',
+            '填充型 / 包覆方型鋼管壁厚比：b / t ≤ 42 / √(Fys,tf)（耐震）或 52 / √(Fys,tf)（一般）',
+            '※ 注意：公式中 Fys,tf 單位為 tf/cm²（即 Fys [kgf/cm²] / 1000）'
+          ],
+          commentary: '因混凝土包覆與內部填充混凝土對鋼板具單側束制效應，SRC 柱之鋼骨寬厚比限值較純鋼結構略為放寬，但仍須嚴格檢核單位避免 kgf/cm² 與 tf/cm² 混用。'
+        },
+        '§4.3.3': {
+          chapter: '第四章 構造細則',
+          title: 'SRC 柱縱向主筋配置、主筋比與最大間距規定',
+          rule: '1. 包覆型 SRC 柱之縱向主筋比 ρr = Ar / Ag 須介於 0.8% 至 6.0% 之間（耐震設計實務宜控制在 1% ~ 4%）。\n2. 矩形斷面至少應於四個角落各配置一根主筋（直徑須為 D16 #5 以上），且主筋不宜配置於鋼梁翼板正上方或正下方，以利連續通過梁柱接頭。\n3. 相鄰主筋間距不得大於 30 cm（300 mm）；若超過 30 cm，須加配 D13 (#4) 以上之軸向輔助筋（不須錨定，且不計入柱強度）。',
+          formulas: [
+            '縱向主筋比：0.8% ≤ ρr = Ar / Ag ≤ 6.0%',
+            '相鄰主筋中心距：s_bar ≤ 30 cm（超過須補配 #4 輔助筋）'
+          ],
+          commentary: '集中於四角落之主筋較易順利貫通 SRC 梁柱接頭；控制主筋間距 ≤ 30 cm 則可確保外圍混凝土獲得良好圍束。'
+        },
+        '§4.5': {
+          chapter: '第四章 構造細則（含 §4.6）',
+          title: '鋼骨與鋼筋之混凝土最小保護層厚度',
+          rule: '鋼骨之最小保護層厚度應同時考量主筋、箍筋排列空間、混凝土填充性及防火耐久性。當主筋為 D22 (#7) 以上時，鋼骨表面至混凝土外緣保護層一般須達 12.5 cm (125 mm) 以上；其餘情況須達 10.0 cm (100 mm) 以上。',
+          formulas: [
+            '主筋 ≥ #7 (D22)：鋼骨保護層 c_steel ≥ 12.5 cm',
+            '主筋 < #7 (D22)：鋼骨保護層 c_steel ≥ 10.0 cm',
+            '箍筋與鋼骨板面淨距 ≥ 2.5 cm；主筋與鋼骨平行淨距 ≥ max(2.5 cm, 1.25 d_agg)'
+          ],
+          commentary: '雖純鋼骨防火保護層僅需 5 cm，但在 SRC 柱中若扣除 4 cm 鋼筋保護層、箍筋直徑、主筋直徑及鋼筋與鋼骨間 2.5 cm 淨距，鋼骨包覆厚度通常需達 10 ~ 12.5 cm 以上方具施工可行性。'
+        },
+        '§6.3': {
+          chapter: '第六章 SRC 受壓構材',
+          title: 'SRC 柱標稱與設計軸壓強度（強度疊加法）',
+          rule: 'SRC 柱之軸壓設計強度採強度疊加法，將鋼骨部份與 RC 部份之軸壓設計強度分別計算後疊加：φc Pn = φcs Pns + φcrc Pnrc。',
+          formulas: [
+            '鋼骨臨界挫屈應力：λc ≤ 1.5 時 Fcr = (0.658^(λc²))·Fys；λc > 1.5 時 Fcr = (0.877 / λc²)·Fys',
+            '鋼骨設計軸壓強度：φcs Pns = 0.85 · As · Fcr',
+            '包覆型 RC 純壓上限：橫箍柱 Pnrc = 0.80[0.85 f\'c Ac + Fyr Ar] (φcrc = 0.65)；螺箍柱乘 0.85 (φcrc = 0.70)',
+            '填充型 CFT 內部混凝土：Pnrc = 0.85 f\'c Ac (φcrc = 0.65)'
+          ],
+          commentary: '我國 SRC 規範採極限強度設計法搭配強度疊加法，與國內鋼結構規範 (AISC-LRFD) 及混凝土規範 (ACI 318) 保持完整一致性。'
+        },
+        '§6.4': {
+          chapter: '第六章 SRC 受壓構材',
+          title: 'SRC 柱有效迴轉半徑 reff 與長細比參數 λc',
+          rule: '計算鋼骨柱挫屈長細比時，考量外圍或內部混凝土對鋼骨之側向勁度貢獻，鋼骨有效迴轉半徑取 reff = rs + α√(Ig/Ag)，並取 X、Y 雙向較大之 λc 控制設計。',
+          formulas: [
+            '有效迴轉半徑：reff = rs + α · √(Ig / Ag)',
+            '係數 α：包覆 H 型強軸 0.2、弱軸 0.3；包覆十字/T/方管 0.2；填充型 CFT 0.4',
+            '長細比參數：λc = (KL / (π · reff)) · √(Fys / Es)，且 KL ≤ 30 · min(B, H)'
+          ],
+          commentary: '填充型鋼管混凝土柱因混凝土位於鋼管內部且受三軸圍束，勁度貢獻較高故 α = 0.4；包覆 H 型柱弱軸方向混凝土佔比大，故弱軸取 α = 0.3。'
+        },
+        '§7.3': {
+          chapter: '第七章 SRC 梁-柱構材',
+          title: '剛度分配法、鋼骨交互作用比 β、超額力重分配與 RC 雙向彎矩檢核',
+          rule: 'SRC 柱同時承受軸力與單／雙向彎矩時，依軸向勁度 (EA) 與撓曲勁度 (EI) 將外力分配予鋼骨與 RC。先檢核鋼骨交互作用比 β；若 β > 1.0，允許將鋼骨超額分擔之力依比例重分配予 RC 部份，再檢核 RC 斷面（採 Bresler 倒數載重法／載重輪廓法，CFT 採 AIJ-SRC 雙線性式）。',
+          formulas: [
+            '軸力與彎矩剛度分配：Pus = [EsAs / (EsAs + EcAc)] Pu；Mus = [EsIs / (EsIs + EcIg/5)] Mu',
+            '鋼骨交互作用比 (式 7.3-7/8)：Pus/(φcs Pns) ≥ 0.2 時 β = Pus/(φcs Pns) + (8/9)[Musx/(φbs Mnsx) + Musy/(φbs Mnsy)]；小於 0.2 時前項改為 1/2',
+            '超額力重分配 (β > 1.0，式 7.3-9/10)：Purc = Pu - Pus/β；Murc = Mu - Mus/β',
+            'Bresler 倒數載重法：1/φPnrc = 1/φPnx + 1/φPny - 1/φP0,rc（低軸力 Purc < 0.1 f\'c Ag 自動切換載重輪廓法）',
+            'T 型非對稱斷面：轉換形心偏心距 e_src 產生附加彎矩 Mue = Pu · e_src'
+          ],
+          commentary: '剛度分配法兼具彈性階段力學合理性與極限階段之塑性重分配機制；當鋼骨先行降伏 (β > 1.0) 時，可由尚具餘裕之 RC 斷面承接剩餘外力，避免過於保守。'
+        },
+        '§9.7.3': {
+          chapter: '第九章 耐震設計',
+          title: '耐震 SRC 柱斷面尺度規定',
+          rule: '特殊抗彎矩構架中之包覆型 SRC 柱，其斷面最小邊長不得小於 30 cm，且短邊與長邊之比值 (B/H) 不得小於 0.4，以確保柱具足夠之雙向勁度與耐震韌性。',
+          formulas: [
+            '柱最小邊長：min(B, H) ≥ 30 cm',
+            '柱斷面寬深比：min(B, H) / max(B, H) ≥ 0.40'
+          ],
+          commentary: '限制柱最小尺度與扁平比可避免構件呈現牆式脆性破壞，並確保核心區鋼骨與鋼筋具備足夠之圍束與錨定空間。'
+        }
+      };
+
+      function openCodeModal(clauseKey) {
+        const key = CODE_CLAUSES_DB[clauseKey] ? clauseKey : (
+          Object.keys(CODE_CLAUSES_DB).find(k => clauseKey.includes(k)) || '§7.3'
+        );
+        const info = CODE_CLAUSES_DB[key];
+        const modal = document.getElementById('code-modal');
+        document.getElementById('code-modal-badge').textContent = key;
+        document.getElementById('code-modal-title').textContent = `${info.chapter} — ${info.title}`;
+        document.getElementById('code-modal-ext-link').href = OFFICIAL_SRC_CODE_URL;
+
+        // Render quick switcher tabs
+        const tabsEl = document.getElementById('code-modal-tabs');
+        tabsEl.innerHTML = Object.keys(CODE_CLAUSES_DB).map(k => {
+          const active = k === key;
+          return `<button data-clause-tab="${k}" class="px-2.5 py-1 rounded-md text-[11px] font-mono-num font-semibold whitespace-nowrap transition-colors ${active ? 'bg-sky-600 text-white shadow-xs' : 'bg-white border border-slate-200 text-slate-600 hover:bg-sky-50 hover:text-sky-700'}">${k}</button>`;
+        }).join('');
+        tabsEl.querySelectorAll('[data-clause-tab]').forEach(btn => {
+          btn.addEventListener('click', () => openCodeModal(btn.dataset.clauseTab));
+        });
+
+        // Render body
+        document.getElementById('code-modal-body').innerHTML = `
+          <div class="rounded-xl bg-sky-50/70 border border-sky-200 p-3.5">
+            <div class="text-[11px] font-bold text-sky-800 uppercase tracking-wider mb-1">規範條文重點</div>
+            <p class="text-slate-800 whitespace-pre-line">${info.rule}</p>
+          </div>
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-3.5">
+            <div class="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1.5">核心公式與限值</div>
+            <ul class="space-y-1.5 font-mono-num text-xs text-slate-800">
+              ${info.formulas.map(f => `<li class="flex items-start gap-2"><span class="text-sky-600 font-bold">▪</span><span>${f}</span></li>`).join('')}
+            </ul>
+          </div>
+          <div class="rounded-xl bg-amber-50/60 border border-amber-200/80 p-3.5">
+            <div class="text-[11px] font-bold text-amber-800 uppercase tracking-wider mb-1">規範解說與實務提醒</div>
+            <p class="text-slate-700">${info.commentary}</p>
+          </div>
+        `;
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeCodeModal() {
+        const modal = document.getElementById('code-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
 
       const REBAR_DB = {
         '#4':  { name: '#4 (D13)', db: 1.27, Ab: 1.267 },
@@ -1614,7 +1788,9 @@
         const row = (left, clause = '') => `
           <div class="grid grid-cols-12 gap-2 py-1.5 border-b border-slate-100 text-xs">
             <div class="col-span-9 sm:col-span-10 font-mono-num text-slate-800">${left}</div>
-            <div class="col-span-3 sm:col-span-2 text-right text-[11px] text-slate-500 font-medium">${clause}</div>
+            <div class="col-span-3 sm:col-span-2 text-right text-[11px] font-medium">
+              ${clause ? `<button type="button" data-open-clause="${clause}" class="clause-link text-sky-600 hover:text-sky-800 hover:underline cursor-pointer">${clause}</button>` : ''}
+            </div>
           </div>`;
 
         return `
@@ -1951,10 +2127,16 @@
             ? 'bg-amber-50 text-amber-700 border-amber-200'
             : 'bg-slate-50 text-slate-400 border-slate-200';
           return `
-            <div class="flex items-center justify-between px-3 py-2 rounded-xl border border-slate-100 bg-slate-50/60">
+            <div class="flex items-center justify-between px-3 py-2 rounded-xl border border-slate-100 bg-slate-50/60 hover:border-sky-200 transition-colors">
               <div class="min-w-0 pr-2">
                 <div class="text-xs font-semibold text-slate-800 truncate">${c.title}</div>
-                <div class="text-[10px] text-slate-400 font-mono-num">${c.clause} · 限值 ${c.limit}</div>
+                <div class="text-[10px] text-slate-400 font-mono-num flex items-center gap-1 flex-wrap">
+                  <button type="button" data-open-clause="${c.clause}" class="clause-link inline-flex items-center gap-0.5 text-sky-600 hover:text-sky-800 hover:underline font-semibold cursor-pointer" title="點擊檢視規範條文與官方連結">
+                    <span>${c.clause}</span>
+                    <svg class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                  </button>
+                  <span>· 限值 ${c.limit}</span>
+                </div>
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="text-xs font-mono-num font-semibold text-slate-700">${c.val}</span>
@@ -1962,6 +2144,11 @@
               </div>
             </div>`;
         }).join('');
+
+        // Bind clickable clause links in Compliance Matrix
+        document.querySelectorAll('#compliance-matrix .clause-link').forEach(btn => {
+          btn.addEventListener('click', () => openCodeModal(btn.dataset.openClause));
+        });
 
         // Mechanics Summary Table
         document.getElementById('mechanics-summary-table').innerHTML = [
@@ -1982,6 +2169,9 @@
 
         // Tab 2: Calculation Report
         document.getElementById('report-content').innerHTML = buildReportHTML(inp, res);
+        document.querySelectorAll('#report-content .clause-link').forEach(btn => {
+          btn.addEventListener('click', () => openCodeModal(btn.dataset.openClause));
+        });
 
         // Tab 3: Multi-Column Manager Table
         renderManagerTable();
@@ -2259,8 +2449,18 @@
         document.addEventListener('keydown', (e) => {
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') { e.preventDefault(); doRedo(); }
-          if (e.key === 'Escape') document.getElementById('inline-popover').classList.add('hidden');
+          if (e.key === 'Escape') {
+            document.getElementById('inline-popover').classList.add('hidden');
+            closeCodeModal();
+          }
           if (e.key === 'Enter' && !document.getElementById('inline-popover').classList.contains('hidden')) applyInlinePopover();
+        });
+
+        // Code Reference Modal Actions
+        document.getElementById('code-modal-close').addEventListener('click', closeCodeModal);
+        document.getElementById('code-modal-ok').addEventListener('click', closeCodeModal);
+        document.getElementById('code-modal').addEventListener('click', (e) => {
+          if (e.target.id === 'code-modal') closeCodeModal();
         });
 
         // Inline Popover Actions
