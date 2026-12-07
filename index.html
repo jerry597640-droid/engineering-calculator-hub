@@ -93,6 +93,15 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}.skip-link{position:fixed;l
     "favorite": false
   },
   {
+    "id": "rc-rebar-flexure-offline",
+    "name": "RC 梁版植筋前後彎矩分析（離線版）",
+    "category": "構材分析設計",
+    "description": "RC 梁與樓版植筋前後彎矩比較。可在網頁開啟，另存單檔 HTML 後也能離線使用。",
+    "url": "https://jerry597640-droid.github.io/engineering-calculator-hub/rc-rebar-flexure-offline/",
+    "code": "RC-OFF",
+    "favorite": false
+  },
+  {
     "id": "rc-slab-auto-design",
     "name": "RC 樓板配筋自動設計與分析工作平台",
     "category": "構材分析設計",
@@ -497,6 +506,7 @@ iconPaths['steel-sections']='<path d="M4 8h24v5H19v6h9v5H4v-5h9v-6H4z"/><path d=
 iconPaths['beam-dynamics']='<path d="M2 17h28M4 19l-3 6h6zM16 19l-3 6h6zM28 19l-3 6h6zM6 5h18l4 7H4z"/><circle cx="9" cy="13" r="2"/><circle cx="23" cy="13" r="2"/>';
 iconPaths['beam-analysis']='<path d="M3 18h26M5 20l-3 6h6zM24 20l-3 6h6zM16 3v11m-4-4 4 4 4-4"/><path d="M6 8h4m12 0h4"/>';
 iconPaths['pdf-toolbox']='<path d="M7 3h12l6 6v20H7zM19 3v7h6M11 15h10M11 20h10M11 25h6"/>';
+iconPaths['rc-rebar-flexure-offline']=iconPaths['rc-rebar-flexure'];
 function toolIcon(id){return '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(iconPaths[id]||iconPaths.custom)+'</svg>'}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function validate(items){if(!Array.isArray(items)||items.length>1000)throw Error('備份必須包含工具清單，最多 1000 項。');const ids=new Set();return items.map((t,i)=>{if(!t||typeof t!=='object')throw Error('工具資料格式錯誤。');for(const [k,max]of [['id',100],['name',80],['category',40],['url',2000]])if(typeof t[k]!=='string'||!t[k].trim()||t[k].length>max)throw Error('第 '+(i+1)+' 項工具的名稱、網址或分類無效。');let u;try{u=new URL(t.url)}catch{throw Error('網址格式錯誤。')}if(!['http:','https:'].includes(u.protocol))throw Error('只接受 http 或 https 網址。');if(ids.has(t.id))throw Error('備份內有重複的工具識別碼。');ids.add(t.id);return{id:t.id,name:t.name.trim(),category:t.category.trim(),url:t.url.trim(),description:typeof t.description==='string'?t.description.slice(0,300):'',code:typeof t.code==='string'?t.code.slice(0,8):'TOOL',favorite:t.favorite===true};});}
@@ -534,6 +544,22 @@ let startupWarning='';try{const v=localStorage.getItem(KEY);if(v!==null)tools=va
       localStorage.setItem(KEY, JSON.stringify({version: 1, tools}));
       localStorage.setItem(marker, '1');
     } catch { startupWarning = '植筋彎矩工具已載入，可匯出清單保存。'; }
+  }
+}
+// Register the uploaded standalone edition without replacing the online workbench.
+{
+  const marker = KEY + '.rc-rebar-flexure-offline.v1';
+  let first = true;
+  try { first = !localStorage.getItem(marker); } catch {}
+  if (first) {
+    const item = SEED.find(t => t.id === 'rc-rebar-flexure-offline');
+    const canonical = u => u.replace(/[?#].*$/, '').replace(/\/index\.html$/i, '/').replace(/\/$/, '');
+    const exists = item && tools.some(t => t.id === item.id || canonical(t.url) === canonical(item.url));
+    if (item && !exists) tools.push(structuredClone(item));
+    try {
+      if (item && !exists) localStorage.setItem(KEY, JSON.stringify({version: 1, tools}));
+      localStorage.setItem(marker, '1');
+    } catch { startupWarning = '植筋彎矩離線版已載入，可匯出清單保存。'; }
   }
 }
 {const marker='engineering-calculator-hub.rc-slab-auto-design.v1';let apply=true;try{apply=!localStorage.getItem(marker)}catch{}if(apply){const addon=SEED.find(t=>t.id==='rc-slab-auto-design');const canonical=url=>{try{return new URL(url,location.href).href.replace(/\/index\.html$/,'').replace(/\/$/,'')}catch{return url}};if(addon&&!tools.some(t=>t.id===addon.id||canonical(t.url)===canonical(addon.url)))tools.push(structuredClone(addon));try{localStorage.setItem(KEY,JSON.stringify({version:1,tools}));localStorage.setItem(marker,'1')}catch{startupWarning='RC 樓板配筋設計工具已載入；請匯出清單保存新增項目。'}}}
