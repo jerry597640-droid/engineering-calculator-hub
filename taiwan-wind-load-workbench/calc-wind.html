@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>①② 風速壓計算 — 風力計算工具</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <header class="site-header">
+    <h1>🏗 風力計算工具</h1>
+    <p class="subtitle">風速壓與設計風壓計算示範｜規範校核中</p>
+  </header>
+
+  <nav class="nav-bar">
+    <a href="index.html">首頁</a>
+    <a href="calc-wind.html" class="active">①② 風速壓</a>
+    <a href="calc-mwfrs.html">③ MWFRS</a>
+    <a href="calc-cc.html">④ C&amp;C</a>
+  </nav>
+
+  <!-- 列印用頁首 -->
+  <div class="print-header" id="printHeader"></div>
+
+  <main class="container">
+    <aside class="disclaimer release-notice" aria-label="發布版本與適用限制">
+      <p><strong>測試預覽｜不得作為正式設計、送審或施工依據。</strong></p>
+      <p>此版保留原始資料與公式供操作測試，尚未完成規範校核。原程式將封閉式建築的內風壓係數 GC<sub>pi</sub> 設為 ±0.18，與<a href="https://www.nlma.gov.tw/filesys/file/chinese/publication/law/lawdata/10308054006.pdf#page=18">國土署表 2.17</a>的 ±0.375 不同，會影響 MWFRS 與 C&amp;C 結果。基本設計風速及其餘係數亦待逐項校核。</p>
+      <p><a href="https://www.nlma.gov.tw/ch/legislation/regsearch/166">查閱國土署《建築物耐風設計規範及解說》</a></p>
+    </aside>
+
+    <!-- ===== ① 基本設計風速查詢 ===== -->
+    <section class="card" id="section1">
+      <h2>① 基本設計風速查詢</h2>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="selCounty">縣市</label>
+          <select id="selCounty">
+            <option value="">— 請選擇 —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="selTownship">鄉鎮市區</label>
+          <select id="selTownship" disabled>
+            <option value="">— 請先選擇縣市 —</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="windSpeedResult" class="result-box hidden">
+        <div class="result-label">基本設計風速 V<sub>10</sub>(C)</div>
+        <div>
+          <span class="result-value" id="txtV10C">—</span>
+          <span class="result-unit">m/s</span>
+        </div>
+        <div class="result-source">來源：規範 §2.4（⚠ 尚未對照公告原文）</div>
+      </div>
+    </section>
+
+    <!-- ===== ② 各高度風速壓計算 ===== -->
+    <section class="card" id="section2">
+      <h2>② 各高度風速壓計算</h2>
+
+      <!-- 地況 -->
+      <h3>地況（§2.3）</h3>
+      <div class="radio-group" id="terrainGroup">
+        <label class="radio-item">
+          <input type="radio" name="terrain" value="A">
+          <span class="radio-label">A</span>
+          <span class="radio-desc">— 密集市區（10 km 以上密集建築群）</span>
+        </label>
+        <label class="radio-item">
+          <input type="radio" name="terrain" value="B">
+          <span class="radio-label">B</span>
+          <span class="radio-desc">— 郊區或工業區（市郊、叢林）</span>
+        </label>
+        <label class="radio-item">
+          <input type="radio" name="terrain" value="C" checked>
+          <span class="radio-label">C</span>
+          <span class="radio-desc">— 空曠平坦地區（海岸、草原）</span>
+        </label>
+      </div>
+
+      <!-- 用途係數 -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="selImportance">用途係數 I（§2.5，⚠ 待對照公告）</label>
+          <select id="selImportance">
+            <!-- JS 動態填入 -->
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="inputKzt">地形係數 K<sub>zt</sub>（第一版 = 1.0）</label>
+          <input type="number" id="inputKzt" value="1.0" min="0.1" step="0.1">
+        </div>
+      </div>
+
+      <!-- 高度範圍 -->
+      <h3>高度範圍</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inputZStart">起始高度 (m)</label>
+          <input type="number" id="inputZStart" value="5" min="0" step="1">
+        </div>
+        <div class="form-group">
+          <label for="inputZEnd">結束高度 (m)</label>
+          <input type="number" id="inputZEnd" value="60" min="1" step="1">
+        </div>
+        <div class="form-group">
+          <label for="inputZStep">間距 (m)</label>
+          <input type="number" id="inputZStep" value="5" min="0.5" step="0.5">
+        </div>
+      </div>
+
+      <!-- 計算按鈕 -->
+      <div class="btn-group no-print">
+        <button class="btn btn-primary" id="btnCalc" disabled>計算風速壓</button>
+        <button class="btn btn-secondary hidden" id="btnPrint" onclick="window.print()">🖨 列印計算書</button>
+      </div>
+
+      <!-- 計算參數摘要（列印用 & 螢幕顯示） -->
+      <div id="paramSummary" class="formula-box hidden">
+        <strong>計算參數</strong><br>
+        <span id="txtParamSummary"></span>
+      </div>
+
+      <!-- 公式 -->
+      <div id="formulaBox" class="formula-box hidden">
+        <strong>計算公式（§2.6）</strong><br>
+        <code>q(z) = 0.06 × K(z) × K<sub>zt</sub> × [I × V<sub>10</sub>(C)]²</code>　單位：kgf/m²<br>
+        <code>K(z) = 2.774 × (z / z<sub>g</sub>)<sup>2α</sup></code>　（z ≤ 5 m 時取 z = 5 m）<br>
+        <span class="source" id="txtTerrainParams"></span>
+      </div>
+
+      <!-- 結果表格 -->
+      <div id="resultTableWrap" class="result-table-wrap hidden">
+        <table class="result-table">
+          <thead>
+            <tr>
+              <th>高度 z (m)</th>
+              <th>K(z)</th>
+              <th>q(z) (kgf/m²)</th>
+            </tr>
+          </thead>
+          <tbody id="resultBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 聲明 -->
+    <div class="disclaimer">
+      <p>⚠ 本計算尚未對照公告原文驗算，結果僅供參考。正式設計請依建築物耐風設計規範及解說公告原文為準。</p>
+      <p>規範版本：103.06.12 修正，104.01.01 生效；103.12.03 修正第 2.4 點及表 2.21</p>
+    </div>
+
+  </main>
+
+  <!-- 載入資料與計算引擎 -->
+  <script src="data/wind-speed.js"></script>
+  <script src="js/wind-calc.js"></script>
+
+  <script>
+  (function () {
+    /* ---- DOM 元素 ---- */
+    var selCounty     = document.getElementById('selCounty');
+    var selTownship   = document.getElementById('selTownship');
+    var windResult    = document.getElementById('windSpeedResult');
+    var txtV10C       = document.getElementById('txtV10C');
+    var selImportance = document.getElementById('selImportance');
+    var inputKzt      = document.getElementById('inputKzt');
+    var inputZStart   = document.getElementById('inputZStart');
+    var inputZEnd     = document.getElementById('inputZEnd');
+    var inputZStep    = document.getElementById('inputZStep');
+    var btnCalc       = document.getElementById('btnCalc');
+    var btnPrint      = document.getElementById('btnPrint');
+    var resultBody    = document.getElementById('resultBody');
+    var resultWrap    = document.getElementById('resultTableWrap');
+    var formulaBox    = document.getElementById('formulaBox');
+    var paramSummary  = document.getElementById('paramSummary');
+    var txtParams     = document.getElementById('txtParamSummary');
+    var txtTerrain    = document.getElementById('txtTerrainParams');
+    var printHeader   = document.getElementById('printHeader');
+
+    var currentV10C = null;
+
+    /* ---- 初始化縣市下拉 ---- */
+    WIND_SPEED_DB.forEach(function (c) {
+      var opt = document.createElement('option');
+      opt.value = c.county;
+      opt.textContent = c.county;
+      selCounty.appendChild(opt);
+    });
+
+    /* ---- 初始化用途係數下拉 ---- */
+    IMPORTANCE.forEach(function (item) {
+      var opt = document.createElement('option');
+      opt.value = item.cat;
+      opt.textContent = item.label + '（' + item.desc + '）';
+      selImportance.appendChild(opt);
+    });
+    /* 預設選第五類 */
+    selImportance.value = '5';
+
+    /* ---- 縣市變更 → 更新鄉鎮 ---- */
+    selCounty.addEventListener('change', function () {
+      selTownship.innerHTML = '';
+      currentV10C = null;
+      windResult.classList.add('hidden');
+      btnCalc.disabled = true;
+      hideResults();
+
+      var county = selCounty.value;
+      if (!county) {
+        selTownship.disabled = true;
+        selTownship.innerHTML = '<option value="">— 請先選擇縣市 —</option>';
+        return;
+      }
+
+      var data = null;
+      for (var i = 0; i < WIND_SPEED_DB.length; i++) {
+        if (WIND_SPEED_DB[i].county === county) { data = WIND_SPEED_DB[i]; break; }
+      }
+      if (!data) return;
+
+      selTownship.disabled = false;
+
+      if (data.townships.length === 1) {
+        /* 全市/全縣 → 自動選取 */
+        var t = data.townships[0];
+        var opt = document.createElement('option');
+        opt.value = '0';
+        opt.textContent = t.name;
+        selTownship.appendChild(opt);
+        selTownship.value = '0';
+        showV10C(t.v);
+      } else {
+        var placeholder = document.createElement('option');
+        placeholder.value = '';
+        placeholder.textContent = '— 請選擇 —';
+        selTownship.appendChild(placeholder);
+
+        data.townships.forEach(function (t, idx) {
+          var opt = document.createElement('option');
+          opt.value = idx;
+          opt.textContent = t.name + '（' + t.v + ' m/s）';
+          selTownship.appendChild(opt);
+        });
+      }
+    });
+
+    /* ---- 鄉鎮變更 ---- */
+    selTownship.addEventListener('change', function () {
+      hideResults();
+      var county = selCounty.value;
+      var idx = selTownship.value;
+      if (county === '' || idx === '') {
+        currentV10C = null;
+        windResult.classList.add('hidden');
+        btnCalc.disabled = true;
+        return;
+      }
+      var data = null;
+      for (var i = 0; i < WIND_SPEED_DB.length; i++) {
+        if (WIND_SPEED_DB[i].county === county) { data = WIND_SPEED_DB[i]; break; }
+      }
+      if (!data) return;
+      showV10C(data.townships[parseInt(idx)].v);
+    });
+
+    function showV10C(v) {
+      currentV10C = v;
+      txtV10C.textContent = v;
+      windResult.classList.remove('hidden');
+      btnCalc.disabled = false;
+    }
+
+    function hideResults() {
+      resultWrap.classList.add('hidden');
+      formulaBox.classList.add('hidden');
+      paramSummary.classList.add('hidden');
+      btnPrint.classList.add('hidden');
+    }
+
+    /* ---- 計算 ---- */
+    btnCalc.addEventListener('click', function () {
+      if (currentV10C === null) return;
+
+      /* 讀取參數 */
+      var terrainKey = 'C';
+      var radios = document.getElementsByName('terrain');
+      for (var i = 0; i < radios.length; i++) {
+        if (radios[i].checked) { terrainKey = radios[i].value; break; }
+      }
+
+      var impIdx = parseInt(selImportance.value) - 1;
+      var I = IMPORTANCE[impIdx].I;
+      var Kzt = parseFloat(inputKzt.value) || 1.0;
+      var zStart = parseFloat(inputZStart.value);
+      var zEnd = parseFloat(inputZEnd.value);
+      var zStep = parseFloat(inputZStep.value);
+
+      /* 驗證 */
+      if (isNaN(zStart) || isNaN(zEnd) || isNaN(zStep)) {
+        alert('請輸入有效的高度範圍');
+        return;
+      }
+      if (zStart <= 0) zStart = 1;
+      if (zEnd < zStart) { alert('結束高度須大於等於起始高度'); return; }
+      if (zStep <= 0) { alert('間距須大於 0'); return; }
+      if ((zEnd - zStart) / zStep > 200) { alert('產生的列數過多（上限 200 列），請加大間距'); return; }
+
+      /* 計算 */
+      var rows = calcTable({
+        zStart: zStart,
+        zEnd: zEnd,
+        zStep: zStep,
+        terrain: terrainKey,
+        Kzt: Kzt,
+        I: I,
+        V10C: currentV10C
+      });
+
+      /* 顯示參數摘要 */
+      var t = TERRAIN[terrainKey];
+      var loc = selCounty.value + ' ' + selTownship.options[selTownship.selectedIndex].textContent.split('（')[0];
+
+      txtParams.innerHTML =
+        '地點：' + loc + '<br>' +
+        '基本設計風速 V<sub>10</sub>(C) = ' + currentV10C + ' m/s（§2.4）<br>' +
+        '地況：' + t.label + '（α = ' + t.alpha + '，z<sub>g</sub> = ' + t.zg + ' m，§2.3 表 2.2）<br>' +
+        '用途係數 I = ' + I + '（' + IMPORTANCE[impIdx].label + '，§2.5）<br>' +
+        '地形係數 K<sub>zt</sub> = ' + Kzt + '<br>' +
+        '高度範圍：' + zStart + ' m ～ ' + zEnd + ' m，間距 ' + zStep + ' m';
+      paramSummary.classList.remove('hidden');
+
+      /* 顯示公式備註 */
+      txtTerrain.innerHTML = '地況 ' + terrainKey + '：α = ' + t.alpha + '，z<sub>g</sub> = ' + t.zg + ' m（表 2.2）';
+      formulaBox.classList.remove('hidden');
+
+      /* 填表 */
+      resultBody.innerHTML = '';
+      rows.forEach(function (r) {
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + r.z + '</td>' +
+          '<td>' + r.Kz.toFixed(3) + '</td>' +
+          '<td>' + r.qz.toFixed(2) + '</td>';
+        resultBody.appendChild(tr);
+      });
+      resultWrap.classList.remove('hidden');
+      btnPrint.classList.remove('hidden');
+
+      /* 列印用頁首 */
+      var now = new Date();
+      var dateStr = now.getFullYear() + '/' + (now.getMonth() + 1) + '/' + now.getDate();
+      printHeader.textContent = '風速壓計算書 — 列印日期 ' + dateStr;
+
+      /* 捲到結果 */
+      paramSummary.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+  })();
+  </script>
+
+</body>
+</html>

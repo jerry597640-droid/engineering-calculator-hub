@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>④ 局部構件及外部被覆物 — 風力計算工具</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .zone-table th:first-child,
+    .zone-table td:first-child { text-align: left; }
+    .section-sub { margin-top: 20px; }
+    .section-sub h3 {
+      font-size: 1rem;
+      color: var(--accent);
+      border-bottom: 2px solid var(--accent-light);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+    }
+    .zone-note {
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+    .zone-diagram {
+      display: flex;
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 8px 0;
+      font-size: 0.8125rem;
+      text-align: center;
+    }
+    .zone-diagram .zd-cell {
+      padding: 10px 6px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .zd-5 { background: var(--accent-light); flex: 0 0 50px !important; font-weight: 600; }
+    .zd-4 { background: #faf4ee; }
+    .roof-diagram {
+      display: grid;
+      grid-template-columns: 50px 1fr 50px;
+      grid-template-rows: 36px 1fr 36px;
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 8px 0;
+      font-size: 0.75rem;
+      text-align: center;
+      min-height: 140px;
+    }
+    .rd-3 { background: #f0cbb8; display:flex; align-items:center; justify-content:center; font-weight:600; }
+    .rd-2 { background: var(--accent-light); display:flex; align-items:center; justify-content:center; }
+    .rd-1 { background: #faf4ee; display:flex; align-items:center; justify-content:center; }
+    .sub-inputs { margin: 12px 0; }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 16px;
+      font-size: 0.875rem;
+      line-height: 1.6;
+    }
+    .summary-grid .full { grid-column: 1 / -1; }
+    @media (max-width: 480px) {
+      .summary-grid { grid-template-columns: 1fr; }
+      .zd-5 { flex: 0 0 36px !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <h1>🏗 風力計算工具</h1>
+    <p class="subtitle">風速壓與設計風壓計算示範｜規範校核中</p>
+  </header>
+
+  <nav class="nav-bar">
+    <a href="index.html">首頁</a>
+    <a href="calc-wind.html">①② 風速壓</a>
+    <a href="calc-mwfrs.html">③ MWFRS</a>
+    <a href="calc-cc.html" class="active">④ C&amp;C</a>
+  </nav>
+
+  <div class="print-header" id="printHeader"></div>
+
+  <main class="container">
+    <aside class="disclaimer release-notice" aria-label="發布版本與適用限制">
+      <p><strong>測試預覽｜不得作為正式設計、送審或施工依據。</strong></p>
+      <p>此版保留原始資料與公式供操作測試，尚未完成規範校核。原程式將封閉式建築的內風壓係數 GC<sub>pi</sub> 設為 ±0.18，與<a href="https://www.nlma.gov.tw/filesys/file/chinese/publication/law/lawdata/10308054006.pdf#page=18">國土署表 2.17</a>的 ±0.375 不同，會影響 MWFRS 與 C&amp;C 結果。基本設計風速及其餘係數亦待逐項校核。</p>
+      <p><a href="https://www.nlma.gov.tw/ch/legislation/regsearch/166">查閱國土署《建築物耐風設計規範及解說》</a></p>
+    </aside>
+
+    <!-- ===== 輸入 ===== -->
+    <section class="card">
+      <h2>④ 局部構件及外部被覆物（C&amp;C）</h2>
+      <p style="font-size:0.8125rem;color:var(--text-secondary);margin-bottom:12px;">
+        適用：封閉式建築物、平屋頂（θ ≤ 10°）
+      </p>
+
+      <h3>地點</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="selCounty">縣市</label>
+          <select id="selCounty"><option value="">— 請選擇 —</option></select>
+        </div>
+        <div class="form-group">
+          <label for="selTownship">鄉鎮市區</label>
+          <select id="selTownship" disabled><option value="">— 請先選擇縣市 —</option></select>
+        </div>
+      </div>
+      <div id="windSpeedResult" class="result-box hidden">
+        <div class="result-label">基本設計風速 V<sub>10</sub>(C)</div>
+        <div>
+          <span class="result-value" id="txtV10C">—</span>
+          <span class="result-unit">m/s</span>
+        </div>
+        <div class="result-source">來源：規範 §2.4（⚠ 尚未對照公告原文）</div>
+      </div>
+
+      <h3>地況（§2.3）</h3>
+      <div class="radio-group">
+        <label class="radio-item">
+          <input type="radio" name="terrain" value="A">
+          <span class="radio-label">A</span>
+          <span class="radio-desc">— 密集市區</span>
+        </label>
+        <label class="radio-item">
+          <input type="radio" name="terrain" value="B">
+          <span class="radio-label">B</span>
+          <span class="radio-desc">— 郊區或工業區</span>
+        </label>
+        <label class="radio-item">
+          <input type="radio" name="terrain" value="C" checked>
+          <span class="radio-label">C</span>
+          <span class="radio-desc">— 空曠平坦地區</span>
+        </label>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="selImportance">用途係數 I（⚠ 待對照公告）</label>
+          <select id="selImportance"></select>
+        </div>
+        <div class="form-group">
+          <label for="inputKzt">K<sub>zt</sub></label>
+          <input type="number" id="inputKzt" value="1.0" min="0.1" step="0.1">
+        </div>
+      </div>
+
+      <h3>建物尺寸</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inputD1">D<sub>1</sub> (m)</label>
+          <input type="number" id="inputD1" value="20" min="1" step="0.1">
+        </div>
+        <div class="form-group">
+          <label for="inputD2">D<sub>2</sub> (m)</label>
+          <input type="number" id="inputD2" value="40" min="1" step="0.1">
+        </div>
+        <div class="form-group">
+          <label for="inputH">H (m)</label>
+          <input type="number" id="inputH" value="15" min="1" step="0.1">
+        </div>
+      </div>
+
+      <h3>受風面積</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inputArea">構件受風面積 A (m²)</label>
+          <input type="number" id="inputArea" value="2" min="0.1" step="0.1">
+        </div>
+      </div>
+      <p class="zone-note">
+        受風面積 = 跨距 × 負載寬度（但不小於跨距²÷3）。
+        A ≤ 1 m² 係數最大；A ≥ 50 m² 可改用 MWFRS 係數。
+      </p>
+
+      <h3>女兒牆（選填）</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inputParapet">女兒牆高度 (m)，0 = 不計算</label>
+          <input type="number" id="inputParapet" value="0" min="0" step="0.1">
+        </div>
+      </div>
+
+      <h3>招牌（選填）</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inputSignH">招牌中心高度 (m)，0 = 不計算</label>
+          <input type="number" id="inputSignH" value="0" min="0" step="0.1">
+        </div>
+        <div class="form-group">
+          <label for="inputSignA">招牌面積 (m²)</label>
+          <input type="number" id="inputSignA" value="6" min="0.1" step="0.1">
+        </div>
+        <div class="form-group">
+          <label for="inputSignCf">力係數 C<sub>f</sub>（預設 1.2）</label>
+          <input type="number" id="inputSignCf" value="1.2" min="0.5" step="0.1">
+        </div>
+      </div>
+
+      <div class="btn-group no-print">
+        <button class="btn btn-primary" id="btnCalc" disabled>計算 C&amp;C 風壓</button>
+        <button class="btn btn-secondary hidden" id="btnPrint" onclick="window.print()">🖨 列印計算書</button>
+      </div>
+    </section>
+
+    <!-- ===== 結果 ===== -->
+    <div id="resultsArea" class="hidden">
+
+      <section class="card">
+        <h2>計算參數</h2>
+        <div class="summary-grid" id="paramSummary"></div>
+      </section>
+
+      <section class="card">
+        <h2>計算公式（§3.1）</h2>
+        <div class="formula-box" style="margin:0;border:none;background:transparent;padding:0;">
+          <code>p = q(h) × [GC<sub>p</sub> − (±GC<sub>pi</sub>)]</code><br>
+          <span class="source">GC<sub>pi</sub> = ±0.18（封閉式）；GC<sub>p</sub> 依受風面積對數線性內插</span><br>
+          <strong>正號定義</strong>：正壓=向內（壓），負壓=向外（吸）<br><br>
+          <strong>控制設計的兩個極端</strong>：<br>
+          <code>p<sub>向內max</sub> = q(h) × [GC<sub>p</sub>(+) + 0.18]</code>　最大向內壓<br>
+          <code>p<sub>向外max</sub> = q(h) × [GC<sub>p</sub>(−) − 0.18]</code>　最大向外吸力
+        </div>
+      </section>
+
+      <!-- 外牆 -->
+      <section class="card section-sub" id="wallSection">
+        <h3>外牆 C&amp;C 風壓</h3>
+        <p style="font-size:0.8125rem;color:var(--text-secondary);">分區邊界寬度 a = <span id="txtA">—</span> m</p>
+
+        <div class="zone-diagram">
+          <div class="zd-cell zd-5">Zone 5<br><span style="font-size:0.7rem">a</span></div>
+          <div class="zd-cell zd-4">Zone 4（一般牆面區）</div>
+          <div class="zd-cell zd-5">Zone 5<br><span style="font-size:0.7rem">a</span></div>
+        </div>
+
+        <div class="result-table-wrap">
+          <table class="result-table zone-table">
+            <thead>
+              <tr>
+                <th>分區</th>
+                <th>GC<sub>p</sub>(+)</th>
+                <th>GC<sub>p</sub>(−)</th>
+                <th>p<sub>向內</sub> (kgf/m²)</th>
+                <th>p<sub>向外</sub> (kgf/m²)</th>
+              </tr>
+            </thead>
+            <tbody id="wallBody"></tbody>
+          </table>
+        </div>
+        <p class="zone-note">⚠ GCp 值參考 ASCE 7-02 Figure 6-11A，尚未對照台灣規範 §3.3</p>
+      </section>
+
+      <!-- 屋頂 -->
+      <section class="card section-sub" id="roofSection">
+        <h3>平屋頂 C&amp;C 風壓（θ ≤ 10°）</h3>
+        <p style="font-size:0.8125rem;color:var(--text-secondary);">分區邊界寬度 a = <span id="txtA2">—</span> m</p>
+
+        <div class="roof-diagram">
+          <div class="rd-3">3</div>
+          <div class="rd-2">Zone 2（邊緣）</div>
+          <div class="rd-3">3</div>
+          <div class="rd-2" style="writing-mode:vertical-rl;">Zone 2</div>
+          <div class="rd-1">Zone 1（一般區）</div>
+          <div class="rd-2" style="writing-mode:vertical-rl;">Zone 2</div>
+          <div class="rd-3">3</div>
+          <div class="rd-2">Zone 2（邊緣）</div>
+          <div class="rd-3">3</div>
+        </div>
+
+        <div class="result-table-wrap">
+          <table class="result-table zone-table">
+            <thead>
+              <tr>
+                <th>分區</th>
+                <th>GC<sub>p</sub>(+)</th>
+                <th>GC<sub>p</sub>(−)</th>
+                <th>p<sub>向內</sub> (kgf/m²)</th>
+                <th>p<sub>向外</sub> (kgf/m²)</th>
+              </tr>
+            </thead>
+            <tbody id="roofBody"></tbody>
+          </table>
+        </div>
+        <p class="zone-note">⚠ GCp 值參考 ASCE 7-02 Figure 6-11B，尚未對照台灣規範 §3.3</p>
+      </section>
+
+      <!-- 女兒牆 -->
+      <section class="card section-sub hidden" id="parapetSection">
+        <h3>女兒牆風壓</h3>
+        <div class="formula-box" style="margin:0 0 8px;border:none;background:transparent;padding:0;">
+          <code>p<sub>p</sub> = q(h<sub>p</sub>) × GC<sub>pn</sub></code><br>
+          <span class="source">迎風 GC<sub>pn</sub> = +1.5，背風 GC<sub>pn</sub> = −1.0</span>
+        </div>
+        <div class="result-table-wrap">
+          <table class="result-table zone-table">
+            <thead>
+              <tr><th>位置</th><th>GC<sub>pn</sub></th><th>q(h<sub>p</sub>)</th><th>p<sub>p</sub> (kgf/m²)</th></tr>
+            </thead>
+            <tbody id="parapetBody"></tbody>
+          </table>
+        </div>
+        <p class="zone-note">⚠ GCpn 係 MWFRS 值，C&C 局部構件應另查牆面/屋頂 Zone 5 係數</p>
+      </section>
+
+      <!-- 招牌 -->
+      <section class="card section-sub hidden" id="signSection">
+        <h3>招牌風力</h3>
+        <div class="formula-box" style="margin:0 0 8px;border:none;background:transparent;padding:0;">
+          <code>F = q(z) × G × C<sub>f</sub> × A<sub>s</sub></code><br>
+          <span class="source">G = 0.85（簡化值），C<sub>f</sub> 由使用者輸入</span>
+        </div>
+        <div id="signResult"></div>
+      </section>
+
+    </div>
+
+    <div class="disclaimer">
+      <p>⚠ 本計算尚未對照公告原文驗算，結果僅供參考。正式設計請依建築物耐風設計規範及解說公告原文為準。</p>
+      <p>規範版本：103.06.12 修正，104.01.01 生效；103.12.03 修正第 2.4 點及表 2.21</p>
+    </div>
+
+  </main>
+
+  <script src="data/wind-speed.js"></script>
+  <script src="js/wind-calc.js"></script>
+  <script src="js/mwfrs-calc.js"></script>
+  <script src="js/cc-calc.js"></script>
+
+  <script>
+  (function () {
+    var selCounty     = document.getElementById('selCounty');
+    var selTownship   = document.getElementById('selTownship');
+    var windResult    = document.getElementById('windSpeedResult');
+    var txtV10C       = document.getElementById('txtV10C');
+    var selImportance = document.getElementById('selImportance');
+    var inputKzt      = document.getElementById('inputKzt');
+    var inputD1       = document.getElementById('inputD1');
+    var inputD2       = document.getElementById('inputD2');
+    var inputH        = document.getElementById('inputH');
+    var inputArea     = document.getElementById('inputArea');
+    var inputParapet  = document.getElementById('inputParapet');
+    var inputSignH    = document.getElementById('inputSignH');
+    var inputSignA    = document.getElementById('inputSignA');
+    var inputSignCf   = document.getElementById('inputSignCf');
+    var btnCalc       = document.getElementById('btnCalc');
+    var btnPrint      = document.getElementById('btnPrint');
+    var resultsArea   = document.getElementById('resultsArea');
+
+    var currentV10C = null;
+
+    /* ---- 初始化 ---- */
+    WIND_SPEED_DB.forEach(function (c) {
+      var opt = document.createElement('option');
+      opt.value = c.county;
+      opt.textContent = c.county;
+      selCounty.appendChild(opt);
+    });
+    IMPORTANCE.forEach(function (item) {
+      var opt = document.createElement('option');
+      opt.value = item.cat;
+      opt.textContent = item.label + '（' + item.desc + '）';
+      selImportance.appendChild(opt);
+    });
+    selImportance.value = '5';
+
+    /* ---- 縣市 → 鄉鎮 ---- */
+    selCounty.addEventListener('change', function () {
+      selTownship.innerHTML = '';
+      currentV10C = null;
+      windResult.classList.add('hidden');
+      btnCalc.disabled = true;
+      resultsArea.classList.add('hidden');
+      var county = selCounty.value;
+      if (!county) {
+        selTownship.disabled = true;
+        selTownship.innerHTML = '<option value="">— 請先選擇縣市 —</option>';
+        return;
+      }
+      var data = null;
+      for (var i = 0; i < WIND_SPEED_DB.length; i++) {
+        if (WIND_SPEED_DB[i].county === county) { data = WIND_SPEED_DB[i]; break; }
+      }
+      if (!data) return;
+      selTownship.disabled = false;
+      if (data.townships.length === 1) {
+        var t = data.townships[0];
+        var opt = document.createElement('option');
+        opt.value = '0'; opt.textContent = t.name;
+        selTownship.appendChild(opt);
+        selTownship.value = '0';
+        showV10C(t.v);
+      } else {
+        var ph = document.createElement('option');
+        ph.value = ''; ph.textContent = '— 請選擇 —';
+        selTownship.appendChild(ph);
+        data.townships.forEach(function (t, idx) {
+          var opt = document.createElement('option');
+          opt.value = idx;
+          opt.textContent = t.name + '（' + t.v + ' m/s）';
+          selTownship.appendChild(opt);
+        });
+      }
+    });
+    selTownship.addEventListener('change', function () {
+      resultsArea.classList.add('hidden');
+      var county = selCounty.value, idx = selTownship.value;
+      if (!county || idx === '') {
+        currentV10C = null; windResult.classList.add('hidden'); btnCalc.disabled = true; return;
+      }
+      var data = null;
+      for (var i = 0; i < WIND_SPEED_DB.length; i++) {
+        if (WIND_SPEED_DB[i].county === county) { data = WIND_SPEED_DB[i]; break; }
+      }
+      if (!data) return;
+      showV10C(data.townships[parseInt(idx)].v);
+    });
+    function showV10C(v) {
+      currentV10C = v; txtV10C.textContent = v;
+      windResult.classList.remove('hidden'); btnCalc.disabled = false;
+    }
+
+    /* ---- 格式化 ---- */
+    function fmt(n, d) { return n.toFixed(d === undefined ? 2 : d); }
+
+    function fillZoneTable(tbodyId, zones) {
+      var tb = document.getElementById(tbodyId);
+      tb.innerHTML = '';
+      for (var key in zones) {
+        var z = zones[key];
+        var tr = document.createElement('tr');
+        tr.innerHTML =
+          '<td>' + z.label + '</td>' +
+          '<td>' + fmt(z.gcpPos, 2) + '</td>' +
+          '<td>' + fmt(z.gcpNeg, 2) + '</td>' +
+          '<td>' + fmt(z.pMaxIn) + '</td>' +
+          '<td>' + fmt(z.pMaxOut) + '</td>';
+        tb.appendChild(tr);
+      }
+    }
+
+    /* ---- 計算 ---- */
+    btnCalc.addEventListener('click', function () {
+      if (currentV10C === null) return;
+
+      var terrainKey = 'C';
+      var radios = document.getElementsByName('terrain');
+      for (var i = 0; i < radios.length; i++) {
+        if (radios[i].checked) { terrainKey = radios[i].value; break; }
+      }
+      var impIdx = parseInt(selImportance.value) - 1;
+      var I = IMPORTANCE[impIdx].I;
+      var Kzt = parseFloat(inputKzt.value) || 1.0;
+      var D1  = parseFloat(inputD1.value);
+      var D2  = parseFloat(inputD2.value);
+      var H   = parseFloat(inputH.value);
+      var A   = parseFloat(inputArea.value);
+      var hp  = parseFloat(inputParapet.value) || 0;
+      var signH  = parseFloat(inputSignH.value) || 0;
+      var signA  = parseFloat(inputSignA.value) || 6;
+      var signCf = parseFloat(inputSignCf.value) || 1.2;
+
+      if (isNaN(D1) || isNaN(D2) || isNaN(H) || D1 <= 0 || D2 <= 0 || H <= 0) {
+        alert('請輸入有效的建物尺寸'); return;
+      }
+      if (isNaN(A) || A <= 0) { alert('受風面積須大於 0'); return; }
+
+      var t = TERRAIN[terrainKey];
+      var loc = selCounty.value + ' ' +
+        selTownship.options[selTownship.selectedIndex].textContent.split('（')[0];
+
+      /* C&C 計算 */
+      var cc = calcCC({
+        D1: D1, D2: D2, H: H, A: A,
+        terrain: terrainKey, Kzt: Kzt, I: I, V10C: currentV10C
+      });
+
+      /* 參數摘要 */
+      document.getElementById('paramSummary').innerHTML =
+        '<div class="full"><strong>地點：</strong>' + loc + '</div>' +
+        '<div>V<sub>10</sub>(C) = ' + currentV10C + ' m/s</div>' +
+        '<div>地況 ' + terrainKey + '（α=' + t.alpha + '）</div>' +
+        '<div>用途係數 I = ' + I + '</div>' +
+        '<div>K<sub>zt</sub> = ' + Kzt + '</div>' +
+        '<div class="full"><strong>建物：</strong>' + D1 + 'm × ' + D2 + 'm × H=' + H + 'm</div>' +
+        '<div>q(h) = ' + fmt(cc.qH) + ' kgf/m²</div>' +
+        '<div>K(h) = ' + fmt(cc.KzH, 3) + '</div>' +
+        '<div>受風面積 A = ' + A + ' m²</div>' +
+        '<div>分區寬度 a = ' + fmt(cc.aWidth, 2) + ' m</div>';
+
+      /* 牆面 */
+      document.getElementById('txtA').textContent = fmt(cc.aWidth, 2);
+      fillZoneTable('wallBody', cc.wall);
+
+      /* 屋頂 */
+      document.getElementById('txtA2').textContent = fmt(cc.aWidth, 2);
+      fillZoneTable('roofBody', cc.roof);
+
+      /* 女兒牆 */
+      var parapetSec = document.getElementById('parapetSection');
+      if (hp > 0) {
+        var totalHp = H + hp;
+        var pr = calcParapet(totalHp, terrainKey, Kzt, I, currentV10C);
+        var ptb = document.getElementById('parapetBody');
+        ptb.innerHTML =
+          '<tr><td>迎風面</td><td>+' + PARAPET_GCpn_WW + '</td>' +
+          '<td>' + fmt(pr.qHp) + '</td><td>' + fmt(pr.ppWW) + '</td></tr>' +
+          '<tr><td>背風面</td><td>' + PARAPET_GCpn_LW + '</td>' +
+          '<td>' + fmt(pr.qHp) + '</td><td>' + fmt(pr.ppLW) + '</td></tr>';
+        parapetSec.classList.remove('hidden');
+      } else {
+        parapetSec.classList.add('hidden');
+      }
+
+      /* 招牌 */
+      var signSec = document.getElementById('signSection');
+      if (signH > 0) {
+        var sr = calcSign(signH, signA, signCf, terrainKey, Kzt, I, currentV10C);
+        document.getElementById('signResult').innerHTML =
+          '<div class="result-box">' +
+          '<div class="result-label">招牌設計風力 F</div>' +
+          '<div><span class="result-value">' + fmt(sr.F, 1) + '</span>' +
+          '<span class="result-unit">kgf</span></div>' +
+          '<div class="result-source">' +
+          'q(' + signH + 'm) = ' + fmt(sr.qz) + ' kgf/m²，' +
+          'G = ' + sr.G + '，C<sub>f</sub> = ' + sr.Cf + '，' +
+          'A<sub>s</sub> = ' + signA + ' m²<br>' +
+          '等效風壓 = ' + fmt(sr.pSign) + ' kgf/m²' +
+          '</div></div>';
+        signSec.classList.remove('hidden');
+      } else {
+        signSec.classList.add('hidden');
+      }
+
+      resultsArea.classList.remove('hidden');
+      btnPrint.classList.remove('hidden');
+
+      var now = new Date();
+      document.getElementById('printHeader').textContent =
+        'C&C 風壓計算書 — 列印日期 ' + now.getFullYear() + '/' + (now.getMonth()+1) + '/' + now.getDate();
+
+      resultsArea.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+  })();
+  </script>
+
+</body>
+</html>
