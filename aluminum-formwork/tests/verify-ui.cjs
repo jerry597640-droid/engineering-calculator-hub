@@ -1,6 +1,6 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');let JSDOM,VirtualConsole;try{({JSDOM,VirtualConsole}=require('jsdom'));}catch{({JSDOM,VirtualConsole}=require(path.resolve(__dirname,'../../qa-deps/node_modules/jsdom')));}
-const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');let count=0,records=[],downloads=[],errors=[];
+const html=fs.readFileSync(path.join(__dirname,'../dist/legacy.html'),'utf8');let count=0,records=[],downloads=[],errors=[];
 function create(source,stored){const vc=new VirtualConsole();vc.on('jsdomError',e=>{if(!e.message.includes('Could not parse CSS'))errors.push(e.message);});return new JSDOM(source,{url:'https://example.test/aluminum-formwork/',runScripts:'dangerously',pretendToBeVisual:true,virtualConsole:vc,beforeParse(w){w.TextEncoder=TextEncoder;w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});w.scrollTo=()=>{};w.HTMLElement.prototype.scrollIntoView=()=>{};w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;};w.URL.createObjectURL=blob=>{downloads.push(blob);return'blob:test';};w.URL.revokeObjectURL=()=>{};w.HTMLAnchorElement.prototype.click=function(){};w.print=()=>{};if(stored)w.localStorage.setItem('aluminum-formwork.v1',JSON.stringify(stored));}});}
 let dom=create(html),w=dom.window,d=w.document,app=w.AlFormApp;const click=selector=>{const el=d.querySelector(selector);assert.ok(el,'missing '+selector);el.click();return el;},change=(key,value)=>{const el=d.querySelector('[name="'+key+'"]');assert.ok(el,'missing '+key);if(el.type==='checkbox')el.checked=value;else el.value=String(value);el.dispatchEvent(new w.Event('input',{bubbles:true}));};
 const test=(name,fn)=>{fn();count++;records.push({name,status:'passed'});};
@@ -38,6 +38,32 @@ change('project','鋁模板驗算');change('panelE',710000);const word=app.repor
 click('[data-action="offline"]');const offline=await blobBytes(downloads.at(-1));fs.writeFileSync(path.join(__dirname,'../../qa/offline-test.html'),offline);const offlineDom=create(offline.toString());test('下載離線版包含目前參數且重新開啟可運算',()=>{assert.equal(offlineDom.window.AlFormApp.getState().project,'鋁模板驗算');assert.equal(offlineDom.window.AlFormApp.getResult().valid,true);assert.equal(Number(offlineDom.window.document.querySelector('[name=panelE]').value),710000);assert.equal(offlineDom.window.AlFormApp.getState().panelE,app.getState().panelE);assert.equal(offlineDom.window.document.querySelector('#manualView').hidden,true);assert.equal(offlineDom.window.document.querySelector('.export-menu').open,false);});offlineDom.window.close();
 click('[data-action="csv"]');const csv=(await blobBytes(downloads.at(-1))).toString('utf8');test('Excel CSV含數值檢核與完整輸入',()=>{assert.ok(csv.startsWith('\ufeff'));assert.ok(csv.includes('D/C'));assert.ok(csv.includes('面板淨厚'));assert.ok(csv.includes('"面板彈性模數","710000","kgf/cm²"'));assert.ok(!/(kPa|MPa)/.test(csv));});
 click('[data-action="print"]');test('列印計算書含配置圖及完整計算',()=>{assert.ok(d.querySelector('#printReport svg'));assert.ok(d.querySelector('#printReport').textContent.includes('混凝土側壓力'));});
+test('新版單檔啟動與 60 組預設計算路徑',()=>{
+ const current=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+ assert.ok(!/<(?:script|link)\b[^>]*\b(?:src|href)\s*=/i.test(current));
+ const next=create(current);
+ try {
+  const nd=next.window.document,api=next.window.__ALU_CALC__;
+  assert.ok(api,'current calculator failed to initialize');
+  assert.match(nd.title,/鋁模板與支撐結構應力檢核/);
+  assert.ok(Number(nd.querySelector('#globalMaxDC').textContent)>0);
+  let cases=0;
+  for(const preset of Object.values(api.PRESETS)) for(const unit of ['mks','si'])
+   for(const solver of ['fem','simple']) for(const key of ['column','wall','sbeam','mgirder','slab']){
+    const result=api.MemberEvaluators[key](structuredClone(preset),unit,solver);
+    assert.deepEqual(Array.from(result.errors||[]),[]);
+    assert.ok(result.checks.length>0&&result.calcBlocks.length>0);
+    cases++;
+   }
+  assert.equal(cases,60);
+  nd.querySelector('[data-tab="slab"]').click();
+  assert.equal(api.APP.activeTab,'slab');
+  nd.querySelector('#unitSeg [data-unit="si"]').click();
+  assert.equal(api.APP.unitSys,'si');
+  nd.querySelector('#solverSeg [data-solver="simple"]').click();
+  assert.equal(api.APP.solverMode,'simple');
+ } finally { next.window.close(); }
+});
 test('沒有執行期JavaScript例外',()=>assert.deepEqual(errors,[]));
 const report={version:w.AlForm.VERSION,count,results:records,verificationLimit:'DOM and user events verified in jsdom; no actual browser geometry or mobile screenshot because managed preview could not start.'};fs.writeFileSync(path.join(__dirname,'ui-validation.json'),JSON.stringify(report,null,2));console.log(`${count} DOM and user-event checks passed; ${app.fields.length} documented fields.`);dom.window.close();
 })().catch(e=>{console.error(e);dom.window.close();process.exit(1);});
