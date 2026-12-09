@@ -14,3 +14,15 @@ assert.deepEqual(migrated.slice(0,2),[personal,{...addon,favorite:true}]);
 assert.equal(migrated.filter(t=>t.id===addon.id).length,1);
 d.window.close();
 console.log('Hub: existing aluminum card updated in place; favorite retained.');
+
+const previousDescription="柱、牆、小梁、大梁及樓版模板與支撐檢核，支援雙單位、受力圖、JSON 匯入／匯出及 A4 計算書。";
+const savedAl={...addon,description:previousDescription,favorite:true};
+const customAl={...addon,name:'我的鋁模板',description:'個人備註',favorite:true};
+for(const [savedCard,expectedCard] of [[savedAl,{...addon,favorite:true}],[customAl,customAl]]){
+ const session=run([personal,savedCard]);
+ try {
+  const list=JSON.parse(session.window.localStorage.getItem('engineering-calculator-hub.v1')).tools;
+  assert.deepEqual(list.slice(0,2),[personal,expectedCard]);
+  assert.equal(list.filter(t=>t.id===addon.id).length,1);
+ } finally { session.window.close(); }
+}

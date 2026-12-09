@@ -1,11 +1,11 @@
 # 鋁模板結構檢核計算系統
 
-現行版為 2026-12-08 的單檔網頁。工程計算工具中心沿用 `aluminum-formwork/` 入口，部署檔是本目錄的 `index.html`，與發布包的 `alu-formwork-check.html` 內容相同。不需要建置、安裝套件或連接外部服務。
+現行版為 2026-12-09 17:28（台灣時間）更新的單檔網頁。工程計算工具中心沿用 `aluminum-formwork/` 入口，部署檔是本目錄的 `index.html`，與發布包的 `alu-formwork-check.html` 內容相同。不需要建置、安裝套件或連接外部服務。
 
 - 線上使用：<https://jerry597640-droid.github.io/engineering-calculator-hub/aluminum-formwork/>
 - 離線使用：下載現行 `index.html`，直接以瀏覽器開啟。
-- 試跑：選擇預設案例，切換柱、牆、小梁、大梁及樓版，再切換單位制及求解法。可匯出／匯入 JSON 或開啟 A4 列印預覽。
-- 原始 HTML SHA-256：`9b14cdb1cbea43f48067b68245f94c405ab761caead63aa2592b80278f40ef3f`。
+- 試跑：選擇預設案例，切換柱、牆、小梁、大梁及樓版，再切換單位制及求解法。可匯出／匯入 JSON、開啟 A4 列印預覽，或使用「匯出 Word 計算書 (.docx)」填寫封面欄位並下載含原生公式的可編輯計算書。
+- 原始 HTML SHA-256：`ca1ed8f1f82a185269e689cd9d802d5ce770c0627adc7a5dcb87eb074e8213aa`。
 
 ## 舊版 v1.1 文件
 

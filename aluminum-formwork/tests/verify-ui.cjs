@@ -64,6 +64,33 @@ test('新版單檔啟動與 60 組預設計算路徑',()=>{
   assert.equal(api.APP.solverMode,'simple');
  } finally { next.window.close(); }
 });
+{
+ const current=create(fs.readFileSync(path.join(__dirname,'../index.html'),'utf8'));
+ try {
+  const cw=current.window, cd=cw.document;
+  cd.querySelector('#btnOpenWordModal').click();
+  assert.equal(cd.querySelector('#wordExportModal').style.display,'flex');
+  cd.querySelector('#wmCancel').click();
+  assert.equal(cd.querySelector('#wordExportModal').style.display,'none');
+  // jsdom has no browser canvas. Exercise the real report builder and ZIP writer with a valid minimal PNG.
+  const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a20QAAAAASUVORK5CYII=';
+  cw.HTMLCanvasElement.prototype.getContext=()=>({fillRect(){},drawImage(){}});
+  cw.HTMLCanvasElement.prototype.toDataURL=()=>png;
+  let svgCount=0;
+  cw.Image=class{set src(value){assert.match(decodeURIComponent(value),/^data:image\/svg\+xml;charset=utf-8,<svg/);svgCount++;queueMicrotask(()=>this.onload());}};
+  const runtime=cw.__ALU_CALC__;
+  const {bytes,imgCount}=await runtime.DocxReportExporter.generateBytes(runtime.PRESETS.danjin_fixed,'fem',{project:'QA A & B',includeAudit:true});
+  const archive=Buffer.from(bytes);
+  test('新版可編輯 Word 計算書與圖表封裝',()=>{
+   assert.equal(archive.subarray(0,4).toString('hex'),'504b0304');
+   assert(archive.includes(Buffer.from('word/document.xml')));
+   assert(archive.includes(Buffer.from('QA A &amp; B')));
+   assert(archive.includes(Buffer.from('<m:oMath>')));
+   assert(imgCount>0);
+   assert.equal(imgCount,svgCount);
+  });
+ } finally { current.window.close(); }
+}
 test('沒有執行期JavaScript例外',()=>assert.deepEqual(errors,[]));
 const report={version:w.AlForm.VERSION,count,results:records,verificationLimit:'DOM and user events verified in jsdom; no actual browser geometry or mobile screenshot because managed preview could not start.'};fs.writeFileSync(path.join(__dirname,'ui-validation.json'),JSON.stringify(report,null,2));console.log(`${count} DOM and user-event checks passed; ${app.fields.length} documented fields.`);dom.window.close();
 })().catch(e=>{console.error(e);dom.window.close();process.exit(1);});

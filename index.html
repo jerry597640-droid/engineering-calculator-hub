@@ -78,7 +78,7 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}.skip-link{position:fixed;l
     "id": "aluminum-formwork",
     "name": "鋁模板結構檢核計算系統",
     "category": "施工臨時工程",
-    "description": "柱、牆、小梁、大梁及樓版模板與支撐檢核，支援雙單位、受力圖、JSON 匯入／匯出及 A4 計算書。",
+    "description": "柱、牆、小梁、大梁及樓版模板與支撐檢核，支援雙單位、受力圖、可編輯 Word 計算書、A4 列印及 JSON。",
     "url": "https://jerry597640-droid.github.io/engineering-calculator-hub/aluminum-formwork/",
     "code": "AL",
     "favorite": false
@@ -755,7 +755,7 @@ try{const marker='engineering-calculator-hub.aluminum-formwork.v1';if(!localStor
  tools.forEach(t=>{
   if(!addon||canonical(t.url)!==canonical(addon.url))return;
   if(t.name==="鋁模板設計檢核"){t.name=addon.name;changed=true}
-  if(t.description==="鋁模板柱牆梁板：固定端、不等跨及集中反力連動，148項參數說明、原書詳解、Word與單檔離線版。"){t.description=addon.description;changed=true}
+  if(["鋁模板柱牆梁板：固定端、不等跨及集中反力連動，148項參數說明、原書詳解、Word與單檔離線版。","柱、牆、小梁、大梁及樓版模板與支撐檢核，支援雙單位、受力圖、JSON 匯入／匯出及 A4 計算書。"].includes(t.description)){t.description=addon.description;changed=true}
  });
  if(changed)try{localStorage.setItem(KEY,JSON.stringify({version:1,tools}))}catch{}
 }

@@ -121,6 +121,8 @@
   button.ctrl-btn:hover, select.ctrl-select:hover { border-color: var(--text); }
   button.ctrl-btn.primary { background: var(--text); color: #fff; border-color: var(--text); }
   button.ctrl-btn.primary:hover { background: #1e293b; }
+  button.ctrl-btn.accent { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  button.ctrl-btn.accent:hover { background: #1e40af; border-color: #1e40af; }
 
   /* Member Tabs */
   .tabs-wrap {
@@ -344,10 +346,95 @@
   .svg-pop-btn.ok { background: var(--blue); color: #fff; border-color: var(--blue); }
   .svg-pop-actions { display: flex; gap: 6px; margin-top: 7px; }
   .svg-pop-actions button { flex: 1; font-size: 11px; padding: 4px 6px; }
+
+  /* Word Export Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); z-index: 300;
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-card {
+    background: #fff; border-radius: 12px; max-width: 560px; width: 100%;
+    border: 1px solid var(--border-strong); box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+    overflow: hidden;
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 16px; background: var(--surface); border-bottom: 1px solid var(--border);
+    font-weight: 700; font-size: 14px; color: var(--text);
+  }
+  .modal-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; max-height: 75vh; overflow-y: auto; }
+  .modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .modal-field { display: flex; flex-direction: column; gap: 4px; }
+  .modal-field label { font-size: 11.5px; font-weight: 600; color: var(--text-2); }
+  .modal-field input, .modal-field textarea {
+    padding: 7px 10px; border: 1px solid var(--border-strong); border-radius: 7px;
+    font-size: 12.5px; font-family: var(--sans); color: var(--text); width: 100%;
+  }
+  .modal-field textarea { resize: vertical; min-height: 56px; line-height: 1.5; }
+  .modal-check { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-2); margin-top: 2px; cursor: pointer; }
+  .modal-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 11px 16px; background: var(--surface); border-top: 1px solid var(--border);
+  }
+  .modal-status { font-size: 12px; color: var(--blue); font-weight: 600; }
 </style>
 </head>
 <body>
 <div id="svgInlinePopover" class="svg-popover no-print" style="display:none"></div>
+<div id="wordExportModal" class="modal-backdrop no-print">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span>匯出可編輯 Word 計算書（.docx — 淡金安居標準格式）</span>
+      <button type="button" class="svg-pop-btn" id="wmCloseX">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-grid">
+        <div class="modal-field">
+          <label for="wmOwner">主辦機關／業主名稱</label>
+          <input type="text" id="wmOwner" value="國家住宅及都市更新中心">
+        </div>
+        <div class="modal-field">
+          <label for="wmCompany">編製／承造單位</label>
+          <input type="text" id="wmCompany" value="廷維工程有限公司">
+        </div>
+      </div>
+      <div class="modal-field">
+        <label for="wmProject">工程名稱</label>
+        <input type="text" id="wmProject" value="新北市淡水區『淡金安居』社會住宅新建統包工程">
+      </div>
+      <div class="modal-grid">
+        <div class="modal-field">
+          <label for="wmTitle">計算書名稱</label>
+          <input type="text" id="wmTitle" value="鋁模板支撐應力計算書">
+        </div>
+        <div class="modal-field">
+          <label for="wmVersion">版次</label>
+          <input type="text" id="wmVersion" value="(A 版)">
+        </div>
+      </div>
+      <div class="modal-field">
+        <label for="wmDate">編製日期</label>
+        <input type="text" id="wmDate" value="中華民國 115 年 9 月">
+      </div>
+      <div class="modal-field">
+        <label for="wmFloors">1.3 工程概述</label>
+        <textarea id="wmFloors">1. 本工程 A、B 棟為 B3F/14F 順打工法 RC 結構。
+2. 本計算書針對 2 樓柱牆／3 樓梁版以上使用鋁模板之支撐應力分析。</textarea>
+      </div>
+      <label class="modal-check">
+        <input type="checkbox" id="wmIncludeAudit">
+        <span>於書末附錄附上「既有計算書參數比對與除錯說明」</span>
+      </label>
+    </div>
+    <div class="modal-foot">
+      <span class="modal-status" id="wmStatus">含完整 8 章文字表格、原生 Word 公式與高清結構圖</span>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="ctrl-btn" id="wmCancel">取消</button>
+        <button type="button" class="ctrl-btn accent" id="wmDownload">產生並下載 .docx</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <header class="topbar">
   <div class="topbar-inner">
@@ -375,6 +462,7 @@
       <button type="button" class="ctrl-btn" id="btnExportJson">匯出 JSON</button>
       <button type="button" class="ctrl-btn" id="btnImportJson">匯入 JSON</button>
       <input type="file" id="fileImportJson" accept=".json" style="display:none">
+      <button type="button" class="ctrl-btn accent" id="btnOpenWordModal">匯出 Word 計算書 (.docx)</button>
       <button type="button" class="ctrl-btn primary" onclick="window.print()">列印 A4 計算書</button>
     </div>
   </div>
@@ -2976,7 +3064,7 @@ function drawCadPanelGridSVG({ tab, ribArr, transArr, highlightMode, pinSx = 25,
   </svg>`;
 }
 
-function renderSchematicSVG(tab, s, selItemKey = '') {
+function renderSchematicSVG(tab, s, selItemKey = '', opts = {}) {
   const W = 820, H = 214;
 
   // 1. Column Hoop / Tie Rod CAD Plan View (ALL DIMENSIONS CLICKABLE!)
@@ -3039,11 +3127,11 @@ function renderSchematicSVG(tab, s, selItemKey = '') {
     const bmx = (bx1 + bx2) / 2, bmy = (by1 + by2) / 2;
     const bLen = Math.hypot(bx2 - bx1, by2 - by1);
     const bAng = (Math.atan2(by2 - by1, bx2 - bx1) * 180) / Math.PI;
-    const redBox = selItemKey === 'wall_wale'
+    const redBox = opts.hideRedBox ? '' : (selItemKey === 'wall_wale'
       ? `<rect x="155" y="76" width="74" height="22" rx="2" fill="rgba(220,38,38,0.07)" stroke="#dc2626" stroke-width="2.4" pointer-events="none"/>`
       : (selItemKey === 'wall_tie'
         ? `<rect x="152" y="107" width="80" height="20" rx="2" fill="rgba(220,38,38,0.07)" stroke="#dc2626" stroke-width="2.4" pointer-events="none"/>`
-        : `<rect x="${(bmx - bLen / 2 - 7).toFixed(1)}" y="${(bmy - 11).toFixed(1)}" width="${(bLen + 14).toFixed(1)}" height="22" rx="3" transform="rotate(${bAng.toFixed(2)} ${bmx.toFixed(1)} ${bmy.toFixed(1)})" fill="rgba(220,38,38,0.07)" stroke="#dc2626" stroke-width="2.4" pointer-events="none"/>`);
+        : `<rect x="${(bmx - bLen / 2 - 7).toFixed(1)}" y="${(bmy - 11).toFixed(1)}" width="${(bLen + 14).toFixed(1)}" height="22" rx="3" transform="rotate(${bAng.toFixed(2)} ${bmx.toFixed(1)} ${bmy.toFixed(1)})" fill="rgba(220,38,38,0.07)" stroke="#dc2626" stroke-width="2.4" pointer-events="none"/>`));
 
     return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" style="display:block">
       <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
@@ -3328,15 +3416,78 @@ function drawHorizDimArrow({ x1, x2, dimY, extY1, extY2, distCm, chipPos = 'belo
   `;
 }
 
-/* Render 4-Chart Synchronized SVG Stack (Beam/Load -> Moment M -> Shear V -> Deflection δ)
- * Each chart has its own dedicated vertical axis + synchronized mouse hover readout + clickable distance callouts!
- */
-function renderMechanicsSVGStack(beam, unitSys, deflDenom, editMeta = null) {
-  const stackEl = document.getElementById('mechanicsSvgStack');
-  if (!beam || !beam.samples || beam.samples.length === 0) {
-    stackEl.innerHTML = '';
-    return;
+/* Draw Chapter 2 Material Accessory CAD Diagrams (Pin/Wedge & Flat Tie) */
+function drawAccessoryDiagramSVG(kind, state) {
+  const W = 680, H = 190;
+  if (kind === 'pin') {
+    const pinD = (state.column && state.column.pinD_mm) ? state.column.pinD_mm : 16;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block">
+      <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
+      <text x="16" y="20" font-size="12" font-weight="700" fill="#1e3a8a">圖 2-1 銷釘與銷片斷面尺寸示意圖（單位：mm）</text>
+      <!-- Two joined aluminum formwork frames -->
+      <rect x="310" y="42" width="12" height="114" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+      <rect x="322" y="42" width="12" height="114" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+      <!-- Pin body horizontal through frames -->
+      <polygon points="246,72 372,78 372,94 246,100" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.5"/>
+      <circle cx="272" cy="86" r="7" fill="#ffffff" stroke="#0f172a" stroke-width="1.3"/>
+      <!-- Wedge (銷片) vertical through pin slot -->
+      <polygon points="274,52 292,52 288,128 278,128" fill="#fef3c7" stroke="#0f172a" stroke-width="1.5"/>
+      <!-- Left vertical dimension 50 / 50 -->
+      <line x1="170" y1="54" x2="270" y2="54" stroke="#334155" stroke-width="0.9"/>
+      <line x1="170" y1="86" x2="246" y2="86" stroke="#334155" stroke-width="0.9" stroke-dasharray="3,2"/>
+      <line x1="170" y1="126" x2="274" y2="126" stroke="#334155" stroke-width="0.9"/>
+      <line x1="184" y1="54" x2="184" y2="126" stroke="#0f172a" stroke-width="1.1"/>
+      <text x="168" y="74" text-anchor="end" font-size="11" font-family="monospace" fill="#0f172a">50</text>
+      <text x="168" y="110" text-anchor="end" font-size="11" font-family="monospace" fill="#0f172a">50</text>
+      <!-- Leader callouts -->
+      <line x1="322" y1="44" x2="365" y2="26" stroke="#0f172a" stroke-width="0.9"/>
+      <line x1="365" y1="26" x2="475" y2="26" stroke="#0f172a" stroke-width="0.9"/>
+      <text x="480" y="30" font-size="11.5" font-weight="700" fill="#0f172a">Ø17mm 銷釘孔</text>
+      <line x1="358" y1="86" x2="395" y2="62" stroke="#0f172a" stroke-width="0.9"/>
+      <line x1="395" y1="62" x2="475" y2="62" stroke="#0f172a" stroke-width="0.9"/>
+      <text x="480" y="66" font-size="11.5" font-weight="700" fill="#0f172a">Ø${pinD}×長54mm 實心鋼銷釘</text>
+      <line x1="334" y1="108" x2="395" y2="108" stroke="#0f172a" stroke-width="0.9"/>
+      <text x="400" y="112" font-size="11.5" font-weight="700" fill="#0f172a">鋁模板邊框</text>
+      <line x1="278" y1="118" x2="215" y2="148" stroke="#0f172a" stroke-width="0.9"/>
+      <line x1="110" y1="148" x2="215" y2="148" stroke="#0f172a" stroke-width="0.9"/>
+      <text x="108" y="142" font-size="11" font-weight="700" fill="#0f172a">70×30mm 鋼銷片 (厚2mm)</text>
+      <text x="340" y="176" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">銷釘與銷片（材質 A36/SS400）</text>
+    </svg>`;
   }
+
+  // Flat tie diagram (對拉鋼片)
+  const w = state.wall || { tieWidth_mm: 18, tieThick_mm: 2, wallT: 15 };
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="display:block">
+    <rect x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>
+    <text x="16" y="20" font-size="12" font-weight="700" fill="#1e3a8a">圖 2-2 鋁模板對拉鋼片（拉片）斷面尺寸示意圖（單位：mm）</text>
+    <!-- Notched flat tie silhouette -->
+    <polygon points="90,82 145,82 155,90 175,90 185,82 495,82 505,90 525,90 535,82 590,82 590,104 535,104 525,96 505,96 495,104 185,104 175,96 155,96 145,104 90,104" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.6"/>
+    <circle cx="118" cy="93" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+    <circle cx="562" cy="93" r="8" fill="#ffffff" stroke="#0f172a" stroke-width="1.4"/>
+    <!-- Leader for Ø17 hole -->
+    <line x1="112" y1="88" x2="72" y2="62" stroke="#0f172a" stroke-width="0.9"/>
+    <text x="58" y="60" text-anchor="end" font-size="11" font-family="monospace" font-weight="700" fill="#0f172a">Ø17</text>
+    <!-- Top dimension: inner wall clearance -->
+    <line x1="250" y1="56" x2="250" y2="82" stroke="#334155" stroke-width="0.9"/>
+    <line x1="430" y1="56" x2="430" y2="82" stroke="#334155" stroke-width="0.9"/>
+    <line x1="250" y1="64" x2="430" y2="64" stroke="#0f172a" stroke-width="1.1"/>
+    <text x="340" y="58" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="#0f172a">${Math.round(w.wallT * 10)} (對應牆厚)</text>
+    <!-- Bottom dimensions 278 & 326 -->
+    <line x1="118" y1="104" x2="118" y2="146" stroke="#334155" stroke-width="0.9"/>
+    <line x1="562" y1="104" x2="562" y2="146" stroke="#334155" stroke-width="0.9"/>
+    <line x1="90" y1="104" x2="90" y2="168" stroke="#334155" stroke-width="0.9"/>
+    <line x1="590" y1="104" x2="590" y2="168" stroke="#334155" stroke-width="0.9"/>
+    <line x1="118" y1="138" x2="562" y2="138" stroke="#0f172a" stroke-width="1.0"/>
+    <text x="340" y="133" text-anchor="middle" font-size="11" font-family="monospace" fill="#0f172a">278 (標準型銷孔距)</text>
+    <line x1="90" y1="160" x2="590" y2="160" stroke="#0f172a" stroke-width="1.0"/>
+    <text x="340" y="155" text-anchor="middle" font-size="11" font-family="monospace" fill="#0f172a">326</text>
+    <text x="340" y="182" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">鋁模板用對拉鋼片（50Mn 錳鋼：有效寬 h=${w.tieWidth_mm}mm、厚度 t=${w.tieThick_mm}mm）</text>
+  </svg>`;
+}
+
+/* Build 4 standalone SVGs (Beam/Load, Moment M, Shear V, Deflection δ) for UI stack & Word export */
+function buildMechanicsChartSVGs(beam, unitSys, deflDenom, editMeta = null) {
+  if (!beam || !beam.samples || beam.samples.length === 0) return null;
   const W = 820, padL = 104, padR = 28, plotW = W - padL - padR;
   const L = beam.totalL || 1;
   const xToPx = x => padL + (x / L) * plotW;
@@ -3428,7 +3579,7 @@ function renderMechanicsSVGStack(beam, unitSys, deflDenom, editMeta = null) {
     }
   }
 
-  const svgBeam = `<div class="svg-card"><svg class="mech-svg" viewBox="0 0 ${W} ${H1}" width="100%" height="${H1}" style="display:block">
+  const beamSvg = `<svg class="mech-svg" viewBox="0 0 ${W} ${H1}" width="100%" height="${H1}" style="display:block">
     <text x="8" y="16" font-size="11" font-weight="700" fill="#334155">梁與載重</text>
     <text x="8" y="30" font-size="10" font-family="monospace" fill="#64748b">L=${L.toFixed(1)}cm</text>
     <text class="svg-edit-hint" x="8" y="44" font-size="9" fill="#2563eb">✎ 點距離可改</text>
@@ -3438,13 +3589,14 @@ function renderMechanicsSVGStack(beam, unitSys, deflDenom, editMeta = null) {
     ${supIcons}
     ${distCallouts}
     <line class="hover-line" x1="-10" y1="8" x2="-10" y2="${H1 - 6}" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3,2" visibility="hidden"/>
-  </svg></div>`;
+  </svg>`;
 
   // Helper to build curve chart with dedicated vertical axis
-  function buildCurveCard({ title, unit, maxAbs, valKey, color, fillRgba, invertY = false, limitVal = null }) {
-    const Hc = 114, midY = 57, halfH = 40;
+  const Hc = 114;
+  function buildCurveSvg({ title, unit, maxAbs, valKey, color, fillRgba, invertY = false, limitVal = null }) {
+    const midY = 57, halfH = 40;
     const valToY = v => {
-      const s = invertY ? 1 : -1; // invertY=true means positive downward (for sagging moment M & downward deflection δ!)
+      const s = invertY ? 1 : -1;
       return midY + s * (v / maxAbs) * halfH;
     };
     const polyPts = [`${padL},${midY}`];
@@ -3462,30 +3614,45 @@ function renderMechanicsSVGStack(beam, unitSys, deflDenom, editMeta = null) {
         <text x="${padL + plotW - 4}" y="${(ly - 4).toFixed(1)}" text-anchor="end" font-size="9.5" font-family="monospace" fill="#dc2626">容許上限 ${dSpec.chartTag}</text>`;
     }
 
-    return `<div class="svg-card"><svg class="mech-svg" viewBox="0 0 ${W} ${Hc}" width="100%" height="${Hc}" style="display:block">
+    return `<svg class="mech-svg" viewBox="0 0 ${W} ${Hc}" width="100%" height="${Hc}" style="display:block">
       <text x="8" y="16" font-size="11" font-weight="700" fill="#334155">${title}</text>
       <text x="8" y="30" font-size="10" font-family="monospace" fill="#64748b">(${unit})</text>
-      <!-- Dedicated Vertical Axis -->
       <line x1="${padL}" y1="${midY - halfH}" x2="${padL}" y2="${midY + halfH}" stroke="#64748b" stroke-width="1.2"/>
       <text x="${padL - 6}" y="${midY - halfH + 4}" text-anchor="end" font-size="9.5" font-family="monospace" fill="#64748b">${topLabel}</text>
       <text x="${padL - 6}" y="${midY + 3}" text-anchor="end" font-size="9.5" font-family="monospace" fill="#64748b">0</text>
       <text x="${padL - 6}" y="${midY + halfH + 3}" text-anchor="end" font-size="9.5" font-family="monospace" fill="#64748b">${botLabel}</text>
-      <!-- Zero Baseline -->
       <line x1="${padL}" y1="${midY}" x2="${padL + plotW}" y2="${midY}" stroke="#cbd5e1" stroke-width="1"/>
       ${limitLine}
       <polygon points="${polyPts.join(' ')}" fill="${fillRgba}"/>
       <polyline points="${linePts}" fill="none" stroke="${color}" stroke-width="1.8"/>
       <line class="hover-line" x1="-10" y1="10" x2="-10" y2="${Hc - 10}" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="3,2" visibility="hidden"/>
       <circle class="hover-dot" cx="-10" cy="-10" r="3.5" fill="${color}" stroke="#fff" stroke-width="1.2" visibility="hidden" data-vkey="${valKey}" data-invert="${invertY}" data-maxabs="${maxAbs}"/>
-    </svg></div>`;
+    </svg>`;
   }
 
-  const svgM = buildCurveCard({ title: '彎矩圖 M', unit: uMom, maxAbs: maxM, valKey: 'M', color: '#1d4ed8', fillRgba: 'rgba(29,78,216,0.13)', invertY: true });
-  const svgV = buildCurveCard({ title: '剪力圖 V', unit: uForce, maxAbs: maxV, valKey: 'V', color: '#0284c7', fillRgba: 'rgba(2,132,199,0.13)', invertY: false });
-  const svgD = buildCurveCard({ title: '變位圖 δ', unit: 'mm', maxAbs: maxD, valKey: 'd', color: '#059669', fillRgba: 'rgba(5,150,105,0.13)', invertY: true, limitVal: deflAllow_mm });
+  const momentSvg = buildCurveSvg({ title: '彎矩圖 M', unit: uMom, maxAbs: maxM, valKey: 'M', color: '#1d4ed8', fillRgba: 'rgba(29,78,216,0.13)', invertY: true });
+  const shearSvg  = buildCurveSvg({ title: '剪力圖 V', unit: uForce, maxAbs: maxV, valKey: 'V', color: '#0284c7', fillRgba: 'rgba(2,132,199,0.13)', invertY: false });
+  const deflSvg   = buildCurveSvg({ title: '變位圖 δ', unit: 'mm', maxAbs: maxD, valKey: 'd', color: '#059669', fillRgba: 'rgba(5,150,105,0.13)', invertY: true, limitVal: deflAllow_mm });
+
+  return { beamSvg, momentSvg, shearSvg, deflSvg, W, H1, Hc, pts, padL, plotW, uForce, uMom, deflAllow_mm };
+}
+
+/* Render 4-Chart Synchronized SVG Stack (Beam/Load -> Moment M -> Shear V -> Deflection δ)
+ * Each chart has its own dedicated vertical axis + synchronized mouse hover readout + clickable distance callouts!
+ */
+function renderMechanicsSVGStack(beam, unitSys, deflDenom, editMeta = null) {
+  const stackEl = document.getElementById('mechanicsSvgStack');
+  const charts = buildMechanicsChartSVGs(beam, unitSys, deflDenom, editMeta);
+  if (!charts) {
+    stackEl.innerHTML = '';
+    return;
+  }
+  const { beamSvg, momentSvg, shearSvg, deflSvg, W, pts, padL, plotW, uForce, uMom, deflAllow_mm } = charts;
 
   // Order requested by user: 梁與載重 -> 彎矩圖 -> 剪力圖 -> 變位圖
-  stackEl.innerHTML = svgBeam + svgM + svgV + svgD;
+  stackEl.innerHTML = [beamSvg, momentSvg, shearSvg, deflSvg]
+    .map(s => `<div class="svg-card">${s}</div>`)
+    .join('');
 
   // Bind synchronized mouse hover readout across all 4 SVGs
   const svgs = stackEl.querySelectorAll('svg.mech-svg');
@@ -3760,8 +3927,1181 @@ function recalcAll(rebuildInputs = false) {
 }
 
 /* =========================================================================
- * 9. TOP TOOLBAR BINDINGS & WINDOW EXPORT FOR AUTOMATED VERIFICATION
+ * 8B. PURE-JS OOXML (.DOCX) CALCULATION BOOK EXPORTER (淡金安居標準格式)
+ *     Zero external dependencies — builds genuine PKZIP + WordprocessingML + OMML + PNGs
  * ========================================================================= */
+const DocxReportExporter = (() => {
+  // IEEE 802.3 CRC-32 Lookup Table for PKZIP
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function buildZipUint8Array(files) {
+    const enc = new TextEncoder();
+    const now = new Date();
+    const dosTime = ((now.getHours() & 0x1F) << 11) | ((now.getMinutes() & 0x3F) << 5) | ((now.getSeconds() >> 1) & 0x1F);
+    const dosDate = (((Math.max(1980, now.getFullYear()) - 1980) & 0x7F) << 9) | (((now.getMonth() + 1) & 0x0F) << 5) | (now.getDate() & 0x1F);
+
+    const localChunks = [];
+    const centralChunks = [];
+    let offset = 0;
+
+    for (const f of files) {
+      const nameBytes = enc.encode(f.name);
+      const dataBytes = (typeof f.data === 'string') ? enc.encode(f.data) : f.data;
+      const crc = crc32(dataBytes);
+      const sz = dataBytes.length;
+
+      // Local File Header (30 bytes + name)
+      const lh = new ArrayBuffer(30);
+      const lv = new DataView(lh);
+      lv.setUint32(0, 0x04034B50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true); // UTF-8 filename flag
+      lv.setUint16(8, 0, true);      // STORE (0)
+      lv.setUint16(10, dosTime, true);
+      lv.setUint16(12, dosDate, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, sz, true);
+      lv.setUint32(22, sz, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+
+      const lhU8 = new Uint8Array(lh);
+      localChunks.push(lhU8, nameBytes, dataBytes);
+
+      // Central Directory Header (46 bytes + name)
+      const ch = new ArrayBuffer(46);
+      const cv = new DataView(ch);
+      cv.setUint32(0, 0x02014B50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, dosTime, true);
+      cv.setUint16(14, dosDate, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, sz, true);
+      cv.setUint32(24, sz, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+
+      centralChunks.push(new Uint8Array(ch), nameBytes);
+      offset += lhU8.length + nameBytes.length + sz;
+    }
+
+    let cdSize = 0;
+    for (const c of centralChunks) cdSize += c.length;
+
+    const eocd = new ArrayBuffer(22);
+    const ev = new DataView(eocd);
+    ev.setUint32(0, 0x06054B50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, files.length, true);
+    ev.setUint16(10, files.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    const eocdU8 = new Uint8Array(eocd);
+    const totalLen = offset + cdSize + eocdU8.length;
+    const out = new Uint8Array(totalLen);
+    let pos = 0;
+    for (const part of localChunks) { out.set(part, pos); pos += part.length; }
+    for (const part of centralChunks) { out.set(part, pos); pos += part.length; }
+    out.set(eocdU8, pos);
+    return out;
+  }
+
+  function prepareSvgForExport(svgMarkup, logicalW, logicalH) {
+    let clean = svgMarkup.replace(/<text\b[^>]*class="svg-edit-hint"[^>]*>[\s\S]*?<\/text>/g, '');
+    const mOpen = clean.match(/^<svg\b([^>]*)>/i);
+    if (!mOpen) return clean;
+    let attrs = mOpen[1];
+    if (!/\bxmlns=/.test(attrs)) attrs += ' xmlns="http://www.w3.org/2000/svg"';
+    attrs = attrs.replace(/\bwidth="[^"]*"/g, `width="${logicalW}"`);
+    attrs = attrs.replace(/\bheight="[^"]*"/g, `height="${logicalH}"`);
+    if (!/\bwidth=/.test(attrs)) attrs += ` width="${logicalW}"`;
+    if (!/\bheight=/.test(attrs)) attrs += ` height="${logicalH}"`;
+    const inject = `<style>text{font-family:"Microsoft JhengHei","PingFang TC","DFKai-SB",sans-serif;}.edit-pill{fill:#ffffff !important;stroke:none !important;}.svg-editable text{fill:#0f172a !important;font-weight:700;}.hover-line,.hover-dot{display:none !important;}</style><rect x="0" y="0" width="${logicalW}" height="${logicalH}" fill="#ffffff"/>`;
+    return `<svg${attrs}>${inject}` + clean.slice(mOpen[0].length);
+  }
+
+  function svgToPngBytes(svgMarkup, logicalW = 820, logicalH = 214) {
+    return new Promise((resolve, reject) => {
+      const cleanSvg = prepareSvgForExport(svgMarkup, logicalW, logicalH);
+      const scale = 2;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(logicalW * scale);
+      canvas.height = Math.round(logicalH * scale);
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      img.onload = () => {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/png');
+        const b64 = dataUrl.split(',')[1];
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        resolve(bytes);
+      };
+      img.onerror = () => reject(new Error('SVG 轉存 PNG 失敗'));
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(cleanSvg);
+    });
+  }
+
+  // XML / OOXML Helpers
+  function escXml(v) {
+    return String(v ?? '')
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function wRun(text, opts = {}) {
+    const {
+      bold = false, italic = false, sz = 22, color = null,
+      underline = false, vertAlign = null,
+      fontAscii = 'Times New Roman', fontEastAsia = '標楷體'
+    } = opts;
+    let rPr = `<w:rFonts w:ascii="${escXml(fontAscii)}" w:hAnsi="${escXml(fontAscii)}" w:eastAsia="${escXml(fontEastAsia)}" w:cs="${escXml(fontAscii)}"/>`;
+    if (bold) rPr += '<w:b/><w:bCs/>';
+    if (italic) rPr += '<w:i/><w:iCs/>';
+    if (color) rPr += `<w:color w:val="${escXml(color)}"/>`;
+    rPr += `<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>`;
+    if (underline) rPr += '<w:u w:val="single"/>';
+    if (vertAlign) rPr += `<w:vertAlign w:val="${escXml(vertAlign)}"/>`;
+    return `<w:r><w:rPr>${rPr}</w:rPr><w:t xml:space="preserve">${escXml(text)}</w:t></w:r>`;
+  }
+
+  function wP(runsOrXml = '', opts = {}) {
+    const {
+      style = null, jc = null, before = null, after = null, line = null,
+      left = null, hanging = null, firstLine = null,
+      keepNext = false, pageBreakBefore = false, sectPrXml = null
+    } = opts;
+    let pPr = '';
+    if (style) pPr += `<w:pStyle w:val="${escXml(style)}"/>`;
+    if (keepNext) pPr += '<w:keepNext/>';
+    if (pageBreakBefore) pPr += '<w:pageBreakBefore/>';
+    if (before !== null || after !== null || line !== null) {
+      const spAttrs = [];
+      if (before !== null) spAttrs.push(`w:before="${before}"`);
+      if (after !== null) spAttrs.push(`w:after="${after}"`);
+      if (line !== null) spAttrs.push(`w:line="${line}" w:lineRule="auto"`);
+      pPr += `<w:spacing ${spAttrs.join(' ')}/>`;
+    }
+    if (left !== null || hanging !== null || firstLine !== null) {
+      const indAttrs = [];
+      if (left !== null) indAttrs.push(`w:left="${left}"`);
+      if (hanging !== null) indAttrs.push(`w:hanging="${hanging}"`);
+      if (firstLine !== null) indAttrs.push(`w:firstLine="${firstLine}"`);
+      pPr += `<w:ind ${indAttrs.join(' ')}/>`;
+    }
+    if (jc) pPr += `<w:jc w:val="${escXml(jc)}"/>`;
+    if (sectPrXml) pPr += sectPrXml;
+
+    const inner = Array.isArray(runsOrXml)
+      ? runsOrXml.join('')
+      : (typeof runsOrXml === 'string' && runsOrXml.startsWith('<w:r') || String(runsOrXml).startsWith('<m:')
+        ? runsOrXml
+        : (runsOrXml ? wRun(runsOrXml) : ''));
+    return `<w:p>${pPr ? `<w:pPr>${pPr}</w:pPr>` : ''}${inner}</w:p>`;
+  }
+
+  function wTable(colWidths, rows, opts = {}) {
+    const { jc = 'center', headerRows = 1 } = opts;
+    const totW = colWidths.reduce((a, b) => a + b, 0);
+    const borders = `<w:tblBorders>
+      <w:top w:val="single" w:sz="8" w:space="0" w:color="0F172A"/>
+      <w:left w:val="single" w:sz="6" w:space="0" w:color="334155"/>
+      <w:bottom w:val="single" w:sz="8" w:space="0" w:color="0F172A"/>
+      <w:right w:val="single" w:sz="6" w:space="0" w:color="334155"/>
+      <w:insideH w:val="single" w:sz="4" w:space="0" w:color="64748B"/>
+      <w:insideV w:val="single" w:sz="4" w:space="0" w:color="64748B"/>
+    </w:tblBorders>`;
+    const cellMar = `<w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar>`;
+    const tblGrid = `<w:tblGrid>${colWidths.map(w => `<w:gridCol w:w="${w}"/>`).join('')}</w:tblGrid>`;
+
+    const trXml = rows.map((row, rIdx) => {
+      const isHdr = rIdx < headerRows;
+      let colCursor = 0;
+      const cellsXml = row.map(cell => {
+        const cfg = (typeof cell === 'object' && cell !== null && !Array.isArray(cell)) ? cell : { text: cell };
+        const span = cfg.colSpan || 1;
+        let cellW = 0;
+        for (let k = 0; k < span; k++) cellW += (colWidths[colCursor + k] || 1200);
+        colCursor += span;
+
+        let tcPr = `<w:tcW w:w="${cellW}" w:type="dxa"/>`;
+        if (span > 1) tcPr += `<w:gridSpan w:val="${span}"/>`;
+        if (cfg.shd || isHdr) tcPr += `<w:shd w:val="clear" w:color="auto" w:fill="${escXml(cfg.shd || 'F1F5F9')}"/>`;
+        tcPr += `<w:vAlign w:val="center"/>`;
+
+        let pContent;
+        if (cfg.xml) {
+          pContent = cfg.xml;
+        } else {
+          const lines = String(cfg.text ?? '').split('\n');
+          pContent = lines.map(ln => wP(wRun(ln, {
+            bold: cfg.bold !== undefined ? cfg.bold : isHdr,
+            sz: cfg.sz || 20,
+            color: cfg.color || null
+          }), { jc: cfg.jc || 'center', before: 20, after: 20, line: 240 })).join('');
+        }
+        return `<w:tc><w:tcPr>${tcPr}</w:tcPr>${pContent}</w:tc>`;
+      }).join('');
+      const trPr = isHdr ? '<w:trPr><w:tblHeader/><w:cantSplit/></w:trPr>' : '<w:trPr><w:cantSplit/></w:trPr>';
+      return `<w:tr>${trPr}${cellsXml}</w:tr>`;
+    }).join('');
+
+    return `<w:tbl><w:tblPr><w:tblW w:w="${totW}" w:type="dxa"/><w:jc w:val="${escXml(jc)}"/>${borders}${cellMar}</w:tblPr>${tblGrid}${trXml}</w:tbl>`;
+  }
+
+  function wImageP(imgId, widthCm, aspectHOverW, captionText = '') {
+    const cx = Math.round(widthCm * 360000);
+    const cy = Math.round(cx * aspectHOverW);
+    const rid = `rIdImg${imgId}`;
+    const pImg = `<w:p><w:pPr><w:spacing w:before="60" w:after="40"/><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="${imgId}" name="Picture ${imgId}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${imgId}" name="img${imgId}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${rid}" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+    if (!captionText) return pImg;
+    return pImg + wP(wRun(captionText, { sz: 20, bold: true }), { jc: 'center', before: 20, after: 100 });
+  }
+
+  // Native Word OMML Math Builders (Cambria Math)
+  function mRun(str, plain = false) {
+    return `<m:r>${plain ? '<m:rPr><m:nor/></m:rPr>' : ''}<w:rPr><w:rFonts w:ascii="Cambria Math" w:hAnsi="Cambria Math" w:eastAsia="標楷體"/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><m:t>${escXml(str)}</m:t></m:r>`;
+  }
+  const mWrap = x => (typeof x === 'string' && x.includes('<m:')) ? x : mRun(String(x));
+  function mFrac(numXml, denXml) { return `<m:f><m:num>${mWrap(numXml)}</m:num><m:den>${mWrap(denXml)}</m:den></m:f>`; }
+  function mSup(baseXml, supXml) { return `<m:sSup><m:e>${mWrap(baseXml)}</m:e><m:sup>${mWrap(supXml)}</m:sup></m:sSup>`; }
+  function mSub(baseXml, subXml) { return `<m:sSub><m:e>${mWrap(baseXml)}</m:e><m:sub>${mWrap(subXml)}</m:sub></m:sSub>`; }
+  function mSqrt(radXml) { return `<m:rad><m:radPr><m:degHide m:val="1"/></m:radPr><m:deg/><m:e>${mWrap(radXml)}</m:e></m:rad>`; }
+  function mDelim(innerXml, beg = '(', end = ')') {
+    return `<m:d><m:dPr><m:begChr m:val="${escXml(beg)}"/><m:endChr m:val="${escXml(end)}"/></m:dPr><m:e>${mWrap(innerXml)}</m:e></m:d>`;
+  }
+  function oMathP(mathInnerXml, { jc = 'center', left = 0, before = 50, after = 70 } = {}) {
+    const indXml = left > 0 ? `<w:ind w:left="${left}"/>` : '';
+    const jcXml = jc ? `<w:jc w:val="${jc}"/>` : '';
+    return `<w:p><w:pPr><w:spacing w:before="${before}" w:after="${after}"/>${indXml}${jcXml}</w:pPr><m:oMathPara><m:oMath>${mathInnerXml}</m:oMath></m:oMathPara></w:p>`;
+  }
+
+  const fmt1 = v => Number(v).toFixed(1);
+  const fmt2 = v => Number(v).toFixed(2);
+  const fmt3 = v => Number(v).toFixed(3);
+  const fmt4 = v => Number(v).toFixed(4);
+  const kgfToKn = v => v * G0 / 1000;
+  const kgfCmToKnm = v => (v * G0) / 100000;
+
+  async function generateBytes(state, solverMode, meta = {}) {
+    const s = state;
+    const m = s.materials;
+    const Fb_alu = m.Fty / m.omegaY;
+    const Fv_alu = m.Fty / (Math.sqrt(3) * m.omegaY);
+    const Fb_steel = 0.60 * m.Fy_wale;
+    const Fv_steel = 0.40 * m.Fy_wale;
+    const Fv_pin = 0.40 * m.Fy_pin;
+    const Ft_tie = 0.60 * m.Fy_tie;
+    const Fv_tie = 0.40 * m.Fy_tie;
+
+    const owner = meta.owner || '國家住宅及都市更新中心';
+    const project = meta.project || '新北市淡水區『淡金安居』社會住宅新建統包工程';
+    const docTitle = meta.docTitle || '鋁模板支撐應力計算書';
+    const version = meta.version || '(A 版)';
+    const company = meta.company || '廷維工程有限公司';
+    const dateStr = meta.dateStr || '中華民國 115 年 9 月';
+    const floorsDesc = meta.floorsDesc || '1. 本工程 A、B 棟為 B3F/14F 順打工法 RC 結構。\n2. 本計算書針對 2 樓柱牆／3 樓梁版以上使用鋁模板之支撐應力分析。';
+    const includeAudit = Boolean(meta.includeAudit);
+
+    // Evaluate all 5 tabs cleanly in base units (kgf / cm)
+    const evalCol = MemberEvaluators.column(s, 'mks', solverMode);
+    const evalWal = MemberEvaluators.wall(s, 'mks', solverMode);
+    const evalSbm = MemberEvaluators.sbeam(s, 'mks', solverMode);
+    const evalMgr = MemberEvaluators.mgirder(s, 'mks', solverMode);
+    const evalSlb = MemberEvaluators.slab(s, 'mks', solverMode);
+
+    if ([evalCol, evalWal, evalSbm, evalMgr, evalSlb].some(r => r.errors && r.errors.length > 0)) {
+      const errMsgs = [evalCol, evalWal, evalSbm, evalMgr, evalSlb].flatMap(r => r.errors || []);
+      throw new Error('輸入參數尚有誤，請先修正後再匯出：\n' + errMsgs.join('\n'));
+    }
+
+    // Media queue & async image embedding helper
+    const mediaEntries = [];
+    let imgSeq = 0;
+    async function addSvgImage(svgMarkup, logicalW, logicalH, widthCm, captionText = '') {
+      const bytes = await svgToPngBytes(svgMarkup, logicalW, logicalH);
+      imgSeq++;
+      mediaEntries.push({ rId: `rIdImg${imgSeq}`, target: `media/img${imgSeq}.png`, bytes });
+      return wImageP(imgSeq, widthCm, logicalH / logicalW, captionText);
+    }
+
+    const bodyParts = [];
+    const h1 = (txt, pageBreak = false) => bodyParts.push(wP(wRun(txt, { bold: true, sz: 30 }), { style: 'Heading1', before: 180, after: 120, keepNext: true, pageBreakBefore: pageBreak }));
+    const h2 = (txt) => bodyParts.push(wP(wRun(txt, { bold: true, sz: 26 }), { style: 'Heading2', before: 140, after: 80, keepNext: true }));
+    const h3 = (txt, left = 0) => bodyParts.push(wP(wRun(txt, { bold: true, sz: 24 }), { style: 'Heading3', left, before: 100, after: 60, keepNext: true }));
+    const h4 = (txt, left = 240) => bodyParts.push(wP(wRun(txt, { bold: true, sz: 22 }), { left, before: 60, after: 40, keepNext: true }));
+    const pTxt = (txt, opts = {}) => bodyParts.push(wP(wRun(txt, { sz: 22, bold: opts.bold || false }), { left: opts.left ?? 240, before: opts.before ?? 30, after: opts.after ?? 40, line: opts.line ?? 280, jc: opts.jc || null }));
+    const blankP = (sz = 20) => bodyParts.push(wP(wRun('', { sz }), { before: 0, after: 0 }));
+
+    // =========================================================================
+    // SECTION 1: COVER PAGE & TABLE OF CONTENTS (No footer page numbers)
+    // =========================================================================
+    blankP(24); blankP(24);
+    bodyParts.push(wP(wRun(owner, { bold: true, sz: 44 }), { jc: 'center', before: 240, after: 140, line: 340 }));
+    bodyParts.push(wP(wRun(project, { bold: true, sz: 40 }), { jc: 'center', before: 80, after: 140, line: 340 }));
+    bodyParts.push(wP(wRun(docTitle, { bold: true, sz: 44 }), { jc: 'center', before: 80, after: 160, line: 340 }));
+    bodyParts.push(wP(wRun(version, { bold: true, sz: 34 }), { jc: 'center', before: 140, after: 240 }));
+    for (let k = 0; k < 10; k++) blankP(28);
+    bodyParts.push(wP(wRun('編製單位：' + company, { bold: true, sz: 34 }), { jc: 'center', before: 120, after: 100 }));
+    bodyParts.push(wP(wRun(dateStr, { bold: true, sz: 30 }), { jc: 'center', before: 40, after: 120, pageBreakBefore: false }));
+
+    // Table of Contents Page
+    bodyParts.push(wP(wRun('目   錄', { bold: true, sz: 36 }), { jc: 'center', pageBreakBefore: true, before: 120, after: 200 }));
+    const tocItems = [
+      ['壹、設計基本資料', true],
+      ['    1.1 工程名稱', false],
+      ['    1.2 規範及參考文獻', false],
+      ['    1.3 工程概述', false],
+      ['貳、使用材料', true],
+      ['    2.1 鋁模板', false],
+      ['    2.2 銷釘／銷片', false],
+      ['    2.3 拉片（對拉鋼片）', false],
+      ['    2.4 螺桿', false],
+      ['    2.5 方通背楞', false],
+      ['    2.6 可調式鋼管支撐', false],
+      ['參、載重計算', true],
+      ['    3.1 垂直載重', false],
+      ['    3.2 水平載重', false],
+      ['    3.3 模板計算常用公式', false],
+      ['    3.4 模板容許變位', false],
+      ['肆、柱模板支撐分析', true],
+      ['    4.1 基本資料 ／ 4.2 柱模板配置 ／ 4.3 柱模板強度檢核', false],
+      ['伍、牆模板應力分析', true],
+      ['    5.1 基本資料 ／ 5.2 牆模板配置 ／ 5.3 牆模板強度檢核', false],
+      ['陸、小梁模板應力分析', true],
+      ['    6.1 基本資料 ／ 6.2 小梁模板配置 ／ 6.3 梁側模板強度檢核 ／ 6.4 梁底模板強度檢核', false],
+      ['柒、大梁模板應力分析', true],
+      ['    7.1 基本資料 ／ 7.2 大梁模板配置 ／ 7.3 梁側模板強度檢核 ／ 7.4 梁底模板強度檢核', false],
+      ['捌、版模板應力分析', true],
+      ['    8.1 基本資料 ／ 8.2 版模板配置 ／ 8.3 版模板強度檢核', false]
+    ];
+    tocItems.forEach(([title, isChap]) => {
+      bodyParts.push(wP(wRun(title, { bold: isChap, sz: isChap ? 24 : 22 }), { left: isChap ? 120 : 360, before: isChap ? 80 : 20, after: 30, line: 280 }));
+    });
+    if (includeAudit) {
+      bodyParts.push(wP(wRun('附錄、既有計算書參數比對與除錯紀錄', { bold: true, sz: 24 }), { left: 120, before: 80, after: 30 }));
+    }
+    bodyParts.push(wP(wRun('（註：於 Word 中可依實際編排按「參考資料 → 目錄」或直接編輯本頁文字及章節頁碼。）', { sz: 18, color: '64748B' }), { left: 120, before: 120, after: 80 }));
+
+    // End Section 1 (Cover + TOC) cleanly without page footer
+    bodyParts.push(wP('', {
+      sectPrXml: '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="720" w:footer="720" w:gutter="0"/><w:cols w:space="425"/></w:sectPr>'
+    }));
+
+    // =========================================================================
+    // SECTION 2: MAIN REPORT CHAPTERS 壹 ~ 捌 (Page numbering restarts at 1)
+    // =========================================================================
+    h1('壹、設計基本資料');
+    h2('1.1 工程名稱：');
+    pTxt(project + '。', { left: 480 });
+    h2('1.2 規範及參考文獻：');
+    [
+      '1.「建築技術規則」，內政部頒布。',
+      '2.「混凝土工程施工規範與解說」，土木 402-92a。',
+      '3.「鋼結構設計規範（容許應力設計法 ASD）」，內政部 99.9.16 修正版。',
+      '4. 美國鋁協會鋁結構設計規範 (Aluminum Design Manual, ADM 2020)。',
+      '5. 美國混凝土協會 ACI 347-04 Guide to Formwork for Concrete。',
+      '6. 行政院公共工程委員會施工技術規範第 03110 章場鑄結構混凝土用模板。'
+    ].forEach(line => pTxt(line, { left: 480 }));
+    h2('1.3 工程概述：');
+    floorsDesc.split(/\r?\n/).filter(Boolean).forEach(line => pTxt(line, { left: 480 }));
+
+    // --- 貳、使用材料 ---
+    h1('貳、使用材料', true);
+    h2('2.1 鋁模板');
+    pTxt(`鋁合金模板系統是由數種標準規格尺寸之鋁模單元及設計圖規定所需之梁、柱、版、牆尺寸拼組而成，本案標準尺寸之鋁模單元如下：`);
+    pTxt(`1. 柱牆：鋁模標準單元為 ${s.column.panelW * 10}mm 寬度 × 長度 ${s.column.panelL * 10}mm。`, { left: 480 });
+    pTxt(`2. 梁版：鋁模標準單元為 ${s.slab.panelW * 10}mm 寬度 × 長度 ${s.slab.panelL * 10}mm（小梁側模取長 ${s.sbeam.sidePanelL * 10}mm、大梁取長 ${s.mgirder.sidePanelL * 10}mm）。`, { left: 480 });
+    bodyParts.push(wTable([1400, 1100, 2100, 1400, 1100, 2100], [
+      ['名稱', '型材', '主要規格', '名稱', '型材', '主要規格'],
+      ['鋁模單元', '500U', `${s.column.panelW * 10}×${s.column.panelL * 10}`, '鋁模單元', '400P/U', `${s.slab.panelW * 10}×${s.slab.panelL * 10}`],
+      [{ text: '適用於柱、牆部位', colSpan: 3, bold: false }, { text: '適用於樓版、梁部位', colSpan: 3, bold: false }]
+    ], { headerRows: 1 }));
+    blankP(12);
+    pTxt(`鋁模單元採用 ${m.aluGrade} 鋁擠型材及厚度 ${s.column.plateT_mm}mm 鋁平板所組構而成。依據美國鋁業協會頒布之《Aluminum Design Manual》(ADM 2020) Part I Section B.4 安全係數 Ω_y = ${m.omegaY} 規定，計算鋁模板容許強度：`);
+    pTxt(`彈性模數 Ea = ${(m.Ea * 98.0665 / 1000).toFixed(0)} MPa (${Math.round(m.Ea).toLocaleString()} kgf/cm²)`, { left: 480 });
+    pTxt(`降伏強度 Fty = ${Math.round(m.Fty)} kgf/cm²`, { left: 480 });
+    bodyParts.push(oMathP(
+      mRun('容許彎曲應力 ', true) + mSub(mRun('F'), mRun('b')) + mRun(' = ') +
+      mFrac(mSub(mRun('F'), mRun('ty')), mSub(mRun('Ω'), mRun('y'))) +
+      mRun(` = ${Math.round(m.Fty)} / ${m.omegaY} = ${fmt1(Fb_alu)} kgf/cm²`)
+    , { jc: 'left', left: 480 }));
+    bodyParts.push(oMathP(
+      mRun('容許剪應力 ', true) + mSub(mRun('F'), mRun('v')) + mRun(' = ') +
+      mFrac(mSub(mRun('F'), mRun('ty')), mSqrt(mRun('3')) + mSub(mRun('Ω'), mRun('y'))) +
+      mRun(` = ${Math.round(m.Fty)} / (√3 × ${m.omegaY}) = ${fmt1(Fv_alu)} kgf/cm²`)
+    , { jc: 'left', left: 480 }));
+
+    h2('2.2 銷釘／銷片');
+    pTxt(`銷釘（Ø${s.column.pinD_mm}mm）：用於結合各部位鋁模板。銷片：用於固定銷釘。尺寸斷面詳圖 2-1：`);
+    bodyParts.push(await addSvgImage(drawAccessoryDiagramSVG('pin', s), 680, 190, 14.5, '圖 2-1、銷釘銷片斷面尺寸'));
+    pTxt(`材質使用：A36 (SS400) ｜ 彈性模數 E = ${Math.round(m.Es_wale).toLocaleString()} kgf/cm² ｜ 降伏強度 Fy = ${Math.round(m.Fy_pin)} kgf/cm²`, { left: 480 });
+    pTxt(`容許彎曲應力 Fb = 0.6Fy = ${fmt1(0.6 * m.Fy_pin)} kgf/cm² ｜ 容許剪應力 Fv = 0.4Fy = ${fmt1(Fv_pin)} kgf/cm²。`, { left: 480 });
+
+    h2('2.3 拉片（對拉鋼片）');
+    pTxt(`依據設計圖牆體尺寸要求，利用拉片保持鋁模板之相對間隔，以抵抗混凝土澆置產生的側壓力。拉片斷面尺寸見下圖 2-2：`);
+    bodyParts.push(await addSvgImage(drawAccessoryDiagramSVG('flat_tie', s), 680, 190, 14.5, '圖 2-2、對拉鋼片（拉片）斷面尺寸'));
+    const A_tie = (s.wall.tieThick_mm / 10) * (s.wall.tieWidth_mm / 10);
+    const Ta_tie = s.wall.tieMode === 'asd' ? (Ft_tie * A_tie) : s.wall.tieCustomTa;
+    pTxt(`鋼材使用：材質 50Mn (50 錳鋼) ｜ 降伏強度 Fy = ${Math.round(m.Fy_tie).toLocaleString()} kgf/cm²`, { left: 480 });
+    pTxt(`容許拉應力 Ft = 0.6Fy = ${fmt1(Ft_tie)} kgf/cm² ｜ 容許剪應力 Fv = 0.4Fy = ${fmt1(Fv_tie)} kgf/cm²`, { left: 480 });
+    pTxt(`厚度 t = ${s.wall.tieThick_mm}mm，有效高度 h = ${s.wall.tieWidth_mm}mm → 有效斷面積 A = ${fmt2(A_tie)} cm² → 容許拉力強度 Ta = ${fmt1(Ta_tie)} kgf。`, { left: 480 });
+
+    h2('2.4 螺桿');
+    pTxt(`本案柱模板使用高強對拉螺桿保持柱模板之間隔（目前設定單支容許抗拉力 Ta = ${Math.round(s.column.tieRodTa)} kgf），常用配件容許抗拉強度詳表 2.1：`);
+    bodyParts.push(wTable([2000, 1400, 1700, 2000, 2100], [
+      ['圓形隔件種類', '俗稱', '有效斷面 (mm²)', '引張破斷強度 (kg/支)', 'JASS5 引張容許強度 (kg/支)'],
+      ['B,C,BC (W5/16)', '2 分 5 厘', '34.30', '2,000', '1,400'],
+      ['B (W3/8)', '3 分', '50.40', '3,000', '2,100'],
+      ['D (W1/2)', '4 分', '89.60', '4,000', '2,800'],
+      ['合金隔件 (W3/8)', '合金隔件', '44.20', '4,500', '3,500']
+    ], { headerRows: 1 }));
+    pTxt('註：表 2.1 摘錄自住都處林工組施工叢書第貳輯 P2-9 表 4-4-1（屬配件型錄規格，非鋼構規範計算式）。', { left: 240 });
+
+    h2('2.5 方通背楞');
+    pTxt(`用以保持數塊組合的鋁模板之平整度並提供支撐剛度。本案各部位採用之鋼方管背楞規格如下：`);
+    bodyParts.push(wTable([1600, 2800, 1800, 3000], [
+      ['部位名稱', '鋼管型材規格 (B×H×t)', '鋼材材質', '主要用途說明'],
+      ['牆模方通', `${s.wall.waleB_mm}×${s.wall.waleH_mm}×${s.wall.waleT_mm} 方鋼管`, 'A36 / SS400', '適用於牆部位，提高牆面平整度與傳力'],
+      ['柱箍背楞', `${s.column.hoopB_mm}×${s.column.hoopH_mm}×${s.column.hoopT_mm} 方鋼管`, 'A36 / SS400', '適用於柱鋁模承受混凝土側壓力'],
+      ['梁側背楞', `${s.mgirder.sideWaleB_mm}×${s.mgirder.sideWaleH_mm}×${s.mgirder.sideWaleT_mm} 方鋼管`, 'A36 / SS400', '適用於小梁／大梁側模背楞支撐'],
+      ['材料特性', `Fy = ${Math.round(m.Fy_wale)} kgf/cm²`, `Fb = ${fmt1(Fb_steel)} kgf/cm²`, `Fv = ${fmt1(Fv_steel)} kgf/cm² (Es = ${Math.round(m.Es_wale).toLocaleString()} kgf/cm²)`]
+    ], { headerRows: 1 }));
+
+    h2('2.6 可調式鋼管支撐');
+    pTxt(`可調式鋼管支撐由內管、外管與墊板組成。本案樓版支撐採 Ø${s.slab.shoreD_mm}×${s.slab.shoreT_mm}mm、梁底支撐採 Ø${s.mgirder.shoreD_mm}×${s.mgirder.shoreT_mm}mm，皆採較小外徑之上管斷面計算：`);
+    const pSlbPipe = SectionProps.pipeTube(s.slab.shoreD_mm / 10, s.slab.shoreT_mm / 10);
+    const pGdrPipe = SectionProps.pipeTube(s.mgirder.shoreD_mm / 10, s.mgirder.shoreT_mm / 10);
+    const Lu_slb = s.slab.shoreCustomLu_on ? s.slab.shoreCustomLu : (s.slab.storyH - s.slab.slabT - s.slab.padDeduct);
+    const Lu_gdr = s.mgirder.storyH - s.mgirder.beamH - s.mgirder.padDeduct;
+    const compSlb26 = CodeEngine.steelCompressionASD({ P_kgf: 1000, D_cm: s.slab.shoreD_mm / 10, t_cm: s.slab.shoreT_mm / 10, Lu_cm: Lu_slb, K: s.slab.shoreK, Es_kgfcm2: m.Es_shore, Fy_kgfcm2: m.Fy_shore, capOn: s.slab.shoreCapOn, capPa_kgf: s.slab.shoreCapPa });
+    const compGdr26 = CodeEngine.steelCompressionASD({ P_kgf: 1000, D_cm: s.mgirder.shoreD_mm / 10, t_cm: s.mgirder.shoreT_mm / 10, Lu_cm: Lu_gdr, K: s.mgirder.shoreK, Es_kgfcm2: m.Es_shore, Fy_kgfcm2: m.Fy_shore, capOn: s.mgirder.shoreCapOn, capPa_kgf: s.mgirder.shoreCapPa });
+
+    pTxt(`鋼管彈性模數 Ep = ${Math.round(m.Es_shore).toLocaleString()} kgf/cm² ｜ 降伏強度 Fy = ${Math.round(m.Fy_shore)} kgf/cm² ｜ 有效長度係數 K = ${s.slab.shoreK}`, { left: 480 });
+    pTxt(`彈性挫曲與非彈性挫曲分界細長比 Cc = √(2π²Es/Fy) = ${fmt2(compSlb26.Cc)}；依據建築技術規則第 243 條「受壓構材長細比不得大於 200」。`, { left: 480 });
+    bodyParts.push(wTable([3600, 2800, 2800], [
+      ['計算項目', `版下支撐 (Ø${s.slab.shoreD_mm}×${s.slab.shoreT_mm}mm)`, `梁底支撐 (Ø${s.mgirder.shoreD_mm}×${s.mgirder.shoreT_mm}mm)`],
+      [{ text: '樓高 H_story (cm)', jc: 'left' }, `${s.slab.storyH}`, `${s.mgirder.storyH}`],
+      [{ text: '版厚或大梁深 (cm)', jc: 'left' }, `${s.slab.slabT}`, `${s.mgirder.beamH}`],
+      [{ text: '鋁模墊片扣除 (cm)', jc: 'left' }, `${s.slab.padDeduct}`, `${s.mgirder.padDeduct}`],
+      [{ text: '扣除後無支撐淨高 Lu (cm)', jc: 'left' }, `${fmt1(Lu_slb)}`, `${fmt1(Lu_gdr)}`],
+      [{ text: '斷面積 Ap (cm²) ／ 慣性矩 Ip (cm⁴)', jc: 'left' }, `${fmt3(pSlbPipe.A)} ／ ${fmt3(pSlbPipe.I)}`, `${fmt3(pGdrPipe.A)} ／ ${fmt3(pGdrPipe.I)}`],
+      [{ text: '迴轉半徑 r (cm)', jc: 'left' }, `${fmt3(pSlbPipe.r)}`, `${fmt3(pGdrPipe.r)}`],
+      [{ text: '長細比 KL/r (上限 200)', jc: 'left' }, `${fmt1(compSlb26.KLr)} ${compSlb26.slendernessOK ? '(OK)' : '(NG)'}`, `${fmt1(compGdr26.KLr)} ${compGdr26.slendernessOK ? '(OK)' : '(NG)'}`],
+      [{ text: '無因次比 R = (KL/r)/Cc', jc: 'left' }, `${fmt3(compSlb26.R)}`, `${fmt3(compGdr26.R)}`],
+      [{ text: '規範容許壓應力 Fa (kgf/cm²)', jc: 'left' }, `${fmt1(compSlb26.Fa_kgfcm2)}`, `${fmt1(compGdr26.Fa_kgfcm2)}`],
+      [{ text: '理論容許軸力 Pa,code (kgf)', jc: 'left' }, `${fmt1(compSlb26.Pa_code_kgf)}`, `${fmt1(compGdr26.Pa_code_kgf)}`],
+      [{ text: '分析採用容許軸力 Pa (kgf/支)', jc: 'left', bold: true }, `${fmt1(compSlb26.Pa_gov_kgf)}`, `${fmt1(compGdr26.Pa_gov_kgf)}`]
+    ], { headerRows: 1 }));
+
+    // --- 參、載重計算 ---
+    h1('參、載重計算', true);
+    h2('3.1 垂直載重');
+    pTxt(`混凝土（含鋼筋）單位重 wc = ${(s.slab.wc_vert / 1000).toFixed(2)} tf/m³；未含鋼筋混凝土側壓單位重 wc = ${(s.column.wc_lat / 1000).toFixed(2)} tf/m³。`);
+    pTxt(`1. 澆置混凝土重：wc × 構件厚度 H。`, { left: 480 });
+    pTxt(`2. 鋁模板自重：梁底取 ${s.mgirder.formWeight} kgf/m²、樓版取 ${s.slab.formWeight} kgf/m²。`, { left: 480 });
+    pTxt(`3. 澆置衝擊荷重：梁底取 ${s.mgirder.impactPct}% 混凝土重、樓版取 ${s.slab.impactPct}% 混凝土重。`, { left: 480 });
+    pTxt(`4. 人員與機具施工活載重：梁底取 ${s.mgirder.liveLoad} kgf/m²、樓版取 ${s.slab.liveLoad} kgf/m²。`, { left: 480 });
+
+    h2('3.2 水平載重');
+    pTxt(`混凝土最大側向壓力依據 ACI 347-04 Section 2.2.2 規範計算，柱模及低速牆模公式如下（下限 30Cw kPa，上限液靜壓 wc·h）：`);
+    bodyParts.push(oMathP(
+      mRun('p = ') + mSub(mRun('C'), mRun('w')) + mSub(mRun('C'), mRun('c')) +
+      mDelim(mRun('7.2 + ') + mFrac(mRun('785 R'), mRun('T + 17.8')), '[', ']') +
+      mRun(' (kPa)  ≤  ') + mSub(mRun('w'), mRun('c')) + mRun(' h')
+    , { jc: 'center' }));
+    pTxt('表 3.1 混凝土單位重因數 Cw（ACI 347-04 Table 2.1）', { bold: true });
+    bodyParts.push(wTable([2100, 2500, 2100, 2500], [
+      ['英制單位重 (lb/ft³)', 'Cw（英制）', '公制單位重 (kg/m³)', 'Cw（公制）'],
+      ['w < 140', 'max(0.80, 0.5[1+w/145])', 'w < 2,240', 'max(0.80, 0.5[1+w/2,320])'],
+      ['140 ≤ w ≤ 150', '1.0', '2,240 ≤ w ≤ 2,400', '1.0'],
+      ['150 < w', 'w / 145', '2,400 < w', 'w / 2,320']
+    ], { headerRows: 1 }));
+    blankP(10);
+    pTxt('表 3.2 水泥種類及化學摻料因數 Cc（ACI 347-04 Table 2.2）', { bold: true });
+    bodyParts.push(wTable([7200, 2000], [
+      ['水泥種類及化學添加物條件', 'Cc'],
+      ['第 I、II、III 型水泥，未添加緩凝劑', '1.0'],
+      ['第 I、II、III 型水泥，添加緩凝劑', '1.2'],
+      ['其他類水泥或拌合少於 70% 爐石或 40% 飛灰，未添加緩凝劑', '1.2'],
+      ['其他類水泥或拌合少於 70% 爐石或 40% 飛灰，添加緩凝劑', '1.4'],
+      ['拌合超過 70% 之爐石或 40% 之飛灰', '1.4']
+    ], { headerRows: 1 }));
+
+    h2('3.3 模板計算常用公式');
+    pTxt('本工具提供「1D 歐拉—伯努利連續梁矩陣勁度法（FEM）」與「模板常用閉合公式法」雙計算引擎，常用閉合參考式如下表：');
+    bodyParts.push(wTable([3100, 1900, 2100, 2100], [
+      ['梁支承與載重狀況', '最大剪力 V_max', '最大彎矩 M_max', '最大撓度 δ_max'],
+      [{ text: '懸臂梁自由端集中力 P', jc: 'left' }, 'P', 'P L', 'P L³ / (3 E I)'],
+      [{ text: '簡支梁跨中集中力 P', jc: 'left' }, 'P / 2', 'P L / 4', 'P L³ / (48 E I)'],
+      [{ text: '簡支梁偏心集中力 P (距支點 a, b)', jc: 'left' }, 'max(Pa, Pb) / L', 'P a b / L', 'P b (L³/16 - b³/12) / (E I)'],
+      [{ text: '簡支梁雙對稱集中力 P (距端 a)', jc: 'left' }, 'P', 'P a', 'P a (3L³/4 - a³) / (6 E I)'],
+      [{ text: '懸臂梁均布載重 w', jc: 'left' }, 'w L', 'w L² / 2', 'w L⁴ / (8 E I)'],
+      [{ text: '簡支梁均布載重 w', jc: 'left' }, 'w L / 2', 'w L² / 8', '5 w L⁴ / (384 E I)'],
+      [{ text: '兩端固定梁均布載重 w', jc: 'left' }, 'w L / 2', 'w L² / 12', 'w L⁴ / (384 E I)'],
+      [{ text: '二跨連續梁均布載重 w', jc: 'left' }, '5 w L / 8', 'w L² / 8', 'w L⁴ / (145 E I)'],
+      [{ text: '三跨以上連續梁均布載重 w', jc: 'left' }, '5 w L / 8', 'w L² / 10', 'w L⁴ / (185 E I)']
+    ], { headerRows: 1 }));
+
+    h2('3.4 模板容許變位');
+    const deflDescStr = m.deflDenom === 'abs_0.3cm'
+      ? '本計算書目前依工程實務容許變位設定，模板與背楞最大撓度一律不得大於定值上限 0.3 cm (3.0 mm)。'
+      : `依據施工技術規範第 03110 章「場鑄結構混凝土用模板」第 2.2.4 條：受澆置混凝土承受負重後，其模板之撓度不得大於支撐間距之 1/${m.deflDenom}（不含預拱之撓度）。`;
+    pTxt(deflDescStr);
+
+    // Helper: Render complete《淡金安居》beam member check section (1.斷面性質 + CAD -> 2.載重 + 梁圖 -> 3.抗彎 + 彎矩圖 -> 4.抗剪 + 剪力圖 -> 5.撓度 + 變位圖)
+    async function appendBeamMemberSection({
+      secNumCn, memberTitle, secLines, secMathXmls = [], cadSvg = null, cadCaption = '',
+      loadLines = [], loadMathXmls = [], beam, S_cm3, shearDesc, shearFormulaXml, fv_val, Fv_allow,
+      Fb_allow, deflSym = 'L'
+    }) {
+      h3(`${secNumCn}、${memberTitle}`);
+      h4('1. 斷面性質');
+      secLines.forEach(l => pTxt(l, { left: 480 }));
+      secMathXmls.forEach(mx => bodyParts.push(oMathP(mx, { jc: 'center' })));
+      if (cadSvg) bodyParts.push(await addSvgImage(cadSvg, 820, 214, 15.8, cadCaption));
+
+      h4('2. 載重');
+      loadLines.forEach(l => pTxt(l, { left: 480 }));
+      loadMathXmls.forEach(mx => bodyParts.push(oMathP(mx, { jc: 'center' })));
+      const charts = buildMechanicsChartSVGs(beam, 'mks', m.deflDenom);
+      if (charts) bodyParts.push(await addSvgImage(charts.beamSvg, charts.W, charts.H1, 15.8, ''));
+
+      h4('3. 抗彎強度');
+      if (charts) bodyParts.push(await addSvgImage(charts.momentSvg, charts.W, charts.Hc, 15.8, ''));
+      const M_kgfcm = beam.maxM;
+      const M_knm = kgfCmToKnm(M_kgfcm);
+      const fb_val = M_kgfcm / S_cm3;
+      bodyParts.push(oMathP(mSub(mRun('M'), mRun('max')) + mRun(` = ${fmt4(M_knm)} kN·m = ${fmt2(M_kgfcm)} kgf·cm`)));
+      bodyParts.push(oMathP(
+        mSub(mRun('f'), mRun('b')) + mRun(' = ') + mFrac(mSub(mRun('M'), mRun('max')), mRun('S')) +
+        mRun(` = ${fmt2(fb_val)} kgf/cm² ${fb_val <= Fb_allow ? '<' : '>'} ${fmt1(Fb_allow)} kgf/cm²   ${fb_val <= Fb_allow ? 'OK' : 'NG'}`)
+      ));
+
+      h4('4. 抗剪強度');
+      if (charts) bodyParts.push(await addSvgImage(charts.shearSvg, charts.W, charts.Hc, 15.8, ''));
+      const V_kgf = beam.maxV;
+      const V_kn = kgfToKn(V_kgf);
+      bodyParts.push(oMathP(mSub(mRun('V'), mRun('max')) + mRun(` = ${fmt3(V_kn)} kN = ${fmt2(V_kgf)} kgf`)));
+      if (shearDesc) pTxt(shearDesc, { left: 480 });
+      bodyParts.push(oMathP(
+        mSub(mRun('f'), mRun('v')) + mRun(' = ') + shearFormulaXml +
+        mRun(` = ${fmt2(fv_val)} kgf/cm² ${fv_val <= Fv_allow ? '<' : '>'} ${fmt1(Fv_allow)} kgf/cm²   ${fv_val <= Fv_allow ? 'OK' : 'NG'}`)
+      ));
+
+      h4('5. 撓度');
+      if (charts) bodyParts.push(await addSvgImage(charts.deflSvg, charts.W, charts.Hc, 15.8, ''));
+      const dSpec = CodeEngine.deflSpec(beam.refL, m.deflDenom, deflSym);
+      const defl_mm = beam.maxDefl * 10;
+      const deflAllow_mm = dSpec.allowMm;
+      const deflLimitFormula = m.deflDenom === 'abs_0.3cm'
+        ? mRun(`${fmt3(deflAllow_mm)} mm (定值上限 0.3 cm)`)
+        : mFrac(mRun(deflSym), mRun(String(m.deflDenom))) + mRun(` = ${fmt3(deflAllow_mm)} mm`);
+      bodyParts.push(oMathP(
+        mRun(`δ = ${fmt3(defl_mm)} mm ${defl_mm <= deflAllow_mm ? '<' : '>'} `) +
+        mSub(mRun('δ'), mRun('a')) + mRun(' = ') + deflLimitFormula +
+        mRun(`   ${defl_mm <= deflAllow_mm ? 'OK' : 'NG'}`)
+      ));
+    }
+
+    // Helper for standard 4-item Panel Chain (Plate -> LongRib -> TransRib -> Pin)
+    async function appendPanelRibPinWord({ tabKey, prefix, p_kgfm2, p_label, plateT_mm, panelL_cm, ribStr, transStr, longCfg, transCfg, pinCfg, subBeams, startSecIdx = 2 }) {
+      const cnNums = ['零', '一', '二', '三', '四', '五', '六', '七', '八'];
+      const p_kgfcm2 = p_kgfm2 / 10000;
+      const ribArr = parseSpacingList(ribStr);
+      const transArr = parseSpacingList(transStr);
+      const maxRibSpan = Math.max(...ribArr);
+      const maxTransSpan = Math.max(...transArr);
+      const panelW_cm = ribArr.reduce((a, b) => a + b, 0);
+      const t_cm = plateT_mm / 10;
+
+      // (A) 鋁模平板
+      const plateSec = SectionProps.rectPlate(panelL_cm, t_cm);
+      const plateBeam = subBeams[`${prefix}_plate`];
+      await appendBeamMemberSection({
+        secNumCn: cnNums[startSecIdx], memberTitle: `${prefix}平板檢核`,
+        secLines: [`鋁模平板：取計算最大肋距 ${maxRibSpan} cm (跨距) × ${panelL_cm} cm (板帶寬) × ${plateT_mm} mm (厚) 分析。`],
+        secMathXmls: [
+          mRun('I = ') + mFrac(mRun(`${panelL_cm} × `) + mSup(mRun(String(t_cm)), mRun('3')), mRun('12')) + mRun(` = ${fmt4(plateSec.I)} cm⁴    `) +
+          mRun('S = ') + mFrac(mRun(`${panelL_cm} × `) + mSup(mRun(String(t_cm)), mRun('2')), mRun('6')) + mRun(` = ${fmt3(plateSec.S)} cm³`)
+        ],
+        cadSvg: renderSchematicSVG(tabKey, s, `${prefix}_plate`),
+        cadCaption: `${prefix}鋁平板計算範圍與斷面圖`,
+        loadMathXmls: [
+          mRun(`w = p × b = ${fmt4(p_kgfcm2)} × ${panelL_cm} = ${fmt2(plateBeam.w)} kgf/cm = ${fmt2(kgfToKn(plateBeam.w * 100))} kN/m`)
+        ],
+        beam: plateBeam, S_cm3: plateSec.S,
+        shearFormulaXml: mFrac(mRun('3 ') + mSub(mRun('V'), mRun('max')), mRun('2 A')),
+        fv_val: (1.5 * plateBeam.maxV) / plateSec.A, Fv_allow: Fv_alu, Fb_allow: Fb_alu
+      });
+
+      // (B) 鋁模縱肋
+      const intTribs = [];
+      for (let i = 0; i < ribArr.length - 1; i++) intTribs.push(0.5 * (ribArr[i] + ribArr[i + 1]));
+      const maxRibTrib = intTribs.length > 0 ? Math.max(...intTribs) : maxRibSpan;
+      let ribI, ribS, ribA, ribLineTxt;
+      if (longCfg.mode === 'rect') {
+        const rs = SectionProps.rectBar(longCfg.b_mm / 10, longCfg.h_mm / 10);
+        ribI = rs.I; ribS = rs.S; ribA = rs.A;
+        ribLineTxt = `縱肋：${longCfg.h_mm}mm (高) × ${longCfg.b_mm}mm (厚) 鋁板。`;
+      } else {
+        ribI = longCfg.I; ribS = longCfg.S; ribA = longCfg.A;
+        ribLineTxt = `縱肋：擠型加勁縱肋（約 ${longCfg.h_mm}mm 高 × ${longCfg.b_mm}mm 寬，跨距 [${transArr.join(', ')}] cm）。`;
+      }
+      const longBeam = subBeams[`${prefix}_longRib`];
+      await appendBeamMemberSection({
+        secNumCn: cnNums[startSecIdx + 1], memberTitle: `${prefix}縱肋檢核`,
+        secLines: [ribLineTxt],
+        secMathXmls: [mRun(`I = ${fmt3(ribI)} cm⁴    S = ${fmt3(ribS)} cm³    A = ${fmt2(ribA)} cm²`)],
+        cadSvg: renderSchematicSVG(tabKey, s, `${prefix}_longRib`),
+        cadCaption: `${prefix}鋁模縱肋計算範圍與斷面圖`,
+        loadMathXmls: [
+          mRun(`w = p × b_trib = ${fmt4(p_kgfcm2)} × ${fmt2(maxRibTrib)} = ${fmt2(longBeam.w)} kgf/cm = ${fmt2(kgfToKn(longBeam.w * 100))} kN/m`)
+        ],
+        beam: longBeam, S_cm3: ribS,
+        shearFormulaXml: mFrac(mRun('3 ') + mSub(mRun('V'), mRun('max')), mRun('2 A')),
+        fv_val: (1.5 * longBeam.maxV) / ribA, Fv_allow: Fv_alu, Fb_allow: Fb_alu
+      });
+
+      // (C) 鋁模橫肋
+      const transBox = SectionProps.boxTube(transCfg.B_mm / 10, transCfg.H_mm / 10, transCfg.t_mm / 10);
+      const transBeam = subBeams[`${prefix}_transRib`];
+      const plSummary = (transBeam.pointLoads || []).map((pl, idx) => `P${idx + 1} = ${fmt1(pl.P)} kgf (${fmt3(kgfToKn(pl.P))} kN) @ ${pl.x} cm`).join('；');
+      await appendBeamMemberSection({
+        secNumCn: cnNums[startSecIdx + 2], memberTitle: `${prefix}橫肋檢核`,
+        secLines: [`橫肋：${transCfg.B_mm}mm (寬) × ${transCfg.H_mm}mm (高) × ${transCfg.t_mm}mm (厚) 鋁方管，總跨距 ${panelW_cm} cm。`],
+        secMathXmls: [mRun(`I = ${fmt3(transBox.I)} cm⁴    S = ${fmt3(transBox.S)} cm³    Q_full = ${fmt3(transBox.Q)} cm³`)],
+        cadSvg: renderSchematicSVG(tabKey, s, `${prefix}_transRib`),
+        cadCaption: `${prefix}鋁模橫肋計算範圍與箱型斷面圖`,
+        loadLines: [`承受縱肋傳遞之集中反力（計入各縱肋受壓寬）：${plSummary}。`],
+        beam: transBeam, S_cm3: transBox.S,
+        shearFormulaXml: mFrac(mSub(mRun('V'), mRun('max')) + mRun(' Q'), mRun('2 I t')),
+        fv_val: (transBeam.maxV * transBox.Q) / (transBox.I * transBox.tw), Fv_allow: Fv_alu, Fb_allow: Fb_alu
+      });
+
+      // (D) 銷釘抗剪檢核
+      const pinSec = SectionProps.solidPin(pinCfg.d_mm / 10);
+      const V_pin = p_kgfcm2 * pinCfg.sx * pinCfg.sy;
+      const fv_pin = V_pin / pinSec.A;
+      h3(`${cnNums[startSecIdx + 3]}、${prefix}銷釘`);
+      h4('1. 抗剪強度（內政部鋼構 ASD 第 7.5 節）');
+      pTxt(`實心鋼銷釘 Ø${pinCfg.d_mm} mm，最大間距：垂直向 ${pinCfg.sy} cm、水平向 ${pinCfg.sx} cm（承受設計壓力 ${p_label} = ${fmt1(p_kgfm2)} kgf/m²）。`, { left: 480 });
+      bodyParts.push(oMathP(mRun(`N = p × s_x × s_y = ${fmt4(p_kgfcm2)} × ${pinCfg.sx} × ${pinCfg.sy} = ${fmt1(V_pin)} kgf`)));
+      bodyParts.push(oMathP(mRun('A = ') + mFrac(mRun('π ') + mSup(mRun('d'), mRun('2')), mRun('4')) + mRun(' = ') + mFrac(mRun(`π × ${(pinCfg.d_mm / 10).toFixed(1)}²`), mRun('4')) + mRun(` = ${fmt3(pinSec.A)} cm²`)));
+      bodyParts.push(oMathP(mSub(mRun('f'), mRun('v')) + mRun(' = ') + mFrac(mRun('V'), mRun('A')) + mRun(` = ${fmt1(fv_pin)} kgf/cm² ${fv_pin <= Fv_pin ? '<' : '>'} ${fmt1(Fv_pin)} kgf/cm²   ${fv_pin <= Fv_pin ? 'OK' : 'NG'}`)));
+    }
+
+    // Shared Steel Compression ASD Append Helper (Wall Wind Brace / Beam Shore / Slab Shore)
+    function appendSteelCompressionWord({ secNumCn, title, introLines, P_kgf, D_mm, t_mm, Lu_cm, K, capOn, capPa_kgf }) {
+      const comp = CodeEngine.steelCompressionASD({
+        P_kgf, D_cm: D_mm / 10, t_cm: t_mm / 10, Lu_cm, K, Es_kgfcm2: m.Es_shore, Fy_kgfcm2: m.Fy_shore, capOn, capPa_kgf
+      });
+      h3(`${secNumCn}、${title}`);
+      introLines.forEach(l => pTxt(l, { left: 480 }));
+      pTxt(`受壓構材規範依據內政部《鋼構 ASD 規範》第 6.2、6.3 節（以 tf、cm、tf/cm² 代入）及《建築技術規則》第 243 條：`, { left: 480 });
+      pTxt(`鋼管規格 Ø${D_mm}×${t_mm} mm ｜ 截面積 Ap = ${fmt3(comp.sec.A)} cm² ｜ 慣性矩 Ip = ${fmt3(comp.sec.I)} cm⁴ ｜ 迴轉半徑 r = ${fmt3(comp.sec.r)} cm`, { left: 480 });
+      pTxt(`無支撐長 Lu = ${fmt1(Lu_cm)} cm ｜ 有效長度係數 K = ${K} ｜ 長細比 KL/r = ${fmt2(comp.KLr)} ${comp.slendernessOK ? '≤ 200 (OK)' : '> 200 (NG)'}`, { left: 480 });
+      bodyParts.push(oMathP(mSub(mRun('C'), mRun('c')) + mRun(' = ') + mSqrt(mFrac(mRun('2 ') + mSup(mRun('π'), mRun('2')) + mRun(' E'), mSub(mRun('F'), mRun('y')))) + mRun(` = ${fmt2(comp.Cc)}   ；   R = (KL/r)/Cc = ${fmt3(comp.R)}`)));
+
+      const isInelastic = comp.KLr < comp.Cc;
+      pTxt(`${isInelastic ? '(●)' : '(  )'}  KL/r < Cc（非彈性挫屈區，式 6.3-1）`, { left: 480, bold: isInelastic });
+      bodyParts.push(oMathP(
+        mSub(mRun('F'), mRun('a')) + mRun(' = ') +
+        mFrac(
+          mDelim(mRun('1 - ') + mFrac(mSup(mDelim('KL/r'), mRun('2')), mRun('2 ') + mSup(mSub(mRun('C'), mRun('c')), mRun('2'))), '[', ']') + mSub(mRun('F'), mRun('y')),
+          mFrac(mRun('5'), mRun('3')) + mRun(' + ') + mFrac(mRun('3'), mRun('8')) + mDelim(mFrac(mRun('KL/r'), mSub(mRun('C'), mRun('c')))) + mRun(' - ') + mFrac(mRun('1'), mRun('8')) + mDelim(mSup(mDelim(mFrac(mRun('KL/r'), mSub(mRun('C'), mRun('c')))), mRun('3')), '[', ']')
+        ) + (isInelastic ? mRun(` = ${fmt2(comp.Fa_kgfcm2)} kgf/cm²`) : mRun(' （本條件不適用）'))
+      ));
+
+      pTxt(`${!isInelastic ? '(●)' : '(  )'}  KL/r ≥ Cc（彈性尤拉挫屈區，式 6.3-2）`, { left: 480, bold: !isInelastic });
+      bodyParts.push(oMathP(
+        mSub(mRun('F'), mRun('a')) + mRun(' = ') + mFrac(mRun('12 ') + mSup(mRun('π'), mRun('2')) + mRun(' E'), mRun('23 ') + mSup(mDelim('KL/r'), mRun('2'))) +
+        (!isInelastic ? mRun(` = ${fmt2(comp.Fa_kgfcm2)} kgf/cm²`) : mRun(' （本條件不適用）'))
+      ));
+
+      const passAll = !comp.isLocalBuckleOOR && comp.slendernessOK && P_kgf <= comp.Pa_gov_kgf;
+      const capStr = capOn ? `（計入現場折減上限包絡 Pa = ${fmt1(comp.Pa_gov_kgf)} kgf）` : '';
+      pTxt(`容許軸力 Pa = Fa × A = ${fmt1(comp.Pa_code_kgf)} kgf${capStr} vs 設計軸力 N = ${fmt1(P_kgf)} kgf → ${passAll ? 'OK' : 'NG'}！`, { left: 480, bold: true });
+    }
+
+    // =========================================================================
+    // 肆、柱模板支撐分析
+    // =========================================================================
+    const col = s.column;
+    h1('肆、柱模板支撐分析', true);
+    h2('4.1 基本資料');
+    bodyParts.push(wTable([2200, 2200, 4800], [
+      ['構件類別', '柱澆置高度 / 樓高 (m / cm)', '代表柱寬 × 拼模組成 (cm)'],
+      ['2F~14F 標準柱', `${fmt2(col.pourH)} m (${Math.round(col.pourH * 100)} cm)`, `${col.panelSplitA + col.panelSplitB} cm（由 ${col.panelSplitA} cm ＋ ${col.panelSplitB} cm 鋁模拼組）`]
+    ], { headerRows: 1 }));
+
+    h2('4.2 柱模板配置');
+    pTxt(`1. 模板系統：鋁模標準單元 ${col.panelW}cm(寬) × ${col.panelL}cm(長) × ${col.plateT_mm}mm(厚)；橫肋 ${col.transRibB_mm}×${col.transRibH_mm}×${col.transRibT_mm}mm 鋁方管；縱肋跨距 [${col.transSpacings}] cm、橫向縱肋間距 [${col.ribSpacings}] cm。`, { left: 480 });
+    pTxt(`2. 背楞系統：${col.hoopB_mm}×${col.hoopH_mm}×${col.hoopT_mm}mm 方鋼管柱箍背楞，垂直間距 sv = ${col.hoopVertSpacing * 10}mm。`, { left: 480 });
+    pTxt(`3. 螺桿系統：高強對拉螺桿（容許拉力 Ta = ${col.tieRodTa} kgf），水平間距 ${col.tieSpacingX}cm × 垂直間距 ${col.tieSpacingY}cm。`, { left: 480 });
+    bodyParts.push(await addSvgImage(renderSchematicSVG('column', s, 'col_hoop'), 820, 214, 15.8, '圖 4.1、柱模板平面與柱箍配置示意圖'));
+
+    h2('4.3 柱模板強度檢核');
+    h3('一、設計載重');
+    pTxt(`依據 ACI 347-04 Guide to Formwork for Concrete 計算：混凝土溫度 T = ${col.tempT} ℃，澆置速率 R = ${col.rateR} m/h，Cw = ${fmt2(evalCol.lat.Cw)}，Cc = ${fmt2(col.Cc)}，單次澆置最大高度 h = ${col.pourH} m。`);
+    bodyParts.push(oMathP(mRun(`p = ${fmt1(evalCol.lat.p_kgfm2)} kgf/m² (${fmt4(evalCol.lat.p_kgfm2 / 10000)} kgf/cm²)  ≤  w·h = ${fmt1(evalCol.lat.pHydro_kgfm2)} kgf/m²`)));
+
+    await appendPanelRibPinWord({
+      tabKey: 'column', prefix: '柱模', p_kgfm2: evalCol.lat.p_kgfm2, p_label: '側壓力 p',
+      plateT_mm: col.plateT_mm, panelL_cm: col.panelL, ribStr: col.ribSpacings, transStr: col.transSpacings,
+      longCfg: { mode: col.longRibMode, b_mm: col.longRibB_mm, h_mm: col.longRibH_mm, I: col.longRibI, S: col.longRibS, A: col.longRibA },
+      transCfg: { B_mm: col.transRibB_mm, H_mm: col.transRibH_mm, t_mm: col.transRibT_mm },
+      pinCfg: { d_mm: col.pinD_mm, sx: col.pinSx, sy: col.pinSy },
+      subBeams: evalCol.subBeams, startSecIdx: 2
+    });
+
+    // 五、柱箍檢核 (Wait: panel chain took 二, 三, 四, 五 -> 柱箍 is 六, 螺桿 is 七!)
+    const hoopBox = SectionProps.boxTube(col.hoopB_mm / 10, col.hoopH_mm / 10, col.hoopT_mm / 10);
+    const hoopBeam = evalCol.subBeams['col_hoop'];
+    const pColCm2 = evalCol.lat.p_kgfm2 / 10000;
+    const plCol = hoopBeam.pointLoads || [];
+    await appendBeamMemberSection({
+      secNumCn: '六', memberTitle: '柱箍方管背楞檢核',
+      secLines: [`背楞：${col.hoopB_mm}mm(寬) × ${col.hoopH_mm}mm(高) × ${col.hoopT_mm}mm(厚) 方鋼管，總長 ${hoopBeam.totalL} cm。`],
+      secMathXmls: [mRun(`I = ${fmt2(hoopBox.I)} cm⁴    S = ${fmt2(hoopBox.S)} cm³    Q_full = ${fmt2(hoopBox.Q)} cm³    A = ${fmt2(hoopBox.A)} cm²`)],
+      loadLines: [`柱箍垂直間距 sv = ${col.hoopVertSpacing} cm；邊長 ${col.panelSplitA + col.panelSplitB} cm 由 ${col.panelSplitA} cm ＋ ${col.panelSplitB} cm 鋁模組成，傳遞集中載重：`],
+      loadMathXmls: plCol.map((pl, i) => mRun(`P${i + 1} = ${fmt1(pl.P)} kgf (${fmt3(kgfToKn(pl.P))} kN) @ x = ${fmt1(pl.x)} cm`)),
+      beam: hoopBeam, S_cm3: hoopBox.S,
+      shearFormulaXml: mFrac(mSub(mRun('V'), mRun('max')) + mRun(' Q'), mRun('2 I t')),
+      fv_val: (hoopBeam.maxV * hoopBox.Q) / (hoopBox.I * hoopBox.tw), Fv_allow: Fv_steel, Fb_allow: Fb_steel
+    });
+
+    h3('七、對拉螺桿檢核');
+    const N_tie_trib = pColCm2 * col.tieSpacingX * col.tieSpacingY;
+    const maxHoopR = Math.max(...hoopBeam.supportReactions.map(r => Math.abs(r.R)));
+    const N_tie_gov = solverMode === 'fem' ? Math.max(N_tie_trib, maxHoopR) : N_tie_trib;
+    pTxt(`螺桿最大間距：水平向 ${col.tieSpacingX} cm、垂直向 ${col.tieSpacingY} cm（兼取柱箍中間支承反力包絡最大值檢核）。`, { left: 480 });
+    bodyParts.push(oMathP(mRun(`N = max(p·sx·sy = ${fmt1(N_tie_trib)} kgf, R_mid = ${fmt1(maxHoopR)} kgf) = ${fmt1(N_tie_gov)} kgf ${N_tie_gov <= col.tieRodTa ? '≤' : '>'} Ta = ${col.tieRodTa} kgf   ${N_tie_gov <= col.tieRodTa ? 'OK' : 'NG'}`)));
+
+    // =========================================================================
+    // 伍、牆模板應力分析
+    // =========================================================================
+    const wal = s.wall;
+    h1('伍、牆模板應力分析', true);
+    h2('5.1 基本資料');
+    bodyParts.push(wTable([2200, 2200, 4800], [
+      ['構件類別', '牆澆置高度 (m / cm)', '牆厚度 (cm)'],
+      ['2F~14F 標準牆體', `${fmt2(wal.pourH)} m (${Math.round(wal.pourH * 100)} cm)`, `${wal.wallT} cm`]
+    ], { headerRows: 1 }));
+
+    h2('5.2 牆模板配置');
+    pTxt(`1. 模板系統：鋁模標準單元 ${wal.panelW}cm(寬) × ${wal.panelL}cm(長) × ${wal.plateT_mm}mm(厚)；橫肋跨距 [${wal.transSpacings}] cm、縱肋距 [${wal.ribSpacings}] cm。`, { left: 480 });
+    pTxt(`2. 背楞系統：${wal.waleB_mm}×${wal.waleH_mm}×${wal.waleT_mm}mm 方鋼管背楞，垂直受載間距 ${wal.waleVertTrib * 10}mm、水平支撐跨距 ${wal.waleTieSpan * 10}mm（${wal.waleSpansCount}跨連續）。`, { left: 480 });
+    pTxt(`3. 拉片與斜撐：拉片間距 ${wal.tieSx * 10}×${wal.tieSy * 10}mm；Ø${wal.braceD_mm}×${wal.braceT_mm}mm 鋼管斜撐（長 ${wal.braceLen * 10}mm、@ ${wal.braceSpacing * 10}mm）。`, { left: 480 });
+    bodyParts.push(await addSvgImage(renderSchematicSVG('wall', s, 'wall_brace', { hideRedBox: true }), 820, 214, 15.8, '圖 5.1、牆模板背楞、對拉鋼片與斜撐配置示意圖'));
+
+    h2('5.3 牆模板強度檢核');
+    h3('一、設計載重');
+    pTxt(`混凝土溫度 T = ${wal.tempT} ℃，澆置速率 R = ${wal.rateR} m/h，澆置最大高度 h = ${wal.pourH} m，計算最大混凝土側壓力：`);
+    bodyParts.push(oMathP(mRun(`p = ${fmt1(evalWal.lat.p_kgfm2)} kgf/m² (${fmt4(evalWal.lat.p_kgfm2 / 10000)} kgf/cm²)  ≤  w·h = ${fmt1(evalWal.lat.pHydro_kgfm2)} kgf/m²`)));
+
+    await appendPanelRibPinWord({
+      tabKey: 'wall', prefix: '牆模', p_kgfm2: evalWal.lat.p_kgfm2, p_label: '側壓力 p',
+      plateT_mm: wal.plateT_mm, panelL_cm: wal.panelL, ribStr: wal.ribSpacings, transStr: wal.transSpacings,
+      longCfg: { mode: wal.longRibMode, b_mm: wal.longRibB_mm, h_mm: wal.longRibH_mm, I: wal.longRibI, S: wal.longRibS, A: wal.longRibA },
+      transCfg: { B_mm: wal.transRibB_mm, H_mm: wal.transRibH_mm, t_mm: wal.transRibT_mm },
+      pinCfg: { d_mm: wal.pinD_mm, sx: wal.pinSx, sy: wal.pinSy },
+      subBeams: evalWal.subBeams, startSecIdx: 2
+    });
+
+    const waleBox = SectionProps.boxTube(wal.waleB_mm / 10, wal.waleH_mm / 10, wal.waleT_mm / 10);
+    const waleBeam = evalWal.subBeams['wall_wale'];
+    await appendBeamMemberSection({
+      secNumCn: '六', memberTitle: '背楞方管檢核',
+      secLines: [`背楞：${wal.waleB_mm}mm(寬) × ${wal.waleH_mm}mm(高) × ${wal.waleT_mm}mm(厚) 方鋼管，${wal.waleSpansCount} 跨連續（單跨 L = ${wal.waleTieSpan} cm）。`],
+      secMathXmls: [mRun(`I = ${fmt4(waleBox.I)} cm⁴    S = ${fmt4(waleBox.S)} cm³    Aw = 2 H t = ${fmt2(waleBox.Aw)} cm²`)],
+      loadMathXmls: [mRun(`w = p × sv = ${fmt4(evalWal.lat.p_kgfm2 / 10000)} × ${wal.waleVertTrib} = ${fmt2(waleBeam.w)} kgf/cm = ${fmt2(kgfToKn(waleBeam.w * 100))} kN/m`)],
+      beam: waleBeam, S_cm3: waleBox.S,
+      shearFormulaXml: mFrac(mSub(mRun('V'), mRun('max')), mSub(mRun('A'), mRun('w'))),
+      fv_val: waleBeam.maxV / waleBox.Aw, Fv_allow: Fv_steel, Fb_allow: Fb_steel
+    });
+
+    const pWalCm2 = evalWal.lat.p_kgfm2 / 10000;
+    const N_walTie = pWalCm2 * wal.tieSx * wal.tieSy;
+    h3('七、拉片（對拉鋼片）');
+    pTxt(`拉片最大間距：水平向 ${wal.tieSx} cm、垂直向 ${wal.tieSy} cm。`, { left: 480 });
+    bodyParts.push(oMathP(mRun(`N = p × sx × sy = ${fmt4(pWalCm2)} × ${wal.tieSx} × ${wal.tieSy} = ${fmt1(N_walTie)} kgf ${N_walTie <= Ta_tie ? '≤' : '>'} Ta = ${fmt1(Ta_tie)} kgf   ${N_walTie <= Ta_tie ? 'OK' : 'NG'}`)));
+
+    const N_brace = (wal.windP / 10000) * wal.braceSpacing * (wal.pourH * 100) * (wal.braceLen / wal.braceHorizDist);
+    appendSteelCompressionWord({
+      secNumCn: '八', title: '斜撐穩定性',
+      introLines: [
+        `斜撐主要用於鋁模組立過程抵抗風力作用之傾覆，設計風壓 Wwind = ${wal.windP} kgf/m² (${(wal.windP / 10000).toFixed(4)} kgf/cm²)。`,
+        `斜撐水平間距 s = ${wal.braceSpacing} cm、桿長 L = ${wal.braceLen} cm、底部水平投影距 d = ${wal.braceHorizDist} cm → 單根斜撐軸力 N = s × Wwind × H × (L/d) = ${fmt1(N_brace)} kgf。`
+      ],
+      P_kgf: N_brace, D_mm: wal.braceD_mm, t_mm: wal.braceT_mm, Lu_cm: wal.braceLen, K: wal.braceK, capOn: false, capPa_kgf: Infinity
+    });
+
+    // =========================================================================
+    // 陸、小梁 & 柒、大梁模板應力分析 (共用精確章節生成器)
+    // =========================================================================
+    async function appendBeamChapterWord(chapCn, chNumStr, tabKey, isMainGirder) {
+      const b = isMainGirder ? s.mgirder : s.sbeam;
+      const tag = isMainGirder ? '大梁' : '小梁';
+      const evalRes = isMainGirder ? evalMgr : evalSbm;
+      const nRows = isMainGirder ? Math.max(1, Math.round(b.shoreRows)) : 1;
+
+      h1(`${chapCn}、${tag}模板應力分析`, true);
+      h2(`${chNumStr}.1 基本資料`);
+      bodyParts.push(wTable([2200, 2800, 2000, 2200], [
+        ['構件名稱', '分析梁寬 × 梁深 (cm)', '梁下樓高 (cm)', '梁底鋼管支撐排數'],
+        [`代表${tag}`, `${b.beamB} × ${b.beamH} cm`, `${b.storyH} cm`, `縱向 ${nRows} 排 (@ ${b.shoreSpacing} cm)`]
+      ], { headerRows: 1 }));
+
+      h2(`${chNumStr}.2 ${tag}模板配置`);
+      pTxt(`1. 模板系統：鋁模側／底板厚 ${b.plateT_mm}mm（面板取計算長度 ${b.sidePanelL}cm，橫肋跨 [${b.transSpacings}]cm，縱肋距 [${b.ribSpacings}]cm）。`, { left: 480 });
+      pTxt(`2. 梁側背楞：${b.sideWaleB_mm}×${b.sideWaleH_mm}×${b.sideWaleT_mm}mm 方鋼管（受載寬 ${b.sideWaleTrib}cm，支撐跨距 ${b.sideWaleSpan}cm）。`, { left: 480 });
+      pTxt(`3. 梁底鋼管支撐：外徑 Ø${b.shoreD_mm}×${b.shoreT_mm}mm（縱向 ${nRows} 排，間距 ${b.shoreSpacing}cm，無撐淨高 Lu = ${b.storyH - b.beamH - b.padDeduct}cm）。`, { left: 480 });
+      bodyParts.push(await addSvgImage(renderSchematicSVG(tabKey, s, `${tag}_shore`), 820, 214, 15.8, `圖 ${chNumStr}.1、${tag}側背楞與底模鋼管支撐配置圖`));
+
+      // 梁側模板強度檢核
+      const h_m = b.beamH / 100;
+      const pSide = b.wc_lat * h_m;
+      h2(`${chNumStr}.3 梁側模板強度檢核`);
+      h3('一、設計載重');
+      pTxt(`${fmt2(h_m)} m 高混凝土側壓力上限（全液靜壓）：`, { left: 480 });
+      bodyParts.push(oMathP(mRun(`p_side = wc × h = ${b.wc_lat} × ${fmt2(h_m)} = ${fmt1(pSide)} kgf/m² (${fmt4(pSide / 10000)} kgf/cm²)`)));
+
+      await appendPanelRibPinWord({
+        tabKey, prefix: `${tag}側模`, p_kgfm2: pSide, p_label: '側壓力 p_side',
+        plateT_mm: b.plateT_mm, panelL_cm: b.sidePanelL, ribStr: b.ribSpacings, transStr: b.transSpacings,
+        longCfg: { mode: b.longRibMode, b_mm: b.longRibB_mm, h_mm: b.longRibH_mm, I: b.longRibI, S: b.longRibS, A: b.longRibA },
+        transCfg: { B_mm: b.transRibB_mm, H_mm: b.transRibH_mm, t_mm: b.transRibT_mm },
+        pinCfg: { d_mm: b.pinD_mm, sx: b.pinSx, sy: b.pinSy },
+        subBeams: evalRes.subBeams, startSecIdx: 2
+      });
+
+      const swBox = SectionProps.boxTube(b.sideWaleB_mm / 10, b.sideWaleH_mm / 10, b.sideWaleT_mm / 10);
+      const swBeam = evalRes.subBeams[`${tag}_sideWale`];
+      await appendBeamMemberSection({
+        secNumCn: '六', memberTitle: `背楞方管（${b.sideWaleB_mm}×${b.sideWaleH_mm}×${b.sideWaleT_mm}mm 方管）檢核`,
+        secLines: [`精確空心箱型斷面性質（內寬 = ${fmt1((b.sideWaleB_mm - 2 * b.sideWaleT_mm) / 10)} cm）：`],
+        secMathXmls: [mRun(`I = ${fmt2(swBox.I)} cm⁴    S = ${fmt2(swBox.S)} cm³    Q_full = ${fmt2(swBox.Q)} cm³`)],
+        loadMathXmls: [mRun(`w = p_side × sv = ${fmt4(pSide / 10000)} × ${b.sideWaleTrib} = ${fmt2(swBeam.w)} kgf/cm = ${fmt2(kgfToKn(swBeam.w * 100))} kN/m`)],
+        beam: swBeam, S_cm3: swBox.S,
+        shearFormulaXml: mFrac(mSub(mRun('V'), mRun('max')) + mRun(' Q'), mRun('2 I t')),
+        fv_val: (swBeam.maxV * swBox.Q) / (swBox.I * swBox.tw), Fv_allow: Fv_steel, Fb_allow: Fb_steel
+      });
+
+      // 梁底模板強度檢核
+      const q_rc = b.wc_vert * h_m;
+      const q_imp = q_rc * (b.impactPct / 100);
+      const qBot = q_rc + b.formWeight + q_imp + b.liveLoad;
+      const qSlab = b.wc_vert * (b.slabT / 100) * (1 + b.impactPct / 100) + b.formWeight + b.liveLoad;
+
+      h2(`${chNumStr}.4 梁底模板強度檢核`);
+      h3('一、設計載重');
+      pTxt(`混凝土自重：${b.wc_vert} × ${fmt2(h_m)} = ${fmt1(q_rc)} kgf/m²`, { left: 480 });
+      pTxt(`鋁模板自重：${b.formWeight} kgf/m²`, { left: 480 });
+      pTxt(`衝擊載重 (${b.impactPct}% 混凝土重)：${b.impactPct}% × ${fmt1(q_rc)} = ${fmt1(q_imp)} kgf/m²`, { left: 480 });
+      pTxt(`人員與機具施工活載重：${b.liveLoad} kgf/m²`, { left: 480 });
+      pTxt(`合計垂直設計載重 q_bot = ${fmt1(qBot)} kgf/m² (${fmt4(qBot / 10000)} kgf/cm²)`, { left: 480, bold: true });
+
+      await appendPanelRibPinWord({
+        tabKey, prefix: `${tag}底模`, p_kgfm2: qBot, p_label: '垂直載重 q_bot',
+        plateT_mm: b.plateT_mm, panelL_cm: b.sidePanelL, ribStr: b.ribSpacings, transStr: b.transSpacings,
+        longCfg: { mode: b.longRibMode, b_mm: b.longRibB_mm, h_mm: b.longRibH_mm, I: b.longRibI, S: b.longRibS, A: b.longRibA },
+        transCfg: { B_mm: b.transRibB_mm, H_mm: b.transRibH_mm, t_mm: b.transRibT_mm },
+        pinCfg: { d_mm: b.pinD_mm, sx: b.pinSx, sy: b.pinSy },
+        subBeams: evalRes.subBeams, startSecIdx: 2
+      });
+
+      const Lu_b = b.storyH - b.beamH - b.padDeduct;
+      const N_bPart = (qBot / 10000) * b.beamB * b.shoreSpacing;
+      const N_sPart = (qSlab / 10000) * b.slabTribTotal * b.shoreSpacing;
+      const N_perSh = (N_bPart + N_sPart) / nRows;
+      appendSteelCompressionWord({
+        secNumCn: '六', title: '可調式鋼管支撐檢核',
+        introLines: [
+          `縱向 ${nRows} 排，支撐縱向間距 ${b.shoreSpacing} cm；受壓寬度：梁寬 B = ${b.beamB} cm ＋ 兩側樓版附屬寬 B_slab = ${b.slabTribTotal} cm。`,
+          `單支鋼管設計軸力 N = (${fmt1(N_bPart)} + ${fmt1(N_sPart)}) / ${nRows} = ${fmt1(N_perSh)} kgf。`
+        ],
+        P_kgf: N_perSh, D_mm: b.shoreD_mm, t_mm: b.shoreT_mm, Lu_cm: Lu_b, K: b.shoreK, capOn: b.shoreCapOn, capPa_kgf: b.shoreCapPa
+      });
+    }
+
+    await appendBeamChapterWord('陸', '6', 'sbeam', false);
+    await appendBeamChapterWord('柒', '7', 'mgirder', true);
+
+    // =========================================================================
+    // 捌、版模板應力分析
+    // =========================================================================
+    const sl = s.slab;
+    h1('捌、版模板應力分析', true);
+    h2('8.1 基本資料');
+    bodyParts.push(wTable([2400, 2400, 4400], [
+      ['構件部位', '分析代表版厚 (cm)', '版下樓高 (cm)'],
+      ['3FL~14FL、R1FL 樓版', `${sl.slabT} cm`, `${sl.storyH} cm`]
+    ], { headerRows: 1 }));
+
+    h2('8.2 版模板配置');
+    pTxt(`1. 版尺寸：版厚 ${sl.slabT} cm。`, { left: 480 });
+    pTxt(`2. 模板系統：鋁面板標準單元 ${sl.panelW}cm(寬) × ${sl.panelL}cm(長) × ${sl.plateT_mm}mm(厚)，面板加勁肋距 ${sl.plateRibSpan}cm；支撐龍骨跨距 ${sl.keelSpan}cm（受載寬 ${sl.keelTrib}cm）；銷釘間距 ${sl.pinSx}×${sl.pinSy}cm。`, { left: 480 });
+    pTxt(`3. 支撐系統：可調式鋼管 Ø${sl.shoreD_mm}×${sl.shoreT_mm}mm，縱向間距 ${sl.shoreSx}cm、橫向間距 ${sl.shoreSy}cm。`, { left: 480 });
+    bodyParts.push(await addSvgImage(renderSchematicSVG('slab', s, 'slab_shore'), 820, 214, 15.8, '圖 8.1、樓版龍骨與可調式鋼管支撐剖面配置圖'));
+
+    const qSlb_rc = sl.wc_vert * (sl.slabT / 100);
+    const qSlb_imp = qSlb_rc * (sl.impactPct / 100);
+    const qSlab = qSlb_rc + sl.formWeight + qSlb_imp + sl.liveLoad;
+    const qSlbCm2 = qSlab / 10000;
+
+    h2('8.3 版模板強度檢核');
+    h3('一、設計載重');
+    pTxt(`混凝土自重：${sl.wc_vert} × ${fmt2(sl.slabT / 100)} = ${fmt1(qSlb_rc)} kgf/m²`, { left: 480 });
+    pTxt(`鋁模板自重：${sl.formWeight} kgf/m²`, { left: 480 });
+    pTxt(`衝擊載重 (${sl.impactPct}% 混凝土重)：${fmt1(qSlb_imp)} kgf/m²`, { left: 480 });
+    pTxt(`人員與機具施工活載重：${sl.liveLoad} kgf/m²`, { left: 480 });
+    pTxt(`合計樓版垂直設計載重 q_slab = ${fmt1(qSlab)} kgf/m² (${fmt4(qSlbCm2)} kgf/cm²)`, { left: 480, bold: true });
+
+    const slPlateSec = SectionProps.rectPlate(sl.panelL, sl.plateT_mm / 10);
+    const slPlateBeam = evalSlb.subBeams['slab_plate'];
+    await appendBeamMemberSection({
+      secNumCn: '二', memberTitle: '鋁模板面板檢核',
+      secLines: [`一致取標準單元板長 b = ${sl.panelL} cm 為板帶分析寬，面板加勁肋跨距 L = ${sl.plateRibSpan} cm，厚度 t = ${sl.plateT_mm} mm。`],
+      secMathXmls: [
+        mRun(`I = ${fmt4(slPlateSec.I)} cm⁴    S = ${fmt3(slPlateSec.S)} cm³    A = ${fmt2(slPlateSec.A)} cm²`)
+      ],
+      cadSvg: renderSchematicSVG('slab', s, 'slab_plate'),
+      cadCaption: '圖 8.2、樓版鋁面板計算範圍與斷面詳圖',
+      loadMathXmls: [mRun(`w = q_slab × b = ${fmt4(qSlbCm2)} × ${sl.panelL} = ${fmt2(slPlateBeam.w)} kgf/cm = ${fmt2(kgfToKn(slPlateBeam.w * 100))} kN/m`)],
+      beam: slPlateBeam, S_cm3: slPlateSec.S,
+      shearFormulaXml: mFrac(mRun('3 ') + mSub(mRun('V'), mRun('max')), mRun('2 A')),
+      fv_val: (1.5 * slPlateBeam.maxV) / slPlateSec.A, Fv_allow: Fv_alu, Fb_allow: Fb_alu
+    });
+
+    const keelBeam = evalSlb.subBeams['slab_keel'];
+    const keelAwEff = sl.keelAw > 0 ? sl.keelAw : 1;
+    await appendBeamMemberSection({
+      secNumCn: '三', memberTitle: '支撐龍骨檢核',
+      secLines: [`鋁模雙腹板支撐龍骨：跨距 L = ${sl.keelSpan} cm、受載寬度 b_trib = ${sl.keelTrib} cm。`],
+      secMathXmls: [mRun(`I = ${fmt2(sl.keelI)} cm⁴    S = ${fmt2(sl.keelS)} cm³    Aw = ${sl.keelAw > 0 ? fmt2(sl.keelAw) + ' cm²' : '未輸入 (超出範圍)'}`)],
+      cadSvg: renderSchematicSVG('slab', s, 'slab_keel'),
+      cadCaption: '圖 8.3、樓版支撐龍骨計算剖面與斷面詳圖',
+      loadMathXmls: [mRun(`w_keel = q_slab × b_trib = ${fmt4(qSlbCm2)} × ${sl.keelTrib} = ${fmt2(keelBeam.w)} kgf/cm = ${fmt2(kgfToKn(keelBeam.w * 100))} kN/m`)],
+      beam: keelBeam, S_cm3: sl.keelS,
+      shearFormulaXml: mFrac(mSub(mRun('V'), mRun('max')), mSub(mRun('A'), mRun('w'))),
+      fv_val: sl.keelAw > 0 ? (keelBeam.maxV / keelAwEff) : 0, Fv_allow: Fv_alu, Fb_allow: Fb_alu
+    });
+
+    const slPinSec = SectionProps.solidPin(sl.pinD_mm / 10);
+    const V_slPin = qSlbCm2 * sl.pinSx * sl.pinSy;
+    const fv_slPin = V_slPin / slPinSec.A;
+    h3('四、銷釘');
+    pTxt(`最大間距：水平向 ${sl.pinSx} cm、垂直向 ${sl.pinSy} cm。`, { left: 480 });
+    bodyParts.push(oMathP(mRun(`N = q × sx × sy = ${fmt4(qSlbCm2)} × ${sl.pinSx} × ${sl.pinSy} = ${fmt1(V_slPin)} kgf    ；    fv = N / A = ${fmt1(fv_slPin)} kgf/cm² ${fv_slPin <= Fv_pin ? '<' : '>'} ${fmt1(Fv_pin)} kgf/cm²   ${fv_slPin <= Fv_pin ? 'OK' : 'NG'}`)));
+
+    const N_slShore = qSlbCm2 * sl.shoreSx * sl.shoreSy;
+    appendSteelCompressionWord({
+      secNumCn: '五', title: '可調式鋼管支撐',
+      introLines: [
+        `縱向間距 ${sl.shoreSx} cm、橫向間距 ${sl.shoreSy} cm。`,
+        `單支鋼管設計軸力 N = ${fmt4(qSlbCm2)} × ${sl.shoreSx} × ${sl.shoreSy} = ${fmt1(N_slShore)} kgf。`
+      ],
+      P_kgf: N_slShore, D_mm: sl.shoreD_mm, t_mm: sl.shoreT_mm, Lu_cm: Lu_slb, K: sl.shoreK, capOn: sl.shoreCapOn, capPa_kgf: sl.shoreCapPa
+    });
+
+    // Optional Engineering Audit Appendix
+    if (includeAudit) {
+      h1('附錄、既有簽證計算書參數比對與除錯紀錄', true);
+      [
+        ['柱模板查核', evalCol.auditNotes],
+        ['牆模板查核', evalWal.auditNotes],
+        ['小梁模板查核', evalSbm.auditNotes],
+        ['大梁模板查核', evalMgr.auditNotes],
+        ['樓版模板查核', evalSlb.auditNotes]
+      ].forEach(([grp, notes]) => {
+        h3(grp);
+        (notes || []).forEach((n, idx) => pTxt(`${idx + 1}. ${n}`, { left: 480 }));
+      });
+    }
+
+    // Build OOXML Package Parts
+    const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+  xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"
+  xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+  xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+  xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+  <w:body>
+    ${bodyParts.join('\n    ')}
+    <w:sectPr>
+      <w:footerReference w:type="default" r:id="rIdFooter1"/>
+      <w:pgSz w:w="11906" w:h="16838"/>
+      <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="720" w:footer="720" w:gutter="0"/>
+      <w:pgNumType w:start="1"/>
+      <w:cols w:space="425"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+    const footer1Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:p>
+    <w:pPr><w:jc w:val="center"/></w:pPr>
+    <w:fldSimple w:instr="PAGE"><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="標楷體"/><w:sz w:val="20"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple>
+  </w:p>
+</w:ftr>`;
+
+    const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
+    <w:name w:val="Normal"/>
+    <w:rPr>
+      <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="標楷體" w:cs="Times New Roman"/>
+      <w:sz w:val="22"/><w:szCs w:val="22"/>
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading1">
+    <w:name w:val="heading 1"/>
+    <w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>
+    <w:pPr><w:keepNext/><w:outlineLvl w:val="0"/></w:pPr>
+    <w:rPr><w:b/><w:bCs/><w:sz w:val="30"/><w:szCs w:val="30"/></w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading2">
+    <w:name w:val="heading 2"/>
+    <w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>
+    <w:pPr><w:keepNext/><w:outlineLvl w:val="1"/></w:pPr>
+    <w:rPr><w:b/><w:bCs/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading3">
+    <w:name w:val="heading 3"/>
+    <w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>
+    <w:pPr><w:keepNext/><w:outlineLvl w:val="2"/></w:pPr>
+    <w:rPr><w:b/><w:bCs/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr>
+  </w:style>
+</w:styles>`;
+
+    const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Default Extension="png" ContentType="image/png"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+  <Override PartName="/word/footer1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml"/>
+</Types>`;
+
+    const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+    const docRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rIdStyles1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+  <Relationship Id="rIdFooter1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer1.xml"/>
+  ${mediaEntries.map(me => `<Relationship Id="${me.rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${me.target}"/>`).join('\n  ')}
+</Relationships>`;
+
+    const zipFiles = [
+      { name: '[Content_Types].xml', data: contentTypesXml },
+      { name: '_rels/.rels', data: rootRelsXml },
+      { name: 'word/document.xml', data: docXml },
+      { name: 'word/styles.xml', data: stylesXml },
+      { name: 'word/footer1.xml', data: footer1Xml },
+      { name: 'word/_rels/document.xml.rels', data: docRelsXml },
+      ...mediaEntries.map(me => ({ name: 'word/' + me.target, data: me.bytes }))
+    ];
+
+    return { bytes: buildZipUint8Array(zipFiles), imgCount: mediaEntries.length };
+  }
+
+  return { generateBytes, buildZipUint8Array, svgToPngBytes };
+})();
+
+/* =========================================================================
+ * 9. TOP TOOLBAR BINDINGS, WORD EXPORT MODAL & WINDOW EXPORT
+ * ========================================================================= */
+function syncModalPresetDefaults() {
+  if (APP.presetKey === 'lianju') {
+    document.getElementById('wmOwner').value = '建設股份有限公司';
+    document.getElementById('wmProject').value = '聯聚方瑞大廈新建工程（鋁模板支撐對照版）';
+  } else {
+    document.getElementById('wmOwner').value = '國家住宅及都市更新中心';
+    document.getElementById('wmProject').value = '新北市淡水區『淡金安居』社會住宅新建統包工程';
+  }
+}
+
+document.getElementById('btnOpenWordModal').addEventListener('click', () => {
+  syncModalPresetDefaults();
+  document.getElementById('wmStatus').textContent = '含完整 8 章文字表格、原生 Word 公式與高清結構圖';
+  document.getElementById('wordExportModal').style.display = 'flex';
+});
+['wmCloseX', 'wmCancel'].forEach(id => {
+  document.getElementById(id).addEventListener('click', () => {
+    document.getElementById('wordExportModal').style.display = 'none';
+  });
+});
+document.getElementById('wordExportModal').addEventListener('click', evt => {
+  if (evt.target.id === 'wordExportModal') document.getElementById('wordExportModal').style.display = 'none';
+});
+document.getElementById('wmDownload').addEventListener('click', async () => {
+  const btn = document.getElementById('wmDownload');
+  const statusEl = document.getElementById('wmStatus');
+  btn.disabled = true;
+  statusEl.textContent = '正在渲染圖表與編寫 Word (.docx) 計算書…';
+  try {
+    const meta = {
+      owner: document.getElementById('wmOwner').value.trim(),
+      project: document.getElementById('wmProject').value.trim(),
+      docTitle: document.getElementById('wmTitle').value.trim(),
+      version: document.getElementById('wmVersion').value.trim(),
+      company: document.getElementById('wmCompany').value.trim(),
+      dateStr: document.getElementById('wmDate').value.trim(),
+      floorsDesc: document.getElementById('wmFloors').value.trim(),
+      includeAudit: document.getElementById('wmIncludeAudit').checked
+    };
+    const { bytes, imgCount } = await DocxReportExporter.generateBytes(APP.state, APP.solverMode, meta);
+    const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `鋁模板支撐應力計算書_${APP.presetKey}.docx`;
+    a.click();
+    statusEl.textContent = `已匯出 Word 檔（含 ${imgCount} 張高清圖表），可用 Word 直接開啟修改！`;
+  } catch (err) {
+    alert(err && err.message ? err.message : String(err));
+    statusEl.textContent = '匯出失敗，請檢查輸入參數。';
+  } finally {
+    btn.disabled = false;
+  }
+});
 document.querySelectorAll('#unitSeg button').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('#unitSeg button').forEach(b => b.classList.remove('active'));
@@ -3817,7 +5157,7 @@ document.getElementById('fileImportJson').addEventListener('change', e => {
 });
 
 window.__ALU_CALC__ = {
-  G0, UnitConverter, SectionProps, BeamSolver1D, CodeEngine, MemberEvaluators, PRESETS, APP, recalcAll, applySvgEdit
+  G0, UnitConverter, SectionProps, BeamSolver1D, CodeEngine, MemberEvaluators, PRESETS, APP, recalcAll, applySvgEdit, DocxReportExporter
 };
 
 recalcAll(true);
