@@ -1,4 +1,16 @@
-# 鋁模板設計檢核工作台 v1.1
+# 鋁模板結構檢核計算系統
+
+現行版為 2026-12-08 的單檔網頁。工程計算工具中心沿用 `aluminum-formwork/` 入口，部署檔是本目錄的 `index.html`，與發布包的 `alu-formwork-check.html` 內容相同。不需要建置、安裝套件或連接外部服務。
+
+- 線上使用：<https://jerry597640-droid.github.io/engineering-calculator-hub/aluminum-formwork/>
+- 離線使用：下載現行 `index.html`，直接以瀏覽器開啟。
+- 試跑：選擇預設案例，切換柱、牆、小梁、大梁及樓版，再切換單位制及求解法。可匯出／匯入 JSON 或開啟 A4 列印預覽。
+- 原始 HTML SHA-256：`9b14cdb1cbea43f48067b68245f94c405ab761caead63aa2592b80278f40ef3f`。
+
+## 舊版 v1.1 文件
+
+以下為歷史說明。同目錄保留的 `build.py`、`template.html` 及分離資源只適用舊版，請勿用舊版建置流程覆蓋現行 `index.html`。完整舊版可從 [替換前的 GitHub 版本](https://github.com/jerry597640-droid/engineering-calculator-hub/tree/37f94d2feba544cdb22fb32d4419156692efb171/aluminum-formwork) 取得。
+
 
 適用於牆、柱、梁側、梁底及樓板之鋁面板、縱肋、橫肋、背楞／龍骨、銷釘、拉片／螺桿與鋼管支撐的構件檢核。牆柱另有組立抗風斜撐與錨點分力檢核。
 

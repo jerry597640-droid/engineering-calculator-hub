@@ -76,9 +76,9 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}.skip-link{position:fixed;l
   },
   {
     "id": "aluminum-formwork",
-    "name": "鋁模板設計檢核",
+    "name": "鋁模板結構檢核計算系統",
     "category": "施工臨時工程",
-    "description": "鋁模板柱牆梁板：固定端、不等跨及集中反力連動，148項參數說明、原書詳解、Word與單檔離線版。",
+    "description": "柱、牆、小梁、大梁及樓版模板與支撐檢核，支援雙單位、受力圖、JSON 匯入／匯出及 A4 計算書。",
     "url": "https://jerry597640-droid.github.io/engineering-calculator-hub/aluminum-formwork/",
     "code": "AL",
     "favorite": false
@@ -747,6 +747,18 @@ try{const marker='engineering-calculator-hub.steel-sections.v1';if(!localStorage
 try{const marker='engineering-calculator-hub.slope-stability.v1';if(!localStorage.getItem(marker)){const addon=SEED.find(t=>t.id==='slope-stability');if(addon&&!tools.some(t=>t.id===addon.id||t.url===addon.url))tools.push(structuredClone(addon));localStorage.setItem(KEY,JSON.stringify({version:1,tools}));localStorage.setItem(marker,'1');}}catch{startupWarning='邊坡穩定工具已載入；請匯出清單保存新增項目。';}
 // Add aluminum formwork once while preserving saved custom tools and ordering.
 try{const marker='engineering-calculator-hub.aluminum-formwork.v1';if(!localStorage.getItem(marker)){const addon=SEED.find(t=>t.id==='aluminum-formwork');if(addon&&!tools.some(t=>t.id===addon.id||t.url.replace(/\/$/,'')===addon.url.replace(/\/$/,'')))tools.push(structuredClone(addon));localStorage.setItem(KEY,JSON.stringify({version:1,tools}));localStorage.setItem(marker,'1');}}catch{startupWarning='鋁模板設計檢核已載入；請匯出清單保存新增項目。';}
+// Refresh the aluminum formwork listing without replacing saved custom tools or preferences.
+{
+ const addon=SEED.find(t=>t.id==='aluminum-formwork');
+ const canonical=url=>{try{const u=new URL(url,location.href);return u.origin+u.pathname.replace(/\/index\.html$/,'').replace(/\/$/,'')}catch{return url}};
+ let changed=false;
+ tools.forEach(t=>{
+  if(!addon||canonical(t.url)!==canonical(addon.url))return;
+  if(t.name==="鋁模板設計檢核"){t.name=addon.name;changed=true}
+  if(t.description==="鋁模板柱牆梁板：固定端、不等跨及集中反力連動，148項參數說明、原書詳解、Word與單檔離線版。"){t.description=addon.description;changed=true}
+ });
+ if(changed)try{localStorage.setItem(KEY,JSON.stringify({version:1,tools}))}catch{}
+}
 // Add PDF tools once; keep saved names, favorites, ordering and equivalent custom links.
 {
  const marker='engineering-calculator-hub.pdf-toolbox.v1';let apply=true;
