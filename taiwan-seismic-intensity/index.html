@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#102a3c">
+<meta name="description" content="輸入合成 PGA 與 PGV，試算台灣地震震度階級，查看雙門檻判定與單位換算。">
+<title>台灣地震震度階級計算器</title>
+<style>
+:root{color-scheme:light;--ink:#112e41;--muted:#4a6372;--deep:#102a3c;--teal:#135e5a;--line:#d1dfe3;--paper:#eef3f4;--card:#fff;--wash:#f4f8f8;--accent:#f7cd83;--round:18px;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans TC",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);line-height:1.55}[hidden]{display:none!important}a{color:var(--teal);text-underline-offset:3px}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #17756f;outline-offset:3px}header a:focus-visible{outline-color:var(--accent)} h1,h2,h3,p{margin:0}small{font-size:.86rem} .wrap{width:min(1160px,calc(100% - 36px));margin-inline:auto}
+.hero{color:#fff;background:radial-gradient(ellipse at 90% 22%,#1f535b 0,transparent 65%),var(--deep);padding:17px 0 34px;border-bottom:4px solid #63a69e}.hero-top{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:26px}.hero-top a{color:#fff;text-decoration:none;font-weight:700;min-height:44px;display:inline-flex;align-items:center}.hero-top a:hover{text-decoration:underline}.version{color:#d1e8e6;font-size:.8rem;letter-spacing:.06em}.hero-copy{max-width:720px}.eyebrow{color:var(--accent);font-size:.79rem;font-weight:800;letter-spacing:.12em}.hero h1{font-size:clamp(1.72rem,4.6vw,2.95rem);line-height:1.16;letter-spacing:-.035em;margin:8px 0 11px}.hero-copy>p:last-child{color:#deebef;max-width:65ch}
+main{padding:24px 0 28px}.work{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.5fr);gap:18px;align-items:start}.card{padding:clamp(15px,2.4vw,25px);background:var(--card);border:1px solid var(--line);border-radius:var(--round);box-shadow:0 3px 14px #12323c0a;min-width:0}.card h2{line-height:1.3;font-size:1.23rem}.kicker{font-size:.75rem;font-weight:800;letter-spacing:.08em;color:var(--teal);margin-bottom:4px}.muted{color:var(--muted);font-size:.91rem}.usage{border-left:3px solid #5b9e97;padding-left:10px;margin:12px 0 17px}.field{margin:0 0 14px}.field label{display:block;font-weight:750;margin-bottom:5px}.unit-group{display:grid;grid-template-columns:minmax(0,1fr) minmax(90px,max-content);gap:7px}.unit-group input,.unit-group select{min-width:0;width:100%;background:#fff;color:var(--ink);padding:8px 9px;min-height:46px;border:1px solid #9eb3bd;border-radius:9px}.unit-group input{font-size:1.02rem;font-variant-numeric:tabular-nums}.unit-group [aria-invalid=true]{border:2px solid #a22931}.hint{color:var(--muted);font-size:.81rem;margin:3px 0 12px}.btn{min-height:44px;padding:8px 13px;border-radius:9px;background:#fff;border:1px solid #9eb3bd;color:var(--ink);font-weight:700}.btn:hover:enabled{background:#edf7f6}.primary{width:100%;color:#fff;border-color:var(--teal);background:var(--teal)}.primary:hover:enabled{background:#104c49}.examples{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.examples-label{font-weight:750;font-size:.85rem;margin-bottom:7px}.example-row,.tools{display:flex;flex-wrap:wrap;gap:7px}.example-row button,.tools button{font-size:.86rem}.message{margin-top:12px;padding:9px 11px;border:1px solid #e1ac5b;background:#fff6e4;border-radius:8px;color:#6e4209;font-size:.89rem}.message[data-kind=error]{border-color:#e3a8aa;background:#fff0f1;color:#882630}
+.result-top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:13px;border-bottom:1px solid var(--line)}.badge{min-width:4.9rem;border:1px solid #102a3c35;border-radius:12px;padding:5px 10px;text-align:center;font-size:clamp(1.45rem,4vw,2.2rem);line-height:1.2;font-weight:900;white-space:nowrap}.result-top .muted{margin-top:3px}.result-empty{padding:24px 0 12px}.scale-label{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.83rem;margin:16px 0 8px;font-weight:750}.scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;list-style:none;padding:0;margin:0}.scale li{background:var(--tone);border:1px solid #0f29384f;text-align:center;position:relative;padding:7px 0;border-radius:6px;font-size:clamp(.69rem,1.8vw,.88rem);font-weight:800;white-space:nowrap;color:var(--label,#1c2830)}.scale li[aria-current]{outline:2px solid #112e41;outline-offset:1px;box-shadow:inset 0 0 0 1px #fff}.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0}.metric{padding:10px 11px;background:var(--wash);border:1px solid var(--line);border-radius:10px;overflow-wrap:anywhere}.metric-label{font-size:.76rem;font-weight:800;color:var(--teal);letter-spacing:.04em}.metric-number{font-size:clamp(1.1rem,3vw,1.55rem);font-weight:850;font-variant-numeric:tabular-nums;margin:2px 0}.metric-alt{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.path{list-style:none;padding:0;margin:7px 0 13px;display:grid;gap:5px}.path li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:baseline;gap:4px 10px;border-bottom:1px solid var(--line);padding:6px 0;font-size:.88rem}.path li span{color:var(--muted);overflow-wrap:anywhere}.path li strong{text-align:right}.path-title,.effect-title{font-size:.91rem}.effect{font-size:.87rem;color:var(--muted);margin:3px 0 14px}.tools{padding-top:12px;border-top:1px solid var(--line)}.feedback{min-height:1.2em;font-size:.82rem;color:var(--teal);margin-top:5px}.result-report{font-size:.86rem;margin:10px 0 0;overflow-wrap:anywhere}
+.reference{margin-top:18px}.reference summary{cursor:pointer;font-weight:800;min-height:30px}.reference p{margin-top:8px}.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:12px}.tables table{width:100%;border-collapse:collapse;font-size:.85rem;text-align:left}.tables caption{font-weight:800;text-align:left;padding-bottom:5px}.tables th,.tables td{padding:4px 7px;border-bottom:1px solid var(--line)}.tables thead{background:var(--wash)}.tables th:first-child{white-space:nowrap}.notes{padding:14px 0 0;color:var(--muted);font-size:.85rem}.notes p{margin-bottom:5px}.print-only{display:none}.copy-fallback{margin-top:8px}.copy-fallback textarea{display:block;width:100%;min-height:115px;padding:6px;color:var(--ink);border:1px solid #9eb3bd;border-radius:6px;font:inherit}.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:760px){.work{grid-template-columns:minmax(0,1fr)}.hero{padding-bottom:24px}.hero-top{margin-bottom:17px}main{padding-top:15px}}
+@media(max-width:380px){.wrap{width:calc(100% - 22px)}.scale{gap:3px}.card{border-radius:12px}.metric{padding:7px}.tables{grid-template-columns:1fr}}
+@media print{@page{margin:13mm}body{background:white}.wrap{width:100%;max-width:none}.hero{padding:0 0 10px;background:white;color:black;border-bottom:1px solid #444}.hero-top,.hero-copy .eyebrow,.hero-copy>p:last-child,.input-card,.tools,.feedback,.copy-fallback,.reference,.notes{display:none!important}.hero h1{font-size:20pt;margin:0}main{padding:12px 0 0}.work{display:block}.card{box-shadow:none;padding:10px;border-radius:0}.result-top,.stats,.scale,.path{break-inside:avoid}.print-only{display:block}.print-note{font-size:9pt;margin-top:12px}.badge,.scale li{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="wrap">
+  <div class="hero-top"><a href="https://jerry597640-droid.github.io/engineering-calculator-hub/">← 工程計算工具中心</a><span class="version">CWASIS-CALC · R1.1 · 單檔離線</span></div>
+  <div class="hero-copy"><p class="eyebrow">地震觀測資料 · CWA 2020</p><h1>台灣地震震度階級計算器</h1><p>由合成地動峰值試算測站震度，同時顯示單位換算與控制分支。</p></div>
+</div>
+</header>
+<main class="wrap">
+<div class="work">
+  <section class="card input-card" aria-labelledby="inputHeading">
+    <p class="kicker">01 / INPUT</p><h2 id="inputHeading">輸入地動峰值</h2>
+    <p class="muted usage" id="inputGuide">請使用依中央氣象署流程處理後的三向量合成峰值。本頁不處理原始歷時、單一方向資料或濾波。</p>
+    <form id="inputForm" aria-describedby="inputGuide" novalidate>
+      <div class="field"><label for="pgaInput">地動加速度峰值 PGA</label><div class="unit-group">
+        <input id="pgaInput" type="number" step="any" min="0" value="120.0" inputmode="decimal" required aria-describedby="unitHint">
+        <select id="pgaUnit" aria-label="PGA 單位" aria-describedby="unitHint"><option value="gal">gal</option><option value="g">g</option><option value="ms2">m/s²</option></select>
+      </div></div>
+      <div class="field"><label for="pgvInput">地動速度峰值 PGV</label><div class="unit-group">
+        <input id="pgvInput" type="number" step="any" min="0" value="22.5" inputmode="decimal" required aria-describedby="unitHint">
+        <select id="pgvUnit" aria-label="PGV 單位" aria-describedby="unitHint"><option value="cms">cm/s</option><option value="ms">m/s</option></select>
+      </div></div>
+      <p class="hint" id="unitHint">切換單位不會改寫輸入數字。1 gal = 1 cm/s²，1 kine = 1 cm/s。</p>
+      <button class="btn primary" type="submit">計算震度</button>
+      <p class="message" id="issue" role="status" hidden></p>
+    </form>
+    <div class="examples"><p class="examples-label">快速載入案例</p><div class="example-row">
+      <button type="button" class="btn" data-case="benchmark">基準 5 弱</button><button type="button" class="btn" data-case="low">PGA 控制 3 級</button><button type="button" class="btn" data-case="fallback">PGV 未達門檻 4 級</button>
+    </div></div>
+  </section>
+  <section class="card" aria-labelledby="resultHeading">
+    <p class="kicker">02 / RESULT</p><h2 id="resultHeading">震度試算結果</h2>
+    <p class="sr-only" id="announcer" role="status"></p>
+    <p class="muted result-empty" id="emptyResult" hidden>輸入已變更，請重新計算。</p>
+    <div id="resultPanel" hidden>
+      <div class="result-top"><div><h3 id="intensityTitleText"></h3><p class="muted" id="branchLabel"></p></div><div id="intensityBadge" class="badge" aria-hidden="true"></div></div>
+      <div class="scale-label"><span>震度量尺</span><span id="scalePosition"></span></div>
+      <ol class="scale" id="scale" aria-label="震度十級量尺"></ol>
+      <div class="stats">
+        <div class="metric"><p class="metric-label">標準化 PGA</p><p class="metric-number" id="stdPgaCell"></p><p class="metric-alt" id="pgaAlt"></p></div>
+        <div class="metric"><p class="metric-label">標準化 PGV</p><p class="metric-number" id="stdPgvCell"></p><p class="metric-alt" id="pgvAlt"></p></div>
+      </div>
+      <h3 class="path-title">門檻判定</h3>
+      <ol class="path">
+        <li><span>01 · PGA ≥ 80 gal</span><strong id="pgaCheck"></strong></li>
+        <li><span>02 · PGV ≥ 15 cm/s</span><strong id="pgvCheck"></strong></li>
+        <li><span>03 · 判定區間</span><strong id="activeRange"></strong></li>
+      </ol>
+      <p class="muted" id="checkStatusCell"></p>
+      <h3 class="effect-title">典型感受與可能影響</h3><p class="effect" id="damageCell"></p>
+      <div class="tools"><button class="btn" type="button" id="copyButton">複製結果</button><button class="btn" type="button" id="printButton">列印／另存 PDF</button></div>
+      <div class="copy-fallback" id="copyFallback" hidden><label for="copyText">請手動複製以下結果</label><textarea id="copyText" readonly></textarea></div>
+      <p class="feedback" id="feedback" role="status"></p>
+      <p class="print-only result-report" id="printInputs"></p><p class="print-only print-note">依中央氣象署 2020 年震度分級試算。非官方震報、建築耐震設計或個別建物安全鑑定。</p>
+    </div>
+  </section>
+</div>
+<details class="card reference"><summary>查看完整震度分級門檻</summary>
+  <p class="muted">PGA 未達 80 gal 時，以 PGA 判定。達 80 gal 後，以 PGV 判定且最低為 4 級。</p>
+  <div class="tables" id="rangeTables"></div>
+</details>
+<footer class="notes">
+  <p>本工具為分級試算，不是官方震報，也不用於建築耐震設計或個別建物安全鑑定。</p>
+  <p><a href="https://www.cwa.gov.tw/Data/service/Newsbb/CH/1081218earthquakepress.pdf#page=4" target="_blank" rel="noopener">中央氣象署 · 分級與計算流程（PDF）</a></p>
+</footer>
+<noscript><p class="message">請啟用瀏覽器的 JavaScript 以使用計算器。</p></noscript>
+</main>
+<script>
+    const INTENSITY_METADATA = {
+        "0":  { code: "0",  name: "0 級 (微震)", bg: "#e2e8f0", text: "#334155", desc: "人無感覺，僅精密地震儀器能記錄到振動。" },
+        "1":  { code: "1",  name: "1 級 (輕震)", bg: "#a7f3d0", text: "#065f46", desc: "人靜止或處於高樓層時有微輕感覺。" },
+        "2":  { code: "2",  name: "2 級 (輕震)", bg: "#6ee7b7", text: "#047857", desc: "多數人有感，睡眠中人少數驚醒；門窗微晃作響。" },
+        "3":  { code: "3",  name: "3 級 (弱震)", bg: "#fde047", text: "#854d0e", desc: "幾乎全員有感；懸掛物顯著晃動，碗盤門窗發出碰撞聲。" },
+        "4":  { code: "4",  name: "4 級 (中震)", bg: "#facc15", text: "#713f12", desc: "睡眠中驚醒；未固定物品搖晃或輕微移位，行駛中車輛有感。" },
+        "5-": { code: "5-", name: "5 弱 (強震)", bg: "#fdba74", text: "#9a3412", desc: "大多數人恐慌；部分牆面出現裂縫，重傢俱可能翻覆，非結構構件鬆動。" },
+        "5+": { code: "5+", name: "5 強 (強震)", bg: "#fb923c", text: "#7c2d12", desc: "行動極為困難；重傢俱普遍翻覆，耐震力較差建築局部破壞受損。" },
+        "6-": { code: "6-", name: "6 弱 (烈震)", bg: "#f87171", text: "#991b1b", desc: "站立困難；耐震力較差建物可能部分倒塌，耐震良好建築牆體產生裂紋。" },
+        "6+": { code: "6+", name: "6 強 (烈震)", bg: "#ef4444", text: "#ffffff", desc: "無法站立；部分建築物嚴重破壞甚至粉碎性倒塌，地表出現明顯裂縫與滑坡。" },
+        "7":  { code: "7",  name: "7 級 (劇震)", bg: "#881337", text: "#ffffff", desc: "劇烈搖晃；各類建築物普遍嚴重受損或倒塌，山崩地裂，水電維生管線中斷。" }
+    };
+
+    const SCALE_ORDER = ["0", "1", "2", "3", "4", "5-", "5+", "6-", "6+", "7"];
+
+    // Conversion and classification are copied verbatim from the supplied source.
+    function calculateIntensity(pgaValRaw, pgaUnit, pgvValRaw, pgvUnit) {
+        // 3. 單位轉換成標準單位 (PGA: gal = cm/s², PGV: cm/s)
+        let pga_gal = pgaValRaw;
+        if (pgaUnit === 'g') {
+            pga_gal = pgaValRaw * 980.665;
+        } else if (pgaUnit === 'ms2') {
+            pga_gal = pgaValRaw * 100.0;
+        }
+
+        let pgv_cms = pgvValRaw;
+        if (pgvUnit === 'ms') {
+            pgv_cms = pgvValRaw * 100.0;
+        }
+        if (!Number.isFinite(pga_gal) || !Number.isFinite(pgv_cms)) return null;
+
+        // 4. 核心雙門檻判定邏輯 (氣象署 2020 規範)
+        let intensityLevel = "";
+        let governingDesc = "";
+
+        if (pga_gal < 80.0) {
+            governingDesc = "PGA 控制分支 (PGA < 80.0 gal，未達強震速度分級門檻)";
+            if (pga_gal < 0.8) {
+                intensityLevel = "0";
+            } else if (pga_gal < 2.5) {
+                intensityLevel = "1";
+            } else if (pga_gal < 8.0) {
+                intensityLevel = "2";
+            } else if (pga_gal < 25.0) {
+                intensityLevel = "3";
+            } else {
+                intensityLevel = "4";
+            }
+        } else {
+            // PGA >= 80.0 gal，轉入第二階段 (PGV 判定)
+            if (pgv_cms < 15.0) {
+                intensityLevel = "4";
+                governingDesc = "高頻脈衝保護條款：PGA ≥ 80.0 gal 但 PGV < 15.0 cm/s (以 4 級中震計)";
+            } else {
+                governingDesc = "PGV 控制分支 (PGA ≥ 80.0 gal 且 PGV ≥ 15.0 cm/s)";
+                if (pgv_cms < 30.0) {
+                    intensityLevel = "5-";
+                } else if (pgv_cms < 50.0) {
+                    intensityLevel = "5+";
+                } else if (pgv_cms < 80.0) {
+                    intensityLevel = "6-";
+                } else if (pgv_cms < 140.0) {
+                    intensityLevel = "6+";
+                } else {
+                    intensityLevel = "7";
+                }
+            }
+        }
+        return {pga_gal, pgv_cms, intensityLevel, governingDesc,
+            pgaG: (pga_gal / 980.665).toFixed(4), pgaMs2: (pga_gal / 100.0).toFixed(4),
+            pgvMs: (pgv_cms / 100.0).toFixed(4), warning: pga_gal > 3000.0 || pgv_cms > 300.0};
+    }
+</script>
+<script>
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const set = (id, value) => { el(id).textContent = value; };
+  const levels = {'0':'0 級','1':'1 級','2':'2 級','3':'3 級','4':'4 級','5-':'5 弱','5+':'5 強','6-':'6 弱','6+':'6 強','7':'7 級'};
+  const displayNames = {'0':'0 級 (無感)','1':'1 級 (微震)'};
+  const displayEffects = {
+    '6+':'人難以站穩。大量家具可能翻倒，部分耐震能力較差的房屋可能損壞或倒塌。',
+    '7':'搖晃使人難以自主行動，家具常大幅移動或翻倒，部分耐震能力較強的建物也可能受損或倒塌。'
+  };
+  const pgaRanges = {'0':'< 0.8','1':'≥ 0.8、< 2.5','2':'≥ 2.5、< 8','3':'≥ 8、< 25','4':'≥ 25、< 80'};
+  const pgvRanges = {'4':'< 15','5-':'≥ 15、< 30','5+':'≥ 30、< 50','6-':'≥ 50、< 80','6+':'≥ 80、< 140','7':'≥ 140'};
+  const cases = {benchmark:[120,22.5],low:[18,10],fallback:[120,10]};
+  const inputPga = el('pgaInput'), inputPgv = el('pgvInput'), form = el('inputForm');
+  const scaleItems = new Map();
+  const issueText = '輸入值偏大。請核對單位及峰值來源，試算分級仍依原門檻判定。';
+  let current = null;
+
+  function node(tag, text, parent) {
+    const element = document.createElement(tag);
+    if (text !== null) element.textContent = text;
+    if (parent) parent.append(element);
+    return element;
+  }
+  for (const code of SCALE_ORDER) {
+    const item = node('li', levels[code].replace(' ', '').replace('級', ''), el('scale'));
+    item.setAttribute('aria-label', levels[code]);
+    item.style.setProperty('--tone', INTENSITY_METADATA[code].bg);
+    if (code === '7') item.style.setProperty('--label', '#fff');
+    scaleItems.set(code, item);
+  }
+  for (const [caption, heading, ranges] of [
+    ['PGA 未達 80 gal','PGA（gal）',pgaRanges],
+    ['PGA 已達 80 gal','PGV（cm/s）',pgvRanges]
+  ]) {
+    const table = node('table', null, el('rangeTables'));
+    node('caption', caption, table);
+    const header = node('tr', null, node('thead', null, table));
+    for (const title of ['震度', heading]) node('th', title, header).scope = 'col';
+    const body = node('tbody', null, table);
+    for (const code of SCALE_ORDER.filter(key => Object.hasOwn(ranges, key))) {
+      const row = node('tr', null, body);
+      node('th', levels[code], row).scope = 'row';
+      node('td', ranges[code], row);
+    }
+  }
+  function showIssue(message = '', kind = 'warning') {
+    const box = el('issue');
+    box.dataset.kind = kind;
+    box.textContent = message;
+    box.hidden = !message;
+  }
+  function invalidate(message = '輸入已變更，請重新計算。') {
+    current = null;
+    el('resultPanel').hidden = true;
+    el('emptyResult').hidden = false;
+    el('copyFallback').hidden = true;
+    el('copyText').value = '';
+    set('feedback', '');
+    set('announcer', '');
+    set('emptyResult', message);
+  }
+  function clearInputState() {
+    for (const input of [inputPga,inputPgv]) input.removeAttribute('aria-invalid');
+    showIssue();
+  }
+  function checkInput(input, name) {
+    if (input.validity.badInput || input.value === '' || !Number.isFinite(input.valueAsNumber)) {
+      return '請輸入有效的 ' + name + ' 數值。';
+    }
+    if (input.valueAsNumber < 0) return name + ' 不可為負數。';
+    return '';
+  }
+  function failure(message, inputs) {
+    invalidate('目前沒有有效的計算結果。');
+    for (const input of inputs) input.setAttribute('aria-invalid', 'true');
+    showIssue(message, 'error');
+    if (inputs[0]) inputs[0].focus();
+  }
+  // Keep the exact comparison visible even when the headline display is rounded.
+  const decisionNumber = n => Number(n.toFixed(2)) === n ? n.toFixed(2) : String(n);
+
+  function evaluate() {
+    clearInputState();
+    const issues = [[inputPga,checkInput(inputPga,'PGA')],[inputPgv,checkInput(inputPgv,'PGV')]].filter(x => x[1]);
+    if (issues.length) return failure(issues.map(x => x[1]).join(' '), issues.map(x => x[0]));
+    const pgaUnit = el('pgaUnit'), pgvUnit = el('pgvUnit');
+    const result = calculateIntensity(inputPga.valueAsNumber, pgaUnit.value, inputPgv.valueAsNumber, pgvUnit.value);
+    if (!result) return failure('標準單位換算後超出可表示的數值範圍，請核對輸入與單位。', []);
+    const {pga_gal,pgv_cms,intensityLevel,pgaG,pgaMs2,pgvMs,warning} = result;
+    const pgaPass = pga_gal >= 80.0, pgvPass = pgv_cms >= 15.0;
+    const meta = INTENSITY_METADATA[intensityLevel];
+    const {bg,text} = meta;
+    const name = displayNames[intensityLevel] ?? meta.name;
+    const desc = displayEffects[intensityLevel] ?? meta.desc;
+    const branch = !pgaPass ? 'PGA 控制' : !pgvPass ? 'PGV 未達門檻，取 4 級' : 'PGV 控制';
+    const range = pgaPass ? pgvRanges[intensityLevel] + ' cm/s' : pgaRanges[intensityLevel] + ' gal';
+    const badge = el('intensityBadge');
+    badge.style.backgroundColor = bg;
+    badge.style.color = intensityLevel === '6+' ? '#38121a' : text;
+    set('intensityBadge', levels[intensityLevel].replace(' ', ''));
+    set('intensityTitleText', name);
+    set('branchLabel', branch);
+    set('scalePosition', '第 ' + (SCALE_ORDER.indexOf(intensityLevel) + 1) + ' / 10 階');
+    for (const [code,item] of scaleItems) {
+      if (code === intensityLevel) item.setAttribute('aria-current','true');
+      else item.removeAttribute('aria-current');
+    }
+    set('stdPgaCell', pga_gal.toFixed(2) + ' gal');
+    set('pgaAlt', pgaG + ' g · ' + pgaMs2 + ' m/s²');
+    set('stdPgvCell', pgv_cms.toFixed(2) + ' cm/s');
+    set('pgvAlt', pgvMs + ' m/s');
+    set('pgaCheck', (pgaPass ? '達標 · ' : '未達 · ') + decisionNumber(pga_gal) + ' gal');
+    set('pgvCheck', !pgaPass ? '不適用（由 PGA 判定）' : (pgvPass ? '達標 · ' : '未達 · ') + decisionNumber(pgv_cms) + ' cm/s');
+    set('activeRange', range);
+    set('damageCell', desc);
+    set('checkStatusCell', warning ? '輸入提示｜' + issueText : '');
+    el('checkStatusCell').hidden = !warning;
+    const rawInputs = '原始輸入｜PGA ' + inputPga.value + ' ' + pgaUnit.selectedOptions[0].text +
+      '、PGV ' + inputPgv.value + ' ' + pgvUnit.selectedOptions[0].text;
+    set('printInputs', rawInputs);
+    current = [
+      '台灣地震震度階級計算器｜CWASIS-CALC R1.1', '震度 ' + name + ' · ' + branch, rawInputs,
+      '標準化 PGA｜' + pga_gal.toFixed(2) + ' gal / ' + pgaG + ' g / ' + pgaMs2 + ' m/s²',
+      '標準化 PGV｜' + pgv_cms.toFixed(2) + ' cm/s / ' + pgvMs + ' m/s',
+      '判定條件｜' + result.governingDesc, '判定區間｜' + range,
+      '門檻比較（未四捨五入）｜PGA ' + decisionNumber(pga_gal) + ' gal；PGV ' + decisionNumber(pgv_cms) + ' cm/s',
+      '典型感受與可能影響｜' + desc, ...(warning ? [issueText] : []),
+      '依中央氣象署 2020 年分級試算。非官方震報、建築耐震設計或個別建物安全鑑定。'
+    ].join('\n');
+    el('emptyResult').hidden = true;
+    el('resultPanel').hidden = false;
+    el('copyFallback').hidden = true;
+    set('feedback', '');
+    if (warning) showIssue(issueText);
+    set('announcer', '試算結果：震度 ' + levels[intensityLevel] + '。' + branch);
+  }
+
+  form.addEventListener('submit', event => { event.preventDefault(); evaluate(); });
+  function onEdit() {
+    clearInputState();
+    invalidate();
+  }
+  for (const input of [inputPga,inputPgv]) input.addEventListener('input', onEdit);
+  for (const input of [el('pgaUnit'),el('pgvUnit')]) input.addEventListener('change', onEdit);
+  document.querySelectorAll('[data-case]').forEach(button => {
+    button.addEventListener('click', () => {
+      const [pga,pgv] = cases[button.dataset.case];
+      inputPga.value = pga;
+      inputPgv.value = pgv;
+      el('pgaUnit').value = 'gal';
+      el('pgvUnit').value = 'cms';
+      evaluate();
+    });
+  });
+  el('copyButton').addEventListener('click', async () => {
+    if (current === null) return;
+    const snapshot = current;
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(snapshot);
+      if (current === snapshot) set('feedback', '結果已複製。');
+    } catch {
+      if (current !== snapshot) return;
+      el('copyFallback').hidden = false;
+      el('copyText').value = snapshot;
+      el('copyText').focus();
+      el('copyText').select();
+    }
+  });
+  el('printButton').addEventListener('click', () => { if (current !== null) window.print(); });
+  evaluate();
+})();
+</script>
+</body>
+</html>

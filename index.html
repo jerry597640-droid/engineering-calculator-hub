@@ -48,6 +48,15 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}.skip-link{position:fixed;l
     "favorite": false
   },
   {
+    "id": "taiwan-seismic-intensity",
+    "name": "台灣地震震度階級計算器",
+    "category": "風力與地震",
+    "description": "輸入合成 PGA／PGV 試算測站震度，含門檻判定、單位換算與列印 PDF。",
+    "url": "https://jerry597640-droid.github.io/engineering-calculator-hub/taiwan-seismic-intensity/",
+    "code": "PGA/PGV",
+    "favorite": false
+  },
+  {
     "id": "taiwan-seismic-workbench",
     "name": "台灣耐震設計工程計算工作站",
     "category": "風力與地震",
@@ -507,6 +516,7 @@ iconPaths['concrete-anchor']='<path d="M4 13h24v16H4zM13 3h6v10M16 13v10M10 23h1
 iconPaths['rc-column']='<rect x="5" y="4" width="22" height="24" rx="2"/><rect x="8" y="7" width="16" height="18" rx="2"/><circle cx="10" cy="9" r="1"/><circle cx="22" cy="9" r="1"/><circle cx="10" cy="23" r="1"/><circle cx="22" cy="23" r="1"/>';
 iconPaths['shear-friction']='<path d="M3 16h26M9 5v22M16 5v22M23 5v22M4 8h6m-3-3-3 3 3 3M22 24h6m-3-3 3 3-3 3"/>';
 iconPaths['taiwan-seismic-workbench']='<path d="M3 24h26M4 17h5l4-9 5 14 4-10 3 5h4"/><path d="M4 5v19"/>';
+iconPaths['taiwan-seismic-intensity']='<path d="M4 25h24M4 17h4l3-5 4 8 5-14 4 11h4"/><path d="M16 27v-3"/>';
 iconPaths['src-beam']='<rect x="3" y="3" width="26" height="26" rx="2"/><path d="M10 8h12v3h-4v10h4v3H10v-3h4V11h-4z"/><circle cx="7" cy="7" r="1"/><circle cx="25" cy="7" r="1"/><circle cx="7" cy="25" r="1"/><circle cx="25" cy="25" r="1"/>';
 iconPaths['rc-wall']='<rect x="4" y="5" width="24" height="22"/><path d="M9 5v22M16 5v22M23 5v22M4 11h24M4 21h24"/>';
 iconPaths['concrete-strength']='<path d="M4 3v25h25M7 24l5-9 7-5 9-3"/><circle cx="19" cy="10" r="2"/>';
@@ -874,6 +884,18 @@ try{const marker='engineering-calculator-hub.aluminum-formwork.v1';if(!localStor
   const exists=tools.some(t=>t.id===item.id||canonical(t.url)===canonical(item.url));
   if(!exists)tools.push(structuredClone(item));
   try{if(!exists)localStorage.setItem(KEY,JSON.stringify({version:1,tools}));localStorage.setItem(marker,'1')}catch{startupWarning='耐震工作站已載入，可匯出清單保存。'}
+ }
+}
+// List the intensity calculator once for existing users, without replacing custom entries.
+{
+ const item=SEED.find(t=>t.id==='taiwan-seismic-intensity');
+ const marker=KEY+'.taiwan-seismic-intensity.v1';
+ let done=false;try{done=localStorage.getItem(marker)==='1'}catch{}
+ if(item&&!done){
+  const canonical=p=>{try{const u=new URL(p,location.href);return (u.origin+u.pathname).replace(/\/index[.]html$/i,'').replace(/[/]+$/,'')}catch{return p}};
+  const exists=tools.some(t=>t.id===item.id||canonical(t.url)===canonical(item.url));
+  if(!exists)tools.push(structuredClone(item));
+  try{if(!exists)localStorage.setItem(KEY,JSON.stringify({version:1,tools}));localStorage.setItem(marker,'1')}catch{startupWarning='地震震度計算器已載入，可匯出清單保存。'}
  }
 }
 render();if(startupWarning)notify(startupWarning);
