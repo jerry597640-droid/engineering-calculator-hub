@@ -531,6 +531,19 @@ function toolIcon(id){return '<svg viewBox="0 0 32 32" fill="none" stroke="curre
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function validate(items){if(!Array.isArray(items)||items.length>1000)throw Error('備份必須包含工具清單，最多 1000 項。');const ids=new Set();return items.map((t,i)=>{if(!t||typeof t!=='object')throw Error('工具資料格式錯誤。');for(const [k,max]of [['id',100],['name',80],['category',40],['url',2000]])if(typeof t[k]!=='string'||!t[k].trim()||t[k].length>max)throw Error('第 '+(i+1)+' 項工具的名稱、網址或分類無效。');let u;try{u=new URL(t.url)}catch{throw Error('網址格式錯誤。')}if(!['http:','https:'].includes(u.protocol))throw Error('只接受 http 或 https 網址。');if(ids.has(t.id))throw Error('備份內有重複的工具識別碼。');ids.add(t.id);return{id:t.id,name:t.name.trim(),category:t.category.trim(),url:t.url.trim(),description:typeof t.description==='string'?t.description.slice(0,300):'',code:typeof t.code==='string'?t.code.slice(0,8):'TOOL',favorite:t.favorite===true};});}
 let startupWarning='';try{const v=localStorage.getItem(KEY);if(v!==null)tools=validate(JSON.parse(v).tools)}catch{startupWarning='無法讀取個人清單，先顯示預設工具。請檢查備份或瀏覽器儲存設定。'}
+// Refresh the old default formwork description without changing personal settings.
+{
+  const published = SEED.find(item => item.id === 'formwork');
+  const existing = tools.find(item => item.id === 'formwork');
+  if (published && existing && existing.url === published.url &&
+      existing.description === '樓板、梁、柱與牆模板支撐檢核及計算書。' &&
+      existing.description !== published.description) {
+    existing.description = published.description;
+    try {
+      localStorage.setItem(KEY, JSON.stringify({version:1,tools}));
+    } catch {}
+  }
+}
 // Include the web-opening calculator once in existing personal lists.
 {
   const marker = KEY + '.steel-web-opening.v1';
