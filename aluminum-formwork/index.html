@@ -40,6 +40,7 @@
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
+  .check-detail-btn { background:none; border:0; color:var(--blue); padding:3px 0; font:inherit; text-align:left; cursor:pointer; text-decoration:underline; }
   .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
   /* Top Command & Verdict Header */
@@ -377,30 +378,72 @@
     padding: 11px 16px; background: var(--surface); border-top: 1px solid var(--border);
   }
   .modal-status { font-size: 12px; color: var(--blue); font-weight: 600; }
+[hidden] {display:none !important}
+#toolbarDetails {max-width:100%;min-width:0}
+#toolbarDetails summary,.legal-screen summary {cursor:pointer;font-weight:700}
+#toolbarDetails .ctrl-group {margin-top:5px}
+.verdict-card {grid-template-columns:auto minmax(0,1fr) auto auto}
+.verdict-gov {width:100%;overflow-wrap:anywhere}
+#exportReadiness {font-weight:700;margin:8px 0 0}
+.report-limit {color:var(--muted);margin:5px 0 10px}
+.shortcut {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.shortcut a {padding:5px 9px;border:1px solid var(--border-strong);border-radius:6px;color:var(--blue)}
+.legal-screen {padding:10px 14px;margin:10px 0}
+.legal-screen p {margin:5px 0}
+.legal-inputs {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.legal-inputs label,.legal-inputs input {min-width:0;width:100%;display:block}
+.legal-inputs input {padding:5px;border:1px solid var(--border-strong);border-radius:5px}
+.result-table-scroll {overflow-x:auto;max-width:100%}
+.result-table-scroll table {min-width:660px}
+#inputFormContainer,#matrixTitle,#legalScreen {scroll-margin-top:135px}
+[aria-invalid="true"] {outline:2px solid var(--ng)}
+@media(max-width:700px) {
+ .topbar {position:static;padding:10px 12px}
+ .topbar-inner,.ctrl-group,.modal-card,.left-col,.right-col,.panel,#resultsWrapper {min-width:0}
+ #toolbarDetails,.ctrl-select {width:100%;max-width:100%}
+ .ctrl-group button,.shortcut a,.tab-btn {min-height:38px}
+ .verdict-card {grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+ .verdict-meta {grid-column:1/-1;order:2;gap:8px}
+ #unitStatusNote {grid-column:1/-1;text-align:left !important}
+ .verdict-strip {padding:0 10px}
+ .legal-inputs {grid-template-columns:1fr 1fr}
+ .input-box input,.legal-inputs input,.modal-field input,.modal-field textarea {font-size:16px}
+ #inputFormContainer,#matrixTitle,#legalScreen {scroll-margin-top:10px}
+}
+@media print {
+ .report-limit,#exportReadiness {display:block}
+ .result-table-scroll {overflow:visible}
+ .result-table-scroll table {min-width:0}
+ .cannot-print-calculation #resultsWrapper {display:none !important}
+ .legal-screen {break-inside:avoid}
+ .topbar details {display:none !important}
+ .verdict-card {grid-template-columns:auto 1fr auto}
+ .verdict-card .verdict-gov {font-size:11px}
+}
 </style>
 </head>
 <body>
 <div id="svgInlinePopover" class="svg-popover no-print" style="display:none"></div>
-<div id="wordExportModal" class="modal-backdrop no-print">
+<div id="wordExportModal" class="modal-backdrop no-print" role="dialog" aria-modal="true" aria-labelledby="wordModalTitle">
   <div class="modal-card">
     <div class="modal-head">
-      <span>匯出可編輯 Word 計算書（.docx — 淡金安居標準格式）</span>
+      <span id="wordModalTitle">匯出可編輯 Word 計算書草稿</span>
       <button type="button" class="svg-pop-btn" id="wmCloseX">✕</button>
     </div>
     <div class="modal-body">
       <div class="modal-grid">
         <div class="modal-field">
           <label for="wmOwner">主辦機關／業主名稱</label>
-          <input type="text" id="wmOwner" value="國家住宅及都市更新中心">
+          <input type="text" id="wmOwner" placeholder="依本案填寫">
         </div>
         <div class="modal-field">
           <label for="wmCompany">編製／承造單位</label>
-          <input type="text" id="wmCompany" value="廷維工程有限公司">
+          <input type="text" id="wmCompany" placeholder="依本案填寫">
         </div>
       </div>
       <div class="modal-field">
         <label for="wmProject">工程名稱</label>
-        <input type="text" id="wmProject" value="新北市淡水區『淡金安居』社會住宅新建統包工程">
+        <input type="text" id="wmProject" placeholder="依本案填寫">
       </div>
       <div class="modal-grid">
         <div class="modal-field">
@@ -409,17 +452,16 @@
         </div>
         <div class="modal-field">
           <label for="wmVersion">版次</label>
-          <input type="text" id="wmVersion" value="(A 版)">
+          <input type="text" id="wmVersion" placeholder="依本案填寫">
         </div>
       </div>
       <div class="modal-field">
         <label for="wmDate">編製日期</label>
-        <input type="text" id="wmDate" value="中華民國 115 年 9 月">
+        <input type="text" id="wmDate" placeholder="依本案填寫">
       </div>
       <div class="modal-field">
         <label for="wmFloors">1.3 工程概述</label>
-        <textarea id="wmFloors">1. 本工程 A、B 棟為 B3F/14F 順打工法 RC 結構。
-2. 本計算書針對 2 樓柱牆／3 樓梁版以上使用鋁模板之支撐應力分析。</textarea>
+        <textarea id="wmFloors" placeholder="填寫棟別、樓層、澆置區與支撐範圍"></textarea>
       </div>
       <label class="modal-check">
         <input type="checkbox" id="wmIncludeAudit">
@@ -442,10 +484,10 @@
       <div class="brand-mark"></div>
       <div>
         <div class="brand-title">鋁模板與支撐結構應力檢核＆計算書系統</div>
-        <div class="brand-sub">ADM 2020 (ASD) · ACI 347-04 · 內政部鋼構 ASD (99.9.16版) · 施工綱要第 03110 章</div>
+        <div class="brand-sub"><strong>操作優化版 1.2</strong> · ADM 2020 (ASD) · ACI 347-04 · 內政部鋼構 ASD (99.9.16版) · 施工綱要第 03110 章</div>
       </div>
     </div>
-    <div class="ctrl-group">
+    <details id="toolbarDetails" open><summary>算例、單位與匯出</summary><div class="ctrl-group">
       <div class="seg" id="unitSeg" title="切換顯示與輸入單位制（內部統一以規範基準單位計算）">
         <button type="button" data-unit="mks" class="active">tf · m · kgf/cm²</button>
         <button type="button" data-unit="si">kN · m · MPa</button>
@@ -463,29 +505,45 @@
       <button type="button" class="ctrl-btn" id="btnImportJson">匯入 JSON</button>
       <input type="file" id="fileImportJson" accept=".json" style="display:none">
       <button type="button" class="ctrl-btn accent" id="btnOpenWordModal">匯出 Word 計算書 (.docx)</button>
-      <button type="button" class="ctrl-btn primary" onclick="window.print()">列印 A4 計算書</button>
-    </div>
+      <button type="button" class="ctrl-btn primary" id="btnPrintDraft">列印本頁 A4 草稿</button>
+    </div></details>
   </div>
 </header>
 
 <section class="verdict-strip">
-  <div id="globalVerdictCard" class="verdict-card is-ok">
-    <div id="globalVerdictPill" class="verdict-pill">OK</div>
+  <div id="globalVerdictCard" class="verdict-card">
+    <div><span class="verdict-kpi-label">全案構件判定</span><div id="globalVerdictPill" class="verdict-pill">—</div></div>
     <div class="verdict-meta">
       <div class="verdict-kpi">
         <span class="verdict-kpi-label">當前分頁最大應力/變位比 (D/C)</span>
-        <span id="activeTabMaxDC" class="verdict-kpi-val">0.000</span>
+        <span id="activeTabMaxDC" class="verdict-kpi-val">—</span><span id="activeTabStatus"></span>
       </div>
       <div class="verdict-kpi">
         <span class="verdict-kpi-label">全系統五類構件最大比值</span>
-        <span id="globalMaxDC" class="verdict-kpi-val">0.000</span>
+        <span id="globalMaxDC" class="verdict-kpi-val">—</span>
       </div>
       <div class="verdict-gov" id="governingDesc">—</div>
     </div>
+    <button type="button" class="ctrl-btn no-print" id="btnGoWorst">查看全案控制項</button>
     <div class="num" style="font-size:11.5px;color:var(--muted);text-align:right" id="unitStatusNote">
       單位制：tf · m · kgf/cm²<br>1 tf = 9.80665 kN
     </div>
   </div>
+  <p id="exportReadiness" role="status"></p>
+  <p class="report-limit">構件計算草稿：不替代整體穩定、實際伸長容量、底座與下層承載、多層回撐及專業簽章。</p>
+  <div class="no-print shortcut"><a href="#inputFormContainer">參數輸入</a><a href="#matrixTitle">檢核總表</a><a href="#legalScreen">法規門檻</a></div>
+  <details id="legalScreen" class="panel legal-screen">
+    <summary>工地法規門檻速查（與構件應力判定分開）</summary>
+    <p>依實際工區填寫支撐高度及兩種面積；不是把樓高當支撐高度。未達門檻不代表免除其他義務。</p>
+    <div class="legal-inputs no-print">
+      <label>模板支撐高度（m）<input id="legalHeight" type="number" min="0" step="any"></label>
+      <label>模板支撐面積（m²）<input id="legalSupport" type="number" min="0" step="any"></label>
+      <label>該灌漿作業面積（m²）<input id="legalPour" type="number" min="0" step="any"></label>
+      <label>預定灌漿日期<input id="legalDate" type="date"></label>
+    </div>
+    <ul id="legalResults" aria-live="polite"></ul>
+    <p><a href="https://laws.mol.gov.tw/FLAW/FLAWDOC01.aspx?flno=131&amp;id=FL015026">營造安全衛生設施標準第 131 條</a> · <a href="https://laws.mol.gov.tw/FLAW/FLAWDOC01.aspx?flno=21-3&amp;id=FL015021">職業安全衛生設施規則第 21-3 條</a>。本頁不代辦通報或審查。</p>
+  </details>
 </section>
 
 <nav class="tabs-wrap no-print">
@@ -519,7 +577,7 @@
       <div class="panel-body" style="font-size:12px;color:var(--text-2);line-height:1.6">
         <ul class="audit-list">
           <li><strong>鋁材容許應力：</strong>依美國鋁業協會《Aluminum Design Manual》(ADM 2020) Part I Section B.4 (Table B.4-1)，建築類結構 ASD 降伏安全係數取 <span class="num">Ω_y = 1.65</span>，容許彎曲應力 <span class="num">F_b = F_ty / Ω_y</span>，容許剪應力 <span class="num">F_v = F_ty / (√3·Ω_y)</span>。</li>
-          <li><strong>新澆置混凝土側壓力：</strong>依《ACI 347-04: Guide to Formwork for Concrete》Section 2.2.2 式 (2-2)、(2-3) 及 Table 2.1、2.2；適用於坍度 <span class="num">≤ 175 mm</span> 且正常內部振動深度 <span class="num">≤ 1.2 m</span>。若澆置速率 <span class="num">R &gt; 4.5 m/h</span> 超出經驗公式範圍，系統將標示「超出範圍、不判定」（可改選全液靜壓法 <span class="num">p = w_c·h</span>）。</li>
+          <li><strong>新澆置混凝土側壓力：</strong>依《ACI 347-04: Guide to Formwork for Concrete》Section 2.2.2 式 (2-2)、(2-3) 及 Table 2.1、2.2；適用於坍度 <span class="num">≤ 175 mm</span> 且正常內部振動深度 <span class="num">≤ 1.2 m</span>。牆模若澆置速率 <span class="num">R &gt; 4.5 m/h</span> 超出經驗公式範圍，系統將標示「超出範圍、不判定」（可改選全液靜壓法 <span class="num">p = w_c·h</span>）。</li>
           <li><strong>鋼構配件與可調鋼管支撐：</strong>依內政部《鋼構造建築物鋼結構設計技術規範—容許應力設計法 (ASD)》（99.9.16 台內營字第0990807042號令修正版）第 5.2、6.2、6.3（式 6.3-1、6.3-2）、7.2/7.4、7.5 節及《建築技術規則建築構造編》第 243 條（受壓長細比上限 <span class="num">KL/r ≤ 200</span>），一律以 <span class="num">tf、cm、tf/cm²</span> 代入規範式計算。</li>
           <li><strong>模板容許撓度：</strong>依行政院公共工程委員會《公共工程施工綱要規範》第 03110 章第 2.2.4 條，取 <span class="num">L / 360</span>（不含預拱；可切換 <span class="num">L / 240</span> 對照）。</li>
           <li><strong>未檢核／超出範圍項目（不編造條文）：</strong>(1) 鋁薄板肢材超過緊密寬厚比上限（預設 <span class="num">b/t &gt; 50</span>）之局部挫屈折減；(2) 對拉螺桿／拉片開孔處淨斷面撕裂與銲道疲勞；(3) 早拆齡期 RC 樓版混凝土貫穿剪力（涉及 RC 規範，未納入本鋁模工具判定）；(4) 雙層以上高空轉換層連棟支撐之整體二階挫屈。</li>
@@ -534,16 +592,16 @@
 
     <div id="resultsWrapper">
       <div class="print-only panel">
-        <div class="panel-head"><span class="panel-title">輸入參數摘要（A4 簽證計算書附件）</span></div>
+        <div class="panel-head"><span class="panel-title">本頁輸入參數摘要（A4 計算草稿）</span></div>
         <div class="panel-body" id="printInputSummary" style="font-size:11px"></div>
       </div>
 
       <div class="panel">
         <div class="panel-head">
-          <span class="panel-title" id="matrixTitle">構件傳力路徑應力與變位檢核總表</span>
-          <span class="panel-tag">點擊任一列可切換下方結構力學圖與單項計算書</span>
+          <span class="panel-title" tabindex="-1" id="matrixTitle">構件傳力路徑應力與變位檢核總表</span>
+          <label class="no-print">顯示 <select id="checkFilter"><option value="all">全部</option><option value="issues">只看超限／未判定</option></select></label>
         </div>
-        <div class="panel-body" style="padding:0">
+        <div class="panel-body result-table-scroll" style="padding:0" tabindex="0" aria-label="檢核總表，可左右捲動">
           <table class="chk-table" id="checkSummaryTable"></table>
         </div>
       </div>
@@ -1163,9 +1221,9 @@ const CodeEngine = {
 
 /* Helper to parse comma-separated spacing strings like "55, 40, 35, 30, 30, 30" */
 function parseSpacingList(str) {
-  if (typeof str !== 'string') return [];
+  if (typeof str !== 'string' || str.length > 1800) return null;
   const parts = str.split(/[,，\s]+/).filter(Boolean).map(Number);
-  if (parts.length === 0 || parts.some(v => !Number.isFinite(v) || v <= 0)) return null;
+  if (parts.length === 0 || parts.length > 96 || parts.some(v => !Number.isFinite(v) || v <= 0)) return null;
   return parts;
 }
 
@@ -2552,21 +2610,21 @@ function renderInputForm() {
       const rawVal = getByPath(APP.state, f.path);
       const uLabel = f.dim ? UnitConverter.label(f.dim, APP.unitSys) : '';
       html += `<div class="field ${f.full ? 'field-full' : ''}">`;
-      html += `<label><span>${f.label}</span>${uLabel ? `<span class="unit-chip">${uLabel}</span>` : ''}</label>`;
+      html += `<label for="in-${f.path}"><span>${f.label}</span>${uLabel ? `<span class="unit-chip">${uLabel}</span>` : ''}</label>`;
       html += `<div class="input-box">`;
       if (f.type === 'select') {
-        html += `<select data-path="${f.path}" data-ftype="select">`;
+        html += `<select id="in-${f.path}" data-path="${f.path}" data-ftype="select">`;
         for (const opt of f.options) {
           const sel = String(rawVal) === String(opt.v) ? 'selected' : '';
           html += `<option value="${opt.v}" ${sel}>${opt.t}</option>`;
         }
         html += `</select>`;
       } else if (f.type === 'text') {
-        html += `<input type="text" data-path="${f.path}" data-ftype="text" value="${rawVal}">`;
+        html += `<input type="text" id="in-${f.path}" data-path="${f.path}" data-ftype="text" value="${escapeInputHtml(rawVal)}">`;
       } else {
         const dispVal = f.dim ? UnitConverter.toDisp(rawVal, f.dim, APP.unitSys) : rawVal;
         const cleanStr = Number.isFinite(dispVal) ? Number(dispVal.toPrecision(6)) : '';
-        html += `<input type="number" step="${f.step || 'any'}" data-path="${f.path}" data-dim="${f.dim || ''}" data-ftype="number" value="${cleanStr}">`;
+        html += `<input type="number" id="in-${f.path}" step="${f.step || 'any'}" data-path="${f.path}" data-dim="${f.dim || ''}" data-ftype="number" value="${cleanStr}">`;
         if (uLabel) html += `<span class="input-suffix">${uLabel}</span>`;
       }
       html += `</div></div>`;
@@ -3704,46 +3762,23 @@ function renderMechanicsSVGStack(beam, unitSys, deflDenom, editMeta = null) {
  * ========================================================================= */
 function badgeHtml(status, text) {
   if (status === 'OOR') return `<span class="badge badge-oor">${text || '超出範圍、不判定'}</span>`;
-  if (status === 'NG')  return `<span class="badge badge-ng">${text || 'NG'}</span>`;
+  if (status === 'NG' || status === 'INVALID') return `<span class="badge badge-ng">${text || 'NG'}</span>`;
   return `<span class="badge badge-ok">${text || 'OK'}</span>`;
 }
 
 function recalcAll(rebuildInputs = false) {
   if (rebuildInputs) renderInputForm();
 
-  // Evaluate all 5 tabs so top tabs & global banner always show live OK/NG & max D/C!
-  let globalWorstRatio = 0, globalStatus = 'OK', globalGovText = '';
-  TAB_DEFS.forEach(td => {
-    const res = MemberEvaluators[td.key](APP.state, APP.unitSys, APP.solverMode);
-    APP.lastResults[td.key] = res;
-    if (res.errors && res.errors.length > 0) {
-      res.tabStatus = 'NG';
-      res.maxRatio = NaN;
-      globalStatus = 'NG';
-    } else {
-      let maxR = 0, hasNG = false, hasOOR = false, govChk = null;
-      for (const ck of res.checks) {
-        if (ck.status === 'NG') hasNG = true;
-        if (ck.status === 'OOR') hasOOR = true;
-        if (Number.isFinite(ck.ratio) && ck.ratio > maxR) { maxR = ck.ratio; govChk = ck; }
-        if (Number.isFinite(ck.ratio) && ck.ratio > globalWorstRatio && ck.status !== 'OOR') {
-          globalWorstRatio = ck.ratio;
-          globalGovText = `控制項：${td.name} › ${ck.group} ${ck.title} (${(ck.ratio * 100).toFixed(1)}%)`;
-        }
-      }
-      res.maxRatio = maxR;
-      res.govChk = govChk;
-      res.tabStatus = hasNG ? 'NG' : (hasOOR ? 'OOR' : 'OK');
-      if (hasNG) globalStatus = 'NG';
-      else if (hasOOR && globalStatus === 'OK') globalStatus = 'OOR';
-    }
-  });
+  const { results, summary } = evaluateRelease(APP.state, APP.unitSys, APP.solverMode);
+  APP.lastResults = results;
+  APP.releaseSummary = summary;
+  document.body.classList.toggle('cannot-print-calculation',exportBlocked(summary));
 
   // Render Member Tabs
   const tabsEl = document.getElementById('memberTabs');
   tabsEl.innerHTML = TAB_DEFS.map(td => {
     const r = APP.lastResults[td.key];
-    const ratioTxt = Number.isFinite(r.maxRatio) ? `${r.tabStatus === 'OOR' ? '超出範圍' : r.tabStatus} · ${r.maxRatio.toFixed(2)}` : '輸入有誤';
+    const ratioTxt = Number.isFinite(r.maxRatio) ? `${r.tabStatus === 'OOR' ? '未判定' : r.tabStatus} · ${r.maxRatio.toFixed(2)}` : statusName(r.tabStatus);
     return `<button type="button" class="tab-btn ${APP.activeTab === td.key ? 'active' : ''}" data-tab="${td.key}">
       <div><span class="tab-name">${td.name}</span><span class="tab-sub">${td.sub}</span></div>
       ${badgeHtml(r.tabStatus, ratioTxt)}
@@ -3752,6 +3787,7 @@ function recalcAll(rebuildInputs = false) {
   tabsEl.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       APP.activeTab = btn.dataset.tab;
+      document.getElementById('checkFilter').value = 'all';
       recalcAll(true);
     });
   });
@@ -3768,21 +3804,29 @@ function recalcAll(rebuildInputs = false) {
   // Update Global Verdict Banner
   const vCard = document.getElementById('globalVerdictCard');
   const vPill = document.getElementById('globalVerdictPill');
-  const bannerStatus = cur.tabStatus || globalStatus;
-  vCard.className = 'verdict-card ' + (bannerStatus === 'NG' ? 'is-ng' : (bannerStatus === 'OOR' ? 'is-oor' : 'is-ok'));
-  vPill.textContent = bannerStatus === 'OOR' ? '超出範圍' : bannerStatus;
-  document.getElementById('activeTabMaxDC').textContent = Number.isFinite(cur.maxRatio) ? cur.maxRatio.toFixed(3) : '—';
-  document.getElementById('globalMaxDC').textContent = Number.isFinite(globalWorstRatio) ? globalWorstRatio.toFixed(3) : '—';
-  document.getElementById('governingDesc').textContent = cur.govChk
-    ? `本頁最不利：${cur.govChk.group}「${cur.govChk.title}」比值 ${cur.govChk.ratio.toFixed(3)} ｜ ${globalGovText}`
-    : '請修正左側不合理輸入參數';
+  const cls = summary.status === 'OK' ? 'is-ok' : summary.status === 'OOR' ? 'is-oor' : 'is-ng';
+  vCard.className = 'verdict-card ' + cls;
+  vPill.textContent = statusName(summary.status);
+  document.getElementById('activeTabMaxDC').textContent = ratioText(cur.maxRatio);
+  document.getElementById('activeTabStatus').textContent = '本頁：' + statusName(cur.tabStatus);
+  document.getElementById('globalMaxDC').textContent = ratioText(summary.worst?.check.ratio);
+  document.getElementById('governingDesc').textContent = summaryLine(summary);
+  const btnWorst = document.getElementById('btnGoWorst');
+  btnWorst.hidden = !summary.worst && !summary.firstIssue;
+  btnWorst.textContent = summary.invalid ? '查看首個有誤分頁' : (summary.worst ? '查看全案控制項' : '查看未判定項');
+  document.getElementById('exportReadiness').textContent = readinessText(summary);
+  for (const id of ['btnOpenWordModal','btnPrintDraft']) document.getElementById(id).disabled = exportBlocked(summary);
+  document.querySelectorAll('#inputFormContainer [data-path]').forEach(el=>{
+    if(cur.invalidFields?.has(el.dataset.path)) el.setAttribute('aria-invalid','true');
+    else el.removeAttribute('aria-invalid');
+  });
 
   // Validation Handling (Rule: 不合理輸入顯示原因，不顯示結果)
   const alertEl = document.getElementById('validationAlert');
   const resWrap = document.getElementById('resultsWrapper');
   if (cur.errors && cur.errors.length > 0) {
     alertEl.style.display = 'block';
-    alertEl.innerHTML = `<div class="err-banner"><h4>輸入參數不合理，已暫停顯示計算結果：</h4><ul>${cur.errors.map(e => `<li>${e}</li>`).join('')}</ul></div>`;
+    alertEl.innerHTML = `<div class="err-banner"><h4>輸入參數不合理，已暫停顯示計算結果：</h4><ul>${cur.errors.map(e => `<li>${escapeInputHtml(e)}</li>`).join('')}</ul></div>`;
     resWrap.style.display = 'none';
     return;
   }
@@ -3822,7 +3866,9 @@ function recalcAll(rebuildInputs = false) {
   let thtml = `<thead><tr>
     <th>構件部位</th><th>檢核項目</th><th>設計需求值</th><th>容許值 / 上限</th><th>應力或變位比 (D/C)</th><th>判定</th><th>依據規範與條號</th>
   </tr></thead><tbody>`;
-  for (const ck of cur.checks) {
+  const visible = document.getElementById('checkFilter').value === 'issues' ? cur.checks.filter(c=>c.status!=='OK') : cur.checks;
+  if (!visible.length) thtml += '<tr><td colspan="7">本頁沒有超限或未判定項目。</td></tr>';
+  for (const ck of visible) {
     const dStr = ck.status === 'OOR' && ck.dim === 'stress' && ck.demand === 0
       ? '—'
       : (ck.dim ? UnitConverter.fmt(ck.demand, ck.dim, APP.unitSys) : ck.demand.toFixed(1));
@@ -3832,7 +3878,7 @@ function recalcAll(rebuildInputs = false) {
     const isSel = (selItemKey === '__ALL__' || ck.subBeamKey === selItemKey) ? 'selected-row' : '';
     thtml += `<tr class="clickable-row ${isSel}" data-subkey="${ck.subBeamKey}">
       <td style="font-weight:700">${ck.group}</td>
-      <td>${ck.title}</td>
+      <td><button type="button" class="check-detail-btn" data-check-detail>${ck.title}</button></td>
       <td class="num">${dStr}</td>
       <td class="num">${aStr}</td>
       <td>
@@ -3921,7 +3967,7 @@ function recalcAll(rebuildInputs = false) {
       const rv = getByPath(APP.state, f.path);
       const optMatch = f.type === 'select' && f.options ? f.options.find(o => String(o.v) === String(rv)) : null;
       const valTxt = optMatch ? optMatch.t : (f.dim ? UnitConverter.fmt(rv, f.dim, APP.unitSys) : rv);
-      return `${f.label} = <span class="num">${valTxt}</span>`;
+      return `${f.label} = <span class="num">${escapeInputHtml(valTxt)}</span>`;
     }).join(' ｜ ') + `</div>`
   ).join('');
 }
@@ -3930,6 +3976,128 @@ function recalcAll(rebuildInputs = false) {
  * 8B. PURE-JS OOXML (.DOCX) CALCULATION BOOK EXPORTER (淡金安居標準格式)
  *     Zero external dependencies — builds genuine PKZIP + WordprocessingML + OMML + PNGs
  * ========================================================================= */
+const RELEASE_FIELDS = Object.fromEntries(Object.entries(INPUT_SCHEMAS).map(([k,list])=>[k,list.flatMap(g=>g.fields)]));
+const ALLOW_ZERO = new Set(['padDeduct','formWeight','impactPct','liveLoad','slabTribTotal','windP','keelAw']);
+const escapeInputHtml = x => String(x ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ratioText = x => Number.isFinite(x)?x.toFixed(3):'—';
+const statusName = s => ({OK:'已算項目通過',NG:'超限 NG',OOR:'未判定',INVALID:'輸入有誤'}[s] || '未判定');
+const safeFilePart = s => String(s).replace(/[\x00-\x1f\\/:*?"<>|]/g,'_').trim().slice(0,80) || '專案';
+
+function normalizeProject(raw) {
+  if(!raw || typeof raw!=='object' || Array.isArray(raw)) throw new Error('不是本系統的專案格式。');
+  const template=PRESETS.danjin_fixed;
+  const out={metaName:typeof raw.metaName==='string'?raw.metaName.slice(0,180):'匯入專案'};
+  for(const key of ['materials',...TAB_DEFS.map(t=>t.key)]) {
+    if(!raw[key]||typeof raw[key]!=='object'||Array.isArray(raw[key])) throw new Error('缺少 '+key+' 區段。');
+    out[key]={};
+    for(const [k,base] of Object.entries(template[key])) {
+      const v=Object.hasOwn(raw[key],k)?raw[key][k]:undefined;
+      const field=RELEASE_FIELDS[key==='materials'?'commonMaterials':key].find(f=>f.path===key+'.'+k);
+      const valid=field?.type==='select' ? field.options.some(t=>t.v===v) :
+        typeof v===typeof base && (typeof v!=='number'||Number.isFinite(v)) && (typeof v!=='string'||v.length<=1800);
+      if(!valid) throw new Error('欄位型態或選項不符：'+(field?.label||k)+'。');
+      out[key][k]=v;
+    }
+  }
+  return out;
+}
+
+function validateTabFields(s,key) {
+  const errors=[], invalidFields=new Set();
+  for(const f of [...RELEASE_FIELDS[key], ...RELEASE_FIELDS.commonMaterials]){
+    const v=getByPath(s,f.path), field=f.path.split('.').at(-1);
+    let error='';
+    if(f.type==='text'){
+      if(typeof v!=='string'||v.length>1800||!parseSpacingList(v)||parseSpacingList(v).length>96) error='請輸入 1–96 個正間距，以逗號隔開';
+    } else if(f.type==='select'){
+      if(!f.options.some(x=>String(x.v)===String(v))) error='請選有效選項';
+    } else if(!Number.isFinite(v)) error='請填有效數值';
+    else if(field==='tempT') {if(v<=-15)error='須大於 −15 °C';}
+    else if(ALLOW_ZERO.has(field)) {if(v<0)error='不得為負數';}
+    else if(v<=0) error='須大於零';
+    else if(['shoreRows','waleSpansCount'].includes(field)&&(!Number.isInteger(v)||v>96)) error='須為 1–96 的整數';
+    if(error){errors.push(f.label+'：'+error+'。');invalidFields.add(f.path);}
+  }
+  return {errors,invalidFields};
+}
+
+function evaluateRelease(state,unit,method) {
+  const results={},summary={invalid:0,ng:0,oor:0,worst:null,firstIssue:null,status:'OK'};
+  for(const td of TAB_DEFS) {
+    const v=validateTabFields(state,td.key);
+    const result=v.errors.length?{...v,checks:[]}:MemberEvaluators[td.key](state,unit,method);
+    results[td.key]=result;
+    if (!result.errors.length && result.checks.some(c=>c.status!=='OOR' && (!Number.isFinite(c.ratio)||!Number.isFinite(c.demand)||!Number.isFinite(c.allow)))) {
+      result.errors.push('計算得到非有限數值，請核對數值尺度、單位及支承配置。');
+    }
+    if(result.errors.length){
+      result.tabStatus='INVALID';result.maxRatio=NaN;summary.invalid++;
+      if(!summary.firstIssue||summary.firstIssue.check) summary.firstIssue={key:td.key,name:td.name};
+      continue;
+    }
+    let worst=null,ng=0,oor=0;
+    for(const check of result.checks){
+      if(check.status==='OOR'){oor++;summary.firstIssue ||= {key:td.key,name:td.name,check};continue;}
+      if(check.status==='NG')ng++;
+      if(Number.isFinite(check.ratio)&&(!worst||check.ratio>worst.ratio)) worst=check;
+    }
+    result.maxRatio=worst?.ratio;result.govChk=worst;
+    result.tabStatus=ng?'NG':oor?'OOR':'OK';
+    summary.ng+=ng;summary.oor+=oor;
+    if(worst&&(!summary.worst||worst.ratio>summary.worst.check.ratio))summary.worst={key:td.key,name:td.name,check:worst};
+  }
+  summary.status=summary.invalid?'INVALID':summary.ng?'NG':summary.oor?'OOR':'OK';
+  return {results,summary};
+}
+
+function summaryLine(q) {
+  const w=q.worst;
+  return '全案：'+statusName(q.status)+' · '+q.ng+' 項超限、'+q.oor+' 項未判定'+(q.invalid?'、'+q.invalid+' 頁輸入有誤':'')+
+    (w?'。已計算控制項：'+w.name+' › '+w.check.group+'「'+w.check.title+'」，D/C '+ratioText(w.check.ratio)+'。':'。');
+}
+function exportBlocked(q) {return !q||q.invalid>0||q.oor>0;}
+function readinessText(q){
+  if(q.invalid) return '有分頁輸入有誤：已暫停 Word 與 A4 匯出，可先備份 JSON';
+  if(q.oor) return '有項目超出適用範圍或資料不足：請先核對並補齊，已暫停 Word 與 A4 匯出';
+  if(q.ng) return '有超限項：仍可匯出檢討用草稿，不能視為設計合格';
+  return '可匯出未簽章計算草稿；已算項目通過不等於施工放行';
+}
+const LEGAL_IDS={height:'legalHeight',support:'legalSupport',pour:'legalPour',date:'legalDate'};
+const emptyLegal = ()=>({height:'',support:'',pour:'',date:''});
+function getLegal(){
+  const out=emptyLegal();
+  for(const [k,id] of Object.entries(LEGAL_IDS)){const e=document.getElementById(id);out[k]=e.validity.badInput?'?':e.value;}
+  return out;
+}
+function setLegal(source){
+  for(const [k,id] of Object.entries(LEGAL_IDS)) {
+    const val=source?.[k];
+    document.getElementById(id).value=(typeof val==='string'||typeof val==='number')?String(val):'';
+  }
+  renderLegal();
+}
+function legalNumber(v){
+  return v!==''&&v!=null&&Number.isFinite(Number(v))&&Number(v)>0?Number(v):null;
+}
+function legalInputLine(l = emptyLegal()){
+  const val=(v,unit)=>legalNumber(v)===null?'待填':Number(v)+' '+unit;
+  return '支撐高：'+val(l.height,'m')+'；支撐面積：'+val(l.support,'m²')+'；灌漿作業面積：'+val(l.pour,'m²')+'；預定灌漿日：'+(/^\d{4}-\d{2}-\d{2}$/.test(l.date)?l.date:'待填')+'。';
+}
+function legalLines(l = emptyLegal()) {
+  const h=legalNumber(l.height),s=legalNumber(l.support),p=legalNumber(l.pour);
+  const prefixA='營造標準 §131 第1款（≥7 m 且 ≥330 m²）：';
+  const prefixB='職安設施規則 §21-3（≥7 m 且 ≥100 m²，2027-01-01 施行）：';
+  let a=h===null||s===null?'待填支撐高度與支撐面積。':h>=7&&s>=330?'達門檻；依條文辦理設計、圖說、強度計算、簽章及相關查驗。':'未達第1款雙門檻；仍須核對第131條其他款及其他規定。';
+  let b=h===null||p===null?'待填支撐高度及灌漿作業面積。':h<7||p<100?'未達本款模板支撐灌漿的雙門檻；不代表免除其他義務。':
+    !/^\d{4}-\d{2}-\d{2}$/.test(l.date)?'尺寸達門檻，請再填灌漿日期判斷施行時點。':
+    l.date<'2027-01-01'?'尺寸達門檻，但所填灌漿日期早於本條施行日。':'達門檻；作業前風險評估、採取預防措施，留存紀錄三年；作業前及變更時依指定方式通報。';
+  return [prefixA+a,prefixB+b];
+}
+function renderLegal(){
+  const l=getLegal(), list=document.getElementById('legalResults');
+  list.replaceChildren(...[legalInputLine(l),...legalLines(l)].map(val=>{const li=document.createElement('li');li.textContent=val;return li;}));
+}
+
 const DocxReportExporter = (() => {
   // IEEE 802.3 CRC-32 Lookup Table for PKZIP
   const CRC_TABLE = (() => {
@@ -4225,26 +4393,17 @@ const DocxReportExporter = (() => {
     const Ft_tie = 0.60 * m.Fy_tie;
     const Fv_tie = 0.40 * m.Fy_tie;
 
-    const owner = meta.owner || '國家住宅及都市更新中心';
-    const project = meta.project || '新北市淡水區『淡金安居』社會住宅新建統包工程';
+    const owner = meta.owner || '業主未填';
+    const project = meta.project || '工程名稱未填';
     const docTitle = meta.docTitle || '鋁模板支撐應力計算書';
-    const version = meta.version || '(A 版)';
-    const company = meta.company || '廷維工程有限公司';
-    const dateStr = meta.dateStr || '中華民國 115 年 9 月';
-    const floorsDesc = meta.floorsDesc || '1. 本工程 A、B 棟為 B3F/14F 順打工法 RC 結構。\n2. 本計算書針對 2 樓柱牆／3 樓梁版以上使用鋁模板之支撐應力分析。';
+    const version = meta.version || '版次未填';
+    const company = meta.company || '編製單位未填';
+    const dateStr = meta.dateStr || '編製日期未填';
+    const floorsDesc = meta.floorsDesc || '本案棟別、樓層與支撐範圍待填。';
     const includeAudit = Boolean(meta.includeAudit);
-
-    // Evaluate all 5 tabs cleanly in base units (kgf / cm)
-    const evalCol = MemberEvaluators.column(s, 'mks', solverMode);
-    const evalWal = MemberEvaluators.wall(s, 'mks', solverMode);
-    const evalSbm = MemberEvaluators.sbeam(s, 'mks', solverMode);
-    const evalMgr = MemberEvaluators.mgirder(s, 'mks', solverMode);
-    const evalSlb = MemberEvaluators.slab(s, 'mks', solverMode);
-
-    if ([evalCol, evalWal, evalSbm, evalMgr, evalSlb].some(r => r.errors && r.errors.length > 0)) {
-      const errMsgs = [evalCol, evalWal, evalSbm, evalMgr, evalSlb].flatMap(r => r.errors || []);
-      throw new Error('輸入參數尚有誤，請先修正後再匯出：\n' + errMsgs.join('\n'));
-    }
+    const {results,summary} = evaluateRelease(s,'mks',solverMode);
+    if(exportBlocked(summary)) throw new Error(readinessText(summary));
+    const {column:evalCol,wall:evalWal,sbeam:evalSbm,mgirder:evalMgr,slab:evalSlb}=results;
 
     // Media queue & async image embedding helper
     const mediaEntries = [];
@@ -4272,7 +4431,8 @@ const DocxReportExporter = (() => {
     bodyParts.push(wP(wRun(project, { bold: true, sz: 40 }), { jc: 'center', before: 80, after: 140, line: 340 }));
     bodyParts.push(wP(wRun(docTitle, { bold: true, sz: 44 }), { jc: 'center', before: 80, after: 160, line: 340 }));
     bodyParts.push(wP(wRun(version, { bold: true, sz: 34 }), { jc: 'center', before: 140, after: 240 }));
-    for (let k = 0; k < 10; k++) blankP(28);
+    bodyParts.push(wP(wRun('構件計算草稿・未簽章 ｜ '+statusName(summary.status), {bold:true,sz:26,color:'9A3412'}), {jc:'center',after:110}));
+    for (let k = 0; k < 7; k++) blankP(28);
     bodyParts.push(wP(wRun('編製單位：' + company, { bold: true, sz: 34 }), { jc: 'center', before: 120, after: 100 }));
     bodyParts.push(wP(wRun(dateStr, { bold: true, sz: 30 }), { jc: 'center', before: 40, after: 120, pageBreakBefore: false }));
 
@@ -4325,7 +4485,17 @@ const DocxReportExporter = (() => {
     h1('壹、設計基本資料');
     h2('1.1 工程名稱：');
     pTxt(project + '。', { left: 480 });
-    h2('1.2 規範及參考文獻：');
+    h2('1.2 檢核摘要與參考文獻：');
+    pTxt('算例來源：'+(meta.referenceName || s.metaName || '未提供')+'；求解方式：'+(solverMode==='fem'?'1D 矩陣勁度法':'簡易閉合公式法')+'。');
+    pTxt(summaryLine(summary),{bold:true});
+    bodyParts.push(wTable([1700,1500,1400,4300],[
+      ['構件','構件判定','最大 D/C','控制項'],
+      ...TAB_DEFS.map(td=>{const x=results[td.key];return [td.name,statusName(x.tabStatus),ratioText(x.maxRatio),x.govChk ? x.govChk.group+'｜'+x.govChk.title : '—'];})
+    ],{headerRows:1}));
+    pTxt('尚須另核對核定圖說、材料、支柱實際伸長容量、底座、整體穩定、多層回撐、下層承載與簽章。本計算草稿非施工核准。');
+    pTxt('法規門檻速查（不代辦）：'+legalInputLine(meta.legal));
+    for (const text of legalLines(meta.legal)) pTxt(text);
+    pTxt('法規來源：勞動部「營造安全衛生設施標準」第 131 條及「職業安全衛生設施規則」第 21-3 條。');
     [
       '1.「建築技術規則」，內政部頒布。',
       '2.「混凝土工程施工規範與解說」，土木 402-92a。',
@@ -4663,7 +4833,7 @@ const DocxReportExporter = (() => {
     h2('4.1 基本資料');
     bodyParts.push(wTable([2200, 2200, 4800], [
       ['構件類別', '柱澆置高度 / 樓高 (m / cm)', '代表柱寬 × 拼模組成 (cm)'],
-      ['2F~14F 標準柱', `${fmt2(col.pourH)} m (${Math.round(col.pourH * 100)} cm)`, `${col.panelSplitA + col.panelSplitB} cm（由 ${col.panelSplitA} cm ＋ ${col.panelSplitB} cm 鋁模拼組）`]
+      ['代表分析柱', `${fmt2(col.pourH)} m (${Math.round(col.pourH * 100)} cm)`, `${col.panelSplitA + col.panelSplitB} cm（由 ${col.panelSplitA} cm ＋ ${col.panelSplitB} cm 鋁模拼組）`]
     ], { headerRows: 1 }));
 
     h2('4.2 柱模板配置');
@@ -4717,7 +4887,7 @@ const DocxReportExporter = (() => {
     h2('5.1 基本資料');
     bodyParts.push(wTable([2200, 2200, 4800], [
       ['構件類別', '牆澆置高度 (m / cm)', '牆厚度 (cm)'],
-      ['2F~14F 標準牆體', `${fmt2(wal.pourH)} m (${Math.round(wal.pourH * 100)} cm)`, `${wal.wallT} cm`]
+      ['代表分析牆', `${fmt2(wal.pourH)} m (${Math.round(wal.pourH * 100)} cm)`, `${wal.wallT} cm`]
     ], { headerRows: 1 }));
 
     h2('5.2 牆模板配置');
@@ -4867,7 +5037,7 @@ const DocxReportExporter = (() => {
     h2('8.1 基本資料');
     bodyParts.push(wTable([2400, 2400, 4400], [
       ['構件部位', '分析代表版厚 (cm)', '版下樓高 (cm)'],
-      ['3FL~14FL、R1FL 樓版', `${sl.slabT} cm`, `${sl.storyH} cm`]
+      ['代表分析樓版（實際位置見工程概述）', `${sl.slabT} cm`, `${sl.storyH} cm`]
     ], { headerRows: 1 }));
 
     h2('8.2 版模板配置');
@@ -5049,30 +5219,34 @@ const DocxReportExporter = (() => {
 /* =========================================================================
  * 9. TOP TOOLBAR BINDINGS, WORD EXPORT MODAL & WINDOW EXPORT
  * ========================================================================= */
-function syncModalPresetDefaults() {
-  if (APP.presetKey === 'lianju') {
-    document.getElementById('wmOwner').value = '建設股份有限公司';
-    document.getElementById('wmProject').value = '聯聚方瑞大廈新建工程（鋁模板支撐對照版）';
-  } else {
-    document.getElementById('wmOwner').value = '國家住宅及都市更新中心';
-    document.getElementById('wmProject').value = '新北市淡水區『淡金安居』社會住宅新建統包工程';
-  }
+function clearWordProject() {
+  for(const id of ['wmOwner','wmCompany','wmProject','wmVersion','wmDate','wmFloors']) document.getElementById(id).value='';
+  document.getElementById('wmIncludeAudit').checked=false;
 }
-
+function closeWordModal() {
+  document.getElementById('wordExportModal').style.display = 'none';
+  document.getElementById('btnOpenWordModal').focus();
+}
 document.getElementById('btnOpenWordModal').addEventListener('click', () => {
-  syncModalPresetDefaults();
-  document.getElementById('wmStatus').textContent = '含完整 8 章文字表格、原生 Word 公式與高清結構圖';
+  if(exportBlocked(APP.releaseSummary)) return;
+  document.getElementById('wmStatus').textContent = readinessText(APP.releaseSummary)+'。請填本案封面資料；不會取用範例建案。';
   document.getElementById('wordExportModal').style.display = 'flex';
+  document.getElementById('wmProject').focus();
 });
-['wmCloseX', 'wmCancel'].forEach(id => {
-  document.getElementById(id).addEventListener('click', () => {
-    document.getElementById('wordExportModal').style.display = 'none';
-  });
-});
+for(const id of ['wmCloseX','wmCancel']) document.getElementById(id).addEventListener('click',closeWordModal);
 document.getElementById('wordExportModal').addEventListener('click', evt => {
-  if (evt.target.id === 'wordExportModal') document.getElementById('wordExportModal').style.display = 'none';
+  if (evt.target.id === 'wordExportModal') closeWordModal();
+});
+document.getElementById('wordExportModal').addEventListener('keydown',evt=>{
+  if(evt.key==='Escape'){evt.preventDefault();closeWordModal();}
+  if(evt.key==='Tab'){
+    const els=[...evt.currentTarget.querySelectorAll('button:not([disabled]),input,textarea')], first=els[0],last=els.at(-1);
+    if(evt.shiftKey&&document.activeElement===first){evt.preventDefault();last.focus();}
+    else if(!evt.shiftKey&&document.activeElement===last){evt.preventDefault();first.focus();}
+  }
 });
 document.getElementById('wmDownload').addEventListener('click', async () => {
+  if(exportBlocked(APP.releaseSummary)) return;
   const btn = document.getElementById('wmDownload');
   const statusEl = document.getElementById('wmStatus');
   btn.disabled = true;
@@ -5086,13 +5260,15 @@ document.getElementById('wmDownload').addEventListener('click', async () => {
       company: document.getElementById('wmCompany').value.trim(),
       dateStr: document.getElementById('wmDate').value.trim(),
       floorsDesc: document.getElementById('wmFloors').value.trim(),
-      includeAudit: document.getElementById('wmIncludeAudit').checked
+      includeAudit: document.getElementById('wmIncludeAudit').checked,
+      referenceName: APP.state.metaName,
+      legal: getLegal()
     };
-    const { bytes, imgCount } = await DocxReportExporter.generateBytes(APP.state, APP.solverMode, meta);
+    const { bytes, imgCount } = await DocxReportExporter.generateBytes(structuredClone(APP.state), APP.solverMode, meta);
     const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `鋁模板支撐應力計算書_${APP.presetKey}.docx`;
+    a.download = '鋁模板支撐計算草稿_'+safeFilePart(meta.project || APP.presetKey)+'.docx';
     a.click();
     statusEl.textContent = `已匯出 Word 檔（含 ${imgCount} 張高清圖表），可用 Word 直接開啟修改！`;
   } catch (err) {
@@ -5125,12 +5301,14 @@ document.getElementById('presetSelect').addEventListener('change', e => {
   if (PRESETS[key]) {
     APP.presetKey = key;
     APP.state = JSON.parse(JSON.stringify(PRESETS[key]));
+    setLegal();
+    clearWordProject();
     recalcAll(true);
   }
 });
 
 document.getElementById('btnExportJson').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(APP.state, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify({...APP.state, reviewWorkflow:{legal:getLegal()}}, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = `alu-formwork-${APP.presetKey}.json`;
@@ -5142,22 +5320,44 @@ document.getElementById('btnImportJson').addEventListener('click', () => {
 });
 document.getElementById('fileImportJson').addEventListener('change', e => {
   const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try {
-      const parsed = JSON.parse(ev.target.result);
-      if (parsed && parsed.materials && parsed.column) {
-        APP.state = parsed;
-        recalcAll(true);
-      }
-    } catch (_) { alert('JSON 檔案格式錯誤，無法匯入。'); }
-  };
-  reader.readAsText(file);
+  e.target.value='';
+  if(!file) return;
+  if(file.size>1024*1024){alert('JSON 超過 1 MB，原輸入未變更。');return;}
+  file.text().then(txt=>{
+    try{
+      const raw=JSON.parse(txt);
+      const parsed=normalizeProject(raw);
+      const {summary}=evaluateRelease(parsed,APP.unitSys,APP.solverMode);
+      if(summary.invalid) throw new Error(readinessText(summary));
+      APP.state=parsed;
+      APP.presetKey='custom';
+      document.getElementById('presetSelect').value='';
+      setLegal(raw.reviewWorkflow?.legal);
+      clearWordProject();
+      recalcAll(true);
+    }catch(err){alert('匯入未完成，原輸入未變更。'+err.message);}
+  }).catch(()=>alert('讀取失敗，原輸入未變更。'));
 });
+document.getElementById('checkFilter').addEventListener('change',()=>recalcAll(false));
+document.getElementById('btnGoWorst').addEventListener('click',()=>{
+  const q=APP.releaseSummary;
+  const target=q.invalid?q.firstIssue:(q.worst||q.firstIssue);
+  if(!target)return;
+  APP.activeTab=target.key;
+  if(target.check) APP.selectedSubBeam[target.key]=target.check.subBeamKey;
+  document.getElementById('checkFilter').value='all';
+  recalcAll(true);
+  const title=document.getElementById(q.invalid?'inputPanelTitle':'matrixTitle');
+  title.scrollIntoView({block:'center'});
+  if(!q.invalid) title.focus({preventScroll:true});
+});
+document.getElementById('btnPrintDraft').addEventListener('click',()=>{if(!exportBlocked(APP.releaseSummary)) window.print();});
+for(const id of Object.values(LEGAL_IDS)) document.getElementById(id).addEventListener('input',renderLegal);
+if(matchMedia('(max-width:700px)').matches) document.getElementById('toolbarDetails').open=false;
+renderLegal();
 
 window.__ALU_CALC__ = {
-  G0, UnitConverter, SectionProps, BeamSolver1D, CodeEngine, MemberEvaluators, PRESETS, APP, recalcAll, applySvgEdit, DocxReportExporter
+  G0, UnitConverter, SectionProps, BeamSolver1D, CodeEngine, MemberEvaluators, PRESETS, APP, recalcAll, applySvgEdit, DocxReportExporter, evaluateRelease, legalLines, normalizeProject
 };
 
 recalcAll(true);
