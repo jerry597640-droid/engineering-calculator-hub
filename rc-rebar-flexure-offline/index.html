@@ -828,6 +828,9 @@ table.data-table tr:hover td {
  .work-nav a,#btn-view-figure { font-size:13px; }
 }
 @media(min-width:761px) { .figure-fold #dual-svg-row {grid-template-columns:repeat(2,minmax(0,1fr));} }
+/* Size summary remains readable when the SVG is scaled down on phones. */
+.figure-size { margin:0 0 6px; color:#0f3a62; font-size:clamp(17px,2.2vw,23px); font-weight:800; overflow-wrap:anywhere; line-height:1.3; }
+.figure-size:empty { display:none; }
 </style>
 </head>
 <body>
@@ -835,7 +838,7 @@ table.data-table tr:hover td {
   <header class="topbar">
     <div class="topbar-brand">
       <h1>RC 梁版植筋前後彎矩強度分析程式</h1>
-      <span class="topbar-badge">操作優化版 1.4 · 離線預覽</span>
+      <span class="topbar-badge">操作優化版 1.5 · 斷面尺寸</span>
     </div>
     <details class="file-tools" open><summary>範例、復原與 JSON 備份</summary>
     <div class="topbar-actions">
@@ -874,6 +877,7 @@ table.data-table tr:hover td {
         </div>
         <div class="panel-body">
           <div class="helper-text" style="margin-bottom:6px;text-align:center;">點擊鋼筋圓點 +1 支，Shift+點擊 −1 支；可用下方按鈕切換排別</div>
+          <p class="figure-size" id="figure-size-baseline"></p>
           <div id="dual-svg-baseline" class="svg-box svg-interactive"></div>
           <p id="figure-depth-baseline" class="figure-depth"></p>
           <div id="dual-ctrl-baseline" class="svg-rebar-controls"></div>
@@ -886,6 +890,7 @@ table.data-table tr:hover td {
         </div>
         <div class="panel-body">
           <div class="helper-text" style="margin-bottom:6px;text-align:center;">點擊鋼筋圓點 +1 支，Shift+點擊 −1 支；可用下方按鈕切換排別</div>
+          <p class="figure-size" id="figure-size-scheme"></p>
           <div id="dual-svg-scheme" class="svg-box svg-interactive"></div>
           <p id="figure-depth-scheme" class="figure-depth"></p>
           <div id="dual-ctrl-scheme" class="svg-rebar-controls"></div>
@@ -2342,6 +2347,7 @@ function calculateFlexuralStrength(item, isBaseline = false, memberType = 'beam'
     etaBasis: item.etaBasis || '',
     isBaseline,
     inputs: {
+      memberType,
       fc,
       beta1,
       a,
@@ -2912,8 +2918,21 @@ function layoutRightAnnotations(items, minGap = 13, minY = 54, maxY = 345) {
 /**
  * 在給定區域內繪製真實比例斷面配筋核心圖形（供單圖與三聯圖共用）
  */
+function sectionSizeLabels(result) {
+  const {a,b,memberType}=result.inputs;
+  const slab=memberType==='slab';
+  const w=String(a), h=String(b);
+  const widthName=slab?'板帶寬':'梁寬';
+  const depthName=slab?'板厚':'梁深';
+  return {
+    width:widthName+' '+w+' cm',
+    depth:depthName+' '+h+' cm',
+    summary:w+' × '+h+' cm（'+widthName+' × '+depthName+'）'
+  };
+}
 function buildSectionGeometryGroup(result, box, opts = {}) {
   const { inputs, positions = {}, X, d, dPrimeT, dPrimeC, feasibility } = result;
+  const sectionSize = sectionSizeLabels(result);
   const {
     a,
     b,
@@ -2950,6 +2969,7 @@ function buildSectionGeometryGroup(result, box, opts = {}) {
   const xLineY = y0 + Math.min(rectH, Math.max(0, X * scale));
   const blockH = Math.min(rectH, Math.max(0, Math.min(beta1 * X, b) * scale));
   const dLineY = y0 + Math.min(rectH, d * scale);
+  const effectiveLabelY = Math.max(box.y + 58,(y0+dLineY)/2);
 
   const selectedRow = opts.selectedRow || 0;
   const failedT = new Set(feasibility?.failedRows?.tension || []);
@@ -3072,26 +3092,20 @@ function buildSectionGeometryGroup(result, box, opts = {}) {
 
   // 外側排距尺寸線（第 1-2 排、第 2-3 排）
   let rowSpacingDimSvg = '';
-  const hasT2 = nExist2 + nPost2 > 0;
-  const hasT3 = nExist3 + nPost3 > 0;
-  if (hasT2 || hasT3) {
-    const dimX = x0 + rectW + 96;
-    const yt1 = y0 + rectH - t1 * scale;
-    const yt2 = y0 + rectH - t2 * scale;
-    const yt3 = y0 + rectH - t3 * scale;
-    if (hasT2 && Math.abs(yt1 - yt2) >= 4) {
-      const s12cm = Math.abs(t2 - t1);
-      rowSpacingDimSvg += `<line x1="${dimX.toFixed(1)}" y1="${yt2.toFixed(1)}" x2="${dimX.toFixed(1)}" y2="${yt1.toFixed(1)}" stroke="#64748b" stroke-width="1"/>
-        <line x1="${(dimX - 3).toFixed(1)}" y1="${yt1.toFixed(1)}" x2="${(dimX + 3).toFixed(1)}" y2="${yt1.toFixed(1)}" stroke="#64748b" stroke-width="1"/>
-        <line x1="${(dimX - 3).toFixed(1)}" y1="${yt2.toFixed(1)}" x2="${(dimX + 3).toFixed(1)}" y2="${yt2.toFixed(1)}" stroke="#64748b" stroke-width="1"/>
-        <text x="${(dimX + 5).toFixed(1)}" y="${(((yt1 + yt2) / 2) + 3).toFixed(1)}" font-size="9.5" fill="#475569">s12=${s12cm.toFixed(1)}</text>`;
-    }
-    if (hasT3 && Math.abs(yt2 - yt3) >= 4) {
-      const s23cm = Math.abs(t3 - t2);
-      rowSpacingDimSvg += `<line x1="${dimX.toFixed(1)}" y1="${yt3.toFixed(1)}" x2="${dimX.toFixed(1)}" y2="${yt2.toFixed(1)}" stroke="#64748b" stroke-width="1"/>
-        <line x1="${(dimX - 3).toFixed(1)}" y1="${yt3.toFixed(1)}" x2="${(dimX + 3).toFixed(1)}" y2="${yt3.toFixed(1)}" stroke="#64748b" stroke-width="1"/>
-        <text x="${(dimX + 5).toFixed(1)}" y="${(((yt2 + yt3) / 2) + 3).toFixed(1)}" font-size="9.5" fill="#475569">s23=${s23cm.toFixed(1)}</text>`;
-    }
+  const drawnRows = [
+    {i:1,n:nExist1+nPost1,t:t1}, {i:2,n:nExist2+nPost2,t:t2}, {i:3,n:nExist3+nPost3,t:t3},
+  ].filter(r=>Math.round(r.n)>0);
+  const dimX = x0 + rectW + 96;
+  for(let i=1;i<drawnRows.length;i++){
+    const lower=drawnRows[i-1], upper=drawnRows[i];
+    const yA=y0+rectH-lower.t*scale, yB=y0+rectH-upper.t*scale;
+    if(Math.abs(yA-yB)<4) continue;
+    const x=dimX.toFixed(1), a=yA.toFixed(1), b=yB.toFixed(1);
+    const left=(dimX-3).toFixed(1), right=(dimX+3).toFixed(1);
+    rowSpacingDimSvg += `<line x1="${x}" y1="${a}" x2="${x}" y2="${b}" stroke="#64748b" stroke-width="1"/>
+      <line x1="${left}" y1="${a}" x2="${right}" y2="${a}" stroke="#64748b" stroke-width="1"/>
+      <line x1="${left}" y1="${b}" x2="${right}" y2="${b}" stroke="#64748b" stroke-width="1"/>
+      <text x="${(dimX+5).toFixed(1)}" y="${((yA+yB)/2+3).toFixed(1)}" font-size="9.5" fill="#475569">s${lower.i}${upper.i}=${Math.abs(upper.t-lower.t).toFixed(1)}</text>`;
   }
 
   const svg = `
@@ -3113,19 +3127,19 @@ function buildSectionGeometryGroup(result, box, opts = {}) {
     <line x1="${x0.toFixed(1)}" y1="${(y0 + rectH + 14).toFixed(1)}" x2="${(x0 + rectW).toFixed(1)}" y2="${(y0 + rectH + 14).toFixed(1)}" stroke="#475569" stroke-width="1"/>
     <line x1="${x0.toFixed(1)}" y1="${(y0 + rectH + 9).toFixed(1)}" x2="${x0.toFixed(1)}" y2="${(y0 + rectH + 19).toFixed(1)}" stroke="#475569" stroke-width="1"/>
     <line x1="${(x0 + rectW).toFixed(1)}" y1="${(y0 + rectH + 9).toFixed(1)}" x2="${(x0 + rectW).toFixed(1)}" y2="${(y0 + rectH + 19).toFixed(1)}" stroke="#475569" stroke-width="1"/>
-    <text x="${(x0 + rectW / 2).toFixed(1)}" y="${(y0 + rectH + 28).toFixed(1)}" text-anchor="middle" font-size="10.5" fill="#334155" font-weight="600">a = ${a} cm（1cm=${scale.toFixed(2)}px）</text>
+    <text x="${(x0 + rectW / 2).toFixed(1)}" y="${(y0 + rectH + 28).toFixed(1)}" text-anchor="middle" font-size="10.5" fill="#334155" font-weight="600" data-section-dimension="width">${svgEscXml(sectionSize.width)}</text>
 
     <!-- 尺寸標註：深度 b -->
     <line x1="${(x0 - 14).toFixed(1)}" y1="${y0.toFixed(1)}" x2="${(x0 - 14).toFixed(1)}" y2="${(y0 + rectH).toFixed(1)}" stroke="#475569" stroke-width="1"/>
     <line x1="${(x0 - 19).toFixed(1)}" y1="${y0.toFixed(1)}" x2="${(x0 - 9).toFixed(1)}" y2="${y0.toFixed(1)}" stroke="#475569" stroke-width="1"/>
     <line x1="${(x0 - 19).toFixed(1)}" y1="${(y0 + rectH).toFixed(1)}" x2="${(x0 - 9).toFixed(1)}" y2="${(y0 + rectH).toFixed(1)}" stroke="#475569" stroke-width="1"/>
-    <text x="${(x0 - 20).toFixed(1)}" y="${(y0 + rectH / 2 + 4).toFixed(1)}" text-anchor="end" font-size="10.5" fill="#334155" font-weight="600">b=${b}</text>
+    <text x="${(x0 - 24).toFixed(1)}" y="${(y0 + rectH / 2).toFixed(1)}" transform="rotate(-90 ${(x0 - 24).toFixed(1)} ${(y0 + rectH / 2).toFixed(1)})" text-anchor="middle" font-size="12" fill="#334155" font-weight="700" data-section-dimension="depth">${svgEscXml(sectionSize.depth)}</text>
 
     <!-- 有效深度 d -->
     <line x1="${(x0 - 52).toFixed(1)}" y1="${y0.toFixed(1)}" x2="${(x0 - 52).toFixed(1)}" y2="${dLineY.toFixed(1)}" stroke="#2563eb" stroke-width="1"/>
     <line x1="${(x0 - 57).toFixed(1)}" y1="${y0.toFixed(1)}" x2="${(x0 - 47).toFixed(1)}" y2="${y0.toFixed(1)}" stroke="#2563eb" stroke-width="1"/>
     <line x1="${(x0 - 57).toFixed(1)}" y1="${dLineY.toFixed(1)}" x2="${(x0 - 47).toFixed(1)}" y2="${dLineY.toFixed(1)}" stroke="#2563eb" stroke-width="1"/>
-    <text x="${(x0 - 56).toFixed(1)}" y="${((y0 + dLineY) / 2 + 4).toFixed(1)}" text-anchor="end" font-size="10" font-weight="600" fill="#2563eb">d=${d.toFixed(1)}</text>
+    <text x="${(x0 - 63).toFixed(1)}" y="${effectiveLabelY.toFixed(1)}" transform="rotate(-90 ${(x0 - 63).toFixed(1)} ${effectiveLabelY.toFixed(1)})" text-anchor="middle" font-size="10.5" font-weight="600" fill="#2563eb" data-section-dimension="effective">有效深度 d ${d.toFixed(1)} cm</text>
   `;
 
   return { svg, x0, y0, rectW, rectH, scale, xLineY, blockH };
@@ -3598,6 +3612,10 @@ function docxBuildDocumentXml(projectData, baseline, schemes, conclusions, chart
 
   // 二、各方案彎矩強度比較總表 + 比較長條圖
   body += docxP('二、各方案參數與彎矩強度比較總表', { bold: true, size: 24, color: '1E3A8A', spaceAfter: 60 });
+  body += docxP('斷面總尺寸（非有效深度 d）：', { bold: true, size: 18, spaceAfter: 20 });
+  for (const r of allItems) {
+    body += docxP(`${r.code || (r.isBaseline?'原設計':'補強方案')}：${sectionSizeLabels(r).summary}`,{size:17,spaceAfter:20});
+  }
   body += docxP(targetRuleText, { bold: true, size: 17, color: '1D4ED8', spaceAfter: 80 });
   const sumW = [850, 1650, 1950, 950, 750, 950, 950, 950, 1000];
   const sumHead = `<w:tr>${[
@@ -4268,7 +4286,7 @@ function showInputGuard() {
   figureBlocked.hidden = !errors.length;
   document.getElementById('dual-svg-row').hidden = Boolean(errors.length);
   if (errors.length) {
-    for (const id of ['dual-svg-baseline','dual-svg-scheme','dual-ctrl-baseline','dual-ctrl-scheme','figure-depth-baseline','figure-depth-scheme','base-row-pos-live','sch-row-pos-live']) {
+    for (const id of ['dual-svg-baseline','dual-svg-scheme','dual-ctrl-baseline','dual-ctrl-scheme','figure-depth-baseline','figure-depth-scheme','figure-size-baseline','figure-size-scheme','base-row-pos-live','sch-row-pos-live']) {
       document.getElementById(id)?.replaceChildren();
     }
   }
@@ -4486,12 +4504,12 @@ function renderSectionForm(container, item, isBaseline) {
         <span class="field-error-msg" data-err-msg="fc">${escHtml(fw.fc || '')}</span>
       </div>
       <div class="field ${fieldErr('width')}" data-field-wrap="width">
-        <label for="${idPfx}-width">${isSlab ? '分析寬度 a (cm)' : '梁寬 a (cm)'}</label>
+        <label for="${idPfx}-width">${isSlab ? '板帶寬 (cm)' : '梁寬 (cm)'}</label>
         <input id="${idPfx}-width" data-field="width" type="number" step="1" min="10" value="${item.width}" />
         <span class="field-error-msg" data-err-msg="width">${escHtml(fw.width || '')}</span>
       </div>
       <div class="field ${fieldErr('depth')}" data-field-wrap="depth">
-        <label for="${idPfx}-depth">${isSlab ? '版厚 b (cm)' : '梁深 b (cm)'}</label>
+        <label for="${idPfx}-depth">${isSlab ? '板厚 (cm)' : '梁深 (cm)'}</label>
         <input id="${idPfx}-depth" data-field="depth" type="number" step="1" min="5" value="${item.depth}" />
         <span class="field-error-msg" data-err-msg="depth">${escHtml(fw.depth || '')}</span>
       </div>
@@ -5360,6 +5378,8 @@ function renderDualInteractiveSvg(svgElId, ctrlElId, result, item, isBaseline) {
 
   const rowKey = isBaseline ? 'baseline' : 'scheme';
   const activeRow = dualSelectedRow[rowKey] || 1;
+  const size = document.getElementById('figure-size-'+rowKey);
+  if(size) size.textContent = sectionSizeLabels(result).summary;
   const note = document.getElementById('figure-depth-'+rowKey);
   if(note) note.textContent = rowLocationText(result);
 
