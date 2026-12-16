@@ -5462,6 +5462,7 @@ recalcAll(true);
   $('aluNext').addEventListener('click', e=>{const issue=e.target.dataset.issue;if(issue) openIssue(issue);else bring($('matrixTitle'));});
 
   function syncReviews(){
+    if (!review.isConnected || !window.document) return;
     const q = APP.releaseSummary;
     if (!q) return;
     const counts = {INVALID:q.invalid, OOR:q.oor, NG:q.ng};
