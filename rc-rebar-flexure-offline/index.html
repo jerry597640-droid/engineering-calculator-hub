@@ -844,13 +844,37 @@ table.data-table tr:hover td {
     .opt-limit,#opt-status{color:#813e0b;font-weight:650}
     @media(max-width:460px){.opt-line>button,.opt-card>button{width:100%}}
 </style>
+<style>
+  .work-nav button:focus-visible,.opt-work button:focus-visible,.row-tab-btn:focus-visible{outline:3px solid #167e9a;outline-offset:3px}
+  .rc-axis{display:flex;justify-content:space-evenly;flex-wrap:wrap;gap:.25rem .75rem;margin:.2rem 0 .6rem;font-size:.84rem}
+  .rc-axis span:first-child{color:#145c4b}.rc-axis span:last-child{color:#184480}
+  .rc-flow-caption{margin:0;color:#475569;font-size:.82rem}
+  .rc-row-scope{margin:.2rem 0;font-size:.84rem;font-weight:650;color:#234065}
+  .opt-card .rc-opt-deltas{margin:.4rem 0 .7rem;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.28rem}
+  .rc-opt-deltas li{border:1px solid #ced9e6;border-radius:.42rem;background:white;padding:.32rem .5rem;display:flex;flex-direction:column;gap:.12rem;color:#1d314f}
+  .rc-opt-deltas li[data-changed="true"]{border-color:#4385a7;background:#edf8ff}
+  .rc-opt-state{display:block;margin-top:.6rem;line-height:1.55}
+  .rc-opt-state:empty{display:none}
+  #autodesign-drawer-body{scroll-margin-top:5rem}
+  .opt-work .btn-sm,.opt-work #opt-run{min-height:40px}
+  .opt-work [hidden]{display:none!important}
+  @media (max-width:440px) {
+    .rc-opt-deltas li{display:grid;grid-template-columns:minmax(0,1fr) auto}
+    .opt-card .rc-opt-deltas{grid-template-columns:1fr}
+    .rc-opt-deltas strong{word-break:keep-all}
+    .rc-opt-deltas li span{text-align:right;overflow-wrap:anywhere}
+    .rc-row-scope{font-size:.81rem}
+    .rc-axis{font-size:.75rem}
+  }
+  @media print{.rc-flow-caption,[data-opt-jump],.rc-opt-fix{display:none!important}}
+</style>
 </head>
 <body>
   <!-- 頂部工具列 -->
   <header class="topbar">
     <div class="topbar-brand">
       <h1>RC 梁版植筋前後彎矩強度分析程式</h1>
-      <span class="topbar-badge">操作優化版 1.6 · 一鍵優化</span>
+      <span class="topbar-badge">1.6 計算核心 · 工作台修正版</span>
     </div>
     <details class="file-tools" open><summary>範例、復原與 JSON 備份</summary>
     <div class="topbar-actions">
@@ -872,7 +896,7 @@ table.data-table tr:hover td {
   <div class="workspace figure-workspace">
     <section id="figure-fold" class="panel figure-fold" aria-labelledby="figure-title" data-figure="scheme">
     <div class="panel-header figure-header">
-      <h2 id="figure-title" class="panel-title" tabindex="-1">即時斷面圖</h2>
+      <div><h2 id="figure-title" class="panel-title" tabindex="-1">即時斷面圖</h2><p class="rc-flow-caption">先核對梁寬 × 梁深與拉壓面，再調整各排鋼筋。</p></div>
       <select id="figure-scheme-select" aria-label="選擇斷面圖補強方案"></select>
       <button type="button" id="btn-return-edit" class="btn btn-sm">回編輯位置</button>
     </div>
@@ -889,7 +913,7 @@ table.data-table tr:hover td {
         </div>
         <div class="panel-body">
           <div class="helper-text" style="margin-bottom:6px;text-align:center;">點擊鋼筋圓點 +1 支，Shift+點擊 −1 支；可用下方按鈕切換排別</div>
-          <p class="figure-size" id="figure-size-baseline"></p>
+          <p class="figure-size" id="figure-size-baseline"></p><div class="rc-axis"><span>上緣＝受壓面</span><span>下緣＝受拉面</span></div>
           <div id="dual-svg-baseline" class="svg-box svg-interactive"></div>
           <p id="figure-depth-baseline" class="figure-depth"></p>
           <div id="dual-ctrl-baseline" class="svg-rebar-controls"></div>
@@ -902,7 +926,7 @@ table.data-table tr:hover td {
         </div>
         <div class="panel-body">
           <div class="helper-text" style="margin-bottom:6px;text-align:center;">點擊鋼筋圓點 +1 支，Shift+點擊 −1 支；可用下方按鈕切換排別</div>
-          <p class="figure-size" id="figure-size-scheme"></p>
+          <p class="figure-size" id="figure-size-scheme"></p><div class="rc-axis"><span>上緣＝受壓面</span><span>下緣＝受拉面</span></div>
           <div id="dual-svg-scheme" class="svg-box svg-interactive"></div>
           <p id="figure-depth-scheme" class="figure-depth"></p>
           <div id="dual-ctrl-scheme" class="svg-rebar-controls"></div>
@@ -982,7 +1006,7 @@ table.data-table tr:hover td {
         <div class="panel-header">
           <h2 class="panel-title">【2. 植筋現況與補強方案】</h2>
           <div style="display:flex;gap:6px;">
-            <button id="btn-add-scheme" class="btn btn-primary btn-sm" type="button">+ 新增方案</button>
+            <button class="btn btn-sm" type="button" data-opt-jump>跳到一鍵優化</button><button id="btn-add-scheme" class="btn btn-primary btn-sm" type="button">+ 新增方案</button>
           </div>
         </div>
         <div class="panel-body">
@@ -4443,7 +4467,7 @@ function renderSectionForm(container, item, isBaseline) {
       </div>
     ` : ''}
 
-    ${!isBaseline ? '<section class="opt-work" aria-label="補植配筋優化" id="autodesign-drawer-body"></section>' : ''}
+
     <!-- 1. 材料與斷面 -->
     <div class="form-grid-3">
       <div class="field ${fieldErr('fc')}" data-field-wrap="fc">
@@ -4515,7 +4539,7 @@ function renderSectionForm(container, item, isBaseline) {
     ${mode === 'count' ? `
       <!-- 4. 第 2、3 排位置設定子面板（10.4） -->
       <div class="row-pos-box">
-        <p class="ui-hint">量到鋼筋中心：拉力 t 由受拉面、壓力 c 由受壓面。沒有鋼筋的排可留白。</p>
+        <p class="ui-hint">由混凝土面量到鋼筋中心。正彎矩下，拉力 t 從下緣量，壓力 c 從上緣量；第 2、3 排分開輸入，未使用的排可留白。</p>
         <div class="form-grid-2" style="align-items:end;">
           <div class="field">
             <label for="${idPfx}-rowPosMode">第 2、3 排位置（cm）</label>
@@ -4545,24 +4569,24 @@ function renderSectionForm(container, item, isBaseline) {
         ` : `
           <div class="form-grid-2" style="margin-top:6px;">
             <div class="field ${fieldErr('tensionRowT2')}" data-field-wrap="tensionRowT2">
-              <label for="${idPfx}-tensionRowT2">拉力第 2 排距受拉面 t₂ (cm)</label>
+              <label for="${idPfx}-tensionRowT2">下緣拉力第 2 排距受拉面 t₂ (cm)</label>
               <input id="${idPfx}-tensionRowT2" data-field="tensionRowT2" type="text" inputmode="decimal" spellcheck="false" value="${escAttr(item.tensionRowT2 ?? '')}" />
               <span class="field-error-msg" data-err-msg="tensionRowT2">${escHtml(fw.tensionRowT2 || '')}</span>
             </div>
             <div class="field ${fieldErr('tensionRowT3')}" data-field-wrap="tensionRowT3">
-              <label for="${idPfx}-tensionRowT3">拉力第 3 排距受拉面 t₃ (cm)</label>
+              <label for="${idPfx}-tensionRowT3">下緣拉力第 3 排距受拉面 t₃ (cm)</label>
               <input id="${idPfx}-tensionRowT3" data-field="tensionRowT3" type="text" inputmode="decimal" spellcheck="false" value="${escAttr(item.tensionRowT3 ?? '')}" />
               <span class="field-error-msg" data-err-msg="tensionRowT3">${escHtml(fw.tensionRowT3 || '')}</span>
             </div>
           </div>
           <div class="form-grid-2" style="margin-top:6px;">
             <div class="field ${fieldErr('compRowC2')}" data-field-wrap="compRowC2">
-              <label for="${idPfx}-compRowC2">壓力第 2 排距受壓面 c₂ (cm)</label>
+              <label for="${idPfx}-compRowC2">上緣壓力第 2 排距受壓面 c₂ (cm)</label>
               <input id="${idPfx}-compRowC2" data-field="compRowC2" type="text" inputmode="decimal" spellcheck="false" value="${escAttr(item.compRowC2 ?? '')}" />
               <span class="field-error-msg" data-err-msg="compRowC2">${escHtml(fw.compRowC2 || '')}</span>
             </div>
             <div class="field ${fieldErr('compRowC3')}" data-field-wrap="compRowC3">
-              <label for="${idPfx}-compRowC3">壓力第 3 排距受壓面 c₃ (cm)</label>
+              <label for="${idPfx}-compRowC3">上緣壓力第 3 排距受壓面 c₃ (cm)</label>
               <input id="${idPfx}-compRowC3" data-field="compRowC3" type="text" inputmode="decimal" spellcheck="false" value="${escAttr(item.compRowC3 ?? '')}" />
               <span class="field-error-msg" data-err-msg="compRowC3">${escHtml(fw.compRowC3 || '')}</span>
             </div>
@@ -4576,7 +4600,7 @@ function renderSectionForm(container, item, isBaseline) {
           <span style="font-weight:700;color:${previewRes.feasibility.ok ? '#059669' : '#dc2626'};">${previewRes.feasibility.ok ? 'F1~F6 ✓ 可行' : `✗ ${previewRes.feasibility.failedIds.join(',')}`}</span>
         </div>
       </div>
-    ` : `<p class="ui-hint">間距換算模式只使用單排；第 2、3 排的已存值不刪除，切回直接輸入支數即可取用。</p>`}
+    ` : `<p class="ui-hint">間距模式只計算單排。支數模式第 2、3 排的支數與位置已保留，這次不參與計算，切回「直接輸入支數」即可恢復。</p>`}
     <div class="${isBaseline ? 'form-grid-2' : 'form-grid-3'}">
       <div class="field">
         <label for="${idPfx}-tensionExistBar">拉力(既有)鋼筋號數</label>
@@ -4618,17 +4642,17 @@ function renderSectionForm(container, item, isBaseline) {
     ` : `
       <div class="form-grid-3" style="margin-top:8px;">
         <div class="field ${fieldErr('tensionExistCount')}" data-field-wrap="tensionExistCount">
-          <label for="${idPfx}-tensionExistCount">拉力(既有)第1排 N</label>
+          <label for="${idPfx}-tensionExistCount">下緣既有筋第1排 N</label>
           <input id="${idPfx}-tensionExistCount" data-field="tensionExistCount" type="number" step="1" min="0" value="${item.tensionExistCount}" />
           <span class="field-error-msg" data-err-msg="tensionExistCount">${escHtml(fw.tensionExistCount || '')}</span>
         </div>
         <div class="field ${fieldErr('tensionExistCount2')}" data-field-wrap="tensionExistCount2">
-          <label for="${idPfx}-tensionExistCount2">拉力(既有)第2排</label>
+          <label for="${idPfx}-tensionExistCount2">下緣既有筋第2排</label>
           <input id="${idPfx}-tensionExistCount2" data-field="tensionExistCount2" type="number" step="1" min="0" value="${item.tensionExistCount2 ?? 0}" />
           <span class="field-error-msg" data-err-msg="tensionExistCount2">${escHtml(fw.tensionExistCount2 || '')}</span>
         </div>
         <div class="field ${fieldErr('tensionExistCount3')}" data-field-wrap="tensionExistCount3">
-          <label for="${idPfx}-tensionExistCount3">拉力(既有)第3排</label>
+          <label for="${idPfx}-tensionExistCount3">下緣既有筋第3排</label>
           <input id="${idPfx}-tensionExistCount3" data-field="tensionExistCount3" type="number" step="1" min="0" value="${item.tensionExistCount3 ?? 0}" />
           <span class="field-error-msg" data-err-msg="tensionExistCount3">${escHtml(fw.tensionExistCount3 || '')}</span>
         </div>
@@ -4637,17 +4661,17 @@ function renderSectionForm(container, item, isBaseline) {
       ${!isBaseline ? `
         <div class="form-grid-3" style="margin-top:6px;">
           <div class="field ${fieldErr('tensionPostCount')}" data-field-wrap="tensionPostCount">
-            <label for="${idPfx}-tensionPostCount">拉力(補植)第1排 N1</label>
+            <label for="${idPfx}-tensionPostCount">下緣補植筋第1排 N1</label>
             <input id="${idPfx}-tensionPostCount" data-field="tensionPostCount" type="number" step="1" min="0" value="${item.tensionPostCount}" />
             <span class="field-error-msg" data-err-msg="tensionPostCount">${escHtml(fw.tensionPostCount || '')}</span>
           </div>
           <div class="field ${fieldErr('tensionPostCount2')}" data-field-wrap="tensionPostCount2">
-            <label for="${idPfx}-tensionPostCount2">拉力(補植)第2排</label>
+            <label for="${idPfx}-tensionPostCount2">下緣補植筋第2排</label>
             <input id="${idPfx}-tensionPostCount2" data-field="tensionPostCount2" type="number" step="1" min="0" value="${item.tensionPostCount2 ?? 0}" />
             <span class="field-error-msg" data-err-msg="tensionPostCount2">${escHtml(fw.tensionPostCount2 || '')}</span>
           </div>
           <div class="field ${fieldErr('tensionPostCount3')}" data-field-wrap="tensionPostCount3">
-            <label for="${idPfx}-tensionPostCount3">拉力(補植)第3排</label>
+            <label for="${idPfx}-tensionPostCount3">下緣補植筋第3排</label>
             <input id="${idPfx}-tensionPostCount3" data-field="tensionPostCount3" type="number" step="1" min="0" value="${item.tensionPostCount3 ?? 0}" />
             <span class="field-error-msg" data-err-msg="tensionPostCount3">${escHtml(fw.tensionPostCount3 || '')}</span>
           </div>
@@ -4656,17 +4680,17 @@ function renderSectionForm(container, item, isBaseline) {
 
       <div class="form-grid-3" style="margin-top:6px;">
         <div class="field ${fieldErr('compCount')}" data-field-wrap="compCount">
-          <label for="${idPfx}-compCount">壓力 第1排 N'</label>
+          <label for="${idPfx}-compCount">上緣壓力筋第1排 N'</label>
           <input id="${idPfx}-compCount" data-field="compCount" type="number" step="1" min="0" value="${item.compCount}" />
           <span class="field-error-msg" data-err-msg="compCount">${escHtml(fw.compCount || '')}</span>
         </div>
         <div class="field ${fieldErr('compCount2')}" data-field-wrap="compCount2">
-          <label for="${idPfx}-compCount2">壓力 第2排</label>
+          <label for="${idPfx}-compCount2">上緣壓力筋第2排</label>
           <input id="${idPfx}-compCount2" data-field="compCount2" type="number" step="1" min="0" value="${item.compCount2 ?? 0}" />
           <span class="field-error-msg" data-err-msg="compCount2">${escHtml(fw.compCount2 || '')}</span>
         </div>
         <div class="field ${fieldErr('compCount3')}" data-field-wrap="compCount3">
-          <label for="${idPfx}-compCount3">壓力 第3排</label>
+          <label for="${idPfx}-compCount3">上緣壓力筋第3排</label>
           <input id="${idPfx}-compCount3" data-field="compCount3" type="number" step="1" min="0" value="${item.compCount3 ?? 0}" />
           <span class="field-error-msg" data-err-msg="compCount3">${escHtml(fw.compCount3 || '')}</span>
         </div>
@@ -4691,6 +4715,8 @@ function renderSectionForm(container, item, isBaseline) {
         <label for="${idPfx}-note">方案備註說明（留空則自動產生）</label>
         <input id="${idPfx}-note" data-field="note" type="text" value="${escAttr(item.note || '')}" />
       </div>
+
+      <section class="opt-work" aria-label="補植配筋優化" id="autodesign-drawer-body"></section>
 
       <!-- 植筋錨定深度折減 η 試算器 -->
       <div class="tool-drawer">
@@ -5191,7 +5217,7 @@ function bindAnchorageApplyButtons(sumBox, item, res) {
   });
 }
 
-const optView = {expanded:false, result:null, key:null, notice:''};
+const optView = {expanded:false, result:null, key:null, notice:'', lastSave:null};
 const optKey = (data,idx,expand) => JSON.stringify([data.project,data.baseline,data.schemes[idx],idx,expand]);
 
 function optimizeCopy(source, pick, eta, newId, targetLabel) {
@@ -5204,6 +5230,10 @@ function renderAutoDesignDrawer(item, force=false) {
   const host=document.getElementById('autodesign-drawer-body');
   if(!host || !item)return;
   const key=optKey(state,activeSchemeIdx,optView.expanded);
+  const canUndoSave=()=>Boolean(optView.lastSave &&
+    JSON.stringify(state)===optView.lastSave.after &&
+    undoStack.at(-1)===optView.lastSave.before && item.id===optView.lastSave.id);
+  if(optView.lastSave && JSON.stringify(state)!==optView.lastSave.after) optView.lastSave=null;
   if(optView.key!==key){
     if(optView.result) optView.notice='輸入或搜尋範圍已變更；舊預覽已清除。';
     optView.result=null;optView.key=key;
@@ -5213,6 +5243,16 @@ function renderAutoDesignDrawer(item, force=false) {
   const result=optView.result;
   const spacing=item.rebarInputMode==='spacing';
   const rowLabels=['第 1 排','第 2 排','第 3 排'];
+  const issue=blockingInputs({...state,schemes:[item]})[0] || null;
+  const noRounding=spacing&&!['floor','ceil1'].includes(state.project.spacingRounding || 'none');
+  const issueField=issue?(issue.idx===-2?'meta-':issue.idx===-1?'base-':'sch-')+issue.field:noRounding?'meta-spacingRounding':'';
+  const issueText=issue?issue.message:noRounding?'樓版間距試算需先選支數取整規則。':'';
+  const deltas=p=>{
+    const vals=spacing?[['補植間距',Number(item.tensionPostSpacing)||0,Number(p.patch.tensionPostSpacing)||0,' cm']]:
+      OPT_KEYS.map((k,i)=>['下緣'+rowLabels[i],Number(item[k])||0,Number(p.patch[k])||0,' 支']);
+    return '<ul class="rc-opt-deltas" aria-label="目前方案到候選的逐排差異">'+vals.map(([label,old,now,unit])=>
+      '<li data-changed="'+(old!==now)+'"><strong>'+label+'</strong><span>'+old+unit+(old===now?'（不變）':' → '+now+unit)+'</span></li>').join('')+'</ul>';
+  };
   const f=(n,k=2)=>Number.isFinite(n)?n.toFixed(k):'—';
   const summary=(r)=>'φMn '+f(r.phiMn)+' tf·m；補植面積 '+f(r.AsPost)+' cm²；d '+f(r.d)+' cm；εt '+f(r.et,5);
   const config=(p)=>p.res.inputs.nPost<=0?'不計入補植筋':
@@ -5221,7 +5261,7 @@ function renderAutoDesignDrawer(item, force=false) {
   const card=(p, i, failed=false)=>`
     <article class="opt-card">
       <strong>${failed?'未通過示例（不可新增）':'候選 '+(i+1)}｜${config(p)}</strong>
-      <div>${summary(p.res)}；目標達成率 ${f(100*p.res.phiMn/result.target,1)}%</div>
+      <div>${summary(p.res)}；目標達成率 ${f(100*p.res.phiMn/result.target,1)}%</div>${deltas(p)}
       ${!failed?`<div>補植鋼筋面積較目前方案 ${p.res.AsPost>=result.current.AsPost?'+':''}${f(p.res.AsPost-result.current.AsPost)} cm²</div>`:''}
       <details ${failed?'open':''}><summary>逐項檢核明細</summary><ul>
       ${p.checks.map(([label,ok,detail])=>`<li><strong>${ok?'通過':'未通過'}｜${escHtml(label)}</strong>：${escHtml(detail)}</li>`).join('')}
@@ -5232,11 +5272,13 @@ function renderAutoDesignDrawer(item, force=false) {
     ? Number(p.patch.tensionPostSpacing)!==(Number(item.tensionPostSpacing)||0)
     : OPT_KEYS.some(k=>Number(p.patch[k])!==(Number(item[k])||0)));
   host.innerHTML=`
-    <div class="opt-line"><button type="button" class="btn btn-primary" id="opt-run">一鍵優化</button>
+    <div class="opt-line"><button type="button" class="btn btn-primary" id="opt-run" ${issueText?'disabled':''}>一鍵優化</button>
     ${!spacing?`<label><input id="opt-more-rows" type="checkbox" ${optView.expanded?'checked':''}>允許搜尋額外排位</label>`:''}</div>
     <p>搜尋目前方案的補植拉筋${spacing?'間距':'支數'}，不更動尺寸、材料、既有筋、號數、Mu 或 η。只預覽，不覆寫。</p>
     <p class="opt-limit">僅供正彎矩試算，非工程簽證。錨定、膠材、剪力、撓度、裂縫及現場施工條件須另核。</p>
-    <div id="opt-status" role="status">${escHtml(optView.notice || '')}</div>
+    <div id="opt-status" class="rc-opt-state" role="status" aria-atomic="true">${escHtml(issueText || optView.notice || (result?.error ? '未執行優化，原值未更改。' : result ? (result.passed ? '試算完成，原值尚未更改。' : '沒有可另存的候選，原值未更改。') : ''))}</div>
+    ${issueText?'<button type="button" class="btn btn-sm rc-opt-fix">前往待修欄位</button>':''}
+    ${canUndoSave()?'<button type="button" class="btn btn-sm" id="opt-undo-save">復原剛才另存</button>':''}
     ${result?.error?`<p class="opt-limit">${escHtml(result.error)}</p>`:result?`
       <div class="opt-card"><strong>目前方案｜${escHtml(item.code)}｜${escHtml(result.targetLabel)}</strong>
       <div>${summary(result.current)}</div>
@@ -5247,10 +5289,22 @@ function renderAutoDesignDrawer(item, force=false) {
       ${result.manual?'手動排位未填有效中心距時，不搜尋該排。':''}</p>
       ${list.length?`<p><strong>預覽中，尚未套用。</strong> 依補植面積、補植排數排序，同分優先較高 φMn。</p>${list.map((p)=>card(p,result.picks.indexOf(p))).join('')}`:
         result.passed?'<p>目前配置已是本次搜尋的可用結果，不需新增相同方案。</p>':
-        `<p class="opt-limit">本次搜尋範圍內無候選通過。這不代表其他鋼筋號數或排位也無解。</p>
+        `<p class="opt-limit">本次搜尋範圍內無候選通過。原值未更改；可先核對未通過示例。若工程條件允許，也可調整搜尋範圍、號數或手動排位後再試。</p>
         ${result.nearest?card(result.nearest,0,true):''}
         <details><summary>各項未通過組數（可重複計入）</summary><ul>${Object.entries(result.reasons).map(([k,v])=>`<li>${escHtml(k)}：${v} 組</li>`).join('')}</ul></details>`}
       `:''}`;
+  host.querySelector('#opt-undo-save')?.addEventListener('click',()=>{
+    if(!canUndoSave())return;
+    optView.lastSave=null;
+    optView.notice='已復原剛才另存；原方案仍保留。';
+    performUndo();
+    document.getElementById('opt-run')?.focus();
+  });
+  host.querySelector('.rc-opt-fix')?.addEventListener('click',()=>{
+    const field=document.getElementById(issueField);
+    if(field){field.scrollIntoView({block:'center'});field.focus({preventScroll:true});}
+    else document.querySelector('#input-guard button')?.click();
+  });
   host.querySelector('#opt-more-rows')?.addEventListener('change',e=>{
     optView.expanded=e.target.checked;
     renderAutoDesignDrawer(item,true);
@@ -5273,8 +5327,12 @@ function renderAutoDesignDrawer(item, force=false) {
     if(blockingInputs(plan).length || !optChecks(evaluateAllSchemes(plan).schemes[0],result.target).every(c=>c[1])) {
       optView.result=null;optView.notice='新方案未能通過重新檢查，未另存。';renderAutoDesignDrawer(item,true);return;
     }
-    optView.result=null;optView.expanded=false;optView.notice='已新增優化對照方案，原方案未變更。可使用復原。';
+    optView.result=null;optView.expanded=false;optView.notice='已新增優化對照方案，原方案未變更。可從頁首「範例、復原與 JSON 備份」復原。';
+    // Commit pending input edits first; local undo removes only the newly added scheme.
+    pushHistorySnapshot(true);
+    const before=JSON.stringify(state);
     drawerOpen.anchorage=false;state.schemes.push(copy);activeSchemeIdx=state.schemes.length-1;
+    optView.lastSave={before,after:JSON.stringify(state),id:copy.id};
     renderAll();document.getElementById('opt-run')?.focus();
   }));
 }
@@ -5357,19 +5415,19 @@ function renderDualInteractiveSvg(svgElId, ctrlElId, result, item, isBaseline) {
   };
 
   const pills = [
-    { group: 'comp', label: '壓力筋', color: '#059669', barField: 'compBar', val: getRowVal('comp') },
-    { group: 'exist', label: isBaseline ? '拉力筋' : '既有筋', color: '#2563eb', barField: 'tensionExistBar', val: getRowVal('exist') },
+    { group: 'comp', label: '上緣壓力筋', color: '#059669', barField: 'compBar', val: getRowVal('comp') },
+    { group: 'exist', label: isBaseline ? '下緣拉力筋' : '下緣既有筋', color: '#2563eb', barField: 'tensionExistBar', val: getRowVal('exist') },
     ...(isBaseline
       ? []
-      : [{ group: 'post', label: '補植筋', color: '#f59e0b', barField: 'tensionPostBar', val: getRowVal('post') }]),
+      : [{ group: 'post', label: '下緣補植筋', color: '#f59e0b', barField: 'tensionPostBar', val: getRowVal('post') }]),
   ];
 
   const rowSwitchHtml =
     mode === 'count'
       ? `<div class="row-select-bar">
-          <span>調整排別：</span>
+          <span>編輯排位（兩側各自從外向內數）：</span>
           ${[1, 2, 3]
-            .map((r) => `<button type="button" class="row-tab-btn ${activeRow === r ? 'active' : ''}" data-pick-row="${r}">第${r}排</button>`)
+            .map((r) => `<button type="button" class="row-tab-btn ${activeRow === r ? 'active' : ''}" aria-pressed="${activeRow===r}" data-pick-row="${r}">第 ${r} 排${r===1?'（最外）':''}</button>`)
             .join('')}
         </div>`
       : '';
@@ -5571,6 +5629,11 @@ function initStepNav() {
 }
 function initEvents() {
   initStepNav();
+  document.querySelector('[data-opt-jump]').addEventListener('click',()=>{
+    const host=document.getElementById('autodesign-drawer-body');
+    host?.scrollIntoView({block:'start'});
+    host?.querySelector('#opt-run:not(:disabled),.rc-opt-fix')?.focus({preventScroll:true});
+  });
   const figure = document.getElementById('figure-fold');
   const showBase = document.getElementById('show-base-figure');
   const showScheme = document.getElementById('show-scheme-figure');
