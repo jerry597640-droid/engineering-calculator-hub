@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>鋁模板與支撐結構應力檢核＆簽證計算書系統 | Aluminum Formwork Structural Check</title>
+<title>鋁模板與支撐結構應力檢核與計算草稿 | Aluminum Formwork Structural Check</title>
 <style>
   :root {
     --bg: #ffffff;
@@ -421,6 +421,41 @@
  .verdict-card .verdict-gov {font-size:11px}
 }
 </style>
+<style id="alu-ui-review-css">
+#aluReview{padding:12px 14px;background:#f5f8ff;border:1px solid #d0dcf4;border-radius:10px;margin:10px 0}
+#aluReview h2{font-size:15px;margin:0 0 3px}
+#aluReview p{margin:5px 0;color:#334155}
+#aluIssues,.alu-shortcuts{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#aluIssues button{min-height:36px}
+#aluIssues button:disabled{opacity:.75;cursor:default}
+#exportReadiness:not([data-status="OK"]){color:#991b1b}
+#aluInputHint{margin:0;padding:8px 15px;background:#fffbeb;color:#713f12;font-size:12px}
+.alu-alert-link{border:0;padding:4px;text-align:left;background:transparent;color:#991b1b;text-decoration:underline;cursor:pointer;font:inherit}
+.alu-shortcuts a{color:#1d4ed8;font-size:12px}
+#inputPanelTitle,#inputFormContainer [data-path],#checkSummaryTable [data-check-detail],#validationAlert{scroll-margin-top:145px}
+#aluReview :focus-visible,.alu-alert-link:focus-visible{outline:2px solid #1d4ed8;outline-offset:2px}
+@media screen and (max-width:1120px){
+ .workspace{grid-template-columns:minmax(0,1fr)}
+ .left-col,.right-col,.verdict-meta,.verdict-card>div{min-width:0}
+}
+@media screen and (max-width:700px){
+ .workspace{padding:0 10px}
+ .topbar-inner{flex-wrap:wrap}
+ .ctrl-group,.seg,.seg-row{max-width:100%;min-width:0;flex-wrap:wrap}
+ .seg-row button,.ctrl-btn,.tab-btn{white-space:normal;overflow-wrap:anywhere}
+ .tabs,.verdict-card,.field-grid,.legal-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tab-btn{min-width:0}
+ .input-box input,.input-box select,.field{min-width:0}
+ .field label,.panel-head{flex-wrap:wrap}
+ .input-box input,.input-box select,.legal-inputs input,#aluIssues button,.shortcut a,.alu-alert-link,.tab-btn{min-height:44px}
+ .legal-inputs input{box-sizing:border-box}
+ #inputPanelTitle,#inputFormContainer [data-path],#checkSummaryTable [data-check-detail],#validationAlert{scroll-margin-top:16px}
+ .calc-step,.calc-box,.verdict-gov{overflow-wrap:anywhere}
+}
+@media screen and (max-width:360px){.field-grid{grid-template-columns:minmax(0,1fr)}}
+@media print{#aluReview,#aluInputHint,.alu-shortcuts{display:none!important}}
+
+#aluNext{min-height:44px;margin:5px 0}</style>
 </head>
 <body>
 <div id="svgInlinePopover" class="svg-popover no-print" style="display:none"></div>
@@ -519,7 +554,7 @@
         <span id="activeTabMaxDC" class="verdict-kpi-val">—</span><span id="activeTabStatus"></span>
       </div>
       <div class="verdict-kpi">
-        <span class="verdict-kpi-label">全系統五類構件最大比值</span>
+        <span class="verdict-kpi-label">五類構件已算項目最大比值</span>
         <span id="globalMaxDC" class="verdict-kpi-val">—</span>
       </div>
       <div class="verdict-gov" id="governingDesc">—</div>
@@ -530,7 +565,7 @@
     </div>
   </div>
   <p id="exportReadiness" role="status"></p>
-  <p class="report-limit">構件計算草稿：不替代整體穩定、實際伸長容量、底座與下層承載、多層回撐及專業簽章。</p>
+  <p class="report-limit">構件計算草稿・未簽章，不得據以施工。不替代整體穩定、支撐實際伸長對應容量、底座與下層承載、多層回撐及專業簽章。</p>
   <div class="no-print shortcut"><a href="#inputFormContainer">參數輸入</a><a href="#matrixTitle">檢核總表</a><a href="#legalScreen">法規門檻</a></div>
   <details id="legalScreen" class="panel legal-screen">
     <summary>工地法規門檻速查（與構件應力判定分開）</summary>
@@ -579,7 +614,7 @@
           <li><strong>鋁材容許應力：</strong>依美國鋁業協會《Aluminum Design Manual》(ADM 2020) Part I Section B.4 (Table B.4-1)，建築類結構 ASD 降伏安全係數取 <span class="num">Ω_y = 1.65</span>，容許彎曲應力 <span class="num">F_b = F_ty / Ω_y</span>，容許剪應力 <span class="num">F_v = F_ty / (√3·Ω_y)</span>。</li>
           <li><strong>新澆置混凝土側壓力：</strong>依《ACI 347-04: Guide to Formwork for Concrete》Section 2.2.2 式 (2-2)、(2-3) 及 Table 2.1、2.2；適用於坍度 <span class="num">≤ 175 mm</span> 且正常內部振動深度 <span class="num">≤ 1.2 m</span>。牆模若澆置速率 <span class="num">R &gt; 4.5 m/h</span> 超出經驗公式範圍，系統將標示「超出範圍、不判定」（可改選全液靜壓法 <span class="num">p = w_c·h</span>）。</li>
           <li><strong>鋼構配件與可調鋼管支撐：</strong>依內政部《鋼構造建築物鋼結構設計技術規範—容許應力設計法 (ASD)》（99.9.16 台內營字第0990807042號令修正版）第 5.2、6.2、6.3（式 6.3-1、6.3-2）、7.2/7.4、7.5 節及《建築技術規則建築構造編》第 243 條（受壓長細比上限 <span class="num">KL/r ≤ 200</span>），一律以 <span class="num">tf、cm、tf/cm²</span> 代入規範式計算。</li>
-          <li><strong>模板容許撓度：</strong>依行政院公共工程委員會《公共工程施工綱要規範》第 03110 章第 2.2.4 條，取 <span class="num">L / 360</span>（不含預拱；可切換 <span class="num">L / 240</span> 對照）。</li>
+          <li><strong>模板容許撓度：</strong>依本案契約、圖說及適用版次選擇；本頁選項不是通用法定上限。對照：<a href="https://www.nlma.gov.tw/uploads/files/5dd4e844bb274ebf998906cc68544c9a.pdf#page=264">國土署公開第 03110 章（L/360）</a>、<a href="https://www.wra.gov.tw/wralaw/Law_Content.aspx?n=9334&amp;s=10470&amp;sms=9191">水利署第 03110 章範例（L/240）</a>；兩者不代替本案規定。</li>
           <li><strong>未檢核／超出範圍項目（不編造條文）：</strong>(1) 鋁薄板肢材超過緊密寬厚比上限（預設 <span class="num">b/t &gt; 50</span>）之局部挫屈折減；(2) 對拉螺桿／拉片開孔處淨斷面撕裂與銲道疲勞；(3) 早拆齡期 RC 樓版混凝土貫穿剪力（涉及 RC 規範，未納入本鋁模工具判定）；(4) 雙層以上高空轉換層連棟支撐之整體二階挫屈。</li>
         </ul>
       </div>
@@ -1097,7 +1132,7 @@ const CodeEngine = {
       shortTag: `L/${n}`,
       eqTag: `${spanSym} / ${n}`,
       chartTag: `L/${n} = ${allowMm.toFixed(2)} mm`,
-      clause: '施工綱要第 03110 章 2.2.4 條'
+      clause: '本案設定 L/'+n+'；請核對契約採用條文及版次'
     };
   },
 
@@ -1969,7 +2004,7 @@ const MemberEvaluators = {
       title: `${tag}側模方管背楞檢核（${b.sideWaleB_mm}×${b.sideWaleH_mm}×${b.sideWaleT_mm} mm 方鋼管，跨距 ${b.sideWaleSpan} cm）`,
       steps: [{
         name: '背楞斷面性質、彎矩、剪力與撓度',
-        cite: '內政部《鋼構 ASD 規範》第 7.4、7.5 節 ＆《施工綱要第 03110 章》第 2.2.4 條',
+        cite: '內政部《鋼構 ASD 規範》第 7.4、7.5 節 ；撓度依本案設定，請核對契約版次',
         eq: 'I = (BH³ - (B-2t)⁴)/12；fb = M/S ≤ 0.6Fy；fv = VQ/(2It) ≤ 0.4Fy',
         sub: `精確空心斷面 I = ${sideWaleBox.I.toFixed(2)} cm⁴, S = ${sideWaleBox.S.toFixed(2)} cm³（原書誤將內寬 4.4 代為 4.5 得 I=17.91）；M = ${swBeam.maxM.toFixed(1)} kgf·cm → fb = ${fb_sw.toFixed(1)} kgf/cm², fv = ${fv_sw.toFixed(1)} kgf/cm², δ = ${(swBeam.maxDefl * 10).toFixed(2)} mm`,
         res: `fb/Fb = ${(fb_sw / Fb_sw).toFixed(3)}`,
@@ -2326,9 +2361,9 @@ const INPUT_SCHEMAS = {
           { v: 'custom',  t: '自訂鋁材參數' }
         ]},
         { path: 'materials.deflDenom', label: '容許撓度／變位標準', type: 'select', options: [
-          { v: 360, t: 'L / 360（第03110章標準）' },
-          { v: 240, t: 'L / 240（放寬對照原書版頁）' },
-          { v: 400, t: 'L / 400（高精度清水模）' },
+          { v: 360, t: 'L / 360（依本案契約版次確認）' },
+          { v: 240, t: 'L / 240（適用性依本案契約確認）' },
+          { v: 400, t: 'L / 400（專案自訂限值）' },
           { v: 'abs_0.3cm', t: '0.3 cm（3.0 mm 定值上限）' }
         ]},
         { path: 'materials.Ea', label: '鋁材彈性模數 Ea', type: 'number', dim: 'modulus', step: '1000' },
@@ -3778,7 +3813,7 @@ function recalcAll(rebuildInputs = false) {
   const tabsEl = document.getElementById('memberTabs');
   tabsEl.innerHTML = TAB_DEFS.map(td => {
     const r = APP.lastResults[td.key];
-    const ratioTxt = Number.isFinite(r.maxRatio) ? `${r.tabStatus === 'OOR' ? '未判定' : r.tabStatus} · ${r.maxRatio.toFixed(2)}` : statusName(r.tabStatus);
+    const ratioTxt = Number.isFinite(r.maxRatio) && r.tabStatus !== 'OOR' ? `${r.tabStatus} · ${r.maxRatio.toFixed(2)}` : statusName(r.tabStatus);
     return `<button type="button" class="tab-btn ${APP.activeTab === td.key ? 'active' : ''}" data-tab="${td.key}">
       <div><span class="tab-name">${td.name}</span><span class="tab-sub">${td.sub}</span></div>
       ${badgeHtml(r.tabStatus, ratioTxt)}
@@ -3807,7 +3842,7 @@ function recalcAll(rebuildInputs = false) {
   const cls = summary.status === 'OK' ? 'is-ok' : summary.status === 'OOR' ? 'is-oor' : 'is-ng';
   vCard.className = 'verdict-card ' + cls;
   vPill.textContent = statusName(summary.status);
-  document.getElementById('activeTabMaxDC').textContent = ratioText(cur.maxRatio);
+  document.getElementById('activeTabMaxDC').textContent = cur.tabStatus === 'OOR' ? '—' : ratioText(cur.maxRatio);
   document.getElementById('activeTabStatus').textContent = '本頁：' + statusName(cur.tabStatus);
   document.getElementById('globalMaxDC').textContent = ratioText(summary.worst?.check.ratio);
   document.getElementById('governingDesc').textContent = summaryLine(summary);
@@ -3883,8 +3918,8 @@ function recalcAll(rebuildInputs = false) {
       <td class="num">${aStr}</td>
       <td>
         <div class="ratio-wrap">
-          <span class="num" style="width:42px;font-weight:700">${ck.status === 'OOR' && ck.ratio === 0 ? '—' : ck.ratio.toFixed(3)}</span>
-          <div class="ratio-bar"><div class="ratio-fill" style="width:${pct.toFixed(1)}%;background:${barColor}"></div></div>
+          <span class="num" style="width:42px;font-weight:700">${ck.status === 'OOR' ? '—' : ck.ratio.toFixed(3)}</span>
+          ${ck.status === 'OOR' ? '' : `<div class="ratio-bar"><div class="ratio-fill" style="width:${pct.toFixed(1)}%;background:${barColor}"></div></div>`}
         </div>
       </td>
       <td>${badgeHtml(ck.status)}</td>
@@ -4492,7 +4527,7 @@ const DocxReportExporter = (() => {
       ['構件','構件判定','最大 D/C','控制項'],
       ...TAB_DEFS.map(td=>{const x=results[td.key];return [td.name,statusName(x.tabStatus),ratioText(x.maxRatio),x.govChk ? x.govChk.group+'｜'+x.govChk.title : '—'];})
     ],{headerRows:1}));
-    pTxt('尚須另核對核定圖說、材料、支柱實際伸長容量、底座、整體穩定、多層回撐、下層承載與簽章。本計算草稿非施工核准。');
+    pTxt('尚須另核對核定圖說、材料、支柱實際伸長容量、底座、整體穩定、多層回撐、下層承載與簽章。本計算草稿未簽章，不得據以施工。');
     pTxt('法規門檻速查（不代辦）：'+legalInputLine(meta.legal));
     for (const text of legalLines(meta.legal)) pTxt(text);
     pTxt('法規來源：勞動部「營造安全衛生設施標準」第 131 條及「職業安全衛生設施規則」第 21-3 條。');
@@ -4646,8 +4681,8 @@ const DocxReportExporter = (() => {
 
     h2('3.4 模板容許變位');
     const deflDescStr = m.deflDenom === 'abs_0.3cm'
-      ? '本計算書目前依工程實務容許變位設定，模板與背楞最大撓度一律不得大於定值上限 0.3 cm (3.0 mm)。'
-      : `依據施工技術規範第 03110 章「場鑄結構混凝土用模板」第 2.2.4 條：受澆置混凝土承受負重後，其模板之撓度不得大於支撐間距之 1/${m.deflDenom}（不含預拱之撓度）。`;
+      ? '本次試算選定定值上限 0.3 cm（3.0 mm），請核對本案契約、圖說與適用規範後再採用。'
+      : `本次試算選定上限為支撐間距之 1/${m.deflDenom}（不含預拱），請核對本案契約、圖說及第 03110 章適用版次；不是所有工程通用上限。`;
     pTxt(deflDescStr);
 
     // Helper: Render complete《淡金安居》beam member check section (1.斷面性質 + CAD -> 2.載重 + 梁圖 -> 3.抗彎 + 彎矩圖 -> 4.抗剪 + 剪力圖 -> 5.撓度 + 變位圖)
@@ -5145,6 +5180,7 @@ const DocxReportExporter = (() => {
 <w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
   <w:p>
     <w:pPr><w:jc w:val="center"/></w:pPr>
+    <w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">構件計算草稿・未簽章 ${summary.ng ? '・含超限項' : ''} ｜ </w:t></w:r>
     <w:fldSimple w:instr="PAGE"><w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:eastAsia="標楷體"/><w:sz w:val="20"/></w:rPr><w:t>1</w:t></w:r></w:fldSimple>
   </w:p>
 </w:ftr>`;
@@ -5361,6 +5397,130 @@ window.__ALU_CALC__ = {
 };
 
 recalcAll(true);
+</script>
+<script id="alu-ui-review-js">
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const workspace = window.__ALU_CALC__;
+  const {APP} = workspace;
+  const readiness = $('exportReadiness');
+  const review = document.createElement('section');
+  review.id = 'aluReview';
+  review.className = 'no-print';
+  review.innerHTML = '<h2>審查工作台</h2><p>依序核對：<strong>輸入與單位 → 五類構件檢核 → 工地門檻 → 草稿</strong>。已算項目通過不代表整體系統合格或施工放行。</p><button type="button" id="aluNext" class="ctrl-btn primary"></button><div id="aluIssues" aria-label="跳到檢核問題"></div><p id="aluNextHint"></p><p id="aluDeflection"></p><p id="aluLegalStatus"></p><p id="aluEvidence">另備：支撐實際伸長與對應容量、整體穩定與斜撐、底座與下層承載、多層回撐及簽章。本工具不核發簽證。</p>';
+  readiness.after(review);
+  const issues = $('aluIssues');
+  const statuses = [['INVALID','輸入有誤','頁'],['OOR','未判定','項'],['NG','超限','項']];
+  for (const [status] of statuses) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ctrl-btn';
+    btn.dataset.issue = status;
+    issues.append(btn);
+  }
+  const msg = document.createElement('p');
+  msg.id = 'aluInputHint';
+  msg.className = 'no-print';
+  $('inputFormContainer').before(msg);
+  const links = document.createElement('div');
+  links.className = 'alu-shortcuts no-print';
+  links.innerHTML = '<a href="#inputPanelTitle">回到參數</a><a href="#legalScreen">查看工地法規門檻</a>';
+  $('resultsWrapper').before(links);
+
+  const fieldNodes = () => Array.from($('inputFormContainer').querySelectorAll('[data-path]'));
+  function bring(node) {
+    if (!node) return;
+    node.scrollIntoView({block:'center'});
+    node.focus({preventScroll:true});
+  }
+  function focusTab(target, item, filter) {
+    APP.activeTab = target;
+    $('checkFilter').value = filter;
+    if (item) APP.selectedSubBeam[target] = item;
+    workspace.recalcAll(true);
+  }
+  function openIssue(status) {
+    if (!status) return;
+    const results = Object.entries(APP.lastResults);
+    if (status === 'INVALID') {
+      const group = results.find(([,r]) => r.tabStatus === status);
+      if (!group) return;
+      focusTab(group[0], null, 'all');
+      return bring(fieldNodes().find(e => e.getAttribute('aria-invalid') === 'true') || $('validationAlert'));
+    }
+    for (const [key, r] of results) {
+      const c = r.tabStatus !== 'INVALID' && r.checks.find(c => c.status === status);
+      if (!c) continue;
+      focusTab(key, c.subBeamKey, 'issues');
+      const list = r.checks.filter(c => c.status !== 'OK');
+      const i = list.indexOf(c);
+      return bring($('checkSummaryTable').querySelectorAll('tbody [data-check-detail]')[i] || $('matrixTitle'));
+    }
+  }
+  issues.addEventListener('click', e => openIssue(e.target.closest('button')?.dataset.issue));
+  $('aluNext').addEventListener('click', e=>{const issue=e.target.dataset.issue;if(issue) openIssue(issue);else bring($('matrixTitle'));});
+
+  function syncReviews(){
+    const q = APP.releaseSummary;
+    if (!q) return;
+    const counts = {INVALID:q.invalid, OOR:q.oor, NG:q.ng};
+    for (const [status,label,unit] of statuses) {
+      const b = issues.querySelector('[data-issue='+status+']');
+      b.textContent=label+' '+counts[status]+' '+unit;
+      b.disabled=!counts[status];
+    }
+    const primary = statuses.find(([status]) => counts[status])?.[0] || '';
+    const n=$('aluNext');
+    n.dataset.issue=primary;
+    n.textContent=({INVALID:'下一步：前往有誤欄位',OOR:'下一步：查看未判定項',NG:'下一步：查看超限項'})[primary] || '查看構件檢核結果';
+    $('aluNextHint').textContent=({INVALID:'錯誤分頁不顯示結果。有效分頁仍可查閱；全案草稿暫停。',OOR:'先核對資料或改採可適用並經審查的方法，不要為了匯出而更動工程輸入。',NG:'檢核有超限。若需匯出，僅供檢討，不得據以施工。'})[primary] || '目前已算項目通過，仍需另行完成現場與整體安全審查。';
+    const criterion=APP.state.materials.deflDenom;
+    $('aluDeflection').textContent='目前撓度設定：'+(criterion==='abs_0.3cm'?'3.0 mm（定值）':'L / '+criterion+(![240,360].includes(criterion)?'（自訂比值）':''))+'。請依本案契約及適用規範版次確認。';
+    const legalCount = ['Height','Support','Pour'].filter(x => Number($('legal'+x).value) > 0).length + Number(Boolean($('legalDate').value));
+    $('aluLegalStatus').textContent = legalCount === 4 ? '門檻資料已填；請逐條核對法規與適用時點。草稿可匯出與工地審查是兩件事。' : '工地門檻資料 '+legalCount+'／4 項已填；尚待確認，不影響未簽章草稿的既有匯出規則。';
+    msg.textContent = '修改有效參數後立即重算；跨距清單與對應的面板長度會連動，修改後請一起核對。';
+    readiness.dataset.status = q.status;
+    for (const b of $('memberTabs').querySelectorAll('button')) b.setAttribute('aria-pressed',String(b.classList.contains('active')));
+    for (const b of document.querySelectorAll('#unitSeg button,#solverSeg button')) b.setAttribute('aria-pressed',String(b.classList.contains('active')));
+    const cur = APP.lastResults[APP.activeTab];
+    const alert = $('validationAlert');
+    alert.tabIndex = -1;
+    const bad = fieldNodes().filter(e => e.getAttribute('aria-invalid') === 'true');
+    if (cur?.errors?.length) {
+      const lis = alert.querySelectorAll('li');
+      const labels = bad.map(e=>({e,label:e.labels?.[0]?.firstElementChild?.textContent}));
+      for (const li of lis) {
+        if (li.querySelector('button')) continue;
+        const txt=li.textContent;
+        const target=labels.find(o => o.label && txt.startsWith(o.label+'：'));
+        if (!target) continue;
+        const b=document.createElement('button');
+        b.type='button'; b.className='alu-alert-link';
+        b.textContent=txt;
+        b.addEventListener('click',()=>bring(target.e));
+        li.replaceChildren(b);
+      }
+    }
+    let jsonValid = !q.invalid;
+    if (jsonValid) {
+      try {workspace.normalizeProject(JSON.parse(JSON.stringify(APP.state)));} catch {jsonValid=false;}
+    }
+    $('btnExportJson').disabled = !jsonValid;
+    $('btnExportJson').title = jsonValid ? '' : '修正空白、無效輸入或不受支援的資料格式後，才能匯出可重新匯入的 JSON。';
+    const jsonNotice='。JSON 資料格式無法回讀，已暫停 JSON 匯出。';
+    if (readiness.textContent.endsWith(jsonNotice)) readiness.textContent=readiness.textContent.slice(0,-jsonNotice.length);
+    if (!jsonValid && !q.invalid) readiness.textContent += jsonNotice;
+    if (q.invalid) readiness.textContent='有分頁輸入有誤：請修正後再匯出 Word、A4 或可重新匯入的 JSON。';
+  }
+  document.addEventListener('input', e=>{if(e.target.closest('#legalScreen')) syncReviews();});
+  new MutationObserver(syncReviews).observe($('memberTabs'),{childList:true});
+  syncReviews();
+  window.addEventListener('beforeprint',()=>{
+    const q=APP.releaseSummary;
+    document.body.classList.toggle('cannot-print-calculation',!q || q.invalid>0 || q.oor>0);
+  });
+})();
 </script>
 </body>
 </html>
