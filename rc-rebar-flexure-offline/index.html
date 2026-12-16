@@ -831,6 +831,18 @@ table.data-table tr:hover td {
 /* Size summary remains readable when the SVG is scaled down on phones. */
 .figure-size { margin:0 0 6px; color:#0f3a62; font-size:clamp(17px,2.2vw,23px); font-weight:800; overflow-wrap:anywhere; line-height:1.3; }
 .figure-size:empty { display:none; }
+
+    .opt-work{padding:12px;margin:10px 0 14px;border-radius:10px;border:1px solid #c6d7ec;background:#f3f8ff;color:#14273e;overflow-wrap:anywhere}
+    .opt-work p{margin:7px 0;font-size:13px;line-height:1.55}
+    .opt-line{display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap}
+    .opt-line label{display:flex;align-items:center;gap:7px;min-height:44px}
+    .opt-line button,.opt-card button{min-height:44px}
+    .opt-card{display:grid;gap:5px;padding:9px 10px;margin:8px 0;border:1px solid #d3e0ef;border-radius:8px;background:#fff;font-size:13px}
+    .opt-card button{justify-self:start}
+    .opt-card summary{cursor:pointer;color:#1e4774}
+    .opt-card ul{margin:5px 0;padding-inline-start:1.5em}
+    .opt-limit,#opt-status{color:#813e0b;font-weight:650}
+    @media(max-width:460px){.opt-line>button,.opt-card>button{width:100%}}
 </style>
 </head>
 <body>
@@ -838,7 +850,7 @@ table.data-table tr:hover td {
   <header class="topbar">
     <div class="topbar-brand">
       <h1>RC 梁版植筋前後彎矩強度分析程式</h1>
-      <span class="topbar-badge">操作優化版 1.5 · 斷面尺寸</span>
+      <span class="topbar-badge">操作優化版 1.6 · 一鍵優化</span>
     </div>
     <details class="file-tools" open><summary>範例、復原與 JSON 備份</summary>
     <div class="topbar-actions">
@@ -2709,8 +2721,6 @@ function evaluateAllSchemes(projectData) {
 
 
 // === js/auto-design.js ===
-const BEAM_AUTO_BARS = ['#4', '#5', '#6', '#7', '#8', '#9', '#10', '#11', '#14'];
-const SLAB_AUTO_BARS = ['#3', '#4', '#5', '#6', '#7', '#8'];
 const SLAB_SPACINGS = [30, 25, 22.5, 20, 18, 17.5, 16, 15, 14, 12.5, 12, 10, 9, 8, 7.5, 6];
 
 /**
@@ -2735,152 +2745,90 @@ function maxPostCountInRow(widthCm, cover, stirrupDia, aggMax, nExistRow, existD
   return 0;
 }
 
-/**
- * 智慧補強自動配筋建議
- * @param {object} scheme 基準方案設定
- * @param {number} targetMoment 目標允許彎矩 (tf-m)
- * @param {string} memberType 'beam' | 'slab'
- * @param {object} projectOpts { aggMax, spacingRounding }
- * @param {string} strategy 'row1-first' | 'row2-only'
- */
-function generateAutoDesignSuggestions(
-  scheme,
-  targetMoment,
-  memberType = 'beam',
-  projectOpts = {},
-  strategy = 'row1-first'
-) {
-  const mode = scheme.rebarInputMode || 'count';
-  const aggMax = Math.max(0, Number(projectOpts.aggMax ?? 1.9) || 1.9);
-  const a = Math.max(1, Number(scheme.width) || 100);
-  const cover = Math.max(0, Number(scheme.cover) || 0);
-  const stirrupDia = Math.max(0, Number(scheme.stirrupDia) || 0);
-  const existSpec = REBAR_SPECS[scheme.tensionExistBar] || REBAR_SPECS['#10'];
+const OPT_KEYS = ['tensionPostCount','tensionPostCount2','tensionPostCount3'];
+const OPT_LIMIT = 12;
 
-  const suggestions = [];
-
-  if (mode === 'spacing') {
-    for (const bar of SLAB_AUTO_BARS) {
-      const postSpec = REBAR_SPECS[bar];
-      for (const sp of SLAB_SPACINGS) {
-        const cand = {
-          ...structuredClone(scheme),
-          tensionPostBar: bar,
-          tensionPostSpacing: sp,
-        };
-        const res = calculateFlexuralStrength(cand, false, memberType, projectOpts);
-        const passed =
-          res.phiMn >= targetMoment &&
-          res.rhoOk &&
-          res.etOk &&
-          res.tensionYielded &&
-          res.asMinOk &&
-          res.feasibility.ok;
-        if (passed) {
-          suggestions.push({
-            mode: 'spacing',
-            bar,
-            spacing: sp,
-            nPost1: res.inputs.nPost1,
-            nPost2: 0,
-            nPost3: 0,
-            totalPost: res.inputs.nPost,
-            AsPost: res.AsPost,
-            phiMn: res.phiMn,
-            ratio: targetMoment > 0 ? res.phiMn / targetMoment : 1,
-            desc: `${bar}@${sp} cm (${res.inputs.nPost.toFixed(2)}支)`,
-            patch: {
-              tensionPostBar: bar,
-              tensionPostSpacing: sp,
-            },
-          });
-          break; // 已由大間距往小找，第一個通過即為最大允許間距
-        }
-      }
-    }
-  } else {
-    const nExist1 = Math.round(Number(scheme.tensionExistCount) || 0);
-    const nExist2 = Math.round(Number(scheme.tensionExistCount2) || 0);
-    const nExist3 = Math.round(Number(scheme.tensionExistCount3) || 0);
-
-    for (const bar of BEAM_AUTO_BARS) {
-      const postSpec = REBAR_SPECS[bar];
-      const cap1 =
-        strategy === 'row2-only'
-          ? 0
-          : maxPostCountInRow(a, cover, stirrupDia, aggMax, nExist1, existSpec.diameter, postSpec.diameter);
-      const cap2 = maxPostCountInRow(a, cover, stirrupDia, aggMax, nExist2, existSpec.diameter, postSpec.diameter);
-      const cap3 = maxPostCountInRow(a, cover, stirrupDia, aggMax, nExist3, existSpec.diameter, postSpec.diameter);
-      const maxTotal = Math.min(36, cap1 + cap2 + cap3);
-
-      for (let total = 1; total <= maxTotal; total++) {
-        let rem = total;
-        const np1 = Math.min(cap1, rem);
-        rem -= np1;
-        const np2 = Math.min(cap2, rem);
-        rem -= np2;
-        const np3 = Math.min(cap3, rem);
-        if (rem > 0) continue;
-
-        const cand = {
-          ...structuredClone(scheme),
-          tensionPostBar: bar,
-          tensionPostCount: np1,
-          tensionPostCount2: np2,
-          tensionPostCount3: np3,
-        };
-        const res = calculateFlexuralStrength(cand, false, memberType, projectOpts);
-        const passed =
-          res.phiMn >= targetMoment &&
-          res.rhoOk &&
-          res.etOk &&
-          res.tensionYielded &&
-          res.asMinOk &&
-          res.feasibility.ok;
-        if (passed) {
-          const rowParts = [];
-          if (np1 > 0) rowParts.push(`1排${np1}`);
-          if (np2 > 0) rowParts.push(`2排${np2}`);
-          if (np3 > 0) rowParts.push(`3排${np3}`);
-          suggestions.push({
-            mode: 'count',
-            bar,
-            nPost1: np1,
-            nPost2: np2,
-            nPost3: np3,
-            totalPost: total,
-            AsPost: res.AsPost,
-            phiMn: res.phiMn,
-            ratio: targetMoment > 0 ? res.phiMn / targetMoment : 1,
-            desc: `補植 ${total} 支 ${bar}${rowParts.length > 1 || np1 === 0 ? ` (${rowParts.join('+')})` : ''}`,
-            patch: {
-              tensionPostBar: bar,
-              tensionPostCount: np1,
-              tensionPostCount2: np2,
-              tensionPostCount3: np3,
-            },
-          });
-          break;
-        }
-      }
-    }
-  }
-
-  if (suggestions.length > 0) {
-    let minArea = Infinity;
-    let bestIdx = 0;
-    suggestions.forEach((s, idx) => {
-      if (s.AsPost < minArea - 1e-6) {
-        minArea = s.AsPost;
-        bestIdx = idx;
-      }
-    });
-    suggestions[bestIdx].isMinArea = true;
-  }
-
-  return suggestions;
+function optChecks(res, target) {
+  return [
+    ['彎矩強度',Number.isFinite(res.phiMn) && res.phiMn >= target,
+      'φMn '+res.phiMn.toFixed(3)+' / 目標 '+target.toFixed(3)+' tf·m'],
+    ['配筋率上限',res.rhoOk,'ρ ≤ 工具上限'],
+    ['拉力應變',res.etOk,'εt ≥ 工具下限'],
+    ['拉力筋降伏',res.tensionYielded,'逐排檢查'],
+    ['最小鋼筋量',res.asMinOk,'有效鋼筋量 ≥ As,min'],
+    ['力平衡',Number.isFinite(res.balanceError) && Math.abs(res.balanceError)<0.01,
+      '|殘差| = '+Math.abs(res.balanceError).toFixed(4)+' tf；須 < 0.01 tf'],
+    ...res.feasibility.checks.map(c=>[c.id+' '+c.name,c.ok,c.detail]),
+  ];
 }
 
+function optimizePostBars(data, idx, addRows=false) {
+  const s = data.schemes[idx];
+  if (!s) return {error:'找不到目前的方案。'};
+  const scope = {...data,schemes:[s]};
+  const err = blockingInputs(scope)[0];
+  if (err) return {error:(err.idx===-1?'原設計：':err.idx===0?'目前方案：':'專案：')+err.message};
+  const spacing = s.rebarInputMode === 'spacing';
+  const rounding = data.project.spacingRounding || 'none';
+  if (spacing && !['floor','ceil1'].includes(rounding)) {
+    return {error:'間距模式請先在基本資料選擇支數取整規則；連續支數不列為一鍵優化候選。'};
+  }
+  const eta = s.postReduction === undefined ? 0.7 : numericValue(s.postReduction);
+  if (!(eta>0 && eta<=1)) return {error:'補植折減 η 須大於 0 且不超過 1。搜尋不會自動調高 η。'};
+  const bar = s.tensionPostBar || s.tensionExistBar;
+  const barSpec = REBAR_SPECS[bar], existSpec = REBAR_SPECS[s.tensionExistBar];
+  if (!Object.hasOwn(REBAR_SPECS,bar) || !Object.hasOwn(REBAR_SPECS,s.tensionExistBar)) return {error:'請先確認既有與補植鋼筋號數。'};
+  const e = evaluateAllSchemes(scope);
+  const current = e.schemes[0], target = e.targetMoment;
+  if (!Number.isFinite(target) || target<=0) return {error:'找不到有效的目標彎矩；請核對 Mu 或原設計。'};
+  const {memberType,projectOpts} = e.stageOpts;
+  const rawExist = ['', '2','3'].map(k=>Number(s['tensionExistCount'+k])||0);
+  const oldPost = OPT_KEYS.map(k=>Number(s[k])||0);
+  const manual = !spacing && s.rowPosMode==='manual';
+  const open = rawExist.map((n,i) => {
+    if (i && manual && !(numericValue(s['tensionRowT'+(i+1)])>0 &&
+         numericValue(s['tensionRowT'+(i+1)])<Number(s.depth))) return false;
+    return n+oldPost[i]>0 || addRows || (i===0 && rawExist.every((x,j)=> x+oldPost[j]===0));
+  });
+  const caps = open.map((yes,i)=>!yes?0:Math.min(OPT_LIMIT,maxPostCountInRow(
+    Number(s.width),Number(s.cover),Number(s.stirrupDia??0),projectOpts.aggMax,
+    rawExist[i],existSpec.diameter,barSpec.diameter)));
+  const picks=[]; let nearest=null, examined=0, passed=0;
+  const reasons={};
+  function compare(a,b) {
+    return a.res.AsPost-b.res.AsPost || a.used-b.used || b.res.phiMn-a.res.phiMn || a.seq-b.seq;
+  }
+  function sample(patch) {
+    examined++;
+    const cand={...s,...patch};
+    const res=calculateFlexuralStrength(cand,false,memberType,projectOpts);
+    const checks=optChecks(res,target);
+    const rows=[res.inputs.nPost1,res.inputs.nPost2,res.inputs.nPost3];
+    const candidate={patch,res,checks,used:rows.filter(n=>n>0).length,rows,seq:examined};
+    const failed=checks.filter((c)=>!c[1]);
+    if (failed.length) {
+      failed.forEach(([label])=>{reasons[label]=(reasons[label]||0)+1});
+      const gap=Math.max(0,target-res.phiMn);
+      if (!nearest || failed.length<nearest.failed.length ||
+          failed.length===nearest.failed.length && gap<nearest.gap) nearest={...candidate,failed,gap};
+    } else {
+      passed++;
+      picks.push(candidate);picks.sort(compare);if (picks.length>3)picks.pop();
+    }
+  }
+  const sp = Number(s.tensionPostSpacing);
+  if (spacing) {
+    for(const v of [...new Set([0,...SLAB_SPACINGS,...(sp>0?[sp]:[])])]) sample({tensionPostSpacing:v});
+  } else {
+    for(let n1=0;n1<=caps[0];n1++)
+      for(let n2=0;n2<=caps[1];n2++)
+        for(let n3=0;n3<=caps[2];n3++) sample({[OPT_KEYS[0]]:n1,[OPT_KEYS[1]]:n2,[OPT_KEYS[2]]:n3});
+  }
+  const currentChecks=optChecks(current,target);
+  const key = JSON.stringify([data.project,data.baseline,s,idx,addRows]);
+  return {picks,nearest,examined,passed,reasons,key,bar,eta,target,current,currentChecks,spacing,open,caps,manual,rounding,
+    targetLabel:e.targetLabel};
+}
 
 // === js/section-svg.js ===
 /**
@@ -4370,7 +4318,6 @@ let activeViewTab = 'summary';
 let detailSelectedId = state.schemes[0]?.id || 'baseline';
 let svgSelectedId = state.schemes[0]?.id || 'baseline';
 let svgViewMode = 'mechanics';
-let autoDesignStrategy = 'row1-first';
 const drawerOpen = { autoDesign: false, anchorage: false };
 const dualSelectedRow = { baseline: 1, scheme: 1 };
 
@@ -4496,6 +4443,7 @@ function renderSectionForm(container, item, isBaseline) {
       </div>
     ` : ''}
 
+    ${!isBaseline ? '<section class="opt-work" aria-label="補植配筋優化" id="autodesign-drawer-body"></section>' : ''}
     <!-- 1. 材料與斷面 -->
     <div class="form-grid-3">
       <div class="field ${fieldErr('fc')}" data-field-wrap="fc">
@@ -4753,14 +4701,6 @@ function renderSectionForm(container, item, isBaseline) {
         <div class="tool-drawer-body" id="anchorage-drawer-body" style="display:${drawerOpen.anchorage ? 'block' : 'none'};"></div>
       </div>
 
-      <!-- 智慧補強自動配筋建議 -->
-      <div class="tool-drawer">
-        <button type="button" class="tool-drawer-header" data-toggle-drawer="autoDesign">
-          <span>✨ 智慧補強自動配筋建議（求達標且符合 F1~F6 之最少支數 / 最大間距）</span>
-          <span>${drawerOpen.autoDesign ? '▲ 收合' : '▼ 展開'}</span>
-        </button>
-        <div class="tool-drawer-body" id="autodesign-drawer-body" style="display:${drawerOpen.autoDesign ? 'block' : 'none'};"></div>
-      </div>
     ` : ''}
   `;
 
@@ -4807,7 +4747,6 @@ function renderSectionForm(container, item, isBaseline) {
 
   if (!isBaseline) {
     if (drawerOpen.anchorage) renderAnchorageDrawer(item);
-    if (drawerOpen.autoDesign) renderAutoDesignDrawer(item);
   }
 
   // 綁定按鈕事件
@@ -4894,6 +4833,7 @@ function renderSectionForm(container, item, isBaseline) {
 /* ==================== Render Results ==================== */
 
 function renderResultsOnly() {
+  renderAutoDesignDrawer(state.schemes[activeSchemeIdx]);
   if (!showInputGuard()) return;
   const evaluation = evaluateAllSchemes(state);
   const { baseline, schemes, conclusions, hasMu, mu, targetMoment } = evaluation;
@@ -4912,7 +4852,6 @@ function renderResultsOnly() {
   const activeSchemeItem = state.schemes[activeSchemeIdx] || state.schemes[0];
   if (activeSchemeItem && activeSchemeRes) {
     syncFormLiveFeedback('scheme-form', activeSchemeRes, activeSchemeItem);
-    if (drawerOpen.autoDesign) renderAutoDesignDrawer(activeSchemeItem);
   }
 
   // 即時更新表單內的排位試算列
@@ -5252,96 +5191,92 @@ function bindAnchorageApplyButtons(sumBox, item, res) {
   });
 }
 
-function renderAutoDesignDrawer(item) {
-  const bodyEl = document.getElementById('autodesign-drawer-body');
-  if (!bodyEl) return;
-  const evaluation = evaluateAllSchemes(state);
-  const memberType = state.project?.memberType || 'beam';
-  const projectOpts = {
-    aggMax: Number(state.project?.aggMax ?? 1.9) || 1.9,
-    spacingRounding: state.project?.spacingRounding || 'none',
-  };
-  const suggestions = generateAutoDesignSuggestions(
-    item,
-    evaluation.targetMoment,
-    memberType,
-    projectOpts,
-    autoDesignStrategy
-  );
-  const isSpacing = (item.rebarInputMode || 'count') === 'spacing';
+const optView = {expanded:false, result:null, key:null, notice:''};
+const optKey = (data,idx,expand) => JSON.stringify([data.project,data.baseline,data.schemes[idx],idx,expand]);
 
-  bodyEl.innerHTML = `
-    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-      <span style="font-size:12px;color:#475569;">目標彎矩：<strong>${evaluation.targetMoment.toFixed(2)} tf-m</strong>（折減 η=${Number(item.postReduction ?? 0.7).toFixed(2)}）</span>
-      ${!isSpacing ? `
-        <select id="autodesign-strategy" style="padding:3px 6px;font-size:12px;border:1px solid #cbd5e1;border-radius:5px;">
-          <option value="row1-first" ${autoDesignStrategy === 'row1-first' ? 'selected' : ''}>第1排優先自動分排</option>
-          <option value="row2-only" ${autoDesignStrategy === 'row2-only' ? 'selected' : ''}>補植於第2排起（避開既有第1排）</option>
-        </select>
-      ` : ''}
-    </div>
-    ${suggestions.length === 0 ? `<div style="margin-top:8px;font-size:12px;color:#dc2626;">在目前斷面尺寸與淨距 (F1~F6) 限制下找不到達標配筋，建議提高鋼筋實測強度、加大斷面或調整保護層/粒徑設定。</div>` : `
-      <table class="suggest-table">
-        <thead>
-          <tr>
-            <th>建議配置</th>
-            <th class="num">As1 (cm²)</th>
-            <th class="num">φMn (tf-m)</th>
-            <th class="num">達成率</th>
-            <th>操作</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${suggestions
-            .map(
-              (s, idx) => `
-              <tr style="${s.isMinArea ? 'background:#ecfdf5;' : ''}">
-                <td><strong>${escHtml(s.desc)}</strong> ${s.isMinArea ? '<span class="badge badge-ok">最省鋼筋</span>' : ''}</td>
-                <td class="num">${s.AsPost.toFixed(2)}</td>
-                <td class="num">${s.phiMn.toFixed(2)}</td>
-                <td class="num">${(s.ratio * 100).toFixed(1)}%</td>
-                <td>
-                  <button type="button" class="btn btn-sm btn-primary" data-apply-sug="${idx}">套用</button>
-                  <button type="button" class="btn btn-sm" data-new-sug="${idx}">+新方案</button>
-                </td>
-              </tr>
-            `
-            )
-            .join('')}
-        </tbody>
-      </table>
-    `}
-  `;
-
-  bodyEl.querySelector('#autodesign-strategy')?.addEventListener('change', (e) => {
-    autoDesignStrategy = e.target.value;
-    renderAutoDesignDrawer(item);
+function optimizeCopy(source, pick, eta, newId, targetLabel) {
+  const {anchorage,etaBasis,...base}=structuredClone(source);
+  return {...base,...pick.patch,id:newId,code:source.code+' 優化',name:(source.name || source.code)+'｜優化對照',
+    postReduction:eta,etaBasis:pick.res.inputs.nPost>0?'沿用來源假設 η；新排位、孔位與錨定待另核':'無補植筋',
+    note:'一鍵優化候選：'+targetLabel+'。僅作斷面彎矩與配置試算，非工程簽證；不沿用原錨定試算。'};
+}
+function renderAutoDesignDrawer(item, force=false) {
+  const host=document.getElementById('autodesign-drawer-body');
+  if(!host || !item)return;
+  const key=optKey(state,activeSchemeIdx,optView.expanded);
+  if(optView.key!==key){
+    if(optView.result) optView.notice='輸入或搜尋範圍已變更；舊預覽已清除。';
+    optView.result=null;optView.key=key;
+  }
+  if(!force && host.dataset.rendered===key)return;
+  host.dataset.rendered=key;
+  const result=optView.result;
+  const spacing=item.rebarInputMode==='spacing';
+  const rowLabels=['第 1 排','第 2 排','第 3 排'];
+  const f=(n,k=2)=>Number.isFinite(n)?n.toFixed(k):'—';
+  const summary=(r)=>'φMn '+f(r.phiMn)+' tf·m；補植面積 '+f(r.AsPost)+' cm²；d '+f(r.d)+' cm；εt '+f(r.et,5);
+  const config=(p)=>p.res.inputs.nPost<=0?'不計入補植筋':
+    spacing?escHtml(result.bar)+' @ '+p.patch.tensionPostSpacing+' cm（換算 '+p.res.inputs.nPost+' 支）':
+      escHtml(result.bar)+'｜'+p.rows.map((n,i)=>rowLabels[i]+' '+n+' 支').join('、');
+  const card=(p, i, failed=false)=>`
+    <article class="opt-card">
+      <strong>${failed?'未通過示例（不可新增）':'候選 '+(i+1)}｜${config(p)}</strong>
+      <div>${summary(p.res)}；目標達成率 ${f(100*p.res.phiMn/result.target,1)}%</div>
+      ${!failed?`<div>補植鋼筋面積較目前方案 ${p.res.AsPost>=result.current.AsPost?'+':''}${f(p.res.AsPost-result.current.AsPost)} cm²</div>`:''}
+      <details ${failed?'open':''}><summary>逐項檢核明細</summary><ul>
+      ${p.checks.map(([label,ok,detail])=>`<li><strong>${ok?'通過':'未通過'}｜${escHtml(label)}</strong>：${escHtml(detail)}</li>`).join('')}
+      </ul></details>
+      ${!failed?`<button class="btn btn-sm" type="button" data-opt-save="${i}">另存為新方案</button>`:''}
+    </article>`;
+  const list=result?.picks?.filter(p => spacing
+    ? Number(p.patch.tensionPostSpacing)!==(Number(item.tensionPostSpacing)||0)
+    : OPT_KEYS.some(k=>Number(p.patch[k])!==(Number(item[k])||0)));
+  host.innerHTML=`
+    <div class="opt-line"><button type="button" class="btn btn-primary" id="opt-run">一鍵優化</button>
+    ${!spacing?`<label><input id="opt-more-rows" type="checkbox" ${optView.expanded?'checked':''}>允許搜尋額外排位</label>`:''}</div>
+    <p>搜尋目前方案的補植拉筋${spacing?'間距':'支數'}，不更動尺寸、材料、既有筋、號數、Mu 或 η。只預覽，不覆寫。</p>
+    <p class="opt-limit">僅供正彎矩試算，非工程簽證。錨定、膠材、剪力、撓度、裂縫及現場施工條件須另核。</p>
+    <div id="opt-status" role="status">${escHtml(optView.notice || '')}</div>
+    ${result?.error?`<p class="opt-limit">${escHtml(result.error)}</p>`:result?`
+      <div class="opt-card"><strong>目前方案｜${escHtml(item.code)}｜${escHtml(result.targetLabel)}</strong>
+      <div>${summary(result.current)}</div>
+      <div>${result.currentChecks.every(x=>x[1])?'目前方案已通過程式內檢核。':'目前未通過：'+result.currentChecks.filter(x=>!x[1]).map(x=>escHtml(x[0])).join('、')}</div></div>
+      <p>試算 ${result.examined} 組，${result.passed} 組通過程式內檢核。固定 ${escHtml(result.bar)}、η=${f(result.eta,3)}。
+      ${result.spacing?'間距清單範圍 6–30 cm，另含目前間距與不補植；取整方式 '+(result.rounding==='floor'?'⌊板帶寬 / 間距⌋':'⌊板帶寬 / 間距⌋ + 1')+'，不等於實際孔位。':
+        '各排搜尋上限：'+result.caps.map((n,i)=>rowLabels[i]+' '+n+' 支'+(!result.open[i]?'（未開放）':'')).join('、')+'；每排最多 '+OPT_LIMIT+' 支。'}
+      ${result.manual?'手動排位未填有效中心距時，不搜尋該排。':''}</p>
+      ${list.length?`<p><strong>預覽中，尚未套用。</strong> 依補植面積、補植排數排序，同分優先較高 φMn。</p>${list.map((p)=>card(p,result.picks.indexOf(p))).join('')}`:
+        result.passed?'<p>目前配置已是本次搜尋的可用結果，不需新增相同方案。</p>':
+        `<p class="opt-limit">本次搜尋範圍內無候選通過。這不代表其他鋼筋號數或排位也無解。</p>
+        ${result.nearest?card(result.nearest,0,true):''}
+        <details><summary>各項未通過組數（可重複計入）</summary><ul>${Object.entries(result.reasons).map(([k,v])=>`<li>${escHtml(k)}：${v} 組</li>`).join('')}</ul></details>`}
+      `:''}`;
+  host.querySelector('#opt-more-rows')?.addEventListener('change',e=>{
+    optView.expanded=e.target.checked;
+    renderAutoDesignDrawer(item,true);
+    host.querySelector('#opt-more-rows')?.focus();
   });
-
-  bodyEl.querySelectorAll('[data-apply-sug]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const sug = suggestions[Number(btn.dataset.applySug)];
-      if (!sug) return;
-      Object.assign(item, sug.patch);
-      renderAll();
-    });
+  host.querySelector('#opt-run').addEventListener('click',()=>{
+    optView.notice='';
+    optView.result=optimizePostBars(state,activeSchemeIdx,optView.expanded);
+    renderAutoDesignDrawer(item,true);
+    host.querySelector('#opt-run')?.focus();
   });
-
-  bodyEl.querySelectorAll('[data-new-sug]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const sug = suggestions[Number(btn.dataset.newSug)];
-      if (!sug) return;
-      const copy = structuredClone(item);
-      copy.id = `scheme-${Date.now()}`;
-      copy.code = `建議${state.schemes.length + 1}`;
-      copy.name = `${sug.desc}`;
-      copy.note = '';
-      Object.assign(copy, sug.patch);
-      state.schemes.push(copy);
-      activeSchemeIdx = state.schemes.length - 1;
-      renderAll();
-    });
-  });
+  host.querySelectorAll('[data-opt-save]').forEach(btn=>btn.addEventListener('click',()=>{
+    if(state.schemes[activeSchemeIdx]!==item || optKey(state,activeSchemeIdx,optView.expanded)!==result.key) {
+      optView.result=null;optView.notice='條件已變更，請重新執行一鍵優化。';renderAutoDesignDrawer(state.schemes[activeSchemeIdx],true);return;
+    }
+    const p=result.picks[Number(btn.dataset.optSave)];
+    if(!p || !p.checks.every(c=>c[1]))return;
+    const copy=optimizeCopy(item,p,result.eta,'opt-'+Date.now()+'-'+state.schemes.length,result.targetLabel);
+    const plan={...state,schemes:[copy]};
+    if(blockingInputs(plan).length || !optChecks(evaluateAllSchemes(plan).schemes[0],result.target).every(c=>c[1])) {
+      optView.result=null;optView.notice='新方案未能通過重新檢查，未另存。';renderAutoDesignDrawer(item,true);return;
+    }
+    optView.result=null;optView.expanded=false;optView.notice='已新增優化對照方案，原方案未變更。可使用復原。';
+    drawerOpen.anchorage=false;state.schemes.push(copy);activeSchemeIdx=state.schemes.length-1;
+    renderAll();document.getElementById('opt-run')?.focus();
+  }));
 }
 
 function adjustRebarDelta(item, group, delta, row = 1) {
