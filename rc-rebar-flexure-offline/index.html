@@ -772,6 +772,62 @@ table.data-table tr:hover td {
  .input-columns,.panel,.panel-body,.svg-box,.kpi-grid,.meta-card { min-width:0; }
 }
 @media print { .jump-tools, #compare-scheme { display:none; } }
+/* Operation page 1.2 */
+.topbar { position:static; }
+.work-nav { position:sticky; top:0; z-index:30; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; padding:8px max(12px, calc((100vw - 1440px)/2)); background:#eff6ff; border-bottom:1px solid #bfdbfe; }
+.work-nav a { display:grid; place-items:center; text-align:center; padding:4px 3px; min-height:42px; color:#1e3a8a; background:#fff; border:1px solid #bfdbfe; border-radius:8px; font-size:clamp(11px,2vw,14px); text-decoration:none; font-weight:700; }
+.work-nav a:focus-visible,.report-controls :focus-visible,.figure-fold summary:focus-visible { outline:3px solid #2563eb; outline-offset:2px; }
+#project-setup,#input-forms-row,#active-comparison,#report-actions,#analysis-results { scroll-margin-top:74px; }
+#meta-mu { scroll-margin-top:74px; }
+.ui-hint,.ui-field-error { margin:2px 0 0; font-size:13px; }
+.ui-hint { color:#475569; }
+.ui-field-error,#report-status[data-blocked="true"] { color:#991b1b; font-weight:700; }
+.figure-fold { margin-bottom:14px; }
+.figure-fold summary { cursor:pointer; font-weight:700; color:#1e3a8a; padding:12px; }
+.figure-fold .input-columns { margin:0; }
+.report-actions { margin:14px 0; }
+.report-controls { display:flex; flex-wrap:wrap; gap:8px; margin-top:9px; }
+.report-controls [hidden] { display:none !important; }
+.report-controls .btn { min-height:42px; text-decoration:none; }
+@media(max-width:650px) {
+  #meta-mu { font-size:16px; }
+  .work-nav { gap:4px; padding:5px 6px; }
+  .work-nav a { min-height:44px; }
+}
+@media print { .work-nav,.report-actions,.figure-fold summary { display:none !important; } }
+/* UI 1.3: section focus, textual status, and scoped errors. */
+.work-nav a { min-height:44px; font-size:14px; }
+.work-nav a[aria-current="step"] { color:#fff; background:#1e3a8a; text-decoration:underline; text-underline-offset:4px; }
+.ui-step-title { margin:0 0 8px; font-size:17px; color:#1e3a8a; }
+.input-step-title { grid-column:1/-1; margin-bottom:-8px; }
+.ui-step-title:focus,.panel-title[tabindex="-1"]:focus { outline:2px solid #2563eb; outline-offset:2px; }
+.form-inline-error { margin:0; color:#991b1b; font-size:13px; font-weight:700; }
+.input-error-pill { display:inline-block; margin-inline-start:4px; padding:1px 5px; border-radius:4px; background:#fef3c7; color:#78350f; font-weight:700; }
+.ui-word-status:empty { display:none; }
+@media(max-width:350px) { .work-nav { padding-inline:4px; gap:3px; } }
+/* UI 1.4: keep the plot ahead of the forms; use one plot on small screens. */
+.work-nav { grid-template-columns:repeat(5,minmax(0,1fr)); }
+#btn-view-figure { min-height:44px; border:1px solid #1e3a8a; border-radius:8px; background:#dbeafe; color:#172554; font-weight:700; cursor:pointer; }
+.figure-workspace { padding-bottom:0; }
+#figure-fold { scroll-margin-top:74px; }
+.figure-fold .figure-header { background:#eff6ff; flex-wrap:wrap; }
+#figure-scheme-select { max-width:100%; min-width:0; font-size:16px; padding:4px; }
+.figure-tabs { display:none; gap:8px; padding:8px 12px; }
+.figure-tabs [aria-pressed="true"] { background:#1e3a8a; color:#fff; }
+.figure-fold #dual-svg-row { padding:10px; }
+.figure-fold #dual-svg-row[hidden],.figure-blocked[hidden] { display:none !important; }
+.figure-blocked { margin:10px 12px; color:#991b1b; font-weight:700; }
+.figure-depth { margin:8px 0 0; color:#334155; font-size:13px; overflow-wrap:anywhere; }
+.row-pos-box { border-left:4px solid #2563eb; }
+@media(max-width:760px) {
+ .figure-tabs { display:flex; }
+ .figure-tabs .btn { min-height:44px; }
+ .figure-fold[data-figure="scheme"] .figure-baseline,.figure-fold[data-figure="baseline"] .figure-scheme { display:none; }
+ .figure-fold #dual-svg-row { padding:5px; }
+ .figure-fold .panel-body { padding:8px; }
+ .work-nav a,#btn-view-figure { font-size:13px; }
+}
+@media(min-width:761px) { .figure-fold #dual-svg-row {grid-template-columns:repeat(2,minmax(0,1fr));} }
 </style>
 </head>
 <body>
@@ -779,9 +835,9 @@ table.data-table tr:hover td {
   <header class="topbar">
     <div class="topbar-brand">
       <h1>RC 梁版植筋前後彎矩強度分析程式</h1>
-      <span class="topbar-badge">操作優化版 1.1 · 斷面試算</span>
+      <span class="topbar-badge">操作優化版 1.4 · 離線預覽</span>
     </div>
-    <details class="file-tools" open><summary>範例、備份與報表</summary>
+    <details class="file-tools" open><summary>範例、復原與 JSON 備份</summary>
     <div class="topbar-actions">
       <button id="btn-undo" class="btn btn-dark" type="button" disabled title="復原 (Ctrl+Z)">↶ 復原</button>
       <button id="btn-redo" class="btn btn-dark" type="button" disabled title="重做 (Ctrl+Y)">↷ 重做</button>
@@ -792,13 +848,55 @@ table.data-table tr:hover td {
         匯入 JSON
         <input id="input-import-json" type="file" accept=".json" hidden />
       </label>
-      <button id="btn-export-xlsx" class="btn btn-primary" type="button">匯出 Excel (.xlsx)</button>
-      <button id="btn-export-docx" class="btn btn-success" type="button">匯出 Word 計算書 (.docx)</button>
     </div></details>
   </header>
 
-  <!-- 工程表頭資訊 -->
-  <section class="meta-bar">
+  <nav class="work-nav" aria-label="操作步驟">
+    <a href="#project-setup" aria-current="step">1 設定</a><a href="#input-forms-row">2 配筋</a><a href="#active-comparison">3 比較</a><a href="#report-actions">4 報表</a><button type="button" id="btn-view-figure">看圖</button>
+  </nav>
+  <div class="workspace figure-workspace">
+    <section id="figure-fold" class="panel figure-fold" aria-labelledby="figure-title" data-figure="scheme">
+    <div class="panel-header figure-header">
+      <h2 id="figure-title" class="panel-title" tabindex="-1">即時斷面圖</h2>
+      <select id="figure-scheme-select" aria-label="選擇斷面圖補強方案"></select>
+      <button type="button" id="btn-return-edit" class="btn btn-sm">回編輯位置</button>
+    </div>
+    <div class="figure-tabs" role="group" aria-label="選擇手機顯示的斷面">
+      <button type="button" id="show-base-figure" class="btn" aria-pressed="false">原設計</button>
+      <button type="button" id="show-scheme-figure" class="btn" aria-pressed="true">目前方案</button>
+    </div>
+    <p id="figure-blocked" class="figure-blocked" role="status" hidden>有輸入待修，已清除舊圖。修正後將即時重繪。</p>
+    <div class="input-columns" id="dual-svg-row">
+      <section class="panel svg-card figure-baseline">
+        <div class="panel-header">
+          <h2 class="panel-title">原設計基準斷面圖示</h2>
+          <span class="helper-text">真實比例</span>
+        </div>
+        <div class="panel-body">
+          <div class="helper-text" style="margin-bottom:6px;text-align:center;">點擊鋼筋圓點 +1 支，Shift+點擊 −1 支；可用下方按鈕切換排別</div>
+          <div id="dual-svg-baseline" class="svg-box svg-interactive"></div>
+          <p id="figure-depth-baseline" class="figure-depth"></p>
+          <div id="dual-ctrl-baseline" class="svg-rebar-controls"></div>
+        </div>
+      </section>
+      <section class="panel svg-card figure-scheme">
+        <div class="panel-header">
+          <h2 class="panel-title">補強方案斷面圖示 <span id="dual-svg-scheme-label" class="badge badge-base"></span></h2>
+          <span class="helper-text">真實比例</span>
+        </div>
+        <div class="panel-body">
+          <div class="helper-text" style="margin-bottom:6px;text-align:center;">點擊鋼筋圓點 +1 支，Shift+點擊 −1 支；可用下方按鈕切換排別</div>
+          <div id="dual-svg-scheme" class="svg-box svg-interactive"></div>
+          <p id="figure-depth-scheme" class="figure-depth"></p>
+          <div id="dual-ctrl-scheme" class="svg-rebar-controls"></div>
+        </div>
+      </section>
+    </div>
+
+    </section>
+  </div>
+  <section class="meta-bar" id="project-setup" aria-labelledby="setup-title">
+    <h2 class="ui-step-title" id="setup-title" tabindex="-1">1. 專案設定</h2>
     <div class="meta-card">
       <div class="field">
         <label for="meta-projectName">工程名稱</label>
@@ -829,7 +927,9 @@ table.data-table tr:hover td {
       </div>
       <div class="field">
         <label for="meta-mu">設計彎矩 Mu (tf-m，選填)</label>
-        <input id="meta-mu" type="number" step="any" min="0" placeholder="留空或 0 = 依原設計 φMn,0" />
+        <input id="meta-mu" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" aria-describedby="mu-mode mu-error" placeholder="例如 18.00" />
+        <p id="mu-mode" class="ui-hint">留空或 0：比較原設計 φMn,0。</p>
+        <p id="mu-error" class="ui-field-error" hidden></p>
       </div>
       <div class="field">
         <label for="meta-aggMax">粗粒料最大粒徑 (cm)</label>
@@ -848,51 +948,9 @@ table.data-table tr:hover td {
 
   <!-- 主工作區 -->
   <main class="workspace">
-    <nav class="jump-tools" aria-label="快速定位">
-      <a href="#meta-memberType">專案設定</a><a href="#input-forms-row">配筋輸入</a><a href="#active-comparison">植筋前後比較</a><a href="#analysis-results">分析報表</a>
-    </nav>
-    <section id="active-comparison" class="panel comparison-focus" tabindex="-1" aria-label="植筋前後比較">
-      <div class="panel-header"><h2 class="panel-title">植筋前後比較</h2><select id="compare-scheme" aria-label="選擇比較方案"></select></div>
-      <div class="panel-body">
-        <div id="input-guard" role="status" hidden></div>
-        <div id="compare-values"></div>
-        <details class="analysis-limit"><summary>試算範圍與規範來源</summary>
-          <p>僅比較矩形 RC 梁／版條帶的彎矩強度。植筋折減係數 η 是輸入假設或錨定試算值。畫面通過不等於膠材認證、錨定、施工、耐震或完整規範通過。版按輸入的條帶寬度計算；Mu 請輸入同一條帶的總需求。</p>
-          <p><a href="https://www.nlma.gov.tw/ch/legislation/regsearch/6874">內政部規範及勘誤</a> · <a href="https://www.concrete.org/topicsinconcrete/318buildingcodeportal.aspx">ACI 318-25 官方說明</a>。程式未逐條完成合規驗證。</p>
-        </details>
-      </div>
-    </section>
-    <!-- KPI 摘要卡片 -->
-    <div id="kpi-grid" class="kpi-grid"></div>
-
-    <!-- 原設計 vs 補強方案 互動斷面圖示 -->
-    <div class="input-columns" id="dual-svg-row">
-      <section class="panel svg-card">
-        <div class="panel-header">
-          <h2 class="panel-title">原設計基準斷面圖示</h2>
-          <span class="helper-text">真實比例</span>
-        </div>
-        <div class="panel-body">
-          <div class="helper-text" style="margin-bottom:6px;text-align:center;">點擊鋼筋圓點 +1 支，Shift+點擊 −1 支；可用下方按鈕切換排別</div>
-          <div id="dual-svg-baseline" class="svg-box svg-interactive"></div>
-          <div id="dual-ctrl-baseline" class="svg-rebar-controls"></div>
-        </div>
-      </section>
-      <section class="panel svg-card">
-        <div class="panel-header">
-          <h2 class="panel-title">補強方案斷面圖示 <span id="dual-svg-scheme-label" class="badge badge-base"></span></h2>
-          <span class="helper-text">真實比例</span>
-        </div>
-        <div class="panel-body">
-          <div class="helper-text" style="margin-bottom:6px;text-align:center;">點擊鋼筋圓點 +1 支，Shift+點擊 −1 支；可用下方按鈕切換排別</div>
-          <div id="dual-svg-scheme" class="svg-box svg-interactive"></div>
-          <div id="dual-ctrl-scheme" class="svg-rebar-controls"></div>
-        </div>
-      </section>
-    </div>
-
     <!-- 輸入與方案管理（雙欄並排） -->
-    <div class="input-columns" id="input-forms-row">
+    <div class="input-columns" id="input-forms-row" role="region" aria-labelledby="input-title">
+      <h2 class="ui-step-title input-step-title" id="input-title" tabindex="-1">2. 配筋輸入</h2>
       <!-- 原設計基準 -->
       <section class="panel">
         <div class="panel-header">
@@ -917,6 +975,34 @@ table.data-table tr:hover td {
       </section>
     </div>
 
+    <section id="active-comparison" class="panel comparison-focus" tabindex="-1" aria-label="植筋前後比較">
+      <div class="panel-header"><h2 class="panel-title" id="compare-title" tabindex="-1">3. 植筋前後比較</h2><select id="compare-scheme" aria-label="選擇比較方案"></select></div>
+      <div class="panel-body">
+        <div id="input-guard" role="status" hidden></div>
+        <div id="compare-values"></div>
+        <details class="analysis-limit"><summary>試算範圍與規範來源</summary>
+          <p>僅比較矩形 RC 梁／版條帶的彎矩強度。植筋折減係數 η 是輸入假設或錨定試算值。畫面通過不等於膠材認證、錨定、施工、耐震或完整規範通過。版按輸入的條帶寬度計算；Mu 請輸入同一條帶的總需求。</p>
+          <p><a href="https://www.nlma.gov.tw/ch/legislation/regsearch/6874">內政部規範及勘誤</a> · <a href="https://www.concrete.org/topicsinconcrete/318buildingcodeportal.aspx">ACI 318-25 官方說明</a>。程式未逐條完成合規驗證。</p>
+        </details>
+      </div>
+    </section>
+    <!-- KPI 摘要卡片 -->
+    <div id="kpi-grid" class="kpi-grid"></div>
+
+    <!-- 原設計 vs 補強方案 互動斷面圖示 -->
+    <section class="panel report-actions" id="report-actions" aria-labelledby="report-title">
+      <div class="panel-header"><h2 id="report-title" class="panel-title" tabindex="-1">4. 匯出報表</h2></div>
+      <div class="panel-body">
+        <p id="report-status" class="ui-hint" role="status"></p>
+        <p id="word-job-status" class="ui-hint ui-word-status" role="status" aria-atomic="true"></p>
+        <div class="report-controls">
+          <button id="btn-export-docx" class="btn btn-success" type="button">匯出 Word 計算書</button>
+          <button id="btn-export-xlsx" class="btn btn-primary" type="button">匯出 Excel</button>
+          <button id="btn-export-fix" class="btn" type="button" hidden>定位第一個錯誤</button>
+          <a class="btn" id="view-report-detail" href="#analysis-results">查看分析明細</a>
+        </div>
+      </div>
+    </section>
     <!-- 即時分析結果與報表 -->
     <section id="analysis-results" class="panel">
       <div class="view-tabs">
@@ -1582,6 +1668,48 @@ function calcAsMin(fc, fy, a, b, d, memberType = 'beam') {
   return Math.max((0.8 * Math.sqrt(fc)) / fy, 14 / fy) * a * d;
 }
 
+function manualGeometryIssues(h, tRows, cRows) {
+  const issues = [];
+  for (const [rows, axis, stem, label] of [[tRows,'t','tensionRowT','拉力'],[cRows,'c','compRowC','壓力']]) {
+    let prev = null;
+    for (const r of rows) {
+      const v = r[axis];
+      if (r.row > 1) {
+        const field = stem + r.row;
+        if (!Number.isFinite(v) || !(v > 0 && v < h)) {
+          issues.push({axis,row:r.row,field,message:`${label}第 ${r.row} 排中心須在斷面內（0 < 距離 < 梁高）。`});
+        } else if (prev && !(v > prev[axis])) {
+          issues.push({axis,row:r.row,field,message:`${label}第 ${r.row} 排須比有配筋的第 ${prev.row} 排更靠內。`});
+        }
+      }
+      prev = r;
+    }
+  }
+  for (const t of tRows) for (const c of cRows) {
+    if (t.row === 1 && c.row === 1) continue;
+    if (Number.isFinite(t.t) && Number.isFinite(c.c) && !(t.t + c.c < h)) {
+      const fromT = t.row > 1;
+      const row = fromT ? t.row : c.row;
+      issues.push({axis:fromT?'t':'c',row,field:(fromT?'tensionRowT':'compRowC')+row,
+        message:`拉力第 ${t.row} 排與壓力第 ${c.row} 排中心重合或交錯，請核對基準面。`});
+    }
+  }
+  return issues;
+}
+
+function actualRowsFromResult(res) {
+  const q=res.inputs, p=res.positions;
+  return {
+    t:[1,2,3].filter(i=>q['nExist'+i]+q['nPost'+i]>0).map(row=>({row,t:p['t'+row]})),
+    c:[1,2,3].filter(i=>q['nComp'+i]>0).map(row=>({row,c:p['c'+row]})),
+  };
+}
+function rowLocationText(res) {
+  const rows=actualRowsFromResult(res);
+  const fmt=(key,list)=>list.map(r=>key+r.row+'='+r[key].toFixed(2)).join('、')||'未配置';
+  return '由受拉面：'+fmt('t',rows.t)+'；由受壓面：'+fmt('c',rows.c)+'（cm）';
+}
+
 /**
  * 計算單一斷面（原設計或植筋方案）之彎矩強度與所有中間參數
  */
@@ -2120,29 +2248,11 @@ function calculateFlexuralStrength(item, isBaseline = false, memberType = 'beam'
       addFieldWarn('rowS12', '排距須大於 0 cm');
     }
   } else {
-    if (nExist2 + nPost2 > 0 && (t2 <= t1 || t2 >= b)) {
+    for (const issue of manualGeometryIssues(b,activeTRows,activeCRows)) {
       f6Ok = false;
-      failedRows.tension.add(2);
-      f6Msgs.push('手動 t2 須大於 t1 且小於 b');
-      addFieldWarn('tensionRowT2', 't2 須大於 t1 且小於 b');
-    }
-    if (nExist3 + nPost3 > 0 && (t3 <= t2 || t3 >= b)) {
-      f6Ok = false;
-      failedRows.tension.add(3);
-      f6Msgs.push('手動 t3 須大於 t2 且小於 b');
-      addFieldWarn('tensionRowT3', 't3 須大於 t2 且小於 b');
-    }
-    if (nComp2 > 0 && (c2 <= c1 || c2 >= b)) {
-      f6Ok = false;
-      failedRows.comp.add(2);
-      f6Msgs.push('手動壓力 c2 須大於 c1 且小於 b');
-      addFieldWarn('compRowC2', '壓力 c2 須大於 c1 且小於 b');
-    }
-    if (nComp3 > 0 && (c3 <= c2 || c3 >= b)) {
-      f6Ok = false;
-      failedRows.comp.add(3);
-      f6Msgs.push('手動壓力 c3 須大於 c2 且小於 b');
-      addFieldWarn('compRowC3', '壓力 c3 須大於 c2 且小於 b');
+      failedRows[issue.axis === 't' ? 'tension' : 'comp'].add(issue.row);
+      f6Msgs.push(issue.message);
+      addFieldWarn(issue.field,issue.message);
     }
   }
   feasibilityChecks.push({ id: 'F6', name: '排位輸入合理', ok: f6Ok, detail: f6Ok ? '輸入正確' : f6Msgs.join('；') });
@@ -2328,7 +2438,6 @@ function calculateFlexuralStrength(item, isBaseline = false, memberType = 'beam'
 function buildCalcRows(res) {
   const { inputs, equations: eq = {}, positions: pos } = res;
   const posModeLabel = inputs.rowPosMode === 'manual' ? '手動指定' : '依排距推算';
-  const hasMultiTension = inputs.nExist2 + inputs.nPost2 > 0 || inputs.nExist3 + inputs.nPost3 > 0;
   const rows = [
     { label: "混凝土抗壓強度 fc' (kg/cm²)", symbol: '', eq: '', value: `${inputs.fc} kg/cm²`, note: `β1 = ${inputs.beta1.toFixed(2)}` },
     { label: '斷面尺寸 a × b (cm)', symbol: '', eq: '', value: `${inputs.a} × ${inputs.b} cm`, note: 'a=寬度, b=深度/版厚' },
@@ -2372,10 +2481,10 @@ function buildCalcRows(res) {
       note: '壓力區鋼筋面積',
     },
     {
-      label: '各排中心位置 t1 / t2 / t3 (cm)',
+      label: '實際配置的拉／壓鋼筋排中心 (cm)',
       symbol: inputs.rowPosMode === 'manual' ? '手動指定 t2, t3' : 't2 = t1 + s12, t3 = t2 + s23',
       eq: '',
-      value: `t1=${pos.t1.toFixed(2)}${hasMultiTension ? `, t2=${pos.t2.toFixed(2)}, t3=${pos.t3.toFixed(2)}` : ''} cm`,
+      value: rowLocationText(res),
       note: `第1排固定；第2/3排：${posModeLabel}`,
     },
     {
@@ -2902,7 +3011,7 @@ function buildSectionGeometryGroup(result, box, opts = {}) {
     if (nExist2 + nPost2 + nExist3 + nPost3 > 0 || opts.alwaysShowRowTag) {
       rightLabels.push({
         y: yPos,
-        text: `第${rowIdx}排 t${rowIdx}=${tCm.toFixed(1)}`,
+        text: `第${rowIdx}排 t${rowIdx}=${tCm.toFixed(2)}`,
         color: failedT.has(rowIdx) ? '#dc2626' : '#334155',
         bold: false,
       });
@@ -2927,7 +3036,7 @@ function buildSectionGeometryGroup(result, box, opts = {}) {
     if (nComp2 + nComp3 > 0 || opts.alwaysShowRowTag) {
       rightLabels.push({
         y: yPos,
-        text: `壓力${rowIdx} c${rowIdx}=${cCm.toFixed(1)}`,
+        text: `壓力${rowIdx} c${rowIdx}=${cCm.toFixed(2)}`,
         color: failedC.has(rowIdx) ? '#dc2626' : '#065f46',
         bold: false,
       });
@@ -3337,9 +3446,10 @@ async function buildDocxBytes(projectData, evaluation) {
   return buildZip(entries);
 }
 
-async function exportToDocx(projectData, evaluation) {
+async function exportToDocx(projectData, evaluation, mayDownload = () => true) {
   const { project } = projectData;
   const zipBytes = await buildDocxBytes(projectData, evaluation);
+  if (!mayDownload()) return false;
   const blob = new Blob([zipBytes], {
     type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
   });
@@ -3347,6 +3457,7 @@ async function exportToDocx(projectData, evaluation) {
   const safeMember = (project.memberId || 'RC構件').replace(/[\\/:*?"<>|]/g, '_');
   const filename = `${safeMember}_植筋前後彎矩強度計算書.docx`;
   triggerBlobDownload(blob, filename);
+  return true;
 }
 
 /* ==================== OOXML Document Builders (前綴隔離) ==================== */
@@ -3997,7 +4108,10 @@ function blockingInputs(data) {
   let idx = -2;
   const add = (field,message) => errors.push({idx,field,message});
   const p = data.project;
-  if (!emptyValue(p.mu) && !(numericValue(p.mu) >= 0)) add('mu','Mu 須為非負數（留空或 0 才比較原設計）。');
+  if (!emptyValue(p.mu)) {
+    const mu = numericValue(p.mu);
+    if (!Number.isFinite(mu) || mu < 0) add('mu','Mu 須為有限且非負的數值（留空或 0 才比較原設計）。');
+  }
   if (!emptyValue(p.aggMax) && !(numericValue(p.aggMax) > 0)) add('aggMax','粗粒料粒徑須大於 0 cm。');
   [data.baseline,...data.schemes].forEach((s,i) => {
     idx = i-1;
@@ -4037,8 +4151,20 @@ function blockingInputs(data) {
     if (!(amounts.tensionExist + (amounts.tensionPost || 0)*eta > 0)) add('tensionExist'+(s.rebarInputMode==='spacing'?'Spacing':'Count'),'沒有可計入的有效拉力筋。');
     if (s.rebarInputMode !== 'spacing') {
       if (s.rowPosMode === 'manual') {
+        const errorCount = errors.length;
         for (const [k,root,row] of [['tensionRowT2','tensionExist','2'],['tensionRowT3','tensionExist','3'],['compRowC2','comp','2'],['compRowC3','comp','3']]) {
-          if (numericValue(s[root+'Count'+row]) > 0 || (i && root==='tensionExist' && numericValue(s['tensionPostCount'+row])>0)) check(k,'手動排位須落在斷面內（cm）。',Number.MIN_VALUE,h || Infinity,true);
+          if (numericValue(s[root+'Count'+row]) > 0 || (i && root==='tensionExist' && numericValue(s['tensionPostCount'+row])>0)) {
+            const v=numericValue(s[k]);
+            if (!Number.isFinite(v) || !(v>0 && v<h)) add(k,'已有鋼筋的手動排位必填，中心距須大於 0 且小於斷面高（cm）。');
+          }
+        }
+        if (errors.length === errorCount && !errors.some(e=>e.idx===idx) && w && h) {
+          const r = calculateFlexuralStrength(s,i===0,p.memberType || 'beam',{aggMax:Number(p.aggMax ?? 1.9)||1.9});
+          const rows = actualRowsFromResult(r);
+          const seen = new Set();
+          for (const issue of manualGeometryIssues(h,rows.t,rows.c)) {
+            if (!seen.has(issue.field)) { add(issue.field,issue.message);seen.add(issue.field); }
+          }
         }
       } else {
         check('rowS12','第 1–2 排距須大於 0 cm。',Number.MIN_VALUE,Infinity,true);
@@ -4056,16 +4182,98 @@ function chooseScheme(idx) {
   renderAll({skipHistory:true});
 }
 
+const wordGate = (() => {
+  let current = null;
+  return {
+    begin(snapshot) { if (current) return null; return current = {signature: JSON.stringify(snapshot)}; },
+    isCurrent(job) { return current === job && job !== null; },
+    busy() { return current !== null; },
+    mayDownload(job, data, valid) { return valid && current === job && job !== null && job.signature === JSON.stringify(data); },
+    finish(job) { if (current === job && job !== null) current = null; },
+    cancel() { current = null; },
+  };
+})();
+let wordMessage = '';
+function updateWordControls(errors) {
+  if (errors.length && wordGate.busy()) {
+    wordGate.cancel();
+    wordMessage = 'Word 已取消：輸入有誤，修正後請重新匯出。';
+  }
+  const busy = wordGate.busy();
+  const btn = document.getElementById('btn-export-docx');
+  btn.disabled = Boolean(errors.length) || busy;
+  btn.textContent = busy ? 'Word 產生中…' : '匯出 Word 計算書';
+  btn.setAttribute('aria-busy',String(busy));
+  const line = document.getElementById('word-job-status');
+  const message = busy ? '正在產生 Word；可繼續編輯。若下載前資料已不同，舊檔不會下載。' : wordMessage;
+  if (line.textContent !== message) line.textContent = message;
+}
+function clearInlineErrors() {
+  for (const node of document.querySelectorAll('[data-ui-error-for]')) {
+    const input = document.getElementById(node.dataset.uiErrorFor);
+    if (input) {
+      const keep = (input.getAttribute('aria-describedby') || '').split(/\s+/).filter(id => id && id !== node.id);
+      if (keep.length) input.setAttribute('aria-describedby',keep.join(' '));
+      else input.removeAttribute('aria-describedby');
+    }
+    node.remove();
+  }
+  for (const node of document.querySelectorAll('.input-error-pill')) node.remove();
+}
+function showInlineError(input, message) {
+  if (!input || input.id === 'meta-mu' || document.getElementById('err-'+input.id)) return;
+  const note = document.createElement('p');
+  note.id = 'err-'+input.id;
+  note.className = 'form-inline-error';
+  note.dataset.uiErrorFor = input.id;
+  note.textContent = message;
+  input.insertAdjacentElement('afterend',note);
+  const old = input.getAttribute('aria-describedby') || '';
+  input.setAttribute('aria-describedby',(old+' '+note.id).trim());
+}
 function showInputGuard() {
   const errors = blockingInputs(state);
+  clearInlineErrors();
+  updateWordControls(errors);
   const cmp = document.getElementById('compare-scheme');
   cmp.replaceChildren(...state.schemes.map((s,i) => new Option(s.code + ' · ' + s.name,String(i),false,i===activeSchemeIdx)));
+  const topScheme = document.getElementById('figure-scheme-select');
+  const key = JSON.stringify(state.schemes.map(s=>[s.id,s.code,s.name]));
+  if(topScheme.dataset.schemeKey !== key) {
+    topScheme.replaceChildren(...state.schemes.map((s,i)=>new Option(s.code+' · '+s.name,String(i))));
+    topScheme.dataset.schemeKey=key;
+  }
+  topScheme.value=String(activeSchemeIdx);
   document.querySelectorAll('[aria-invalid="true"]').forEach(el=>el.removeAttribute('aria-invalid'));
   const guard = document.getElementById('input-guard');
   guard.hidden = !errors.length;
   guard.replaceChildren();
-  for (const id of ['kpi-grid','dual-svg-row','analysis-results']) document.getElementById(id).hidden = errors.length>0;
-  for (const id of ['btn-export-docx','btn-export-xlsx','btn-download-svg']) {
+  const muError = errors.find(e => e.idx === -2 && e.field === 'mu');
+  const muInline = document.getElementById('mu-error');
+  muInline.hidden = !muError;
+  muInline.textContent = muError?.message || '';
+  const mode = document.getElementById('mu-mode');
+  const mu = numericValue(state.project.mu);
+  mode.textContent = muError ? '輸入無效，未切換至原設計比較。' : mu > 0 ?
+    `目前基準：設計需求 Mu = ${mu} tf·m。` : '目前基準：原設計 φMn,0（Mu 留空或 0）。';
+  const status = document.getElementById('report-status');
+  const statusText = errors.length ? `匯出已暫停：請先修正 ${errors.length} 項輸入。` : '輸入可試算，報表依目前數值產生；這不是工程驗收。';
+  if (status.textContent !== statusText) status.textContent = statusText;
+  status.dataset.blocked = String(Boolean(errors.length));
+  const fix = document.getElementById('btn-export-fix');
+  fix.hidden = !errors.length;
+  fix.onclick = errors.length ? () => guard.querySelector('button')?.click() : null;
+  document.getElementById('view-report-detail').hidden = Boolean(errors.length);
+  const figureBlocked = document.getElementById('figure-blocked');
+  figureBlocked.hidden = !errors.length;
+  document.getElementById('dual-svg-row').hidden = Boolean(errors.length);
+  if (errors.length) {
+    for (const id of ['dual-svg-baseline','dual-svg-scheme','dual-ctrl-baseline','dual-ctrl-scheme','figure-depth-baseline','figure-depth-scheme','base-row-pos-live','sch-row-pos-live']) {
+      document.getElementById(id)?.replaceChildren();
+    }
+  }
+  for (const id of ['kpi-grid','analysis-results']) document.getElementById(id).hidden = errors.length>0;
+  for (const id of ['btn-export-xlsx','btn-download-svg']) {
     const el = document.getElementById(id);
     el.disabled=errors.length>0 || el.dataset.busy==='1';
   }
@@ -4078,8 +4286,25 @@ function showInputGuard() {
   title.textContent='已暫停出圖與報表：請更正輸入，按下方項目跳至欄位。JSON 備份仍可使用。';
   guard.append(title);
   const list=document.createElement('ul');
+  const countByScheme = new Map();
+  for (const e of errors) if(e.idx >= 0) countByScheme.set(e.idx,(countByScheme.get(e.idx)||0)+1);
+  for (const [idx,count] of countByScheme) {
+    const tab = document.querySelector(`#scheme-tabs [data-idx="${idx}"]`);
+    if (tab) {
+      const pill = document.createElement('span');
+      pill.className = 'input-error-pill';
+      pill.textContent = `${count} 項待修`;
+      tab.append(pill);
+    }
+  }
   for(const e of errors) {
-    if (e.idx < 0 || e.idx===activeSchemeIdx) document.getElementById(getId(e))?.setAttribute('aria-invalid','true');
+    if (e.idx < 0 || e.idx===activeSchemeIdx) {
+      const field = document.getElementById(getId(e));
+      if (field) {
+        field.setAttribute('aria-invalid','true');
+        showInlineError(field,e.message);
+      }
+    }
     const li=document.createElement('li'), b=document.createElement('button');
     b.type='button';
     b.textContent=(e.idx===-2?'專案':e.idx===-1?'原設計':state.schemes[e.idx].code)+'：'+e.message;
@@ -4087,6 +4312,7 @@ function showInputGuard() {
       if (e.idx>=0 && e.idx!==activeSchemeIdx) chooseScheme(e.idx);
       const el=document.getElementById(getId(e));
       if (el) {el.scrollIntoView({block:'center'}); el.focus({preventScroll:true});}
+      else document.getElementById(e.idx === -2 ? 'project-setup' : 'input-forms-row').scrollIntoView({block:'start'});
     };
     li.append(b); list.append(li);
   }
@@ -4320,6 +4546,71 @@ function renderSectionForm(container, item, isBaseline) {
       </select>
     </div>
 
+    ${mode === 'count' ? `
+      <!-- 4. 第 2、3 排位置設定子面板（10.4） -->
+      <div class="row-pos-box">
+        <p class="ui-hint">量到鋼筋中心：拉力 t 由受拉面、壓力 c 由受壓面。沒有鋼筋的排可留白。</p>
+        <div class="form-grid-2" style="align-items:end;">
+          <div class="field">
+            <label for="${idPfx}-rowPosMode">第 2、3 排位置（cm）</label>
+            <select id="${idPfx}-rowPosMode" data-field="rowPosMode">
+              <option value="spacing" ${rowPosMode === 'spacing' ? 'selected' : ''}>依排距自動推算</option>
+              <option value="manual" ${rowPosMode === 'manual' ? 'selected' : ''}>手動指定各排位置</option>
+            </select>
+          </div>
+          <div class="field">
+            <span class="helper-text" data-live-hint="row1pos">第1排固定 t₁=${previewRes.positions.t1.toFixed(2)} cm、c₁=${previewRes.positions.c1.toFixed(2)} cm</span>
+          </div>
+        </div>
+
+        ${rowPosMode === 'manual' ? `<button type="button" class="btn btn-sm" data-fill-manual>只帶入空白欄位（依自動排距）</button>` : ''}
+        ${rowPosMode === 'spacing' ? `
+          <div class="form-grid-2" style="margin-top:6px;">
+            <div class="field ${fieldErr('rowS12')}" data-field-wrap="rowS12">
+              <label for="${idPfx}-rowS12">第 2 排距第 1 排 (cm)</label>
+              <input id="${idPfx}-rowS12" data-field="rowS12" type="number" step="0.5" min="0.5" value="${rowS12}" />
+              <span class="field-error-msg" data-err-msg="rowS12">${escHtml(fw.rowS12 || '')}</span>
+            </div>
+            <div class="field">
+              <label for="${idPfx}-rowS23">第 3 排距第 2 排 (cm)</label>
+              <input id="${idPfx}-rowS23" data-field="rowS23" type="number" step="0.5" min="0.5" value="${rowS23}" />
+            </div>
+          </div>
+        ` : `
+          <div class="form-grid-2" style="margin-top:6px;">
+            <div class="field ${fieldErr('tensionRowT2')}" data-field-wrap="tensionRowT2">
+              <label for="${idPfx}-tensionRowT2">拉力第 2 排距受拉面 t₂ (cm)</label>
+              <input id="${idPfx}-tensionRowT2" data-field="tensionRowT2" type="text" inputmode="decimal" spellcheck="false" value="${escAttr(item.tensionRowT2 ?? '')}" />
+              <span class="field-error-msg" data-err-msg="tensionRowT2">${escHtml(fw.tensionRowT2 || '')}</span>
+            </div>
+            <div class="field ${fieldErr('tensionRowT3')}" data-field-wrap="tensionRowT3">
+              <label for="${idPfx}-tensionRowT3">拉力第 3 排距受拉面 t₃ (cm)</label>
+              <input id="${idPfx}-tensionRowT3" data-field="tensionRowT3" type="text" inputmode="decimal" spellcheck="false" value="${escAttr(item.tensionRowT3 ?? '')}" />
+              <span class="field-error-msg" data-err-msg="tensionRowT3">${escHtml(fw.tensionRowT3 || '')}</span>
+            </div>
+          </div>
+          <div class="form-grid-2" style="margin-top:6px;">
+            <div class="field ${fieldErr('compRowC2')}" data-field-wrap="compRowC2">
+              <label for="${idPfx}-compRowC2">壓力第 2 排距受壓面 c₂ (cm)</label>
+              <input id="${idPfx}-compRowC2" data-field="compRowC2" type="text" inputmode="decimal" spellcheck="false" value="${escAttr(item.compRowC2 ?? '')}" />
+              <span class="field-error-msg" data-err-msg="compRowC2">${escHtml(fw.compRowC2 || '')}</span>
+            </div>
+            <div class="field ${fieldErr('compRowC3')}" data-field-wrap="compRowC3">
+              <label for="${idPfx}-compRowC3">壓力第 3 排距受壓面 c₃ (cm)</label>
+              <input id="${idPfx}-compRowC3" data-field="compRowC3" type="text" inputmode="decimal" spellcheck="false" value="${escAttr(item.compRowC3 ?? '')}" />
+              <span class="field-error-msg" data-err-msg="compRowC3">${escHtml(fw.compRowC3 || '')}</span>
+            </div>
+          </div>
+        `}
+
+        <div class="row-pos-live" id="${idPfx}-row-pos-live">
+          <span>${escHtml(rowLocationText(previewRes))}</span>
+          <span><strong>d=${previewRes.d.toFixed(2)}</strong> / <strong>dt=${previewRes.dt.toFixed(2)} cm</strong></span>
+          <span>${previewRes.feasibility.minSh !== null ? `sh,min=${previewRes.feasibility.minSh.toFixed(2)}cm` : ''} ${previewRes.feasibility.minSv !== null ? `sv,min=${previewRes.feasibility.minSv.toFixed(2)}cm` : ''}</span>
+          <span style="font-weight:700;color:${previewRes.feasibility.ok ? '#059669' : '#dc2626'};">${previewRes.feasibility.ok ? 'F1~F6 ✓ 可行' : `✗ ${previewRes.feasibility.failedIds.join(',')}`}</span>
+        </div>
+      </div>
+    ` : `<p class="ui-hint">間距換算模式只使用單排；第 2、3 排的已存值不刪除，切回直接輸入支數即可取用。</p>`}
     <div class="${isBaseline ? 'form-grid-2' : 'form-grid-3'}">
       <div class="field">
         <label for="${idPfx}-tensionExistBar">拉力(既有)鋼筋號數</label>
@@ -4415,67 +4706,7 @@ function renderSectionForm(container, item, isBaseline) {
         </div>
       </div>
 
-      <!-- 4. 第 2、3 排位置設定子面板（10.4） -->
-      <div class="row-pos-box">
-        <div class="form-grid-2" style="align-items:end;">
-          <div class="field">
-            <label for="${idPfx}-rowPosMode">第 2、3 排位置模式</label>
-            <select id="${idPfx}-rowPosMode" data-field="rowPosMode">
-              <option value="spacing" ${rowPosMode === 'spacing' ? 'selected' : ''}>依排距自動推算</option>
-              <option value="manual" ${rowPosMode === 'manual' ? 'selected' : ''}>手動指定各排位置</option>
-            </select>
-          </div>
-          <div class="field">
-            <span class="helper-text" data-live-hint="row1pos">第1排固定 t₁=${previewRes.positions.t1.toFixed(2)} cm、c₁=${previewRes.positions.c1.toFixed(2)} cm</span>
-          </div>
-        </div>
 
-        ${rowPosMode === 'spacing' ? `
-          <div class="form-grid-2" style="margin-top:6px;">
-            <div class="field ${fieldErr('rowS12')}" data-field-wrap="rowS12">
-              <label for="${idPfx}-rowS12">第 2 排距第 1 排 (cm)</label>
-              <input id="${idPfx}-rowS12" data-field="rowS12" type="number" step="0.5" min="0.5" value="${rowS12}" />
-              <span class="field-error-msg" data-err-msg="rowS12">${escHtml(fw.rowS12 || '')}</span>
-            </div>
-            <div class="field">
-              <label for="${idPfx}-rowS23">第 3 排距第 2 排 (cm)</label>
-              <input id="${idPfx}-rowS23" data-field="rowS23" type="number" step="0.5" min="0.5" value="${rowS23}" />
-            </div>
-          </div>
-        ` : `
-          <div class="form-grid-2" style="margin-top:6px;">
-            <div class="field ${fieldErr('tensionRowT2')}" data-field-wrap="tensionRowT2">
-              <label for="${idPfx}-tensionRowT2">拉力第 2 排距受拉面 t₂ (cm)</label>
-              <input id="${idPfx}-tensionRowT2" data-field="tensionRowT2" type="number" step="0.5" min="0" value="${Number(item.tensionRowT2 ?? previewRes.positions.t2).toFixed(2)}" />
-              <span class="field-error-msg" data-err-msg="tensionRowT2">${escHtml(fw.tensionRowT2 || '')}</span>
-            </div>
-            <div class="field ${fieldErr('tensionRowT3')}" data-field-wrap="tensionRowT3">
-              <label for="${idPfx}-tensionRowT3">拉力第 3 排距受拉面 t₃ (cm)</label>
-              <input id="${idPfx}-tensionRowT3" data-field="tensionRowT3" type="number" step="0.5" min="0" value="${Number(item.tensionRowT3 ?? previewRes.positions.t3).toFixed(2)}" />
-              <span class="field-error-msg" data-err-msg="tensionRowT3">${escHtml(fw.tensionRowT3 || '')}</span>
-            </div>
-          </div>
-          <div class="form-grid-2" style="margin-top:6px;">
-            <div class="field ${fieldErr('compRowC2')}" data-field-wrap="compRowC2">
-              <label for="${idPfx}-compRowC2">壓力第 2 排距受壓面 c₂ (cm)</label>
-              <input id="${idPfx}-compRowC2" data-field="compRowC2" type="number" step="0.5" min="0" value="${Number(item.compRowC2 ?? previewRes.positions.c2).toFixed(2)}" />
-              <span class="field-error-msg" data-err-msg="compRowC2">${escHtml(fw.compRowC2 || '')}</span>
-            </div>
-            <div class="field ${fieldErr('compRowC3')}" data-field-wrap="compRowC3">
-              <label for="${idPfx}-compRowC3">壓力第 3 排距受壓面 c₃ (cm)</label>
-              <input id="${idPfx}-compRowC3" data-field="compRowC3" type="number" step="0.5" min="0" value="${Number(item.compRowC3 ?? previewRes.positions.c3).toFixed(2)}" />
-              <span class="field-error-msg" data-err-msg="compRowC3">${escHtml(fw.compRowC3 || '')}</span>
-            </div>
-          </div>
-        `}
-
-        <div class="row-pos-live" id="${idPfx}-row-pos-live">
-          <span>t₁=${previewRes.positions.t1.toFixed(2)}, t₂=${previewRes.positions.t2.toFixed(2)}, t₃=${previewRes.positions.t3.toFixed(2)} cm</span>
-          <span><strong>d=${previewRes.d.toFixed(2)}</strong> / <strong>dt=${previewRes.dt.toFixed(2)} cm</strong></span>
-          <span>${previewRes.feasibility.minSh !== null ? `sh,min=${previewRes.feasibility.minSh.toFixed(2)}cm` : ''} ${previewRes.feasibility.minSv !== null ? `sv,min=${previewRes.feasibility.minSv.toFixed(2)}cm` : ''}</span>
-          <span style="font-weight:700;color:${previewRes.feasibility.ok ? '#059669' : '#dc2626'};">${previewRes.feasibility.ok ? 'F1~F6 ✓ 可行' : `✗ ${previewRes.feasibility.failedIds.join(',')}`}</span>
-        </div>
-      </div>
     `}
 
     <!-- 5. 植筋折減與備註 + 智慧配筋建議 & 植筋深度試算器 -->
@@ -4515,6 +4746,14 @@ function renderSectionForm(container, item, isBaseline) {
     ` : ''}
   `;
 
+  container.querySelector('[data-fill-manual]')?.addEventListener('click',()=>{
+    const auto = calculateFlexuralStrength({...item,rowPosMode:'spacing'},isBaseline,isSlab?'slab':'beam',{aggMax:Number(state.project?.aggMax ?? 1.9)||1.9});
+    for (const [key,pos] of [['tensionRowT2','t2'],['tensionRowT3','t3'],['compRowC2','c2'],['compRowC3','c3']]) {
+      if (emptyValue(item[key]) && Number.isFinite(auto.positions[pos])) item[key]=Number(auto.positions[pos].toFixed(2));
+    }
+    renderAll();
+    container.querySelector('[data-fill-manual]')?.focus({preventScroll:true});
+  });
   // 綁定輸入事件
   container.querySelectorAll('input, select').forEach((el) => {
     const field = el.dataset.field;
@@ -4663,7 +4902,7 @@ function renderResultsOnly() {
     const el = document.getElementById(`${idPfx}-row-pos-live`);
     if (!el || !res) return;
     el.innerHTML = `
-      <span>t₁=${res.positions.t1.toFixed(2)}, t₂=${res.positions.t2.toFixed(2)}, t₃=${res.positions.t3.toFixed(2)} cm</span>
+      <span>${escHtml(rowLocationText(res))}</span>
       <span><strong>d=${res.d.toFixed(2)}</strong> / <strong>dt=${res.dt.toFixed(2)} cm</strong></span>
       <span>${res.feasibility.minSh !== null ? `sh,min=${res.feasibility.minSh.toFixed(2)}cm` : ''} ${res.feasibility.minSv !== null ? `sv,min=${res.feasibility.minSv.toFixed(2)}cm` : ''}</span>
       <span style="font-weight:700;color:${res.feasibility.ok ? '#059669' : '#dc2626'};">${res.feasibility.ok ? 'F1~F6 ✓ 可行' : `✗ ${res.feasibility.failedIds.join(',')}`}</span>
@@ -5121,11 +5360,13 @@ function renderDualInteractiveSvg(svgElId, ctrlElId, result, item, isBaseline) {
 
   const rowKey = isBaseline ? 'baseline' : 'scheme';
   const activeRow = dualSelectedRow[rowKey] || 1;
+  const note = document.getElementById('figure-depth-'+rowKey);
+  if(note) note.textContent = rowLocationText(result);
 
   svgEl.innerHTML = renderSectionSVG(
     result,
     `${state.project.memberId} — ${result.code} ${result.name}`,
-    { selectedRow: activeRow }
+    { selectedRow: activeRow, alwaysShowRowTag:true }
   );
 
   svgEl.querySelectorAll('[data-rebar-group]').forEach((g) => {
@@ -5345,8 +5586,73 @@ function renderAll(opts = {}) {
   renderResultsOnly();
 }
 
+function initStepNav() {
+  const nav = document.querySelector('.work-nav');
+  const links = [...nav.querySelectorAll('a')];
+  const headingIds = ['setup-title','input-title','compare-title','report-title'];
+  const sections = links.map(a=>document.getElementById(a.getAttribute('href').slice(1)));
+  let queued = false;
+  const mark = (idx) => links.forEach((link,i) => {
+    if (i === idx) link.setAttribute('aria-current','step');
+    else link.removeAttribute('aria-current');
+  });
+  const update = () => {
+    queued = false;
+    const cut = nav.getBoundingClientRect().bottom + 32;
+    let idx = 0;
+    sections.forEach((node,i)=>{if(node.getBoundingClientRect().top <= cut) idx=i;});
+    mark(idx);
+  };
+  const schedule = () => { if(!queued){ queued=true; requestAnimationFrame(update); } };
+  links.forEach((link,idx)=>link.addEventListener('click',(e)=>{
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    mark(idx);
+    requestAnimationFrame(()=>document.getElementById(headingIds[idx]).focus({preventScroll:true}));
+    schedule();
+  }));
+  window.addEventListener('scroll',schedule,{passive:true});
+  window.addEventListener('resize',schedule);
+  schedule();
+}
 function initEvents() {
-  if (matchMedia('(max-width:650px)').matches) document.querySelector('.file-tools').open = false;
+  initStepNav();
+  const figure = document.getElementById('figure-fold');
+  const showBase = document.getElementById('show-base-figure');
+  const showScheme = document.getElementById('show-scheme-figure');
+  function showFigure(which) {
+    figure.dataset.figure = which;
+    showBase.setAttribute('aria-pressed',String(which==='baseline'));
+    showScheme.setAttribute('aria-pressed',String(which==='scheme'));
+  }
+  showBase.addEventListener('click',()=>showFigure('baseline'));
+  showScheme.addEventListener('click',()=>showFigure('scheme'));
+  document.getElementById('figure-scheme-select').addEventListener('change',e=>{showFigure('scheme');chooseScheme(Number(e.target.value));});
+  let lastEdit = null;
+  document.addEventListener('focusin',e=>{
+    const el=e.target;
+    if (el.id && el.matches('input,select,textarea') && el.closest('#project-setup,#input-forms-row')) {
+      lastEdit={id:el.id, schemeId:state.schemes[activeSchemeIdx]?.id};
+    }
+  });
+  document.getElementById('btn-view-figure').addEventListener('click',()=>{
+    if(lastEdit?.id.startsWith('base-')) showFigure('baseline');
+    else if(lastEdit?.id.startsWith('sch-')) showFigure('scheme');
+    figure.scrollIntoView({block:'start'});
+    document.getElementById('figure-title').focus({preventScroll:true});
+  });
+  document.getElementById('btn-return-edit').addEventListener('click',()=>{
+    if (lastEdit?.id.startsWith('sch-')) {
+      const idx=state.schemes.findIndex(s=>s.id===lastEdit.schemeId);
+      if(idx<0) lastEdit=null;
+      else if(idx!==activeSchemeIdx) chooseScheme(idx);
+    }
+    const el=(lastEdit?.id && document.getElementById(lastEdit.id)) || document.getElementById('input-title');
+    el.scrollIntoView({block:'center'});
+    el.focus({preventScroll:true});
+  });
+  if (matchMedia('(max-width:650px)').matches) {
+    document.querySelector('.file-tools').open = false;
+  }
   document.getElementById('compare-scheme').addEventListener('change', (e) => {
     chooseScheme(Number(e.target.value));
   });
@@ -5356,7 +5662,10 @@ function initEvents() {
     if (!el) return;
     const evt = el.tagName === 'SELECT' ? 'change' : 'input';
     el.addEventListener(evt, () => {
-      if (f === 'mu' || f === 'aggMax') {
+      if (f === 'mu') {
+        // Keep the typed text: number controls may hide malformed/overflow values.
+        state.project.mu = el.value;
+      } else if (f === 'aggMax') {
         state.project[f] = el.validity.badInput ? '⚠' : el.value === '' ? '' : Number(el.value);
       } else {
         state.project[f] = el.value;
@@ -5491,26 +5800,32 @@ function initEvents() {
     e.target.value = '';
   });
 
-  document.getElementById('btn-export-docx').addEventListener('click', async () => {
-    if (blockingInputs(state).length) return;
-    const btn = document.getElementById('btn-export-docx');
-    const orig = btn.textContent;
-    btn.dataset.busy = '1';
-    btn.disabled = true;
-    btn.textContent = '產生 Word 中...';
+  document.getElementById('btn-export-docx').addEventListener('click', startWordExport);
+}
+
+async function startWordExport() {
+    if (blockingInputs(state).length || wordGate.busy()) return;
+    const snapshot = structuredClone(state);
+    const job = wordGate.begin(snapshot);
+    wordMessage = '';
+    updateWordControls([]);
     try {
-      const snapshot = structuredClone(state);
       const evaluation = evaluateAllSchemes(snapshot);
-      await exportToDocx(snapshot, evaluation);
+      const sent = await exportToDocx(snapshot, evaluation,
+        () => wordGate.mayDownload(job,state,!blockingInputs(state).length));
+      if (wordGate.isCurrent(job)) {
+        wordMessage = sent ? '已送出 Word 下載，請從瀏覽器下載清單開啟。' :
+          '資料已變更，未下載舊報表。請重新匯出。';
+      }
     } catch (err) {
-      console.error(err);
-      alert('匯出 Word 失敗：' + err.message);
+      if (wordGate.isCurrent(job)) wordMessage = 'Word 產生失敗：' + err.message;
     } finally {
-      delete btn.dataset.busy;
-      btn.disabled = blockingInputs(state).length > 0;
-      btn.textContent = orig;
+      if (wordGate.isCurrent(job)) {
+        wordGate.finish(job);
+        updateWordControls(blockingInputs(state));
+      }
     }
-  });
+
 }
 
 function escHtml(str) {
