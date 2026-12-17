@@ -874,7 +874,7 @@ table.data-table tr:hover td {
   <header class="topbar">
     <div class="topbar-brand">
       <h1>RC 梁版植筋前後彎矩強度分析程式</h1>
-      <span class="topbar-badge">1.6 計算核心 · 工作台修正版</span>
+      <span class="topbar-badge">1.6 計算核心 · 候選預覽修正版</span>
     </div>
     <details class="file-tools" open><summary>範例、復原與 JSON 備份</summary>
     <div class="topbar-actions">
@@ -4247,7 +4247,7 @@ function showInputGuard() {
   mode.textContent = muError ? '輸入無效，未切換至原設計比較。' : mu > 0 ?
     `目前基準：設計需求 Mu = ${mu} tf·m。` : '目前基準：原設計 φMn,0（Mu 留空或 0）。';
   const status = document.getElementById('report-status');
-  const statusText = errors.length ? `匯出已暫停：請先修正 ${errors.length} 項輸入。` : '輸入可試算，報表依目前數值產生；這不是工程驗收。';
+  const statusText = errors.length ? `匯出已暫停：請先修正 ${errors.length} 項輸入。` : 'Word／Excel 依目前已建立的方案與輸入產生，不包含尚未另存的候選。報表不代表工程驗收。';
   if (status.textContent !== statusText) status.textContent = statusText;
   status.dataset.blocked = String(Boolean(errors.length));
   const fix = document.getElementById('btn-export-fix');
@@ -5235,7 +5235,7 @@ function renderAutoDesignDrawer(item, force=false) {
     undoStack.at(-1)===optView.lastSave.before && item.id===optView.lastSave.id);
   if(optView.lastSave && JSON.stringify(state)!==optView.lastSave.after) optView.lastSave=null;
   if(optView.key!==key){
-    if(optView.result) optView.notice='輸入或搜尋範圍已變更；舊預覽已清除。';
+    if(optView.result) optView.notice='輸入或搜尋範圍已變更，舊候選已清除。請重新執行一鍵優化。';
     optView.result=null;optView.key=key;
   }
   if(!force && host.dataset.rendered===key)return;
@@ -5249,24 +5249,24 @@ function renderAutoDesignDrawer(item, force=false) {
   const issueText=issue?issue.message:noRounding?'樓版間距試算需先選支數取整規則。':'';
   const deltas=p=>{
     const vals=spacing?[['補植間距',Number(item.tensionPostSpacing)||0,Number(p.patch.tensionPostSpacing)||0,' cm']]:
-      OPT_KEYS.map((k,i)=>['下緣'+rowLabels[i],Number(item[k])||0,Number(p.patch[k])||0,' 支']);
-    return '<ul class="rc-opt-deltas" aria-label="目前方案到候選的逐排差異">'+vals.map(([label,old,now,unit])=>
+      OPT_KEYS.map((k,i)=>['下緣補植筋 '+rowLabels[i],Number(item[k])||0,Number(p.patch[k])||0,' 支']);
+    return '<ul class="rc-opt-deltas" aria-label="目前方案到候選的補植筋差異（不含既有筋）">'+vals.map(([label,old,now,unit])=>
       '<li data-changed="'+(old!==now)+'"><strong>'+label+'</strong><span>'+old+unit+(old===now?'（不變）':' → '+now+unit)+'</span></li>').join('')+'</ul>';
   };
   const f=(n,k=2)=>Number.isFinite(n)?n.toFixed(k):'—';
   const summary=(r)=>'φMn '+f(r.phiMn)+' tf·m；補植面積 '+f(r.AsPost)+' cm²；d '+f(r.d)+' cm；εt '+f(r.et,5);
   const config=(p)=>p.res.inputs.nPost<=0?'不計入補植筋':
     spacing?escHtml(result.bar)+' @ '+p.patch.tensionPostSpacing+' cm（換算 '+p.res.inputs.nPost+' 支）':
-      escHtml(result.bar)+'｜'+p.rows.map((n,i)=>rowLabels[i]+' '+n+' 支').join('、');
-  const card=(p, i, failed=false)=>`
+      '補植 '+escHtml(result.bar)+'｜'+p.rows.map((n,i)=>rowLabels[i]+' '+n+' 支').join('、');
+  const card=(p, saveIndex, failed=false, displayIndex=saveIndex)=>`
     <article class="opt-card">
-      <strong>${failed?'未通過示例（不可新增）':'候選 '+(i+1)}｜${config(p)}</strong>
+      <strong>${failed?'未通過示例（不可新增）':'候選 '+(displayIndex+1)}｜${config(p)}</strong>
       <div>${summary(p.res)}；目標達成率 ${f(100*p.res.phiMn/result.target,1)}%</div>${deltas(p)}
       ${!failed?`<div>補植鋼筋面積較目前方案 ${p.res.AsPost>=result.current.AsPost?'+':''}${f(p.res.AsPost-result.current.AsPost)} cm²</div>`:''}
       <details ${failed?'open':''}><summary>逐項檢核明細</summary><ul>
       ${p.checks.map(([label,ok,detail])=>`<li><strong>${ok?'通過':'未通過'}｜${escHtml(label)}</strong>：${escHtml(detail)}</li>`).join('')}
       </ul></details>
-      ${!failed?`<button class="btn btn-sm" type="button" data-opt-save="${i}">另存為新方案</button>`:''}
+      ${!failed?`<button class="btn btn-sm" type="button" data-opt-save="${saveIndex}">另存為新方案</button>`:''}
     </article>`;
   const list=result?.picks?.filter(p => spacing
     ? Number(p.patch.tensionPostSpacing)!==(Number(item.tensionPostSpacing)||0)
@@ -5283,12 +5283,12 @@ function renderAutoDesignDrawer(item, force=false) {
       <div class="opt-card"><strong>目前方案｜${escHtml(item.code)}｜${escHtml(result.targetLabel)}</strong>
       <div>${summary(result.current)}</div>
       <div>${result.currentChecks.every(x=>x[1])?'目前方案已通過程式內檢核。':'目前未通過：'+result.currentChecks.filter(x=>!x[1]).map(x=>escHtml(x[0])).join('、')}</div></div>
-      <p>試算 ${result.examined} 組，${result.passed} 組通過程式內檢核。固定 ${escHtml(result.bar)}、η=${f(result.eta,3)}。
+      <p>試算 ${result.examined} 組｜${result.passed} 組通過程式內檢核｜本頁顯示 ${list.length} 組可另存候選。固定 ${escHtml(result.bar)}、η=${f(result.eta,3)}。
       ${result.spacing?'間距清單範圍 6–30 cm，另含目前間距與不補植；取整方式 '+(result.rounding==='floor'?'⌊板帶寬 / 間距⌋':'⌊板帶寬 / 間距⌋ + 1')+'，不等於實際孔位。':
         '各排搜尋上限：'+result.caps.map((n,i)=>rowLabels[i]+' '+n+' 支'+(!result.open[i]?'（未開放）':'')).join('、')+'；每排最多 '+OPT_LIMIT+' 支。'}
       ${result.manual?'手動排位未填有效中心距時，不搜尋該排。':''}</p>
-      ${list.length?`<p><strong>預覽中，尚未套用。</strong> 依補植面積、補植排數排序，同分優先較高 φMn。</p>${list.map((p)=>card(p,result.picks.indexOf(p))).join('')}`:
-        result.passed?'<p>目前配置已是本次搜尋的可用結果，不需新增相同方案。</p>':
+      ${list.length?`<p><strong>預覽中，尚未套用。</strong> 依補植面積、補植排數排序，同分優先較高 φMn。</p>${list.map((p,i)=>card(p,result.picks.indexOf(p),false,i)).join('')}`:
+        result.passed?'<p>有組合通過檢核，但本次未顯示可另存的新配置，原方案未更改。</p>':
         `<p class="opt-limit">本次搜尋範圍內無候選通過。原值未更改；可先核對未通過示例。若工程條件允許，也可調整搜尋範圍、號數或手動排位後再試。</p>
         ${result.nearest?card(result.nearest,0,true):''}
         <details><summary>各項未通過組數（可重複計入）</summary><ul>${Object.entries(result.reasons).map(([k,v])=>`<li>${escHtml(k)}：${v} 組</li>`).join('')}</ul></details>`}
