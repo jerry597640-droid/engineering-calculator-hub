@@ -505,6 +505,15 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}.skip-link{position:fixed;l
     "url": "https://jerry597640-droid.github.io/engineering-calculator-hub/src-column-v1/",
     "code": "SRC 柱",
     "favorite": false
+  },
+  {
+    "id": "rc-beam-embedment-flexure",
+    "name": "RC 梁補植筋埋深與彎矩工作台 V4.3",
+    "category": "構材分析設計",
+    "description": "依鋼筋號數帶入埋深試算值，三態剖面即時比較；支援逐步計算書 Word／PDF。名義彎矩試算，非施工驗收。",
+    "url": "https://jerry597640-droid.github.io/engineering-calculator-hub/rc-beam-embedment-flexure/",
+    "code": "RC-LD",
+    "favorite": false
   }
 ]</script>
 <script>
@@ -526,6 +535,7 @@ iconPaths['beam-dynamics']='<path d="M2 17h28M4 19l-3 6h6zM16 19l-3 6h6zM28 19l-
 iconPaths['beam-analysis']='<path d="M3 18h26M5 20l-3 6h6zM24 20l-3 6h6zM16 3v11m-4-4 4 4 4-4"/><path d="M6 8h4m12 0h4"/>';
 iconPaths['pdf-toolbox']='<path d="M7 3h12l6 6v20H7zM19 3v7h6M11 15h10M11 20h10M11 25h6"/>';
 iconPaths['rc-rebar-flexure-offline']=iconPaths['rc-rebar-flexure'];
+iconPaths['rc-beam-embedment-flexure']=iconPaths['rc-rebar-flexure'];
 iconPaths['taiwan-wind-load-workbench']='<path d="M3 10h18a3 3 0 1 0-3-3M3 16h24a2.5 2.5 0 1 1-2.5 2.5M3 22h12a3 3 0 1 1-3 3"/>';
 function toolIcon(id){return '<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(iconPaths[id]||iconPaths.custom)+'</svg>'}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -909,6 +919,17 @@ try{const marker='engineering-calculator-hub.aluminum-formwork.v1';if(!localStor
   const exists=tools.some(t=>t.id===item.id||canonical(t.url)===canonical(item.url));
   if(!exists)tools.push(structuredClone(item));
   try{if(!exists)localStorage.setItem(KEY,JSON.stringify({version:1,tools}));localStorage.setItem(marker,'1')}catch{startupWarning='地震震度計算器已載入，可匯出清單保存。'}
+ }
+}
+// Install V4.3 once for existing catalogs without overwriting entries.
+{
+ const item=SEED.find(t=>t.id==='rc-beam-embedment-flexure'),marker=KEY+'.rc-beam-embedment-flexure.v1';
+ let done=false;try{done=localStorage.getItem(marker)==='1'}catch{}
+ if(item&&!done){
+  const canonical=p=>{try{const u=new URL(p,location.href);return (u.origin+u.pathname).replace(/\/index[.]html$/i,'').replace(/[/]+$/,'')}catch{return p}};
+  const exists=tools.some(t=>t.id===item.id||canonical(t.url)===canonical(item.url));
+  if(!exists)tools.push(structuredClone(item));
+  try{if(!exists)localStorage.setItem(KEY,JSON.stringify({version:1,tools}));localStorage.setItem(marker,'1')}catch{startupWarning='RC 梁補植筋工作台已載入，可由清單匯出保存。'}
  }
 }
 render();if(startupWarning)notify(startupWarning);

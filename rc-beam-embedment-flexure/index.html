@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="zh-Hant-TW"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RC 梁補植筋｜埋深與彎矩工作台</title>
+<style>
+:root{--paper:#edf2f7;--ink:#12273a;--muted:#496078;--line:#d5e0eb;--blue:#125e9c;--navy:#122f49;--cyan:#9ed8fc;--warn:#854510;--warnbg:#fff4df;--teal:#086665;--r:14px;color-scheme:light;font:16px/1.55 "Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink)}header{background:var(--navy);color:white}.head,main{max-width:1320px;margin:auto;padding:22px clamp(14px,3vw,36px)}.brand{color:var(--cyan);letter-spacing:.09em;font-size:.86rem;font-weight:750}h1,h2,h3,p{margin:0}h1{font-size:clamp(1.55rem,4vw,2.35rem);line-height:1.2;margin:.45rem 0}header p{color:#dbebfa;max-width:66ch}a{color:var(--blue)}main{display:grid;gap:16px}.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:start}.stack{display:grid;gap:14px;min-width:0}.panel{background:white;border:1px solid var(--line);border-radius:var(--r);padding:clamp(12px,2vw,20px);min-width:0}
+h2{font-size:1.2rem}h3{font-size:1rem}.muted,.help{color:var(--muted);font-size:.91rem}.notice{background:var(--warnbg);color:#63390d;border:1px solid #ecd1a8;border-left:4px solid #aa6f20;border-radius:9px;padding:.63rem .78rem;overflow-wrap:anywhere}.sectionhead,.actions{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.sectionhead{margin-bottom:10px}.actions{justify-content:start}.group{border:1px solid var(--line);border-radius:11px;padding:10px;margin-top:9px}.group legend{padding:0 5px;font-weight:700}.groupbody,.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.wide{grid-column:1/-1}.postgrid{display:grid;gap:9px;margin-top:8px}.methodbox{background:#f2f7fc;border-radius:8px;padding:9px}.fields label,.groupbody label,.methodbox label{min-width:0;display:flex;flex-direction:column;gap:3px;font-size:.87rem;font-weight:650;line-height:1.38}input,select,button{font:inherit}input,select{min-width:0;width:100%;border:1px solid #9db0c3;background:white;color:var(--ink);border-radius:7px;padding:8px;min-height:44px}input[aria-invalid=true],select[aria-invalid=true]{border:2px solid #a33027}.btn{display:inline-flex;align-items:center;justify-content:center;padding:8px 13px;min-height:44px;border-radius:8px;border:1px solid #9db2c7;background:white;color:var(--navy);font-weight:700;cursor:pointer}.btn:hover{background:#eaf4ff}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.btn:disabled{opacity:.5;cursor:default}.btn.remove{font-size:.86rem}.btn:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #246dbe;outline-offset:2px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.card{border:1px solid var(--line);background:#f5f8fb;border-radius:9px;padding:10px;overflow-wrap:anywhere}.card.active{background:#e6f3ff;border-color:#99bedf}.card.ref{grid-column:1/-1}.card b{font-weight:800;font-variant-numeric:tabular-nums;font-size:1.36rem;line-height:1.25}.card span{display:block;font-size:.87rem}.card.active{display:block}.card .evidence{margin-top:5px;font-size:.78rem;color:#34516b;line-height:1.38}.card .evidence:empty{display:none}.delta{font-weight:700;color:var(--teal)}#resultPane{scroll-margin-top:12px}.chart{background:#f3f8fc;border:1px solid var(--line);border-radius:10px;padding:7px}.chart svg{display:block;width:100%;max-height:220px}.rows{display:grid;gap:7px}.row{padding:8px;border:1px solid var(--line);border-radius:7px;overflow-wrap:anywhere}.row p{font-size:.87rem}.row em{font-style:normal;color:var(--warn);font-weight:700}details{border-top:1px solid var(--line);padding-top:8px}summary{cursor:pointer;font-weight:750;padding:4px 0}details p+ p{margin-top:7px}.small{font-size:.84rem;color:var(--muted)}.order{font-size:.79rem;color:var(--blue);font-weight:850;margin-bottom:4px}.tag{font-size:.8rem;color:var(--teal);font-weight:780}.formula{padding:.65rem;background:#f1f6fa;border-radius:8px;overflow-wrap:anywhere}.foot{font-size:.85rem;color:var(--muted)}
+@media(max-width:930px){.layout{grid-template-columns:1fr}.outputs{order:-1}}@media(max-width:530px){.groupbody,.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:1fr}.card{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.card b{text-align:right}.card span{font-size:.84rem}}@media print{body{background:white}.actions{display:none}.layout{display:block}.outputs{margin-bottom:12px}.panel{break-inside:avoid}.head,main{padding:8px}header{background:white;color:black}header p,.brand{color:#263746}}
+.sections,.sectionlegend{min-width:0}.sections{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}.sectioncard{min-width:0;background:#f5f9fc;border:1px solid #bccfe0;border-radius:12px;padding:10px;break-inside:avoid}.sectioncard h3{font-size:1rem}.sectionmeta{font-size:.8rem;display:flex;gap:4px;justify-content:space-between;flex-wrap:wrap;color:#405976}.sectionmeta strong{color:#105c9c;font-variant-numeric:tabular-nums}.sectionplot{margin:5px 0;background:#fff;border-radius:7px;border:1px solid #dbe5ee}.sectionplot svg{width:100%;display:block}.axisnote{font-size:.77rem;color:#38546e;overflow-wrap:anywhere}.sectionbars{padding:0;margin:7px 0 0;list-style:none;display:grid;gap:4px;font-size:.78rem;overflow-wrap:anywhere}.sectionbars li{display:grid;grid-template-columns:14px 1fr;gap:3px}.rebarDot.existing{color:#0c547d}.rebarDot.planted{color:#af431d}.sectionlegend{display:flex;flex-wrap:wrap;gap:5px 13px;margin-top:8px;font-size:.81rem;color:#405976}.sectionlegend span{white-space:normal}.sectionlegend .steel{color:#0c547d}.sectionlegend .planted{color:#af431d}.sectionwide{grid-column:1/-1}.layout2{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:16px;align-items:start}@media(max-width:930px){.layout2{grid-template-columns:1fr}}@media(max-width:690px){.sections{grid-template-columns:1fr}.sectionplot{max-width:390px;margin-inline:auto}.sectioncard{padding:10px 12px}}@media print{.sections{grid-template-columns:repeat(3,minmax(0,1fr))}.sectionwide{break-inside:avoid}.layout2{display:block}}
+.paired-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;gap:12px;margin-top:12px}.casepair{display:grid;grid-template-rows:auto auto;grid-row:span 2;grid-template-rows:subgrid;min-width:0}.figslot{min-width:0;display:flex}.figslot .sectioncard{flex:1}.inputslot{min-width:0;align-self:start}.inputslot>.panel{padding:12px;border-radius:11px}.inputslot .sectionhead{align-items:start;gap:6px}.inputslot .sectionhead .btn{min-height:42px;padding:6px 9px;font-size:.86rem}.inputslot .group{padding:8px}.sectionwide{scroll-margin-top:10px}.linked-actions{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.section-origin{font-size:.78rem;color:#405976;margin:3px 0 4px}.forcegroup{font-size:.9rem;font-weight:760;padding:6px 9px;background:#edf4fb;border-radius:7px;margin-top:4px}
+@media(max-width:930px){.paired-board{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:16px}.casepair{display:grid;grid-row:auto;grid-template-rows:auto auto;gap:7px}.inputslot>.panel{padding:13px}}
+@media(min-width:931px) and (max-width:1100px){.inputslot .fields,.inputslot .groupbody{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:475px){.inputslot .groupbody,.inputslot .fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{.linked-actions{display:none}.paired-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto;gap:6px}.casepair{grid-row:span 2;grid-template-rows:subgrid}.inputslot>.panel{padding:5px}.inputslot .fields,.inputslot .groupbody{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#resultPane .cards{gap:10px}#resultPane .card{padding:12px}#resultPane .card b{font-size:clamp(1.25rem,2vw,1.6rem)}#resultPane .card.missing b{font-size:.94rem;color:var(--muted)}#delta{display:flex;flex-wrap:wrap;gap:4px 16px}#delta small{flex-basis:100%;font-size:.78rem;color:#41566c;font-weight:500}#delta .lower{color:#854510}#scaleStatus:not([hidden]){margin-top:7px}@media(max-width:530px){#delta{display:grid;gap:5px}}
+.row-tools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.row-tools .btn{min-height:44px;padding:6px 9px;font-size:.83rem}.row-help{font-size:.84rem;color:#405976;margin:.2rem 0 .45rem}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}#noCredit[aria-pressed=true]{background:#fff0d5;border-color:#bf8d48;color:#65380b}.figslot{overflow-anchor:none}.figslot .notice{margin-top:7px}
+#resultPane .card.is-below,#delta .is-below{border:2px solid #b42318;background:#fff2f1;color:#872117}#delta .is-below{border-radius:7px;padding:3px 8px}.below-label{color:#872117;font-weight:800}.report-only{display:none}
+@media print{@page{size:A4;margin:14mm}body>header,body>main{display:none!important}.report-only{display:block!important;font:10.5pt/1.45 "Microsoft JhengHei",sans-serif;color:#142a3e}.report-only p,.report-only h2,.report-only h3{margin:.35em 0}.report-only table{border-collapse:collapse;width:100%;margin:6pt 0;font-size:9pt}.report-only td,.report-only th{border:1px solid #aebdd0;padding:3pt;text-align:left;overflow-wrap:anywhere}.report-only thead{display:table-header-group}.report-only tr,.reportfigs{break-inside:avoid}.report-break{break-before:page}.report-only h1,.report-only h2,.report-only h3{break-after:avoid}.report-alert{break-inside:avoid;border:2px solid #b42318;padding:6pt;color:#872117}.reportfigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8pt}.reportfigs figure{margin:0;text-align:center}.reportfigs svg{width:100%;height:auto}}
+.depth-state{margin-top:4px;padding:7px 9px;border-left:3px solid #367ca2;background:#eef6fc;color:#254b65;font-size:.85rem;overflow-wrap:anywhere}.depth-state.pending{border-color:#a7671a;background:#fff4de;color:#623b0d}.depth-tools{margin-top:4px}.depth-tools .btn{font-size:.85rem;padding:5px 9px}input[readonly]{background:#f3f6f9;border-style:dashed}
+</style>
+<header><div class="head"><div class="brand">結構試算工具　/　V4.3 公開試算版｜埋深預設與逐步計算書</div><h1>RC 梁補植筋：埋深與彎矩</h1><p>把逐組補植筋的傳力限制帶入梁斷面，重算中性軸。保留原設計、現況未補和補強情境的可追溯比較。</p></div></header>
+<main>
+<div class="notice"><strong>只顯示情境 Mn，不提供設計 φMn 或合格結論。</strong> 充分發展、產品與施工條件、邊距與群組破壞、剪力、耐震與既有鋼筋狀況須另行檢核。本工作台不算黏著錨栓容量。</div>
+<div class="panel"><div class="sectionhead"><h2>試算設定</h2><span class="tag">即時更新｜cm、mm、kgf、tf·m</span></div>
+<div class="fields">
+<label>彎矩方向<select id="direction"><option value="pos">正彎矩｜下緣受拉</option><option value="neg">負彎矩｜上緣受拉</option></select></label>
+<label>補植折減來源<select id="method"><option value="hist">歷史埋深模型｜敏感度</option><option value="nom">單支名義傳力上限｜情境</option></select></label>
+<label id="gammaLabel">γ 倍深度對照（不折減第二次）<input id="gamma" type="number" min="1" max="3" step="any" value="1.25"></label>
+</div><div class="actions" style="margin-top:9px"><button class="btn" id="example" type="button">載入虛構手算例</button><button class="btn" id="noCredit" type="button" aria-pressed="false">不計補植力：關</button><button class="btn primary" id="calculate" type="button">重新計算</button><button class="btn" id="jump" type="button">查看結果</button><a class="btn" href="#sections">看三態剖面</a><button class="btn" id="print" type="button" disabled>列印／另存 PDF</button><button class="btn" id="word" type="button" disabled>下載可編輯 Word</button><span id="exportStatus" class="small" role="status"></span></div></div>
+<section class="panel" id="resultPane" tabindex="-1" aria-labelledby="resultTitle">
+<div class="sectionhead"><div><div class="order">比較結果</div><h2 id="resultTitle">四種情境的名義彎矩幅值</h2></div><span class="tag" id="momentDirection">|Mn| · tf·m</span></div>
+<div id="cards" class="cards" style="margin-top:10px"></div><p id="delta" class="delta" style="margin-top:9px"></p>
+<div id="resultStatus" class="notice" style="margin-top:9px"></div></section>
+<section class="panel sectionwide" id="sections"><div class="sectionhead"><div><div class="order">同尺度比較</div><h2>三態梁斷面圖</h2></div><span class="tag">共同梁頂基準｜尺寸 cm</span></div><p class="muted">各圖依本態輸入尺寸與鋼筋中心高度繪製；不代表實際橫向間距、箍筋或施工放樣。</p><div class="sectionlegend"><span><b class="steel">●</b> 設計／既有筋</span><span><b class="planted">●</b> 補植筋</span><span><b class="planted">○</b> 補植不計力</span><span>淡藍：混凝土等值壓力塊 a</span><span>虛線：中性軸 c</span></div><p id="scaleStatus" class="small" hidden></p><div id="board" class="paired-board">
+<div class="casepair" data-case="original"><div class="figslot" id="fig-original"></div><div class="inputslot" id="in-original"></div></div>
+<div class="casepair" data-case="current"><div class="figslot" id="fig-current"></div><div class="inputslot" id="in-current"></div></div>
+<div class="casepair" data-case="post"><div class="figslot" id="fig-post"></div><div class="inputslot" id="in-post"></div></div>
+</div><div class="linked-actions actions"><button class="btn primary" id="calculateBelow" type="button">重新計算三態</button><a class="btn" href="#sections">回看三態圖</a><a class="btn" href="#resultPane">查看結果摘要</a><span id="belowStatus" class="muted"></span><span id="liveAnnounce" class="sr-only" role="status" aria-atomic="true"></span></div></section>
+<div class="stack">
+<section class="panel"><div class="sectionhead"><h2>逐組應變與力</h2><span class="tag">考量埋深後</span></div><div id="rowResults" class="rows"></div>
+<details id="math"><summary>展開｜公式、假設與來源</summary>
+<div class="formula"><p>以受壓面為基準：εs = 0.003 × (d−c)/c（正值為受拉）。既有筋 fs 限制於 −fy 至 +fy；補植筋只有受拉計力，fs = min(Es εs, fy, ηfy)。Es = 2,040,000 kgf/cm²。</p><p>歷史：η = min(1, L/Ld,base)；名義力：η = min(1, Tn,b/(As·fy))。Tn,b 是單支值，As 是單支公稱面積；不縮 As、不乘整體 Mn、也不把 γ 重複乘入。</p><p>β1：fc′≤280 取 .85，fc′≥560 取 .65，中間每增 70 降 .05。a = β1c；Cc = 0.85fc′ba。逐組鋼筋力與 Cc 平衡後，以壓力面取矩；壓力塊內的既有壓筋扣除其取代混凝土。補植壓筋不計；未模擬鑽孔削弱。無軸力、單向彎曲、矩形 RC 梁。</p></div>
+<p class="muted" style="margin-top:8px">歷史 Ld,base 取劈裂與黏結長度較大者；可輸入私有埋深工具的兩項中最大值或用下方各組的「重建」選項。原校準不是產品報告，不可把短埋深線性比當成設計容量。本工具不產生符合規範、施工或核可的結論。</p>
+<p id="intermediates"></p>
+<p class="small">參考：<a href="https://jerry597640-droid.github.io/engineering-calculator-hub/rc-rebar-flexure-offline/?v=ui161" target="_blank" rel="noopener noreferrer">原 RC 梁版植筋 1.6.1</a> · <a href="https://www.nlma.gov.tw/ch/legislation/law%26regusw/6874" target="_blank" rel="noopener noreferrer">國土署混凝土規範</a> · <a href="https://cdn-v2.icc-es.org/wp-content/uploads/report-directory/ESR-3814.pdf#page=5" target="_blank" rel="noopener noreferrer">HIT-RE 500 V3 公開產品報告（非本模型驗證）</a></p>
+</details></section>
+</div>
+<p class="foot">輸入僅在本頁運算，不上傳、不自動保存。虛構算例不是工程圖說；Word 與 PDF 帶出四態完整計算，不需手動展開。</p>
+</main>
+<article id="printReport" class="report-only"></article>
+<script>
+'use strict';
+const BAR={3:[.953,.7133],4:[1.27,1.267],5:[1.59,1.986],6:[1.91,2.865],7:[2.22,3.871],8:[2.54,5.067],9:[2.87,6.469],10:[3.22,8.143],11:[3.58,10.06]};
+const HIST_DB={3:9.525,4:12.7,5:15.875,6:19.05,7:22.225,8:25.4,9:28.575,10:31.75,11:34.925},TAU={3:12.188,4:11.991,5:11.895,6:11.693,7:11.491,8:11.296,9:11.188,10:10.991,11:10.992};
+const DO_RANGE={3:[12,14],4:[16,18],5:[20,22],6:[25,28],7:[28,30],8:[32,35],9:[35,37],10:[39,41],11:[41,43]},ES=2040000, EC=.003;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function historical(x){
+ const db=HIST_DB[x.bar], cb=Math.min(x.s/2,x.edge), atr=x.ntr*Math.PI*HIST_DB[x.tr]**2/4, ktr=40*atr/(x.str*x.ns), q=(cb+ktr)/db;
+ const fbd=1.33307*Math.sqrt(x.fc*.0980665)/(4*x.psi)*(q>2.5?2.5+.75*(q-2.5):q);
+ const tau=TAU[x.bar]*(x.fc/175)**.25, ls=x.phis*db*x.fy*.0980665/(4*fbd), lb=x.phis*db*x.fy*.0980665/(4*tau), base=Math.max(ls,lb);
+ const passGeometry=x.hbase>=x.L+Math.max(30,2*x.hole)&&x.tail>=(x.bar<=6?30:40)&&x.edge>=x.hole/2+(x.bar<=6?30:40)&&x.s>=x.hole+(x.bar<=6?30:40);
+ return {base,ls,lb,q,db,control:ls>=lb?'劈裂':'黏結',warning:!passGeometry||q<=2.5||x.hole<DO_RANGE[x.bar][0]||x.hole>DO_RANGE[x.bar][1]};
+}
+function solve(sec,groups,dir){
+ if(!groups.some(g=>!g.post||g.eta>0))return null;
+ const {b,h,fc}=sec, beta=clamp(.85-.05*(fc-280)/70,.65,.85);
+ const g=groups.map(r=>({...r,d:dir==='neg'?h-r.y:r.y}));
+ function evaluate(c){
+  const a=Math.min(h,beta*c), stress=.85*fc, cc=stress*b*a;
+  const rows=g.map(r=>{
+    const cap=r.fy*(r.post?r.eta:1), e=EC*(r.d-c)/c, elastic=ES*e;
+    const fs=r.post?clamp(elastic,0,cap):clamp(elastic,-cap,cap);
+    const inBlock=!r.post&&r.d<=a;
+    const n=r.n*r.as*(fs+(inBlock?stress:0));
+    return {...r,e,fs,net:n,inBlock,limited:r.post&&r.eta<1&&elastic>cap+1e-9,active:r.post?fs>0:true};
+  });
+  const imbalance=cc-rows.reduce((s,r)=>s+r.net,0);
+  return {a,c,beta,cc,rows,imbalance,mn:(rows.reduce((s,r)=>s+r.net*r.d,0)-cc*a/2)/1e5};
+ }
+ let lo=h*1e-9, hi=h*10;
+ if(evaluate(lo).imbalance>=0||evaluate(hi).imbalance<=0)return null;
+ for(let k=0;k<112;k++){const mid=(lo+hi)/2;if(evaluate(mid).imbalance>0)hi=mid;else lo=mid;}
+ const r=evaluate((lo+hi)/2);
+ return Math.abs(r.imbalance)<.1&&r.mn>=0&&Number.isFinite(r.mn)?r:null;
+}
+function reduce(group,base){return clamp(group.L/base,0,1);}
+function nominal(group,T){return clamp(T/(group.as*group.fy),0,1);}
+</script>
+<script>
+const $=id=>document.getElementById(id);
+const FIG_TITLES={original:'原設計',current:'現況未補',post:'考量埋深後'};
+function clearStages(msg){
+ for(const key of Object.keys(FIG_TITLES)){const wrap=make('article','sectioncard');wrap.append(make('h3','',FIG_TITLES[key]),make('p','muted',msg));$('fig-'+key).replaceChildren(wrap);}
+}
+const f=(x,d=3)=>Number.isFinite(x)?x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const D={3:10,4:13,5:16,6:19,7:22,8:25,9:29,10:32,11:36};
+function make(tag,cls,txt){const el=document.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.textContent=txt;return el;}
+const states={original:{title:'原設計梁',seq:'01',section:{b:40,h:80,fc:280},groups:[]},current:{title:'現況既有梁',seq:'02',section:{b:40,h:80,fc:280},groups:[]},post:{title:'補植筋各組與埋深',seq:'03',groups:[]}};
+let next=0, validResult=false, noCredit=false, isDemo=false;
+const barOptions=()=>Object.keys(BAR).map(k=>[k,'#'+k+'／D'+D[k]]);
+function fld(parent,txt,key,val,{type='number',min,max,opts,wide=false}={}){
+ const label=make('label');if(wide)label.className='wide';label.append(make('span','',txt));
+ const el=make(opts?'select':'input');el.dataset.k=key;
+ if(opts){for(const [v,t] of opts){const o=make('option','',t);o.value=v;el.append(o);}}else{el.type=type;if(type==='number'){el.step='any';el.inputMode='decimal';if(min!==undefined)el.min=min;if(max!==undefined)el.max=max;}else el.maxLength=160;}
+ el.value=val??'';label.append(el);parent.append(label);return el;
+}
+function depthRef(bar,fy){
+ if(!HIST_DB[bar]||!Number.isFinite(fy)||fy<2000||fy>6000)return null;
+ const x={bar,fy,fc:280,s:150,edge:75,tr:4,ntr:0,str:150,ns:1,psi:1,phis:.9,hole:0,hbase:0,tail:0,L:0};
+ const z=historical(x);
+ return {x,z,ld:z.base,L:Math.ceil(z.base)};
+}
+function updateDepth(g,fg){
+ const field=k=>fg.querySelector('[data-k='+k+']');
+ const message=fg.querySelector('[data-depth-state]');
+ if(!message)return;
+ const ref=depthRef(+field('bar').value,Number(field('fy').value));
+ const ld=fg.querySelector('[data-depth-derived]');
+ if(ld)ld.value=ref?ref.ld.toFixed(3):'';
+ if(g.lMode==='auto'&&g.sub==='auto'){field('L').value=ref?ref.L:'';g.L=field('L').value;}
+ const manual=g.lMode==='manual';
+ const prefix=g.sub==='auto'?'基礎 Ld：歷史模型參考值；':g.sub==='manual'?'基礎 Ld：手填來源；':'基礎 Ld：依本排輸入重建歷史模型；';
+ message.textContent=prefix+'L：'+(manual?'使用者輸入（不等於現場實測）':'自動起始值 ceil(Ld)，僅供試算')+'。'+(g.depthOK?' 已採用本排輸入。':' 待採用或重新確認，不帶入埋深折減。');
+ message.classList.toggle('pending',!g.depthOK);
+ const apply=fg.querySelector('[data-depth-apply]');
+ apply.textContent=manual?'確認本排埋深資料':'採用此試算預設';
+ apply.disabled=g.depthOK||(!manual&&(g.sub!=='auto'||!ref));
+}
+function gDef(post,o={}){return {id:++next,rowNo:1,bar:8,n:post?2:4,fy:4200,y:post?68:73,L:'',ld:'',T:'',source:'',nomSource:'',sub:post?'auto':'manual',lMode:'auto',depthOK:false,reviewAfterBar:false,fcBase:280,s:'',edge:'',hole:'',hbase:'',tail:'',tr:4,ntr:1,str:150,ns:1,psi:1,phis:.9,...o};}
+function capture(){
+ for(const [key,state] of Object.entries(states)){
+  const panel=$('panel-'+key);if(!panel)continue;
+  if(state.section)for(const el of panel.querySelectorAll('[data-key]'))state.section[el.dataset.key]=el.value;
+  for(const g of state.groups){const el=$('group-'+g.id);if(el)for(const a of el.querySelectorAll('[data-k]'))g[a.dataset.k]=a.value;}
+ }
+}
+function openRow(key,wanted){
+ capture();const state=states[key],post=key==='post';
+ let slot=wanted;if(!slot){slot=1;while(state.groups.some(g=>g.rowNo===slot))slot++;}
+ let g=state.groups.find(x=>x.rowNo===slot);
+ if(!g){
+   g=gDef(post,{rowNo:slot,n:1,y:''});
+   state.groups.push(g);state.groups.sort((a,b)=>a.rowNo-b.rowNo);
+   showFields();dirty();
+ }
+ $('group-'+g.id).querySelector('[data-k=y]').focus();
+}
+function showFields(){
+ const mode=$('method').value;$('gammaLabel').hidden=mode!=='hist';$('gammaLabel').style.display=mode==='hist'?'':'none';
+ for(const [key,state] of Object.entries(states)){
+  const post=key==='post', panel=make('section','panel');panel.id='panel-'+key;panel.setAttribute('aria-label',state.title+'輸入');
+  const head=make('div','sectionhead'), title=make('div');title.append(make('div','order',state.seq),make('h2','',state.title));head.append(title);
+  const add=make('button','btn','新增鋼筋排');add.type='button';add.dataset.addRow='true';add.onclick=()=>openRow(key);head.append(add);panel.append(head);
+  const quick=make('div','row-tools');
+  for(const slot of [2,3]){const exists=state.groups.some(g=>g.rowNo===slot);const btn=make('button','btn',(exists?'調整':'新增')+'第 '+slot+' 排');btn.type='button';btn.dataset.rowShortcut=String(slot);btn.onclick=()=>openRow(key,slot);quick.append(btn);}
+  panel.append(quick,make('p','row-help','排號是各欄的識別，不按深度重排；每排位置以鋼筋中心距梁頂 y（cm）輸入。'));
+  if(state.section){
+   const block=make('div','fields');for(const [t,k,v,mi,ma] of [['梁寬 b（cm）','b',state.section.b,10,1000],['梁深 h（cm）','h',state.section.h,10,1000],["混凝土 fc′（kgf/cm²）",'fc',state.section.fc,175,560]]){const el=fld(block,t,k,v,{min:mi,max:ma});delete el.dataset.k;el.dataset.key=k;}panel.append(block);
+  }else{panel.append(make('p','section-origin','斷面與既有筋沿用中欄現況；此處只編輯補植筋與埋深。'));panel.append(make('p','help',mode==='hist'?'選號數自動帶入參考 Ld 與可編輯的 L。須採用試算預設或確認自行輸入，才計入折減；不當作施工埋深。':'輸入每支未乘 φ 的名義傳力上限並註明來源；不可用整排力、設計強度 φNn 或現場驗收拉拔力。'));}
+  for(const [i,g] of state.groups.entries()){
+   const fg=make('fieldset','group');fg.id='group-'+g.id;fg.dataset.row=String(g.rowNo);fg.append(make('legend','',(post?'補植':'鋼筋')+'第 '+g.rowNo+' 排'));
+   const body=make('div','groupbody');fld(body,'號數','bar',g.bar,{opts:barOptions()});fld(body,'支數','n',g.n,{min:1,max:100});fld(body,'fy（kgf/cm²）','fy',g.fy,{min:2000,max:6000});fld(body,'第 '+g.rowNo+' 排中心距梁頂 y（cm）','y',g.y,{min:0,max:1000});
+   const rm=make('button','btn remove','移除此排');rm.type='button';rm.onclick=()=>{capture();state.groups=state.groups.filter(x=>x.id!==g.id);showFields();dirty();$('panel-'+key).querySelector('[data-add-row]').focus();};body.append(rm);fg.append(body);
+   if(post){
+    const m=make('div','methodbox postgrid'), inp=make('div','fields');m.append(inp);
+    if(mode==='hist'){
+     fld(inp,'埋深 L（mm）','L',g.L,{min:1,max:10000});
+     const sub=fld(inp,'基礎 Ld 取得方式','sub',g.sub,{opts:[['auto','依號數自動試算'],['manual','手填基礎 Ld（不含 γ）'],['rebuild','重建原歷史校準公式']]});
+     sub.onchange=()=>{capture();g.depthOK=false;g.reviewAfterBar=false;if(g.sub!=='auto'&&g.lMode==='auto'){g.L='';g.lMode='manual';}showFields();dirty();$('group-'+g.id).querySelector('[data-k=sub]').focus();};
+     if(g.sub==='rebuild'){
+      const addnum=(t,k,v,min,max)=>fld(inp,t,k,v,{min,max});
+      addnum('基材混凝土 fc′（kgf/cm²）','fcBase',g.fcBase,175,560);addnum('鋼筋中心間距 s（mm）','s',g.s,1,10000);addnum('中心至邊 c（mm）','edge',g.edge,1,10000);addnum('孔徑（mm）','hole',g.hole,1,200);
+      addnum('基材厚度（mm）','hbase',g.hbase,1,10000);addnum('底端距離（mm）','tail',g.tail,0,10000);fld(inp,'圍束筋號數','tr',g.tr,{opts:barOptions()});addnum('圍束筋支數','ntr',g.ntr,0,100);addnum('圍束筋間距（mm）','str',g.str,1,10000);addnum('同劈裂面鋼筋支數','ns',g.ns,1,100);addnum('尺寸係數 ψs','psi',g.psi,.1,3);addnum('歷史係數 φs','phis',g.phis,.1,1);
+     }else if(g.sub==='auto'){
+      const calc=fld(inp,'基礎理論 Ld（mm，未乘 γ）','ldView','');calc.readOnly=true;delete calc.dataset.k;calc.dataset.depthDerived='true';
+      const d=make('details','wide');d.append(make('summary','','查看參考假設'),make('p','small','基材 fc′=280 kgf/cm²、中心間距 150 mm、中心邊距 75 mm、不計圍束 Ktr、ψs=1、歷史 φs=0.9；fy 取本排。未判定產品、孔徑、基材厚度或施工條件。非規範標準表。'));inp.append(d);
+     }else{fld(inp,'基礎 Ld（mm，未乘 γ）','ld',g.ld,{min:1,max:10000});fld(inp,'數值來源','source',g.source,{type:'text',wide:true});}
+     const status=make('p','depth-state');status.dataset.depthState='true';
+     const controls=make('div','actions depth-tools');const apply=make('button','btn','確認本排埋深資料');
+     apply.type='button';apply.dataset.depthApply='true';apply.onclick=()=>{capture();g.depthOK=true;g.reviewAfterBar=false;updateDepth(g,fg);flushLive({announce:true});};controls.append(apply);
+     if(g.sub==='auto'){const reset=make('button','btn','重新帶入建議 L');reset.type='button';reset.onclick=()=>{g.lMode='auto';g.depthOK=false;g.reviewAfterBar=false;updateDepth(g,fg);dirty();};controls.append(reset);}
+     m.append(status,controls);
+    }else{
+     fld(inp,'單支 Tn,b（kgf，未乘 φ）','T',g.T,{min:0,max:1000000});fld(inp,'名義力來源／條件','nomSource',g.nomSource,{type:'text',wide:true});
+    }
+    const tip=make('p','small','可切換「不計補植力」檢查零貢獻；不會刪除補植筋。');m.append(tip);fg.append(m);if(mode==='hist')updateDepth(g,fg);
+   }
+   panel.append(fg);
+  }
+  if(!state.groups.length)panel.append(make('p','help','未加入任何鋼筋組。'));$('in-'+key).replaceChildren(panel);
+ }
+}
+function wipeCards(){
+ $('cards').replaceChildren();for(const [i,t] of ['原設計','現況未補','考量埋深後','完全發展對照｜非驗收'].entries()){const c=make('div','card '+(i===2?'active':i===3?'ref':''));c.append(make('span','',t),make('b','','—'));if(i===2)c.append(make('p','evidence',''));$('cards').append(c);}
+}
+function momentText(r){return f(r.mn)+' tf·m';}
+function markDirection(dir){$('momentDirection').textContent=(dir==='neg'?'負彎矩':'正彎矩')+'｜|Mn| · tf·m';}
+let queued=0, announcePending=false;
+function flushLive({focusErrors=false,announce=false}={}){
+ if(queued){cancelAnimationFrame(queued);queued=0;}
+ const say=announce||announcePending;announcePending=false;
+ calcUI({focusErrors,announce:say});
+}
+function scheduleLive(announce=false){
+ announcePending=announcePending||announce;
+ validResult=false;reportSnapshot=null;exportEnabled(false);
+ if(!queued)queued=requestAnimationFrame(()=>{queued=0;flushLive();});
+}
+function dirty(){isDemo=false;scheduleLive();}
+function showMode(){
+ const b=$('noCredit');b.setAttribute('aria-pressed',String(noCredit));
+ b.textContent=noCredit?'不計補植力：開（可切回）':'不計補植力：關';
+}
+function checkCloseRows(rows,label,flags){
+ const a=rows.filter(r=>Number.isFinite(r.y)).sort((u,v)=>u.y-v.y);
+ for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++){
+  const gap=a[j].y-a[i].y;if(gap>=4)break;
+  if(gap>1e-7&&gap<(BAR[a[i].bar][0]+BAR[a[j].bar][0])/2){flags.push(label+'有鋼筋高度接近，排距及橫向配置待核。');return;}
+ }
+}
+function figureSet(entries,dir){
+ const visible=entries.filter(t=>t[1]);
+ const scale=Math.min(122/Math.max(...visible.map(t=>t[1].b)),134/Math.max(...visible.map(t=>t[1].h)));
+ const neg=dir==='neg', side=neg?'梁底':'梁頂';
+ $('scaleStatus').hidden=visible.length===3||visible.length===0;$('scaleStatus').textContent='部分出圖｜尺度依有效斷面';
+ for(const [title,sec,r,key,pending] of entries){
+  const panel=make('article','sectioncard');panel.dataset.stage=key;
+  const host=$('fig-'+(key==='reduced'?'post':key));
+  const prior=host.querySelector('svg')?Math.ceil(host.getBoundingClientRect().height):parseFloat(host.style.minHeight)||0;
+  host.style.minHeight=!r&&prior?prior+'px':'';
+  const heading=make('h3','',title);panel.append(heading);
+  if(!sec){panel.append(make('p','notice',pending+'，不顯示舊斷面。'));host.replaceChildren(panel);continue;}
+  const top=make('p','sectionmeta',f(sec.b,1)+' × '+f(sec.h,1)+' cm');top.append(make('strong','',r?momentText(r):'無力平衡解'));panel.append(top);
+  if(!r){panel.append(make('p','notice','此態無有效力平衡解，不畫中性軸、壓力塊或鋼筋力。'));host.replaceChildren(panel);continue;}
+  const x=124-sec.b*scale/2,w=sec.b*scale,H=sec.h*scale,y=34,bot=y+H,blk=r.a*scale;
+  const yN=y+(neg?sec.h-r.c:r.c)*scale, yA=y+(neg?sec.h-r.a:r.a)*scale;
+  const dim='stroke="#48627a" stroke-width=".8"', yD=19, xD=x+w+13;
+  const parts=new Map();
+  for(const row of r.rows){
+   const ys=String(row.y);
+   if(!parts.has(ys))parts.set(ys,[]);
+   parts.get(ys).push(row);
+  }
+  let marks='',dense=false;
+  for(const [ystr,rs] of parts){
+   const tt=rs.reduce((a,b)=>a+b.n,0);
+   const grouped=tt>12||w/Math.max(1,tt)<5;
+   if(grouped)dense=true;
+   const total=grouped?rs.length:tt;
+   let i=0;
+   for(const t of rs){
+    const zero=t.post&&Math.abs(t.net)<1e-8, stroke=t.post?'#af431d':'#0c547d';
+    for(let n=0;n<(grouped?1:t.n);n++){
+     const px=x+w*(++i)/(total+1),py=y+Number(ystr)*scale;
+     const rad=Math.min(4,Math.max(1,w/(total+1)*.35),Math.max(1,scale*BAR[t.bar][0]*.65));
+     marks+='<circle data-post="'+(t.post?'true':'false')+'" data-zero="'+(zero?'true':'false')+'" data-y="'+t.y+'" data-d="'+t.d+'" data-group="'+t.number+'" cx="'+px+'" cy="'+py+'" r="'+rad+'" fill="'+(zero?'white':stroke)+'" stroke="'+stroke+'" stroke-width="1.3"/>';
+    }
+   }
+  }
+  const gr=make('div','sectionplot');
+  gr.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 258 180" role="img" aria-label="'+title+'，'+side+'受壓" data-scale="'+scale+'" data-top="'+y+'" data-bottom="'+bot+'">'
+  +'<line x1="12" y1="'+y+'" x2="240" y2="'+y+'" stroke="#a8bed0" stroke-dasharray="2 4"/><text x="12" y="'+(y-5)+'" font-size="8" fill="#4a627a">梁頂基準</text>'
+  +'<rect data-beam="true" x="'+x+'" y="'+y+'" width="'+w+'" height="'+H+'" fill="#fff" stroke="#46627a" stroke-width="1.25"/>'
+  +'<rect data-block="true" x="'+x+'" y="'+(neg?bot-blk:y)+'" width="'+w+'" height="'+blk+'" fill="#c9dff3" opacity=".9"/>'
+  +'<line data-a="true" x1="'+x+'" y1="'+yA+'" x2="'+(x+w)+'" y2="'+yA+'" stroke="#547f99" stroke-width=".8" stroke-dasharray="1.5 2"/>'
+  +'<line data-c="true" x1="'+(x-4)+'" y1="'+yN+'" x2="'+(x+w+4)+'" y2="'+yN+'" stroke="#304254" stroke-width="1.15" stroke-dasharray="5 3"/>'
+  +'<line x1="'+x+'" y1="'+yD+'" x2="'+(x+w)+'" y2="'+yD+'" '+dim+'/><path d="M '+x+' '+(yD-4)+' v 8 M '+(x+w)+' '+(yD-4)+' v 8" '+dim+'/>'
+  +'<text text-anchor="middle" x="124" y="13" font-size="10" fill="#243e57">b '+f(sec.b,1)+' cm</text>'
+  +'<line x1="'+xD+'" y1="'+y+'" x2="'+xD+'" y2="'+bot+'" '+dim+'/><path d="M '+(xD-3)+' '+y+' h 6 M '+(xD-3)+' '+bot+' h 6" '+dim+'/>'
+  +'<text x="'+(xD+5)+'" y="'+(y+H/2+3)+'" font-size="9" fill="#243e57">h '+f(sec.h,1)+'</text>'+marks+'</svg>';
+  panel.append(gr,make('p','axisnote',side+'受壓｜c '+f(r.c,2)+' cm｜a '+f(r.a,2)+' cm（由受壓面量）'));
+  if(key==='reduced')panel.append(make('p','section-origin',noCredit?'目前不計補植力｜補植筋仍畫在原位。':'現況斷面＋補植筋｜顯示本態總 Mn，非增加量。'));
+  const list=make('ul','sectionbars');for(const t of r.rows){
+   const zero=t.post&&Math.abs(t.net)<1e-8;const li=make('li');
+   li.append(make('span',t.post?'rebarDot planted':'rebarDot existing',zero?'○':'●'),make('span','',(t.post?'補植':key==='original'?'設計':'既有')+' 第 '+t.number+' 排：'+t.n+'×D'+D[t.bar]+'｜距頂 '+f(t.y,2)+' cm，d '+f(t.d,2)+' cm'+(t.post?'｜η '+f(t.eta,4):'')+(zero?(t.e<=0?'｜受壓不計力':'｜不計力'):'')));
+   list.append(li);
+  }panel.append(list);
+  if(dense)panel.append(make('p','small','密集處每組以一個符號表示；實際支數見清單。'));
+  host.replaceChildren(panel);
+ }
+}
+function calcUI({focusErrors=false,announce=false}={}){
+ showMode();
+ capture();document.querySelectorAll('[aria-invalid=true]').forEach(x=>x.removeAttribute('aria-invalid'));
+ const errors=[], flags=[], dir=$('direction').value, mode=$('method').value;
+ const err=(label,el)=>{errors.push({label,el});if(el)el.setAttribute('aria-invalid','true');};
+ const num=(raw,min,max,label,el,integer=false)=>{const v=raw===''||raw==null?NaN:Number(raw);
+  if(!Number.isFinite(v)||v<min||v>max||(integer&&!Number.isInteger(v))){err(label+'：請填 '+min+'–'+max+(integer?' 的整數':' 的數值'),el);return NaN;}return v;};
+ const gamma=mode==='hist'&&!noCredit?num($('gamma').value,1,3,'γ',$('gamma')):1;
+ function section(key){const p=states[key],e=k=>$('panel-'+key).querySelector('[data-key='+k+']');return {
+  b:num(p.section.b,10,1000,p.title+'梁寬',e('b')),h:num(p.section.h,10,1000,p.title+'梁深',e('h')),fc:num(p.section.fc,175,560,p.title+'混凝土強度',e('fc'))};}
+ const beforeBase=errors.length; const base=section('original'); const baseGeomOK=errors.length===beforeBase; const bn=errors.length; const now=section('current'); const nowGeomOK=errors.length===bn;
+ function readRows(key,sec,post=false){
+  const a=[],p=states[key];
+  for(const [i,g] of p.groups.entries()){
+   const n0=g.rowNo,name=p.title+'第 '+n0+' 排', el=k=>$('group-'+g.id).querySelector('[data-k='+k+']');
+   const bar=+g.bar,n=num(g.n,1,100,name+'支數',el('n'),true), fy=num(g.fy,2000,6000,name+' fy',el('fy')), y=num(g.y,BAR[bar][0]/2,sec.h-BAR[bar][0]/2,name+'中心位置',el('y'));
+   if(!Number.isFinite(sec.h))err(name+'：先修正梁深',el('y'));
+   const group={bar,n,fy,y,post,as:BAR[bar][1],eta:post?0:1,id:g.id,number:n0};
+   if(post&&!noCredit){
+    if(mode==='nom'){
+     if(!g.nomSource.trim())err(name+'：名義力來源不可空白',el('nomSource'));
+     const T=num(g.T,0,1000000,name+'單支名義力',el('T'));group.eta=nominal(group,T);group.audit={type:"nom",T};
+     group.origin=g.nomSource.trim();group.extra='單支 Tn,b '+f(T,1)+' kgf；名義降伏力 '+f(group.as*fy,1)+' kgf';
+    }else{
+     const L=num(g.L,1,10000,name+' L',el('L'));group.L=L;group.lOrigin=g.lMode==='auto'?'自動試算假設，非實測':isDemo?'虛構手算輸入':'使用者手填，未自動驗證來源';
+     if(!g.depthOK)err(name+'：請先採用試算預設或確認本排埋深資料');
+     let ld;
+     if(g.sub==='auto'){
+      const ref=depthRef(bar,fy);ld=ref?.ld;
+      if(!ref)err(name+'：基礎理論 Ld 暫無法計算');
+      group.audit={type:'hist',ld,x:ref?.x,z:ref?.z,auto:true};
+      group.origin='依號數｜V8 歷史參考條件；非規範／原廠值';
+      group.extra='基礎理論值，未核驗實案孔徑、厚度及邊距。';
+      flags.push('補植第 '+n0+' 排的 Ld 是歷史參考值，非規範／產品設計值。'+(g.lMode==='auto'?' L 為試算假設，不是實測。':''));
+     }else if(g.sub==='rebuild'){
+      const hist=(k,l,min,max,isInt=false)=>num(g[k],min,max,name+' '+l,el(k),isInt);
+      const x={bar,L,fy,fc:hist('fcBase','基材強度',175,560),s:hist('s','中心間距',1,10000),edge:hist('edge','中心邊距',1,10000),hole:hist('hole','鑽孔直徑',HIST_DB[bar]+.01,200),hbase:hist('hbase','厚度',1,10000),tail:hist('tail','底端距離',0,10000),tr:+g.tr,ntr:hist('ntr','圍束支數',0,100,true),str:hist('str','圍束間距',1,10000),ns:hist('ns','劈裂面支數',1,100,true),psi:hist('psi','ψs',.1,3),phis:hist('phis','φs',.1,1)};
+      const z=historical(x);ld=z.base;group.audit={type:"hist",ld,x,z};group.origin='V8 歷史校準重建';group.extra='劈裂 '+f(z.ls,1)+' ／黏結 '+f(z.lb,1)+' mm；'+z.control+'控制；歷史 db '+f(z.db,3)+' mm，用於埋深，不替代斷面公稱 As。';
+      if(z.warning)flags.push('補植第 '+n0+' 組：歷史配置、孔徑或校準區間有警示。');
+     }else{
+      ld=num(g.ld,1,10000,name+'基礎 Ld',el('ld'));if(!g.source.trim())err(name+'：基礎 Ld 來源不可空白',el('source'));
+      group.origin=g.source.trim();group.extra='外部基礎長度，請確認未包含 γ。';
+     }
+     group.audit??={type:"hist",ld};group.eta=reduce(group,ld);group.extra='L '+f(L,1)+' mm（'+group.lOrigin+'）／基礎 Ld '+f(ld,1)+' mm；γ 倍深度對照 '+f(Math.ceil(gamma*ld-1e-9),0)+' mm。 '+group.extra;
+    }
+   }else if(post){group.origin='指定不計補植力';group.extra='η = 0；幾何仍保留。';}
+   a.push(group);
+  }
+  return a;
+ }
+ const bo=errors.length, og=readRows('original',base);
+ const baseOK=baseGeomOK&&errors.length===bo&&og.length>0;
+ const be=errors.length, eg=readRows('current',now);
+ const currentOK=nowGeomOK&&errors.length===be&&eg.length>0;
+ const bp=errors.length, pg=readRows('post',now,true);
+ const postOK=errors.length===bp&&Number.isFinite(gamma);
+ if(baseOK)checkCloseRows(og,'原設計',flags);
+ if(currentOK)checkCloseRows(eg,'現況',flags);
+ if(currentOK&&postOK)checkCloseRows(eg.concat(pg),'補植後',flags);
+ if(!og.length)err('原設計至少加入一組鋼筋');
+ if(!eg.length)err('現況至少加入一組既有鋼筋');
+ wipeCards();$('delta').replaceChildren();$('rowResults').replaceChildren();$('intermediates').textContent='';markDirection(dir);
+ const ready=[baseOK,currentOK,currentOK&&postOK,currentOK&&postOK];
+ const postWaiting=mode==='hist'&&!noCredit&&states.post.groups.some(g=>!g.depthOK)?'待確認埋深':'待補補植資料';
+ const pending=['待補原設計資料','待補現況資料',currentOK?postWaiting:'待補現況資料',currentOK?postWaiting:'待補現況資料'];
+ const r0=ready[0]?solve(base,og,dir):null,r1=ready[1]?solve(now,eg,dir):null;
+ const r2=ready[2]?solve(now,eg.concat(pg),dir):null,r3=ready[3]?solve(now,eg.concat(pg.map(g=>({...g,eta:1}))),dir):null;
+ const set=[r0,r1,r2,r3];
+ const compFace=dir==='neg'?'下緣':'上緣',tensionFace=dir==='neg'?'上緣':'下緣';
+ const hasUnsolved=set.some((r,i)=>ready[i]&&!r),hasMissing=ready.some(x=>!x);
+ for(const [i,r] of set.entries()){
+   const card=$('cards').children[i];card.classList.toggle('missing',!r);
+   card.querySelector('b').textContent=r?momentText(r):ready[i]?'無力平衡解':pending[i];
+ }
+ if(r2){const vals=pg.map(g=>g.eta);const eta=vals.length?(Math.min(...vals)===Math.max(...vals)?f(vals[0],4):f(Math.min(...vals),4)+'–'+f(Math.max(...vals),4)):'—';const src=[...new Set(pg.map(g=>g.origin))];const ev=$('cards').children[2].querySelector('.evidence');ev.textContent=(noCredit?'不計補植傳力':mode==='hist'?'A｜歷史敏感度':'B｜名義上限情境')+' · η '+eta+(src.length?'｜'+(src.length===1?src[0]:'多組來源，見逐組明細'):'｜無補植組');}
+ const notes=[];
+ if(isDemo)notes.push('虛構手算例｜非專案。');
+ if(hasMissing)notes.push('部分情境待補資料。');
+ if(hasUnsolved)notes.push('至少一態無力平衡解。');
+ if(noCredit)notes.push('已指定不計補植傳力。');
+ if(errors.length)notes.push(errors.slice(0,3).map(e=>e.label).join('；')+'。');
+ notes.push(flags.length?flags.join(' '):'此頁不判施工或設計合格。');
+ notes.push(mode==='hist'?'歷史比例僅為敏感度。':'名義力須另行工程複核。');
+ $('resultStatus').textContent=notes.join(' ');
+ const delta=$('delta');
+ for(const [label,ref,isDesign] of [['補強後 − 現況未補',r1,false],['補強後 − 原設計',r0,true]]){
+  if(!r2||!ref)continue;
+  const cmp=compareMoment(r2,ref,now.h,isDesign?base.h:now.h);
+  const relation=!isDesign?'':cmp.sign===0?'（相同或在數值比較帶內）':cmp.sign<0?'（低於原設計）':'（高於原設計）';
+  if(isDesign&&cmp.sign<0){const card=$('cards').children[2];card.classList.add('is-below');card.append(make('span','below-label','低於原設計｜名義彎矩比較，非驗收'));}
+  delta.append(make('span',isDesign&&cmp.sign<0?'is-below':'',label+'：'+cmp.text+' tf·m'+relation));
+ }
+ if(delta.children.length)delta.append(make('small','','差額以未四捨五入的 |Mn| 相減；正負表示增減，不是彎矩方向；近零依數值比較帶顯示。'));
+ figureSet([['原設計',ready[0]?base:null,r0,'original',pending[0]],['現況未補',ready[1]?now:null,r1,'current',pending[1]],['考量埋深後',ready[2]?now:null,r2,'reduced',pending[2]]],dir);
+ if(r2){
+  $('intermediates').textContent='本次 '+compFace+'受壓、'+tensionFace+'受拉。β1 = '+f(r2.beta)+', c = '+f(r2.c,3)+' cm, a = '+f(r2.a,3)+' cm, Cc = '+f(r2.cc,1)+' kgf；力平衡殘差 '+f(r2.imbalance,6)+' kgf。';
+  let previous=null; for(const r of r2.rows){if(r.post!==previous){$('rowResults').append(make('h3','forcegroup',r.post?'補植各組｜取自右欄':'既有各組｜取自中欄'));previous=r.post;}const e=make('div','row');e.append(make('strong','',(r.post?'補植':'既有')+'第 '+r.number+' 排 · '+r.n+'×D'+D[r.bar]));
+   e.append(make('p','','d '+f(r.d,2)+' cm｜εs '+f(r.e,6)+'｜fs '+f(r.fs,1)+' kgf/cm²｜淨力 '+f(r.net,1)+' kgf'));
+   if(r.post){e.append(make('p','', 'η '+f(r.eta,6)+'｜'+(r.e<=0?'落在受壓區，補植不計':r.limited?'補植傳力上限控制':'未觸及折減上限')));e.append(make('p','small',r.origin+'｜'+r.extra));}
+   else if(r.inBlock)e.append(make('p','small','淨力含被取代混凝土的修正。'));$('rowResults').append(e);}
+ }
+ validResult=!hasUnsolved&&!hasMissing;
+ reportSnapshot=validResult?{set,secs:[base,now,now,now],pg,dir,mode,gamma,flags:flags.slice(),isDemo,noCredit,stamp:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',dateStyle:'short',timeStyle:'medium'}).format(new Date()),figs:['original','current','post'].map(k=>$('fig-'+k).querySelector('svg').outerHTML)}:null;
+ exportEnabled(validResult);$('belowStatus').textContent=validResult?'結果已更新，可回看頁首摘要。':hasMissing?'有效情境已更新；其他待補資料，暫停匯出。':'有情境無力平衡解，暫停匯出。';
+ if(announce)$('liveAnnounce').textContent=validResult?'計算結果與剖面已更新。':$('resultStatus').textContent;
+ if(focusErrors&&errors[0]?.el)errors[0].el.focus();
+}
+function loadSample(preset=false){
+ states.original.section={b:40,h:80,fc:280};states.current.section={b:40,h:80,fc:280};states.original.groups=[gDef(false)];states.current.groups=[gDef(false)];states.post.groups=[gDef(true,preset?{T:10640.7,nomSource:'虛構單支名義力，不是實案'}:{sub:'manual',lMode:'manual',depthOK:true,L:400,ld:800,source:'虛構手算基準，不是實案',T:10640.7,nomSource:'虛構單支名義力，不是實案'})];
+ $('method').value='hist';$('direction').value='pos';$('gamma').value='1.25';noCredit=false;isDemo=true;showFields();flushLive();
+}
+$('board').addEventListener('input',e=>{
+ const t=e.target,k=t.dataset.k;
+ if(!t.closest('.inputslot')||k==='sub')return;
+ const fg=t.closest('#panel-post .group'),g=fg&&states.post.groups.find(x=>'group-'+x.id===fg.id);
+ if(g&&(k==='bar'||k==='fy')){
+  g.depthOK=false;g.reviewAfterBar=g.lMode==='manual'||g.sub!=='auto';
+ }
+ if(g&&$('method').value==='hist'){
+  if(k==='L'){
+   g.lMode='manual';g.depthOK=!g.reviewAfterBar;
+  }
+  updateDepth(g,fg);
+ }
+ dirty();
+});
+$('board').addEventListener('change',e=>{if(e.target.closest('.inputslot')&&e.target.dataset.k!=='sub')scheduleLive(true);});
+$('board').addEventListener('keydown',e=>{if(e.target.matches('input')&&e.key==='Enter'){e.preventDefault();flushLive({announce:true});}});
+$('method').onchange=()=>{capture();showFields();dirty();scheduleLive(true);};
+$('direction').onchange=()=>{dirty();scheduleLive(true);};
+$('gamma').oninput=dirty;$('gamma').onchange=()=>scheduleLive(true);
+const runCompare=()=>flushLive({focusErrors:true,announce:true});
+$('calculate').onclick=runCompare;$('calculateBelow').onclick=runCompare;
+$('example').onclick=()=>loadSample(false);$('noCredit').onclick=()=>{noCredit=!noCredit;flushLive({announce:true});};
+$('jump').onclick=()=>{$('resultPane').focus({preventScroll:true});$('resultPane').scrollIntoView({block:'start'});};
+
+let reportSnapshot=null;
+const reportNames=['原設計','現況未補','考量埋深後','完全發展對照｜非驗收'];
+const reportLimit='僅作名義彎矩幅值試算，非 φMn、非設計或施工驗收。未檢核錨定、剪力、耐震、保護層、實際排距或鑽孔削弱；歷史埋深比例不等於規範或產品設計容量。';
+function compareMoment(a,b,h1,h2){
+ const n=a.mn-b.mn,tol=.1*(h1+h2)/1e5,sign=Math.abs(n)<=tol?0:Math.sign(n);
+ return {n,tol,sign,text:n===0?'0.000':Math.abs(n)<.0005?(n<0?'−':'＋')+'微量（絕對值 < 0.001）':(n<0?'−':'+')+f(Math.abs(n))};
+}
+function exportEnabled(ok){for(const id of ['print','word'])$(id).disabled=!ok;}
+const rf=(x,d=10)=>Number(x.toFixed(d)).toString();
+function makeReport(s){
+ const {set,secs,pg,dir,mode,gamma,flags,stamp,figs}=s;
+ const meta='V4.3｜'+stamp+'（臺北時間）｜'+(dir==='neg'?'負彎矩／梁底受壓':'正彎矩／梁頂受壓');
+ const parts=[];
+ const put=(kind,data,o={})=>parts.push({kind,data,...o});
+ put('title','RC 梁補植筋完整試算書');put('p',meta);put('p',reportLimit);
+ put('p',(s.isDemo?'虛構手算例｜非專案。 ':'')+(s.noCredit?'不計補植力情境；全發展對照仍取 η=1。':mode==='hist'?'歷史埋深敏感度；γ='+rf(gamma)+' 只作對照。':'單支名義傳力上限情境。'));
+ put('table',[['情境','|Mn|（tf·m）'],...set.map((r,i)=>[reportNames[i],f(r.mn)])]);
+ for(const [j,label] of [[1,'現況未補'],[0,'原設計']]){
+  const x=compareMoment(set[2],set[j],secs[2].h,secs[j].h);
+  put('p','考量埋深後 − '+label+'：'+x.text+' tf·m；原始差額約 '+rf(x.n,12)+'，數值比較帶 ±'+rf(x.tol,12)+'。'+(j===0?(x.sign<0?'低於原設計｜名義彎矩比較，非設計或施工驗收。':x.sign>0?'高於原設計。':'與原設計相同或在比較帶內。'):''),{alert:j===0&&x.sign<0});
+ }
+ put('p','差額用未四捨五入的幅值相減。比較帶以 0.1 kgf × 兩態梁深之和 ÷ 100,000 換算，僅用於顯示，非規範容許差或嚴格求解誤差界。');
+ for(const flag of flags)put('p','注意：'+flag);
+ put('figs',figs);
+ put('h','1｜公式、求解與單位',{page:true});put('p',meta);
+ for(const p of $('math').querySelectorAll('.formula p'))put('p',p.textContent);
+ put('p','d：正彎矩 = y；負彎矩 = h − y（y 皆由梁頂量）。c 初始區間 h×10⁻⁹ 到 10h，二分 112 次，驗收 |Cc−ΣFnet| < 0.1 kgf。實作 a=min(h,β1c)。');
+ put('p','拉力為正：Fnet=nAs(fs+q)，q=0.85fc′（既有筋且 d≤a），其餘 q=0。壓力 Cc 為正值，合力殘差=Cc−ΣFnet。Msteel=Fnet×d，Mc=Cc×a/2；|Mn|=(ΣMsteel−Mc)÷100,000（1 tf·m=100,000 kgf·cm）。下列代入略作截位顯示，運算用未捨入數值。');
+ put('h','2｜補植各排折減來源');if(!pg.length)put('p','無補植排。');
+ for(const row of pg){
+  const e=row.audit||{};put('sub','補植第 '+row.number+' 排｜'+row.origin);
+  if(e.type==='hist'){
+   put('p','L='+rf(row.L)+' mm（'+row.lOrigin+'），Ld,base='+rf(e.ld)+' mm（'+row.origin+'）；L/Ld='+rf(row.L/e.ld,12)+'，η=min(1,L/Ld,base)='+rf(row.eta,12)+'；ceil('+rf(gamma)+'×'+rf(e.ld)+')='+Math.ceil(gamma*e.ld-1e-9)+' mm，僅對照，不重複折減。');
+   put('p','補植應力上限 ηfy='+rf(row.eta,12)+'×'+rf(row.fy)+'≈'+rf(row.eta*row.fy,5)+' kgf/cm²；只限應力，不折減鋼筋面積。');
+   if(e.auto)put('p','自動起始 L=ceil(Ld)='+Math.ceil(e.ld)+' mm；是否採用或手動覆寫見上列 L 來源。沒有輸入實案孔徑、基材厚度或底端距離，未作安裝幾何檢核。');
+   if(e.x){
+    const {x,z}=e,cb=Math.min(x.s/2,x.edge),atr=x.ntr*Math.PI*HIST_DB[x.tr]**2/4,ktr=40*atr/(x.str*x.ns);
+    const qq=z.q>2.5?2.5+.75*(z.q-2.5):z.q;
+    const fcM=x.fc*.0980665,fyM=x.fy*.0980665,fbd=1.33307*Math.sqrt(fcM)*qq/(4*x.psi),tau=TAU[x.bar]*(x.fc/175)**.25;
+    put('p','單位換算 1 kgf/cm²=0.0980665 MPa：fc′='+rf(x.fc)+'×0.0980665='+rf(fcM)+' MPa；fy='+rf(x.fy)+'×0.0980665='+rf(fyM)+' MPa。');
+    put('p','歷史 g(q)='+rf(qq)+'；fbd=1.33307×√'+rf(fcM)+'×'+rf(qq)+'/(4×'+x.psi+')='+rf(fbd)+' MPa。τ='+TAU[x.bar]+'×('+x.fc+'/175)^0.25='+rf(tau)+' MPa（V8 歷史係數，非產品保證）。');
+    put('p','劈裂='+x.phis+'×'+z.db+'×'+rf(fyM)+'/(4×'+rf(fbd)+')='+rf(z.ls)+' mm；黏結='+x.phis+'×'+z.db+'×'+rf(fyM)+'/(4×'+rf(tau)+')='+rf(z.lb)+' mm；Ld=max('+rf(z.ls)+', '+rf(z.lb)+')='+rf(z.base)+' mm。φs 在分子，0.9 使這兩式結果為 φs=1 時的 90%；不是梁強度 φ。歷史 q>2.5 延伸會比同式硬取 2.5 的劈裂值短，不可視為規範允許。');
+    put('p','歷史輸入：基材 fc′ '+x.fc+' kgf/cm²；歷史 db '+z.db+'；s '+x.s+'；中心邊距 '+x.edge+(e.auto?' mm；不採用圍束，名義設定 #':'；孔徑 '+x.hole+'；基材厚度 '+x.hbase+'；底端距離 '+x.tail+' mm；圍束 #')+x.tr+'×'+x.ntr+'、每 '+x.str+' mm；同劈裂面 '+x.ns+' 支，ψs='+x.psi+'，φs='+x.phis+'。');
+    put('p','cb=min(s/2,中心邊距)='+rf(cb)+' mm；Atr=ntrπdb,tr²/4='+rf(atr)+' mm²；Ktr=40Atr/(str×ns)='+rf(ktr)+' mm；q=(cb+Ktr)/db='+rf(z.q)+'。fbd=1.33307√(fc′×0.0980665)×g(q)/(4ψs)，g(q)=q（q≤2.5），否則 2.5+0.75(q−2.5)。τ='+TAU[x.bar]+'×(fc′/175)^0.25。劈裂長度 φs×db×fy×0.0980665/(4fbd)='+rf(z.ls)+' mm；黏結長度 φs×db×fy×0.0980665/(4τ)='+rf(z.lb)+' mm；取較大值（'+z.control+'控制）。');
+   }
+  }else if(e.type==='nom')put('p','單支 Tn,b='+rf(e.T)+' kgf；單支 As×fy='+rf(row.as*row.fy)+' kgf；η=min(1,Tn,b/(As×fy))='+rf(row.eta,12)+'。');
+  else put('p','η=0，不計補植力；幾何仍保留。');
+ }
+ for(const [i,r] of set.entries()){
+  const g=secs[i];put('h',(i+3)+'｜'+reportNames[i],{page:true});put('p',meta);
+  put('p','b='+rf(g.b)+' cm，h='+rf(g.h)+' cm，fc′='+rf(g.fc)+' kgf/cm²，Es='+ES+' kgf/cm²；β1='+rf(r.beta)+'，c='+rf(r.c)+' cm，a='+rf(r.a)+' cm。');
+  if(i===3)put('p','此為 η=1 的理論對照，不代表已充分發展或可施工。');
+  const name=x=>(x.post?'補植':'既有／設計')+'第'+x.number+'排';
+  put('table',[['排別','規格／支','單支 As cm²','fy kgf/cm²','y cm','d cm','η','應力上限 kgf/cm²'],...r.rows.map(x=>[name(x),'D'+D[x.bar]+' × '+x.n,rf(x.as),rf(x.fy),rf(x.y),rf(x.d),rf(x.eta,12),rf(x.fy*x.eta)])]);
+  put('table',[['排別','εs','fs kgf/cm²','q kgf/cm²','Fnet kgf','Fnet×d kgf·cm'],...r.rows.map(x=>[name(x),rf(x.e,10),rf(x.fs,4),rf(x.inBlock?.85*g.fc:0,4),rf(x.net,5),rf(x.net*x.d,4)])]);
+  for(const x of r.rows){
+   const q=x.inBlock?.85*g.fc:0,dexpr=dir==='neg'?rf(g.h)+'−'+rf(x.y):rf(x.y);
+   const elastic=ES*x.e,cap=x.fy*x.eta;
+   put('p',name(x)+'：d='+dexpr+'='+rf(x.d)+' cm；εs=0.003×('+rf(x.d)+'−'+rf(r.c)+')/'+rf(r.c)+'≈'+rf(x.e,10)+'；Esεs='+ES+'×('+rf(x.e,10)+')≈'+rf(elastic,5)+' kgf/cm²。');
+   put('p',(x.post?'補植拉應力受上限限制，受壓取零：fs=max(0,min('+rf(elastic,5)+', '+rf(cap,5)+'))':'既有／設計筋：fs=clamp('+rf(elastic,5)+', '+rf(-cap,5)+', '+rf(cap,5)+')')+'='+rf(x.fs,5)+' kgf/cm²；Fnet='+x.n+'×'+rf(x.as)+'×('+rf(x.fs,5)+'+'+rf(q,5)+')≈'+rf(x.net,5)+' kgf；力矩='+rf(x.net,5)+'×'+rf(x.d)+'≈'+rf(x.net*x.d,4)+' kgf·cm。');
+  }
+  const force=r.rows.reduce((a,x)=>a+x.net,0),moment=r.rows.reduce((a,x)=>a+x.net*x.d,0);
+  put('p','Cc=0.85 × '+rf(g.fc)+' × '+rf(g.b)+' × '+rf(r.a)+' ≈ '+rf(r.cc,5)+' kgf；ΣFnet≈'+rf(force,5)+' kgf；殘差 Cc−ΣFnet≈'+rf(r.imbalance,9)+' kgf。');
+  put('p','|Mn| ≈ ('+rf(moment,4)+' − '+rf(r.cc,5)+' × '+rf(r.a,8)+'/2) ÷ 100,000 = '+rf(r.mn,10)+' tf·m；摘要 '+f(r.mn)+' tf·m。');
+ }
+ return {parts,meta};
+}
+function reportDOM(report){
+ const root=$('printReport');root.replaceChildren();
+ for(const p of report.parts){
+  if(p.kind==='figs'){const box=make('div','reportfigs');for(const [i,img] of p.data.entries()){const el=make('figure');const div=make('div');div.innerHTML=img;el.append(div,make('figcaption','',reportNames[i]));box.append(el);}root.append(box);}
+  else if(p.kind==='table'){const t=make('table'),head=make('thead'),body=make('tbody');for(const [i,row] of p.data.entries()){const tr=make('tr');for(const v of row)tr.append(make(i?'td':'th','',v));(i?body:head).append(tr);}t.append(head,body);root.append(t);}
+  else root.append(make({title:'h1',h:'h2',sub:'h3',p:'p'}[p.kind],p.page?'report-break':p.alert?'report-alert':'',p.data));
+ }
+}
+const xmlEscape=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[x]));
+function docZip(files){
+ const te=new TextEncoder(),list=[],cd=[];let offset=0,centralSize=0;
+ const write=(v,p,x,n=4)=>n===4?v.setUint32(p,x,true):v.setUint16(p,x,true);
+ const header=(n,...k)=>{const a=new Uint8Array(n),v=new DataView(a.buffer);for(const [p,x,w] of k)write(v,p,x,w);return a;};
+ for(const [name,content] of Object.entries(files)){
+  const b=typeof content==='string'?te.encode(content):content,n=te.encode(name);let crc=-1;for(const c of b){crc^=c;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}crc=(crc^-1)>>>0;
+  list.push(header(30,[0,0x04034b50],[4,20,2],[10,0,2],[12,33,2],[14,crc],[18,b.length],[22,b.length],[26,n.length,2]),n,b);
+  cd.push(header(46,[0,0x02014b50],[4,20,2],[6,20,2],[12,0,2],[14,33,2],[16,crc],[20,b.length],[24,b.length],[28,n.length,2],[42,offset]),n);
+  offset+=30+n.length+b.length;centralSize+=46+n.length;
+ }
+ const count=cd.length/2;
+ return new Blob([...list,...cd,header(22,[0,0x06054b50],[8,count,2],[10,count,2],[12,centralSize],[16,offset])],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+async function svgPng(svg){
+ const u=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml;charset=utf-8'}));
+ try{const i=new Image();i.src=u;await i.decode();const c=document.createElement('canvas');c.width=516;c.height=360;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,516,360);ctx.drawImage(i,0,0,516,360);const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!blob)throw Error('無法產生剖面圖');return new Uint8Array(await blob.arrayBuffer());}finally{URL.revokeObjectURL(u);}
+}
+async function reportWord(report){
+ const decl='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',w='http://schemas.openxmlformats.org/wordprocessingml/2006/main',r='http://schemas.openxmlformats.org/officeDocument/2006/relationships',pr='http://schemas.openxmlformats.org/package/2006/relationships';
+ const rel=(id,type,target)=>'<Relationship Id="'+id+'" Type="'+r+'/'+type+'" Target="'+target+'"/>';
+ const p=(t,opt={})=>'<w:p><w:pPr>'+ (opt.page?'<w:pageBreakBefore/>':'')+(opt.alert?'<w:keepLines/><w:pBdr><w:top w:val="single" w:sz="14" w:color="B42318"/><w:left w:val="single" w:sz="14" w:color="B42318"/><w:bottom w:val="single" w:sz="14" w:color="B42318"/><w:right w:val="single" w:sz="14" w:color="B42318"/></w:pBdr>':'')+'<w:spacing w:after="110"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Calibri" w:eastAsia="Microsoft JhengHei"/>'+(opt.bold||opt.alert?'<w:b/>':'')+'<w:sz w:val="'+(opt.size||20)+'"/>'+(opt.alert?'<w:color w:val="A0261A"/>':'')+'</w:rPr><w:t xml:space="preserve">'+xmlEscape(t)+'</w:t></w:r></w:p>';
+ const table=(rows)=>{const widths=rows[0].length===2?[5400,4250]:rows[0].length===8?[1400,1050,1050,1150,950,950,1050,2050]:[1440,1490,1600,1420,1750,1950];return '<w:tbl><w:tblPr><w:tblW w:w="9650" w:type="dxa"/><w:tblBorders>'+['top','left','bottom','right','insideH','insideV'].map(k=>'<w:'+k+' w:val="single" w:sz="4" w:color="C2D0DF"/>').join('')+'</w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+widths.map(n=>'<w:gridCol w:w="'+n+'"/>').join('')+'</w:tblGrid>'+rows.map((row,i)=>'<w:tr><w:trPr><w:cantSplit/>'+(!i?'<w:tblHeader/>':'')+'</w:trPr>'+row.map((x,j)=>'<w:tc><w:tcPr><w:tcW w:w="'+widths[j]+'" w:type="dxa"/>'+(!i?'<w:shd w:fill="E6EFF8"/>':'')+'</w:tcPr>'+p(x,{bold:!i,size:18})+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>'+p('');};
+ const image=(i)=>{const n=i+1,cx=1720000,cy=1200000;return '<w:r><w:drawing><wp:inline><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+n+'" name="剖面 '+n+'" descr="'+xmlEscape(reportNames[i])+'"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="'+n+'" name="section'+n+'.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="pic'+n+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';};
+ const files={},rels=[rel('hdr','header','header1.xml')],body=[];
+ for(const x of report.parts){
+  if(x.kind==='figs'){const pics=await Promise.all(x.data.map(svgPng));pics.forEach((b,i)=>{const n=i+1;files['word/media/section'+n+'.png']=b;rels.push(rel('pic'+n,'image','media/section'+n+'.png'));});body.push(p('原設計　／　現況未補　／　考量埋深後',{bold:true}),'<w:p>'+pics.map((_,i)=>image(i)).join('')+'</w:p>',p('三圖共同比例；橫向位置僅示意，不是放樣。'));}
+  else if(x.kind==='table')body.push(table(x.data));
+  else body.push(p(x.data,{page:x.page,alert:x.alert,bold:x.kind!=='p',size:{title:34,h:27,sub:22}[x.kind]}));
+ }
+ const ns=' xmlns:w="'+w+'" xmlns:r="'+r+'"';
+ files['[Content_Types].xml']=decl+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/header1.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml"/></Types>';
+ files['_rels/.rels']=decl+'<Relationships xmlns="'+pr+'">'+rel('main','officeDocument','word/document.xml')+'</Relationships>';
+ files['word/_rels/document.xml.rels']=decl+'<Relationships xmlns="'+pr+'">'+rels.join('')+'</Relationships>';
+ files['word/header1.xml']=decl+'<w:hdr'+ns+'>'+p(report.meta,{size:16})+'</w:hdr>';
+ files['word/document.xml']=decl+'<w:document'+ns+' xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>'+body.join('')+'<w:sectPr><w:headerReference w:type="default" r:id="hdr"/><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1128" w:bottom="1000" w:left="1128" w:header="500" w:footer="500" w:gutter="0"/></w:sectPr></w:body></w:document>';
+ return docZip(files);
+}
+function captureReport(){flushLive();if(!validResult||!reportSnapshot)return null;return makeReport(reportSnapshot);}
+$('print').onclick=()=>{const report=captureReport();if(report){reportDOM(report);window.print();}};
+$('word').onclick=async()=>{const report=captureReport();if(!report)return;const snapshot=reportSnapshot;const ui=$('exportStatus');ui.textContent='正在產生 Word…';try{const blob=await reportWord(report);if(!validResult||reportSnapshot!==snapshot){ui.textContent='資料已變更，請重新匯出。';return;}const u=URL.createObjectURL(blob),a=make('a');a.href=u;a.download='RC梁補植筋_完整試算書_'+snapshot.stamp.replace(/[\/: ]/g,'-')+'.docx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);ui.textContent='已下載 Word 計算書。';}catch(e){ui.textContent='Word 匯出失敗，請重試或另存 PDF。';}};
+window.addEventListener('beforeprint',()=>{if(validResult&&reportSnapshot)reportDOM(makeReport(reportSnapshot));else $('printReport').replaceChildren(make('p','','輸入未完成或無力平衡解，暫無可匯出的計算書。'));});
+
+loadSample(true);
+</script></html>
