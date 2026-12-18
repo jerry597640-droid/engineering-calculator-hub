@@ -866,6 +866,18 @@ table.data-table tr:hover td {
     .rc-row-scope{font-size:.81rem}
     .rc-axis{font-size:.75rem}
   }
+  .rc-compare-target{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:.45rem .85rem;background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:.65rem .8rem;margin:0 0 .65rem;color:#172554}
+  .rc-compare-target dt{font-weight:650;color:#334155;font-size:.82rem}
+  .rc-compare-target dd{margin:2px 0 0;font-weight:750;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .rc-stage-unit{white-space:nowrap;font-size:.75em;color:#334155}
+  .rc-stage-text{min-width:0;overflow-wrap:anywhere}
+  .rc-stage-text small{display:block;margin-top:2px}
+  @media(max-width:520px){.rc-compare-target,.compare-grid{grid-template-columns:1fr}
+    .rc-compare-target>div,.compare-cell{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:.45rem .55rem}
+    .rc-compare-target dd{text-align:right;max-width:13em}
+    .compare-cell{padding:8px 10px}
+    .compare-cell strong{font-size:18px;text-align:right;white-space:nowrap}
+  }
   @media print{.rc-flow-caption,[data-opt-jump],.rc-opt-fix{display:none!important}}
 </style>
 </head>
@@ -874,7 +886,7 @@ table.data-table tr:hover td {
   <header class="topbar">
     <div class="topbar-brand">
       <h1>RC 梁版植筋前後彎矩強度分析程式</h1>
-      <span class="topbar-badge">1.6 計算核心 · 候選預覽修正版</span>
+      <span class="topbar-badge">1.6.1 · 斷面比較與 φ 公式修正版</span>
     </div>
     <details class="file-tools" open><summary>範例、復原與 JSON 備份</summary>
     <div class="topbar-actions">
@@ -1023,6 +1035,7 @@ table.data-table tr:hover td {
         <div id="compare-values"></div>
         <details class="analysis-limit"><summary>試算範圍與規範來源</summary>
           <p>僅比較矩形 RC 梁／版條帶的彎矩強度。植筋折減係數 η 是輸入假設或錨定試算值。畫面通過不等於膠材認證、錨定、施工、耐震或完整規範通過。版按輸入的條帶寬度計算；Mu 請輸入同一條帶的總需求。</p>
+          <p><strong>本版 φ：</strong>依<a href="https://www.nlma.gov.tw/uploads/files/011d9249cac7d6c5547786aa348e352a.pdf#page=366">國土署表 21.2.2</a>「其他」橫向鋼筋欄。最外排拉力筋 εt 達 εty + 0.003 才取 φ = 0.90；εty 採 fy / Es。εt ≥ 0.004 為工具初篩，不等於符合梁、版延展性要求。η 未變更。</p>
           <p><a href="https://www.nlma.gov.tw/ch/legislation/regsearch/6874">內政部規範及勘誤</a> · <a href="https://www.concrete.org/topicsinconcrete/318buildingcodeportal.aspx">ACI 318-25 官方說明</a>。程式未逐條完成合規驗證。</p>
         </details>
       </div>
@@ -2109,7 +2122,7 @@ function calculateFlexuralStrength(item, isBaseline = false, memberType = 'beam'
       `最外排拉力筋未達降伏 (εt = ${et.toFixed(4)} < εty = ${ety.toFixed(4)})，${usedExactCompatibility ? '已採應變相容降減應力求解' : '請注意斷面屬壓力控制'}`
     );
   } else if (!etOk) {
-    warnings.push(`拉力鋼筋淨拉應變 εt = ${et.toFixed(4)} < 0.004，不符撓曲構件延展性規定`);
+    warnings.push(`拉力鋼筋淨拉應變 εt = ${et.toFixed(4)} < 0.004，未達本工具的斷面初篩門檻`);
   }
   if (!rhoOk) {
     warnings.push(`有效拉力鋼筋比 ρ = ${rho.toFixed(5)} > ρmax = ${rhoMax.toFixed(5)}（超筋）`);
@@ -2123,8 +2136,9 @@ function calculateFlexuralStrength(item, isBaseline = false, memberType = 'beam'
   if (et <= ety) {
     phi = 0.65;
     sectionControl = `壓力控制 (φ = 0.65, εt≤εty)`;
-  } else if (et < 0.005) {
-    phi = 0.65 + (0.25 * (et - ety)) / (0.005 - ety);
+  } else if (et < ety + 0.003) {
+    // 國土署表 21.2.2「其他」橫向鋼筋欄；本工具採 εty = fy/Es。
+    phi = 0.65 + (0.25 * (et - ety)) / 0.003;
     sectionControl = `過渡斷面 (φ = ${phi.toFixed(3)})`;
   }
 
@@ -2593,7 +2607,7 @@ function buildChecklistRows(res, targetMoment, hasMu) {
   return [
     { item: `彎矩強度 (φMn ≧ ${targetName})`, value: `${res.phiMn.toFixed(2)} tf-m`, limit: `≧ ${targetMoment.toFixed(2)} tf-m`, ok: res.isBaseline ? (!hasMu || res.phiMn >= targetMoment) : res.strengthOk },
     { item: '最大鋼筋比 (ρ ≦ ρmax)', value: res.rho.toFixed(5), limit: `≦ ${res.rhoMax.toFixed(5)}`, ok: res.rhoOk },
-    { item: '淨拉應變 (εt ≧ 0.004)', value: Number.isFinite(res.et) ? res.et.toFixed(4) : '∞', limit: '≧ 0.0040', ok: res.etOk },
+    { item: '淨拉應變初篩 (εt ≧ 0.004)', value: Number.isFinite(res.et) ? res.et.toFixed(4) : '∞', limit: '≧ 0.0040', ok: res.etOk },
     { item: '拉力筋降伏 (εt ≧ εty)', value: Number.isFinite(res.et) ? res.et.toFixed(4) : '∞', limit: `≧ ${res.ety.toFixed(4)}`, ok: res.tensionYielded },
     { item: '最小鋼筋量 (As,eff ≧ As,min)', value: `${res.AsEff.toFixed(2)} cm²`, limit: `≧ ${res.AsMin.toFixed(2)} cm²`, ok: res.asMinOk },
     { item: '配置可行性 (F1~F6)', value: res.feasibility.ok ? '全部通過' : res.feasibility.failedIds.join(', '), limit: 'F1~F6 皆 ✓', ok: res.feasibility.ok },
@@ -2693,7 +2707,7 @@ function evaluateAllSchemes(projectData) {
 
   const conclusions = [
     `1. 分析假設：本工具提供彎矩試算，不代表通過 ACI 或內政部完整規範。各排拉力筋依排距或指定位置計算深度，有效深度 d 以有效面積加權重心 d't 計算，最外排深度 dt 用於應變 εt 檢核；拉力筋全部降伏時採有效面積加權重心；必要時由原引擎以逐排應變相容計算。實測降伏強度限制僅供參考，本計算採實測值計入；${roundingNote}。`,
-    `2. 力平衡與檢核基準：依 Cc + Cs − T = 0 求解中立軸深度 X，所有方案最大力平衡誤差為 ${maxBalanceErr.toFixed(4)} tf（${maxBalanceErr < 0.01 ? '收斂正常' : '請檢核輸入異常'}）；本次以「${targetLabel}」並同步檢核 ρ≦ρmax、εt≧0.004、As,eff≧As,min 與配置可行性 F1~F6 作為判定依據。`,
+    `2. 力平衡與檢核基準：依 Cc + Cs − T = 0 求解中立軸深度 X，所有方案最大力平衡誤差為 ${maxBalanceErr.toFixed(4)} tf（${maxBalanceErr < 0.01 ? '收斂正常' : '請檢核輸入異常'}）；本次以「${targetLabel}」並同步檢核 ρ≦ρmax、εt≧0.004（工具初篩）、As,eff≧As,min 與配置可行性 F1~F6 作為判定依據。`,
   ];
 
   if (failing.length > 0) {
@@ -2704,7 +2718,7 @@ function evaluateAllSchemes(projectData) {
           const etaHint = s.inputs.nPost > 0 && s.inputs.reduction < 1 ? `，受植筋折減 η=${formatEta(s.inputs.reduction)} 等影響` : '';
           failParts.push(`達成率 ${(s.ratio * 100).toFixed(1)}% 未達${hasMu ? ' Mu' : '原設計基準'}${etaHint}`);
         }
-        if (!s.ductilityOk) failParts.push('不符 ρ≦ρmax 或 εt≧0.004 延展性規定');
+        if (!s.ductilityOk) failParts.push('不符 本工具初篩（ρ≦ρmax 或 εt≧0.004）');
         if (!s.asMinOk) failParts.push(`低於最小鋼筋量 As,min=${s.AsMin.toFixed(2)} cm²`);
         if (!s.feasibleOk) failParts.push(`配置不可行 (${s.feasibility.failedIds.join(',')})`);
         return `${s.code}「${s.name}」（φMn = ${s.phiMn.toFixed(2)} tf-m，${failParts.join('且')}）`;
@@ -3545,8 +3559,8 @@ function docxBuildDocumentXml(projectData, baseline, schemes, conclusions, chart
   const targetMoment = evaluation.targetMoment ?? baseline.phiMn;
   const hasMu = !!evaluation.hasMu;
   const targetRuleText = hasMu
-    ? `判定依據：φMn ≧ Mu（設計需求 Mu = ${evaluation.mu.toFixed(2)} tf-m），且須符合 ρ≦ρmax、εt≧0.004、As,eff≧As,min 及配置可行性 F1~F6`
-    : `判定依據：φMn ≧ φMn,0（原設計基準 φMn,0 = ${baseline.phiMn.toFixed(2)} tf-m），且須符合 ρ≦ρmax、εt≧0.004、As,eff≧As,min 及配置可行性 F1~F6`;
+    ? `判定依據：φMn ≧ Mu（設計需求 Mu = ${evaluation.mu.toFixed(2)} tf-m），且須符合 ρ≦ρmax、εt≧0.004（工具初篩）、As,eff≧As,min 及配置可行性 F1~F6`
+    : `判定依據：φMn ≧ φMn,0（原設計基準 φMn,0 = ${baseline.phiMn.toFixed(2)} tf-m），且須符合 ρ≦ρmax、εt≧0.004（工具初篩）、As,eff≧As,min 及配置可行性 F1~F6`;
 
   let body = '';
   body += docxP('RC 梁版植筋前後彎矩強度計算書', { bold: true, size: 32, color: '0F172A', align: 'center', spaceAfter: 100 });
@@ -3784,7 +3798,7 @@ function buildXlsxBytes(projectData, evaluation) {
   s1Rows.push([
     {
       v: hasMu
-        ? `判定依據：φMn ≧ Mu (${mu.toFixed(2)} tf-m)，且符合 ρ≦ρmax、εt≧0.004、As,eff≧As,min 及 F1~F6`
+        ? `判定依據：φMn ≧ Mu (${mu.toFixed(2)} tf-m)，且符合 ρ≦ρmax、εt≧0.004（工具初篩）、As,eff≧As,min 及 F1~F6`
         : `判定依據：φMn ≧ 原設計基準 φMn,0 (${baseline.phiMn.toFixed(2)} tf-m)，並列出本工具的斷面與配置檢核`,
       s: 0,
     },
@@ -4325,13 +4339,15 @@ function renderFocusedComparison(evaluation) {
   const item=evaluation.schemes[i];
   const c=getStageComparison(evaluation,state.schemes[i],i);
   document.getElementById('compare-values').innerHTML =
-    '<div class="compare-grid">'+[
+    '<dl class="rc-compare-target"><div><dt>比對目標</dt><dd>'+escHtml(evaluation.targetLabel)+'</dd></div>'+
+    '<div><dt>與目標差額</dt><dd>'+signedMoment(c.margin)+'</dd></div>'+
+    '<div><dt>斷面試算結果</dt><dd>'+escHtml(item.status)+'</dd></div></dl>'+
+    '<div class="compare-grid" aria-label="三態設計彎矩強度 φMn">'+[
       ['原設計基準',evaluation.baseline.phiMn,'獨立原設計資料'],
       ['同方案未計植筋',c.before,'保留本方案既有筋'],
       ['計入植筋',c.after,'η = '+formatEta(item.inputs.reduction)]
-    ].map(([label,n,sub])=>'<div class="compare-cell">'+label+'<strong>'+momentText(n)+'</strong><small>'+sub+'</small></div>').join('')+'</div>'+
-    '<p class="compare-note"><strong>設計彎矩強度 φMn（tf-m）</strong> · 植筋增減 '+signedMoment(c.gain)+(c.before===null?'（未計植筋時無有效拉力筋）':'')+'</p>'+
-    '<p class="compare-note">比對目標：'+escHtml(evaluation.targetLabel)+' · 與目標差額 <strong>'+signedMoment(c.margin)+'</strong> · 斷面試算：'+escHtml(item.status)+'</p>';
+    ].map(([label,n,sub])=>'<div class="compare-cell"><div class="rc-stage-text">'+label+'<small>'+sub+'</small></div><strong>'+momentText(n)+(Number.isFinite(n)?' <span class="rc-stage-unit">tf·m</span>':'')+'</strong></div>').join('')+'</div>'+
+    '<p class="compare-note"><strong>植筋增減</strong>（計入植筋 − 同方案未計植筋）：'+signedMoment(c.gain)+(c.before===null?'（未計植筋時無有效拉力筋）':'')+'</p>';
 }
 
 const STORAGE_KEY = 'rc_rebar_moment_project_v1';
