@@ -508,9 +508,9 @@ html{scroll-behavior:smooth;scroll-padding-top:100px}.skip-link{position:fixed;l
   },
   {
     "id": "rc-beam-embedment-flexure",
-    "name": "RC 梁補植筋埋深與彎矩工作台 V4.3",
+    "name": "RC 梁補植筋埋深與彎矩工作台 V4.4",
     "category": "構材分析設計",
-    "description": "依鋼筋號數帶入埋深試算值，三態剖面即時比較；支援逐步計算書 Word／PDF。名義彎矩試算，非施工驗收。",
+    "description": "依鋼筋號數帶入埋深試算值，三態剖面即時比較；可預覽及匯出七章式 Word／PDF 計算書，含彎矩與埋深折減代入。非施工驗收。",
     "url": "https://jerry597640-droid.github.io/engineering-calculator-hub/rc-beam-embedment-flexure/",
     "code": "RC-LD",
     "favorite": false
@@ -931,6 +931,15 @@ try{const marker='engineering-calculator-hub.aluminum-formwork.v1';if(!localStor
   if(!exists)tools.push(structuredClone(item));
   try{if(!exists)localStorage.setItem(KEY,JSON.stringify({version:1,tools}));localStorage.setItem(marker,'1')}catch{startupWarning='RC 梁補植筋工作台已載入，可由清單匯出保存。'}
  }
+}
+// Refresh the built-in workbench title without replacing custom entries.
+{
+ const k=KEY+'.rc-beam-embedment-flexure.report44';
+ try{if(!localStorage.getItem(k)){
+  const tool=tools.find(t=>t.id==='rc-beam-embedment-flexure');
+  if(tool&&tool.name==="RC 梁補植筋埋深與彎矩工作台 V4.3"&&tool.url===SEED.find(t=>t.id===tool.id)?.url){tool.name="RC 梁補植筋埋深與彎矩工作台 V4.4";if(tool.description==="依鋼筋號數帶入埋深試算值，三態剖面即時比較；支援逐步計算書 Word／PDF。名義彎矩試算，非施工驗收。")tool.description="依鋼筋號數帶入埋深試算值，三態剖面即時比較；可預覽及匯出七章式 Word／PDF 計算書，含彎矩與埋深折減代入。非施工驗收。";localStorage.setItem(KEY,JSON.stringify({version:1,tools}));}
+  localStorage.setItem(k,'1');
+ }}catch{}
 }
 render();if(startupWarning)notify(startupWarning);
 </script>
