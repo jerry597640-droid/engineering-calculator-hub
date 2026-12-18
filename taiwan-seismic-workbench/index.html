@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-Hant-TW">
+<html lang="zh-Hant-TW" data-release="seismic-audit-1">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -28,6 +28,11 @@ summary{cursor:pointer;font-weight:700}hr{border:0;border-top:1px solid var(--li
 @media(max-width:380px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{.top{background:#fff;color:#000}.top p,.eyebrow{color:#333}.brand-tools,.logo,.tabs,.buttons,.notes,button{display:none!important}.workspace{display:block}.card{break-inside:avoid;box-shadow:none}.table-wrap{max-height:none}}
 
+.review-nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin:0 0 10px}.jump{padding:8px 12px;border:1px solid #b9cde0;border-radius:8px;background:white;font-weight:700;text-decoration:none}.review-banner{background:#fff7e8;border:1px solid #e6c58f;border-left:4px solid #ac640e;border-radius:8px;padding:8px 12px;color:#63420d;font-size:.84rem;margin:0 0 14px}.review-banner strong{display:block}.inputs,.results{min-width:0}.results h2[tabindex]{scroll-margin-top:12px}
+.audit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}.audit-card{border:1px solid #cbd9e8;border-radius:8px;padding:9px 12px;min-width:0;overflow-wrap:anywhere;background:#f7fafe}.audit-card[data-control="true"]{border-color:#bc7932;background:#fff7e9}.audit-card summary span,.audit-card summary strong,.audit-card summary small{display:block}.audit-card summary strong{font-size:1.25em}.audit-card summary small{color:#4b5e71}.audit-card p{margin-top:7px;font-size:.82rem}
+.export-guide{border-top:1px solid var(--line);margin-top:10px;padding-top:9px}.table-wrap:focus-visible{outline:2px solid #1766bd;outline-offset:2px}
+@media(max-width:760px){.brand{padding-block:14px}.audit-grid{grid-template-columns:1fr}.audit-card summary,.buttons button,.tabs button{min-height:44px}}
+@media print{.review-nav{display:none}.audit-card{break-inside:avoid}}
 </style>
 
 
@@ -40,7 +45,7 @@ summary{cursor:pointer;font-weight:700}hr{border:0;border-top:1px solid var(--li
   <div class="brand-tools"><a href="https://jerry597640-droid.github.io/engineering-calculator-hub/">← 工程計算工具中心</a><a href="https://www.nlma.gov.tw/ch/legislation/regsearch/175" target="_blank" rel="noopener">內政部 113.03.01 修正 ↗</a></div>
 </div></header>
 <main class="shell">
-  <div class="nav"><div class="tabs" aria-label="工作區"><button id="spectrumTab" type="button" aria-pressed="true">設計反應譜</button><button id="staticTab" type="button" aria-pressed="false">靜力分析 T · V · Fₓ</button></div><div id="siteStatus" class="pill" role="status">讀取工址資料…</div></div>
+  <div class="nav"><div class="tabs" aria-label="工作區"><button id="spectrumTab" type="button" aria-pressed="true">設計反應譜</button><button id="staticTab" type="button" aria-pressed="false">靜力分析 T · V · Fₓ</button></div></div><div class="review-nav"><p id="siteStatus" class="pill" role="status">讀取工址資料…</p><a class="jump" id="jumpResults" href="#spectrumResults">看反應譜結果 ↓</a></div><p class="review-banner"><strong>試算結果，不等於專案核定</strong>請依個案核對工址、地盤及近斷層距離。預載值只供示範。</p>
   <noscript><p class="alert">啟用 JavaScript 後即可使用。資料及計算均在瀏覽器內處理。</p></noscript>
   <div class="workspace">
   <section class="inputs" aria-label="參數輸入">
@@ -66,16 +71,16 @@ summary{cursor:pointer;font-weight:700}hr{border:0;border-top:1px solid var(--li
       <div class="cols"><label>週期係數 Cₜ<input type="number" id="ct" value=".070" min=".0001" step="any"></label><label>韌性容量 R · 表 1-3<input type="number" id="R" value="4.8" min="1" step="any"></label>
       <label>用途係數 I · §2.8<select id="I"><option value="1">1.00 · 第四類</option><option value="1.25">1.25 · 符合第三類</option><option value="1.5">1.50 · 第一、二類</option></select></label><label>起始降伏放大 αᵧ<select id="ay"><option value="1.5">1.50 · RC 使用相應組合</option><option value="1.2">1.20 · 鋼構 ASD</option><option value="1">1.00 · 鋼構／SRC LRFD 等</option></select></label></div>
       <label>分析週期 T<sub>dyn</sub> (s)<input type="number" id="Tdyn" min=".0001" step="any" placeholder="留空則採 Cₜhₙ¾"></label>
-      <p class="sub">R = 4.8 為示範值，請逐方向查表。αᵧ 須符合實際載重組合。靜力頁採 5% 反應譜。</p>
+      <p class="sub">R = 4.8 為示範值，請逐方向查表；αᵧ 須符合載重組合。本頁採 5% 靜力基準，未實作 §3.3 土壤與結構互制的阻尼調整。樓層重量依 §2.2 核對活動隔間、儲藏活載及容器內容物。</p>
       <hr><h3>快速生成樓層</h3><div class="cols trio"><label>樓層數<input type="number" id="floors" value="7" min="1" max="60" step="1"></label><label>標準層高 (m)<input type="number" id="height" value="3.4" min=".01" step="any"></label><label>標準層重 (tf)<input type="number" id="weight" value="450" min="0" step="any"></label></div>
       <div class="cols"><label>首層高度 (m)<input type="number" id="first" value="4.2" min=".01" step="any"></label><label>頂層重量 (tf)<input type="number" id="roof" value="380" min="0" step="any"></label></div><button id="generate" type="button">重新生成樓層表</button><p id="generationError" class="sub" role="status"></p>
     </article>
   </section>
   <section class="results" aria-label="計算結果">
     <div id="spectrumPanel">
-      <article class="card"><h2><b>02</b> 工址反應譜參數</h2><p id="siteError" class="alert" role="alert" hidden></p>
+      <article class="card"><h2 id="spectrumResults" tabindex="-1"><b>02</b> 工址反應譜參數</h2><p id="siteError" class="alert" role="alert" hidden></p>
       <div id="spectrumContent"><div class="kpis" id="spectrumKpis"></div><p id="spectrumDetails" class="context"></p><div class="table-wrap" id="nearReadout" hidden></div>
-      <div class="buttons" id="spectrumActions">
+      <div class="export-guide"><h3>匯出彈性水平反應譜</h3><p class="sub">檔案為 S<sub>a</sub>/g（無因次），未套用 §3.2 動力調整、§3.3 基底剪力校正。匯入後請核對模型單位與載重案例倍率。</p></div><div class="buttons" id="spectrumActions">
         <button type="button" data-out="etabs-D" class="primary">ETABS 設計譜 TXT</button><button type="button" data-out="etabs-M">ETABS 最大考量 TXT</button>
         <button type="button" data-out="midas-D">MIDAS Gen 設計譜 SPD</button><button type="button" data-out="midas-M">MIDAS Gen 最大考量 SPD</button>
         <button type="button" data-out="spectrum-csv">數據 CSV</button><button type="button" data-out="spectrum-copy">複製摘要</button>
@@ -86,8 +91,8 @@ summary{cursor:pointer;font-weight:700}hr{border:0;border-top:1px solid var(--li
       <article class="card" id="pointsCard"><h2><b>04</b> 週期與譜加速度明細</h2><div class="table-wrap"><table><thead><tr><th>特徵點</th><th>T (s)</th><th>Sₐᴰ (g)</th><th>Sₐᴹ (g)</th></tr></thead><tbody id="points"></tbody></table></div></article>
     </div>
     <div id="staticPanel" hidden>
-      <article class="card"><h2><b>03</b> 最小設計水平總橫力</h2><p id="staticError" class="alert" hidden role="alert"></p>
-      <div id="staticContent"><p id="applicability" class="alert" hidden></p><div class="kpis" id="staticKpis"></div><div class="table-wrap"><table><thead><tr><th>工況</th><th>Sₐ(T)</th><th>Fᵤ</th><th>C</th><th>V (tf)</th></tr></thead><tbody id="checks"></tbody></table></div>
+      <article class="card"><h2 id="staticResults" tabindex="-1"><b>03</b> 地上結構靜力基準</h2><p id="staticError" class="alert" hidden role="alert"></p>
+      <div id="staticContent"><p id="applicability" class="alert" hidden></p><div class="kpis" id="staticKpis"></div><div class="audit-grid" id="checks" aria-label="三工況基底剪力與數值代入"></div><p class="sub">展開各工況查看代入。C＝V/W 與 Sₐ/g 為無因次；V 以 tf 計。三式取最大。</p>
       <p class="context" id="staticDetails"></p><div class="buttons"><button class="primary" type="button" data-out="static-csv">樓層分配 CSV</button><button type="button" data-out="static-copy">複製計算摘要</button></div></div></article>
       <article class="card"><div class="card-title"><h2><b>04</b> 樓層橫力與層剪力</h2><button id="addFloor" type="button">＋ 新增樓層</button></div>
       <div class="floor-grid"><div class="table-wrap"><table><thead><tr><th>樓層</th><th>層高 (m)</th><th>重量 (tf)</th><th>標高 (m)</th><th>Fₓ (tf)</th><th>Vₓ (tf)</th><th>Mₓ (tf·m)</th><th>刪除</th></tr></thead><tbody id="stories"></tbody><tfoot id="storyTotal"></tfoot></table></div><div class="elevation"><svg id="building" viewBox="0 0 245 330" role="img" aria-label="各樓層橫力分布"></svg></div></div>
@@ -388,6 +393,26 @@ function renderPlot(){
   $('probe').max=spec.max;if(n('probe')>spec.max)$('probe').value=spec.max;
   $('probe').oninput=()=>probe(n('probe'),false);probe(n('probe'),false);
 }
+const STATIC_SCOPE='地上結構 5% 靜力基準；未判定全部 §2.1／§3.1 適用條件，未計地下層、意外扭矩及土壤與結構互制阻尼調整。';
+function limitNotice(r){
+  return r.eligibleDimensions?'僅檢查高度與樓層數：未達 50 m／15 層門檻，不代表可採靜力法。請核對 §2.1 表 1-3、§3.1 規則性及混合結構系統。':'已達 50 m 或 15 層：依 §3.1 須採動力分析（特殊情形另依規範核對）。下列 V 僅作靜力基準。';
+}
+function auditRows(r){
+  const [sd,sd1,sm,sm1]=r.site.values,[sb,sb1]=r.site.base;
+  const td=sd1/sd,tb=sb1/sb,tm=sm1/sm;
+  return r.checks.map((x,i)=>{
+    const q=x.sa/x.fu, qm=Seismic.modify(q), v=x.c*r.W;
+    const branch=q<=.3?'q':q<.8?'0.52q + 0.144':'0.70q';
+    const basis=[
+      '設計譜 Sₐᴰ；譜與 Fᵤ 均用 T₀ᴰ ≈ '+fixed(td,5)+' s；Fᵤ 用 Rₐ。',
+      (r.site.mode==='near'?'Sₐᴮ 使用無近斷層的震區基準。':r.site.mode==='basin'?'使用臺北盆地設計基準譜。':'使用一般設計基準譜。')+' 本工具以相同基準譜的轉角 ≈ '+fixed(tb,5)+' s 算 Fᵤ；用 Rₐ。',
+      '最大考量 Sₐᴹ 用 T₀ᴹ ≈ '+fixed(tm,5)+' s；Fᵤᴹ 按式 (2-12) 用 R 取代 Rₐ，仍用 T₀ᴰ ≈ '+fixed(td,5)+' s。'
+    ][i];
+    const mult=i===1?'I × Fᵤ / ('+r.div+' × αᵧ)':'I / (1.4 × αᵧ)';
+    const num=i===1?fixed(r.I,4)+' × '+fixed(x.fu,7)+' / ('+r.div+' × '+fixed(r.ay,4)+')':fixed(r.I,4)+' / (1.4 × '+fixed(r.ay,4)+')';
+    return {x,q,qm,v,branch,basis,mult,num};
+  });
+}
 function updateStatic(){
   st=null;
   try {
@@ -397,11 +422,12 @@ function updateStatic(){
   show('staticError',!st);show('staticContent',!!st);
   if(st){
     const r=st;
-    show('applicability',!r.eligibleDimensions);
-    $('applicability').textContent='達 50 m 或 15 層門檻。以下為靜力基準比較，不代表可用靜力法取代動力分析。另請確認規則性與第 3.1 節其他條件。';
+    show('applicability',true);
+    $('applicability').textContent=limitNotice(r);
     kpis('staticKpis',[['設計週期 T',fixed(r.t),'s'],['總重量 W',fixed(r.W,1),'tf'],['基底剪力 V',fixed(r.V,2),'tf',true],
       ['容許韌性 Rₐ',fixed(r.Ra),''],['控制係數 C',fixed(r.C,5),''],['基底傾倒力矩 M₀',fixed(r.baseMoment,1),'tf·m']]);
-    $('checks').innerHTML=r.checks.map(c=>'<tr class="'+(c.c===r.C?'key':'')+'"><td>'+c.name+' · 式 '+c.eq+'</td><td>'+fixed(c.sa,4)+'</td><td>'+fixed(c.fu,4)+'</td><td>'+fixed(c.c,5)+'</td><td>'+fixed(r.W*c.c,2)+'</td></tr>').join('');
+    const opened=new Set([...$('checks').querySelectorAll('details[open]')].map(d=>d.dataset.eq));
+    $('checks').innerHTML=auditRows(r).map(({x,q,qm,v,branch,basis,mult,num})=>'<details class="audit-card" data-eq="'+x.eq+'" data-control="'+(x.c===r.C)+'"'+(opened.has(x.eq)?' open':'')+'><summary><span>'+x.name+' · 式 '+x.eq+'</span><strong>'+fixed(v,2)+' tf</strong><small>'+(x.c===r.C?'控制工況 · ':'')+'C＝'+fixed(x.c,5)+'</small></summary><p>'+basis+'</p><p>q ＝ (Sₐ/g) / F ≈ '+fixed(x.sa,7)+' / '+fixed(x.fu,7)+' ≈ '+fixed(q,7)+'；qₘ ＝ '+branch+' ≈ '+fixed(qm,7)+'。</p><p>C ＝ ['+mult+'] × qₘ ≈ ['+num+'] × '+fixed(qm,7)+' ≈ '+fixed(x.c,7)+'。</p><p>V ＝ C × W ≈ '+fixed(x.c,7)+' × '+fixed(r.W,3)+' ≈ '+fixed(v,3)+' tf。</p></details>').join('');
     $('staticDetails').textContent='控制工況 '+r.control+' · hₙ '+fixed(r.hn,2)+' m · Tₑ '+fixed(r.tEmp,3)+' s · 週期上限 '+fixed(r.tCap,3)+' s · Fₜ '+fixed(r.Ft,2)+' tf · ΣWₓhₓ '+fixed(r.sumWH,2)+' tf·m。適用性請查 §2.1／3.1。';
   }
   $('stories').querySelectorAll('tr').forEach(tr=>{
@@ -457,7 +483,7 @@ function output(mode){
     if(!st)return;
     const r=st, title=desc(r.site);
     if(mode==='static-copy'){
-      const summary=[title,'T = '+fixed(r.t,4)+' s, W = '+fixed(r.W,2)+' tf, hₙ = '+fixed(r.hn,2)+' m', 'R / Rₐ / I / αᵧ = '+[r.R,r.Ra,r.I,r.ay].map(v=>fixed(v,4)).join(' / '),...r.checks.map(c=>c.name+' = '+fixed(c.c*r.W,3)+' tf'),r.control+' 控制，V = '+fixed(r.V,3)+' tf，Fₜ = '+fixed(r.Ft,3)+' tf，M₀ = '+fixed(r.baseMoment,3)+' tf·m',...(!r.eligibleDimensions?['達 §2.1 高度或樓層門檻，僅作靜力基準']:[])];
+      const summary=[title,STATIC_SCOPE,limitNotice(r),'T = '+fixed(r.t,4)+' s, W = '+fixed(r.W,2)+' tf, hₙ = '+fixed(r.hn,2)+' m', 'R / Rₐ / I / αᵧ = '+[r.R,r.Ra,r.I,r.ay].map(v=>fixed(v,4)).join(' / '),...r.checks.map(c=>c.name+' = '+fixed(c.c*r.W,3)+' tf'),r.control+' 控制，V = '+fixed(r.V,3)+' tf，Fₜ = '+fixed(r.Ft,3)+' tf，M₀ = '+fixed(r.baseMoment,3)+' tf·m'];
       return copy(summary.join('\n'));
     }
     const rows=[
@@ -466,8 +492,8 @@ function output(mode){
       ...r.site.faults.map(f=>[csvText(f.name),f.distance,...f.at]),
       ['hn(m)','W(tf)','Ct','R','Ra','I','αy','Tdyn(s)','Temp(s)','Tcap(s)','T(s)','Ft(tf)','V(tf)','M0(tf-m)'],
       [r.hn,r.W,r.ct,r.R,r.Ra,r.I,r.ay,r.Tdyn,r.tEmp,r.tCap,r.t,r.Ft,r.V,r.baseMoment].map(v=>Number.isFinite(v)?fixed(v,6):''),
-      ['控制',r.control],['§2.1 高度／樓層數',r.eligibleDimensions?'未達高度／層數門檻，仍須確認規則性':'達高度或層數門檻，僅靜力對照'],[],
-      ['工況','式','Sa','Fu','C','V(tf)'],...r.checks.map(x=>[x.name,x.eq,fixed(x.sa,8),fixed(x.fu,8),fixed(x.c,8),fixed(x.c*r.W,6)]),[],
+      ['控制',r.control],['範圍',csvText(STATIC_SCOPE)],['適用性',csvText(limitNotice(r))],[],
+      ['工況','式','Sa/g','Fu 或 FuM','q','q_m','C','V(tf)','依據'],...auditRows(r).map(({x,q,qm,v,basis})=>[x.name,x.eq,fixed(x.sa,8),fixed(x.fu,8),fixed(q,8),fixed(qm,8),fixed(x.c,8),fixed(v,6),csvText(basis)]),[],
       ['樓層','層高(m)','重量(tf)','標高(m)','W×h(tf-m)','Ft(tf)','施力比例(%)','Fx(tf)','Vx(tf)','Mx(tf-m)'],
       ...r.steps.slice().reverse().map(x=>[csvText(x.name),...[x.dh,x.w,x.h,x.wh,x.ft,100*x.fx/r.V,x.fx,x.vx,x.mx].map(v=>fixed(v,6))])
     ];
@@ -481,7 +507,9 @@ function output(mode){
   if(mode.startsWith('midas'))return download('MIDAS_'+name+(isD?'_D_':'_M_')+(isD?r.percent:5)+'pct.spd','*UNIT, GRAV\r\n*TYPE, ACCEL\r\n*DATA\r\n'+r.points.map(p=>fixed(p.t,8)+', '+fixed(p.sa[i],8)).join('\r\n')+'\r\n');
 }
 function setTab(t){tab=t;const spectrum=t==='spectrum';$('spectrumTab').setAttribute('aria-pressed',spectrum);$('staticTab').setAttribute('aria-pressed',!spectrum);
-  show('spectrumPanel',spectrum);show('staticPanel',!spectrum);show('staticInputs',!spectrum);show('spectrumInputs',spectrum);}
+  show('spectrumPanel',spectrum);show('staticPanel',!spectrum);show('staticInputs',!spectrum);show('spectrumInputs',spectrum);
+  $('jumpResults').href=spectrum?'#spectrumResults':'#staticResults';$('jumpResults').textContent=spectrum?'看反應譜結果 ↓':'看靜力結果 ↓';}
+$('jumpResults').onclick=e=>{e.preventDefault();const heading=$(tab==='spectrum'?'spectrumResults':'staticResults');heading.focus({preventScroll:true});heading.scrollIntoView({block:'start'});};
 $('spectrumTab').onclick=()=>setTab('spectrum');$('staticTab').onclick=()=>setTab('static');
 $('city').onchange=()=>{renderDistricts();renderVillages();};
 $('district').onchange=()=>renderVillages();
@@ -498,6 +526,7 @@ $('stories').onclick=e=>{const b=e.target.closest('.row-delete');if(b&&floors.le
 document.addEventListener('click',e=>{const b=e.target.closest('[data-out]');if(b)output(b.dataset.out);});
 opts('city',cities.map(c=>[c,c]));
 generate();
+document.querySelectorAll('.table-wrap').forEach((region,i)=>{region.tabIndex=0;region.setAttribute('role','region');region.setAttribute('aria-label',['近斷層比較表','週期與譜加速度表','樓層表'][i]||'可捲動數據表');});
 selectLocation(locations.find(r=>r.city==='新北市'&&r.dist==='瑞芳區'));
 setTab(tab);
 })();
