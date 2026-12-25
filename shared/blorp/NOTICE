@@ -1,0 +1,10 @@
+Blorp Engine
+Copyright (c) 2026 TOLYA — https://blorp.space
+SPDX-License-Identifier: AGPL-3.0-only
+https://github.com/tgsteep/blorp-engine/tree/6c57643
+
+2026-12-25 工程計算工具中心將 src/civil/beam.ts、src/civil/slope.ts、
+src/civil/bearing.ts 的 GW 常數與本機 src/tw/beam.ts、src/tw/slope.ts
+轉為瀏覽器可直接載入的 blorp-tw.js。變更限於移除型別、合併模組及公開
+BlorpTW 介面。繁中包裝檔未包含在上列提交，檔案指紋與轉換步驟見 README.md。
+授權全文見 LICENSE。

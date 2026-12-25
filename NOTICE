@@ -1,0 +1,9 @@
+工程計算工具中心
+本儲存庫程式碼採 GNU Affero General Public License 第 3 版
+（AGPL-3.0-only），全文見 LICENSE。第三方素材各依其原有授權。
+
+梁分析與邊坡穩定的獨立交叉驗證面板使用 Blorp Engine。
+Copyright (c) 2026 TOLYA — https://blorp.space
+https://github.com/tgsteep/blorp-engine/tree/6c57643
+核心版本 6c57643，另含本機繁中包裝層。2026-12-25 轉為瀏覽器腳本。
+出處與轉換方式見 shared/blorp/NOTICE 及 shared/blorp/README.md。

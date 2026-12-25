@@ -25,6 +25,27 @@
 </div></section>
 <section class="panel" id="check-panel"><div class="panel-head"><h2>檢核結果</h2><button class="small" data-view="capacity">設定容量 →</button></div><div class="panel-body"><div id="check-summary" class="capacity-summary"></div><div id="checks-table" class="table-wrap"></div><div id="standard-context" class="standard-context spacer"></div><div class="notice spacer">容量比對依您輸入的設計強度／容許內力進行。未填容量來源時顯示「待確認」。完整 RC 配筋、鋼梁挫屈及接頭設計，請接續使用各構材設計工具。</div></div></section>
 <section class="panel"><div class="panel-head"><h2>支承反力</h2><div class="reaction-tabs" role="group" aria-label="支承反力顯示方式"><button class="small" data-reactionmode="current">目前車位</button><button class="small" data-reactionmode="envelope">包絡極值</button></div></div><div class="panel-body"><p id="reaction-basis" class="hint"></p><div id="reaction-table" class="table-wrap"></div><div id="analysis-notes" class="stack spacer"></div></div></section>
+<section class="panel" id="blorp-check" aria-labelledby="blorp-title">
+<div class="panel-head"><h2 id="blorp-title">blorp-engine 交叉驗證（AGPL-3.0）</h2></div>
+<div class="panel-body">
+<div role="status" style="padding:12px 14px;background:#edf5fc;color:#174d75;border-radius:6px;font-weight:650;line-height:1.8;white-space:pre-line;font-variant-numeric:tabular-nums">交叉驗證需載入共用引擎與面板腳本。</div>
+<p style="font-size:13px;margin:12px 0">預設為 A1 簡支梁均布載重。請輸入與原工具相同的條件對照，兩邊資料獨立。兩跨採等跨、全長均布。載重向下為正，反力由左至右排列。</p>
+<form style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px" novalidate>
+<label>支承與載重型式<select name="kind">
+<option value="simple">簡支均布</option>
+<option value="point">簡支中央集中</option>
+<option value="fixed">兩端固定（固端均布）</option>
+<option value="two">兩跨連續均布</option>
+</select></label>
+<label>每跨跨度 (m)<input name="span" type="number" step="any" required value="6"></label>
+<label><span id="blorp-load">均布載重 (kN/m)</span><input name="load" type="number" step="any" required value="10"></label>
+<label>彈性模數 E (GPa)<input name="elastic" type="number" step="any" required value="200"></label>
+<label>截面二次矩 I (cm⁴)<input name="inertia" type="number" step="any" required value="8000"></label>
+</form>
+<p style="font-size:13px;margin:12px 0">不支援超過兩跨、不等跨、支承沉陷、溫度及移動載重。請用原工具處理其支援的工況。</p>
+<small>來源 <a href="https://github.com/tgsteep/blorp-engine/tree/6c57643" target="_blank" rel="noopener">tgsteep/blorp-engine · 6c57643</a> © 2026 TOLYA · <a href="../shared/blorp/blorp-tw.js" download>下載繁中引擎原始碼</a> · <a href="./blorp-check.js" download>面板原始碼</a> · <a href="../shared/blorp/LICENSE">AGPL-3.0-only</a></small>
+</div>
+</section>
 </div><nav class="mobile-result-nav" aria-label="手機輸入與即時結果快捷"><button data-action="result-jump" data-key="inputs">輸入參數</button><button data-action="result-jump" data-key="plots">即時圖形</button><button data-action="result-jump" data-key="checks">檢核結果</button></nav></section>
 <section id="calculation-view" class="wide-view" hidden></section>
 <section id="help-view" class="panel" hidden><div class="help"><div class="view-title"><h2>操作說明與輸入資料來源</h2><div class="manual-tools"><button id="print-help" class="small">列印說明</button><button id="download-manual" class="small">下載操作說明</button></div></div><p>由模型、載重、分析、容量比對到計算書，依序完成。長度統一用 m；斷面用 cm²／cm³／cm⁴；E 用 MPa；力可切換 kN、tf 或 kgf，程式會換算既有數值。</p>
@@ -49,4 +70,7 @@
 <h3>八、接續構材設計</h3><div class="row"><a class="btn" href="https://jerry597640-droid.github.io/engineering-calculator-hub/steel-beam/" target="_blank" rel="noopener">鋼梁分析設計</a><a class="btn" href="https://jerry597640-droid.github.io/rc-beam-design-calculator/" target="_blank" rel="noopener">RC 梁分析設計</a><a class="btn" href="https://jerry597640-droid.github.io/engineering-calculator-hub/steel-sections/" target="_blank" rel="noopener">台灣型鋼斷面資料庫</a></div><p class="hint">將本工具的控制內力、作用位置與載重組合一併帶入構材設計；容量須與本次斷面、側向支撐、材料及組合基準相符。</p>
 </div></section>
 <footer class="footer">Beam Workbench v1.2.1 · 台灣工程單位 · 等斷面梁線性彈性分析 · 規範來源查核 2026-10-11</footer></div></main></div>
-<dialog id="parameter-dialog" class="parameter-dialog" aria-labelledby="parameter-dialog-title"><div class="row space"><h2 id="parameter-dialog-title"></h2><button id="parameter-dialog-close" class="small" aria-label="關閉參數說明">關閉</button></div><div id="parameter-dialog-body"></div></dialog><script id="tutorial-media" type="application/json"><!--TUTORIAL--></script><input type="file" id="section-library-file" accept=".json,application/json" hidden><input type="file" id="project-file" accept=".json,application/json" hidden><div id="toast" class="toast" role="status" hidden></div><script id="embedded-project" type="application/json">{}</script><script id="beam-core-source"><!--CORE--></script><script id="beam-section-data" type="application/json"><!--SECTIONS--></script><script id="beam-section-source"><!--SECTION_LIBRARY--></script><script><!--PARAMETERS--></script><script><!--APP--></script></body></html>
+<dialog id="parameter-dialog" class="parameter-dialog" aria-labelledby="parameter-dialog-title"><div class="row space"><h2 id="parameter-dialog-title"></h2><button id="parameter-dialog-close" class="small" aria-label="關閉參數說明">關閉</button></div><div id="parameter-dialog-body"></div></dialog><script id="tutorial-media" type="application/json"><!--TUTORIAL--></script><input type="file" id="section-library-file" accept=".json,application/json" hidden><input type="file" id="project-file" accept=".json,application/json" hidden><div id="toast" class="toast" role="status" hidden></div><script id="embedded-project" type="application/json">{}</script><script id="beam-core-source"><!--CORE--></script><script id="beam-section-data" type="application/json"><!--SECTIONS--></script><script id="beam-section-source"><!--SECTION_LIBRARY--></script><script><!--PARAMETERS--></script><script><!--APP--></script>
+<script src="../shared/blorp/blorp-tw.js"></script>
+<script src="./blorp-check.js"></script>
+</body></html>

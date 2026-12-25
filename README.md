@@ -18,3 +18,9 @@
 ## 識別圖示
 
 深藍＋琥珀色計算器圖示；各工具使用向量線條圖示。
+
+## 授權與交叉驗證原始碼
+
+本儲存庫程式碼採 [GNU AGPL-3.0-only](LICENSE)，第三方素材各依其原有授權。詳見 [NOTICE](NOTICE)。
+
+梁分析與邊坡穩定另提供獨立的繁中交叉驗證面板，使用 [tgsteep/blorp-engine 6c57643](https://github.com/tgsteep/blorp-engine/tree/6c57643)（Copyright © 2026 TOLYA）及本機繁中包裝層。可查閱[引擎原始碼與轉換說明](shared/blorp/README.md)、[梁面板](beam-analysis/blorp-check.js)及[邊坡面板](slope-stability/blorp-check.js)。離線使用面板時，請保留各工具的 `blorp-check.js` 和相對路徑 `../shared/blorp/`。

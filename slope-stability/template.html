@@ -142,6 +142,25 @@
 <div class="result-content" id="result-search" hidden></div>
 </section>
 
+<section class="panel" id="blorp-check" aria-labelledby="blorp-title">
+<div class="panel-title"><h2 id="blorp-title">blorp-engine 交叉驗證（AGPL-3.0）</h2></div>
+<div class="panel-body">
+<div role="status" style="padding:12px 14px;background:#edf5fc;color:#174d75;border-radius:6px;font-weight:650;line-height:1.8;white-space:pre-line;font-variant-numeric:tabular-nums">交叉驗證需載入共用引擎與面板腳本。</div>
+<p style="font-size:13px;margin:12px 0">預設為 B1 ACADS 1(a) 乾坡（1V:2H）。請輸入與原工具相同的條件對照，兩邊資料獨立。以坡趾為原點，堅硬層深度向下量。坡後水位高為 0 代表乾燥，飽和單位重沿用輸入值。兩種 FS 採同一個 Bishop 臨界圓。</p>
+<form style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px" novalidate>
+<label class="field">坡高 (m)<input name="坡高_m" type="number" step="any" required value="10"></label>
+<label class="field">坡角 (°)<input name="坡面角度_deg" type="number" step="any" required value="26.565"></label>
+<label class="field">凝聚力 (kPa)<input name="凝聚力_kPa" type="number" step="any" required value="3"></label>
+<label class="field">摩擦角 (°)<input name="摩擦角_deg" type="number" step="any" required value="19.6"></label>
+<label class="field">單位重 (kN/m³)<input name="單位重_kN_m3" type="number" step="any" required value="20"></label>
+<label class="field">堅硬層深度 (m)<input name="堅硬層深度_m" type="number" step="any" required value="20"></label>
+<label class="field">坡後水位高 (m)<input name="坡後水位高_m" type="number" step="any" required value="0"></label>
+<label class="field">坡頂均布超載 (kPa)<input name="坡頂均布超載_kPa" type="number" step="any" required value="0"></label>
+</form>
+<p style="font-size:13px;margin:12px 0">不支援孔隙水壓比 ru、地震係數 kh、區段超載、分層土、非圓弧滑動面及張力裂縫。前四項請用原工具，後兩項須另行分析。</p>
+<small>來源 <a href="https://github.com/tgsteep/blorp-engine/tree/6c57643" target="_blank" rel="noopener">tgsteep/blorp-engine · 6c57643</a> © 2026 TOLYA · <a href="../shared/blorp/blorp-tw.js" download>下載繁中引擎原始碼</a> · <a href="./blorp-check.js" download>面板原始碼</a> · <a href="../shared/blorp/LICENSE">AGPL-3.0-only</a></small>
+</div>
+</section>
 <section class="panel">
 <div class="panel-title"><h2>輸出與檢查</h2></div>
 <div class="panel-body"><p class="section-note">Word 計算書及計算紀錄包含輸入資料、各工況門檻、圓弧、求解殘差、搜尋限制與逐片明細。</p>
@@ -207,4 +226,7 @@
 </section>
 </section>
 <footer class="footer"><span>二維圓弧分析 · 有效應力 · 單位剖面寬度 1 m · 搜尋結果須配合地工資料與破壞機制判讀</span><a href="https://jerry597640-droid.github.io/engineering-calculator-hub/">← 回到工程計算工具入口</a></footer></div></main></div><input id="import-file" type="file" accept=".json,application/json" hidden>
-<div id="toast" class="toast" hidden role="status"></div><script id="project-data" type="application/json">null</script><script id="engine-source">@ENGINE</script><script id="docx-source">@DOCX</script><script id="app-source">@APP</script></body></html>
+<div id="toast" class="toast" hidden role="status"></div><script id="project-data" type="application/json">null</script><script id="engine-source">@ENGINE</script><script id="docx-source">@DOCX</script><script id="app-source">@APP</script>
+<script src="../shared/blorp/blorp-tw.js"></script>
+<script src="./blorp-check.js"></script>
+</body></html>
