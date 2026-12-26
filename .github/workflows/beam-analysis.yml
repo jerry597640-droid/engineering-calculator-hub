@@ -3,12 +3,14 @@ on:
   push:
     paths:
       - 'beam-analysis/**'
+      - 'shared/blorp/**'
       - 'steel-sections/section-data.json'
       - 'index.html'
       - '.github/workflows/beam-analysis.yml'
   pull_request:
     paths:
       - 'beam-analysis/**'
+      - 'shared/blorp/**'
       - 'steel-sections/section-data.json'
       - 'index.html'
       - '.github/workflows/beam-analysis.yml'

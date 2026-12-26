@@ -3,10 +3,12 @@ on:
   push:
     paths:
       - 'slope-stability/**'
+      - 'shared/blorp/**'
       - '.github/workflows/slope-stability.yml'
   pull_request:
     paths:
       - 'slope-stability/**'
+      - 'shared/blorp/**'
       - '.github/workflows/slope-stability.yml'
 permissions:
   contents: read

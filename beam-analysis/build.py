@@ -3,7 +3,10 @@ import json,re,hashlib
 
 root = Path(__file__).resolve().parent
 text = (root / 'shell.html').read_text(encoding='utf-8')
-for marker, filename in [('STYLES','styles.css'),('CORE','beam-core.js'),('SECTION_LIBRARY','section-library.js'),('PARAMETERS','parameters.js'),('APP','app.js')]:
+for marker, filename in [
+    ('STYLES','styles.css'),('CORE','beam-core.js'),('SECTION_LIBRARY','section-library.js'),('PARAMETERS','parameters.js'),('APP','app.js'),
+    ('BLORP_ENGINE','../shared/blorp/blorp-tw.js'),('BLORP_PANEL','blorp-check.js'),
+]:
     source = (root / filename).read_text(encoding='utf-8')
     if filename.endswith('.js') and re.search(r'</script', source, re.I):
         raise SystemExit(f'Unsafe closing script tag in {filename}')
